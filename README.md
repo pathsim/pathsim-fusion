@@ -51,6 +51,7 @@ PathSim block interface and can be connected into simulation diagrams.
 | `GasDetritiationSystem` | Gas detritiation system, residence time model | `tau` |
 | `AirDetritiationSystem` | Air detritiation system, residence time model | `tau` |
 | `Stack` | Stack: accumulates the tritium released to the environment | `decay_constant`, `initial_value` |
+| `PulsedPowerSource` | Pulse and dwell thermal power schedule with linear ramps and decay heat in the dwell; outputs power and plasma state (defaults: ARC-like cycle, Colliva 2025) | `P_pulse`, `f_dwell`, `t_burn`, `t_dwell`, `t_ramp_up`, `t_ramp_down`, `t_start` |
 
 ## Install
 
