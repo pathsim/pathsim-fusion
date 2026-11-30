@@ -41,7 +41,8 @@ class TurbineGovernor(DynamicalSystem):
         P_m = F_{HP}\\, x_v + (1 - F_{HP})\\, x_{rh} - D_t \\Delta\\omega
 
     The valve limit is non-windup: at a limit the valve state stops and
-    leaves it as soon as the demand turns back. In steady state the power
+    leaves it as soon as the demand turns back. A state that a solver step
+    carries past the limit relaxes back onto it with :math:`T_v`. In steady state the power
     changes by :math:`-\\Delta\\omega / R`, so a 5 % droop moves the valve
     through its full range for a 5 % speed change.
 
@@ -151,8 +152,11 @@ class TurbineGovernor(DynamicalSystem):
             omega, P_ref = u
             demand = P_ref / self.P_base - (omega - 1.0) / self.R
             dx_v = (demand - x_v) / self.T_v
-            if (x_v >= self.V_max and dx_v > 0) or (x_v <= self.V_min and dx_v < 0):
-                dx_v = 0.0
+            # past a limit the state relaxes back onto it instead of freezing
+            if x_v >= self.V_max and dx_v > 0:
+                dx_v = (self.V_max - x_v) / self.T_v
+            elif x_v <= self.V_min and dx_v < 0:
+                dx_v = (self.V_min - x_v) / self.T_v
             dx_rh = (np.clip(x_v, self.V_min, self.V_max) - x_rh) / self.T_rh
             return np.array([dx_v, dx_rh])
 

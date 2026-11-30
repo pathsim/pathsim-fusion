@@ -150,6 +150,33 @@ class TestTurbineGovernor(unittest.TestCase):
         self.assertAlmostEqual(valve, 0.5 - 0.01 / 0.05, places=6)
         self.assertAlmostEqual(P_m, 0.5 - 0.01 / 0.05 - 1.0 * 0.01, places=6)
 
+    def test_valve_limits(self):
+        """Large speed errors drive the valve onto its limits and the power with it."""
+        for omega, limit in [(0.95, 1.0), (1.05, 0.2)]:
+            with self.subTest(omega=omega):
+                gov = TurbineGovernor(V_min=0.2, P_base=1.0, P_init=0.6)
+                P_m, valve = self._run_open_loop(gov, omega, 0.6, 100.0, ESDIRK43)
+                self.assertAlmostEqual(valve, limit, places=8)
+                self.assertAlmostEqual(P_m, limit, places=5)
+
+    def test_valve_state_stays_on_limit(self):
+        """The hidden valve state does not drift past the limit (non-windup)."""
+        gov = TurbineGovernor(P_base=1.0, P_init=0.9)
+        self._run_open_loop(gov, 0.98, 0.9, 60.0)
+        self.assertAlmostEqual(gov.engine.state[0], 1.0, places=6)
+
+    def test_valve_leaves_limit_at_once(self):
+        """When the speed error reverses, the valve closes without a windup delay."""
+        gov = TurbineGovernor(P_base=1.0, P_init=0.9)
+        _, valve = self._run_open_loop(
+            gov, lambda t: 0.98 if t < 30.0 else 1.0, 0.9, 30.0 + 0.5, dt_max=0.01
+        )
+
+        # from the limit towards 0.9 with the valve time constant; the switch is
+        # resolved to dt_max, a windup would delay it by far more
+        expected = 0.9 + 0.1 * np.exp(-0.5 / 0.5)
+        self.assertAlmostEqual(valve, expected, delta=1e-3)
+
     def test_frequency_response_worked_example(self):
         """42 MW lost on 1132 MW with 5 % droop settles 0.111 Hz low (Overbye 2023)."""
         S, H, P_0 = 1132e6, 4.0, 0.8 * 1132e6
