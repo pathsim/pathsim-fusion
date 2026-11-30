@@ -10,7 +10,8 @@ The duty of a counterflow exchanger follows from its conductance and the two
 capacity rates by the effectiveness-NTU method, so part-load behaviour comes
 out right when either flow changes. The heat capacity of the tube wall delays
 the duty; a first-order lag with the time constant of the wall between its
-two films adds that delay. This is the L1-A model of BoP-4.
+two films adds that delay. This is the L1-A model of BoP-4. The lag is an
+approximation: one time constant cannot give the two outlets different delays.
 
 A single isothermal wall node is not used: it cannot reproduce a temperature
 cross, where the cold stream leaves hotter than the hot stream, which the
