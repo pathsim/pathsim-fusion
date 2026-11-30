@@ -160,10 +160,24 @@ class TestTurbineGovernor(unittest.TestCase):
                 self.assertAlmostEqual(P_m, limit, places=5)
 
     def test_valve_state_stays_on_limit(self):
-        """The hidden valve state does not drift past the limit (non-windup)."""
-        gov = TurbineGovernor(P_base=1.0, P_init=0.9)
-        self._run_open_loop(gov, 0.98, 0.9, 60.0)
-        self.assertAlmostEqual(gov.engine.state[0], 1.0, places=6)
+        """The hidden valve state does not drift past either limit (non-windup)."""
+        for omega, limit in [(0.98, 1.0), (1.05, 0.2)]:
+            with self.subTest(omega=omega):
+                gov = TurbineGovernor(V_min=0.2, P_base=1.0, P_init=0.9)
+                self._run_open_loop(gov, omega, 0.9, 60.0)
+                self.assertAlmostEqual(gov.engine.state[0], limit, places=6)
+
+    def test_outputs_clip_state_past_limit(self):
+        """A valve state past a limit is reported at the limit, and pulled back."""
+        gov = TurbineGovernor(V_min=0.2, P_base=1.0, P_init=0.5)
+        for x_v, limit in [(1.2, 1.0), (0.1, 0.2)]:
+            with self.subTest(x_v=x_v):
+                x, u = np.array([x_v, limit]), np.array([1.0, 0.5])
+                np.testing.assert_allclose(gov.func_alg(x, u, 0.0), [limit, limit])
+
+        # demand above the upper limit: the state relaxes back with T_v
+        x, u = np.array([1.2, 1.0]), np.array([0.9, 0.5])
+        self.assertAlmostEqual(gov.func_dyn(x, u, 0.0)[0], (1.0 - 1.2) / 0.5)
 
     def test_valve_leaves_limit_at_once(self):
         """When the speed error reverses, the valve closes without a windup delay."""
