@@ -129,6 +129,12 @@ class TestBackwardCalls(unittest.TestCase):
                 self.assertAlmostEqual(w.rho_ph(p, h) / rho, 1.0, places=8)
                 self.assertAlmostEqual(w.s_ph(p, h) / s, 1.0, places=9)
 
+    def test_vapour_below_triple_point_pressure(self):
+        """Below 611 Pa there is no dome: vapour states solve directly."""
+        _, h, s, _ = w.props_pT(500.0, 400.0)
+        self.assertAlmostEqual(w.T_ph(500.0, h), 400.0, places=6)
+        self.assertAlmostEqual(w.h_ps(500.0, s) / h, 1.0, places=9)
+
     def test_two_phase(self):
         """Inside the dome: saturation temperature, lever rule for h, s and volume."""
         p = 5e3

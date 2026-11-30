@@ -58,6 +58,8 @@ P_MAX = 100e6  # upper pressure limit [Pa]
 
 T_13 = 623.15  # region 1 to 3 boundary isotherm [K]
 
+P_TRIPLE = 611.212677  # triple-point pressure, lowest saturation pressure [Pa]
+
 # region 4 coefficients n1 to n10, IF97 Table 34
 _N4 = (
     0.11670521452767e4,
@@ -137,7 +139,7 @@ def T_sat(p):
         Saturation temperature [K]
     """
     p = np.asarray(p, dtype=float)
-    if not np.all((p >= 611.212677) & (p <= P_C)):
+    if not np.all((p >= P_TRIPLE) & (p <= P_C)):
         raise ValueError(f"'p' must be between 611.213 Pa and {P_C} Pa but is {p}")
     n1, n2, n3, n4, n5, n6, n7, n8, n9, n10 = _N4
     beta = (p / 1e6) ** 0.25
@@ -240,7 +242,7 @@ def props_pT(p, T):
 
 def _sat_props(p):
     """Saturated liquid and vapour (rho, h, s) at pressure 'p' up to 16.529 MPa."""
-    if not 611.212677 <= p <= P_SAT_13:
+    if not P_TRIPLE <= p <= P_SAT_13:
         raise ValueError(
             f"two-phase states are covered from 611.213 Pa to {P_SAT_13:.0f} Pa "
             f"but 'p' is {p}"
@@ -269,7 +271,7 @@ def _solve_T(p, value, index):
 
 def _phase_split(p, value, index):
     """Temperature and quality for a state given by (p, h) or (p, s)."""
-    if p <= P_SAT_13:
+    if P_TRIPLE <= p <= P_SAT_13:
         T_s, liq, vap = _sat_props(p)
         y_l, y_v = liq[index], vap[index]
         if y_l <= value <= y_v:
