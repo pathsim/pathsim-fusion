@@ -99,6 +99,11 @@ class TestReheatRankine(unittest.TestCase):
             with self.subTest(section=key):
                 self.assertAlmostEqual(r[key] / W_ref, 1.0, delta=0.03)
 
+    def test_heater_must_heat(self):
+        """A heater whose target is below its feedwater inlet is rejected, not negative."""
+        with self.assertRaises(ValueError):
+            reheat_rankine(extractions=(0.05e5, 100e5), n_lp_heaters=1, dT_heater=5.0)
+
     def test_invalid(self):
         """Bad flows, pressure orders, efficiencies and heater layouts are rejected."""
         cases = [

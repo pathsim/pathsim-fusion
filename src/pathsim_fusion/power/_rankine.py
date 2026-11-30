@@ -234,7 +234,13 @@ def reheat_rankine(
         if p is None:
             break
         h_fw_in.append(h)
-        h = props_pT(p_fw, float(T_sat(p)) - dT_heater)[1]
+        h_new = props_pT(p_fw, float(T_sat(p)) - dT_heater)[1]
+        if not h_new > h:
+            raise ValueError(
+                f"the heater on extraction {p} Pa would not heat the feedwater: "
+                "its saturation temperature less 'dT_heater' is below the inlet"
+            )
+        h = h_new
         h_fw_out.append(h)
     h_feed = h
 
