@@ -99,6 +99,11 @@ class TestReheatRankine(unittest.TestCase):
             with self.subTest(section=key):
                 self.assertAlmostEqual(r[key] / W_ref, 1.0, delta=0.03)
 
+    def test_low_pressure_heaters_below_condensate_pressure(self):
+        """A low-pressure extraction above the condensate pump outlet would boil."""
+        with self.assertRaisesRegex(ValueError, "p_condensate"):
+            reheat_rankine(p_condensate=5e5)
+
     def test_heater_must_heat(self):
         """A heater whose target is below its feedwater inlet is rejected, not negative."""
         with self.assertRaises(ValueError):
@@ -122,7 +127,6 @@ class TestReheatRankine(unittest.TestCase):
             {"extractions": (0.01e5,), "n_lp_heaters": 0},
             {"n_lp_heaters": 7},
             {"n_lp_heaters": -1},
-            {"p_condensate": 5e5},
         ]
         for kwargs in cases:
             with self.subTest(**kwargs), self.assertRaises(ValueError):
