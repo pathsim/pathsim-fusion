@@ -65,10 +65,13 @@ def effectiveness_counterflow(NTU, C_r):
     if not np.all((C_r >= 0) & (C_r <= 1)):
         raise ValueError(f"'C_r' must be between 0 and 1 but is {C_r}")
 
-    balanced = np.isclose(C_r, 1.0, rtol=0.0, atol=1e-9)
-    C_r_safe = np.where(balanced, 0.0, C_r)
-    e = np.exp(-(1.0 - C_r_safe) * NTU)
-    return np.where(balanced, NTU / (1.0 + NTU), (1.0 - e) / (1.0 - C_r_safe * e))
+    # written with d = 1 - C_r and a = 1 - exp(-d NTU) to avoid cancellation
+    # at small NTU and near-balanced streams; d = 0 is the balanced limit
+    d = 1.0 - C_r
+    a = -np.expm1(-d * NTU)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        eps = a / (d + (1.0 - d) * a)
+    return np.where(d == 0.0, NTU / (1.0 + NTU), np.where(NTU == 0.0, 0.0, eps))
 
 
 def overall_conductance(hA_h, hA_c, R_wall=0.0, R_gap=0.0):
@@ -191,10 +194,12 @@ def ntu_counterflow(eps, C_r):
     if not np.all((C_r >= 0) & (C_r <= 1)):
         raise ValueError(f"'C_r' must be between 0 and 1 but is {C_r}")
 
-    balanced = np.isclose(C_r, 1.0, rtol=0.0, atol=1e-9)
-    C_r_safe = np.where(balanced, 0.0, C_r)
-    ntu = np.log((1.0 - C_r_safe * eps) / (1.0 - eps)) / (1.0 - C_r_safe)
-    return np.where(balanced, eps / (1.0 - eps), ntu)
+    # log((1 - C_r eps) / (1 - eps)) = log1p(d eps / (1 - eps)) with d = 1 - C_r
+    d = 1.0 - C_r
+    x = eps / (1.0 - eps)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        ntu = np.log1p(d * x) / d
+    return np.where(d == 0.0, x, ntu)
 
 
 def log_mean_temperature_difference(dT_a, dT_b):
@@ -227,9 +232,11 @@ def log_mean_temperature_difference(dT_a, dT_b):
     if not np.all(dT_b > 0):
         raise ValueError(f"'dT_b' must be positive but is {dT_b}")
 
-    equal = np.isclose(dT_a, dT_b, rtol=1e-9, atol=0.0)
-    ratio = np.where(equal, 2.0, dT_a / dT_b)
-    return np.where(equal, dT_a, (dT_a - dT_b) / np.log(ratio))
+    # log(dT_a / dT_b) as log1p of the relative difference, exact near equal ends
+    diff = dT_a - dT_b
+    with np.errstate(invalid="ignore", divide="ignore"):
+        dT_lm = diff / np.log1p(diff / dT_b)
+    return np.where(diff == 0.0, dT_a, dT_lm)
 
 
 def wall_time_constant(M_w, c_w, hA_h, hA_c):

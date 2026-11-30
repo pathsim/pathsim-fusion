@@ -58,6 +58,12 @@ class TestEffectiveness(unittest.TestCase):
         )
         self.assertAlmostEqual(effectiveness_counterflow(1e3, 0.7), 1.0)
 
+    def test_continuous_at_balanced_streams(self):
+        """Approaching C_r = 1 gives the balanced limit NTU / (1 + NTU)."""
+        for d in [1e-8, 1e-10, 1e-12]:
+            with self.subTest(d=d):
+                self.assertAlmostEqual(effectiveness_counterflow(2.0, 1 - d), 2.0 / 3.0)
+
     def test_round_trip(self):
         """The NTU of an effectiveness gives that effectiveness back, arrays included."""
         NTU = np.array([0.01, 0.5, 2.0, 8.0])
@@ -81,6 +87,27 @@ class TestEffectiveness(unittest.TestCase):
         for i, call in enumerate(cases):
             with self.subTest(case=i), self.assertRaises(ValueError):
                 call()
+
+
+class TestEffectivenessPrecision(unittest.TestCase):
+    """Test the precision of the effectiveness at small NTU and near-balanced streams."""
+
+    def test_small_ntu_near_balanced(self):
+        """No cancellation error for tiny NTU or C_r just below 1."""
+        for d in [0.5, 1e-5, 1e-8, 1.5e-9]:
+            for NTU in [1e-6, 0.3, 2.0]:
+                with self.subTest(d=d, NTU=NTU):
+                    eps = float(effectiveness_counterflow(NTU, 1.0 - d))
+                    self.assertAlmostEqual(eps / _eps_reference(NTU, d), 1.0, places=9)
+
+    def test_round_trip_near_balanced(self):
+        """The NTU round trip keeps its precision just below C_r = 1."""
+        for d in [2e-9, 1e-6]:
+            with self.subTest(d=d):
+                eps = effectiveness_counterflow(2.0, 1.0 - d)
+                self.assertAlmostEqual(
+                    float(ntu_counterflow(eps, 1.0 - d)), 2.0, places=10
+                )
 
 
 class TestDuty(unittest.TestCase):
@@ -130,11 +157,17 @@ class TestDuty(unittest.TestCase):
         self.assertAlmostEqual(UA, 1.0 / (1e-4 + 1e-4 + 2e-4 + 2.5e-4))
 
     def test_lmtd(self):
-        """Hand value and the equal-ends limit."""
+        """Hand value and the equal-ends limit, approached continuously."""
         self.assertAlmostEqual(
             log_mean_temperature_difference(207.0, 55.0), 152.0 / math.log(207.0 / 55.0)
         )
         self.assertAlmostEqual(log_mean_temperature_difference(40.0, 40.0), 40.0)
+
+        # near equal ends the LMTD is the arithmetic mean to second order
+        dT_b = 40.0 * (1 + 1e-8)
+        self.assertAlmostEqual(
+            log_mean_temperature_difference(40.0, dT_b), (40.0 + dT_b) / 2, places=11
+        )
 
     def test_invalid(self):
         """Non-positive capacity rates, conductances and end differences are rejected."""
