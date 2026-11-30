@@ -10,10 +10,12 @@ from typing import ClassVar
 
 import numpy as np
 from pathsim.blocks.dynsys import DynamicalSystem
+from pathsim.utils.mutable import mutable
 
 # BLOCKS ================================================================================
 
 
+@mutable
 class ShaftGenerator(DynamicalSystem):
     """Turbine-generator shaft whose speed follows the swing equation.
 

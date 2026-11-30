@@ -71,6 +71,19 @@ class TestShaftGenerator(unittest.TestCase):
             with self.subTest(**kwargs), self.assertRaises(ValueError):
                 ShaftGenerator(**kwargs)
 
+    def test_runtime_parameter_change_is_validated(self):
+        """Setting a parameter after construction re-runs the validation."""
+        blk = ShaftGenerator()
+        with self.assertRaises(ValueError):
+            blk.H = -1.0
+
+    def test_runtime_parameter_change_takes_effect(self):
+        """A changed inertia keeps the state and changes the acceleration."""
+        blk = ShaftGenerator(D=0.0, S_base=1.0, H=1.0)
+        blk.set_solver(EUF, parent=None)
+        blk.H = 2.0
+        self.assertAlmostEqual(blk.op_dyn(0.0, np.array([1.0, 0.0]), 0.0), 0.25)
+
     def test_ports(self):
         """Port labels match the port order and the block has no passthrough."""
         self.assertEqual(ShaftGenerator.input_port_labels, {"P_m": 0, "P_e": 1})
