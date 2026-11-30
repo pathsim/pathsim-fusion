@@ -71,7 +71,7 @@ def effectiveness_counterflow(NTU, C_r):
     a = -np.expm1(-d * NTU)
     with np.errstate(invalid="ignore", divide="ignore"):
         eps = a / (d + (1.0 - d) * a)
-    return np.where(d == 0.0, NTU / (1.0 + NTU), np.where(NTU == 0.0, 0.0, eps))
+    return np.where(d == 0.0, NTU / (1.0 + NTU), eps)
 
 
 def overall_conductance(hA_h, hA_c, R_wall=0.0, R_gap=0.0):
