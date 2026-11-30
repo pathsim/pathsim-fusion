@@ -120,9 +120,11 @@ def stodola_flow(p_in, p_out, rho_in, K_t, theta=1.0):
     rho_in : float | array
         Inlet steam density [kg/m³]. Must be positive.
     K_t : float
-        Stodola coefficient [m²], see :func:`stodola_coefficient`.
+        Stodola coefficient [m²], see :func:`stodola_coefficient`. Must be
+        positive.
     theta : float | array
-        Partial arc admission, the open fraction of the first stage [-].
+        Partial arc admission, the open fraction of the first stage [-]. Must
+        be between 0 and 1.
 
     Returns
     -------
@@ -132,6 +134,10 @@ def stodola_flow(p_in, p_out, rho_in, K_t, theta=1.0):
     p_in, p_out = _check_pressures(p_in, p_out)
     if not np.all(np.asarray(rho_in) > 0):
         raise ValueError(f"'rho_in' must be positive but is {rho_in}")
+    if not K_t > 0:
+        raise ValueError(f"'K_t' must be positive but is {K_t}")
+    if not np.all((np.asarray(theta) >= 0) & (np.asarray(theta) <= 1)):
+        raise ValueError(f"'theta' must be between 0 and 1 but is {theta}")
     return K_t * theta * np.sqrt(p_in * rho_in) * np.sqrt(1.0 - (p_out / p_in) ** 2)
 
 

@@ -136,6 +136,21 @@ class TestStodolaFlow(unittest.TestCase):
             with self.subTest(case=i), self.assertRaises(ValueError):
                 call()
 
+    def test_invalid_coefficient_and_admission(self):
+        """A non-positive coefficient or an admission outside [0, 1] is rejected."""
+        cases = [
+            {"K_t": 0.0},
+            {"K_t": -1e-3},
+            {"K_t": float("nan")},
+            {"theta": -0.5},
+            {"theta": 1.5},
+            {"theta": float("nan")},
+        ]
+        for kwargs in cases:
+            args = {"K_t": 1e-3, **kwargs}
+            with self.subTest(**kwargs), self.assertRaises(ValueError):
+                stodola_flow(2e6, 1e6, 5.0, **args)
+
 
 class TestIsentropicEfficiency(unittest.TestCase):
     """Test 'isentropic_efficiency', the part-load efficiency curve."""
