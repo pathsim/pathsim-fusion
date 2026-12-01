@@ -61,6 +61,12 @@ PathSim block interface and can be connected into simulation diagrams.
 pip install pathsim-fusion
 ```
 
+Water and steam properties (IAPWS-IF97, for the balance-of-plant physics) need an optional extra:
+
+```bash
+pip install pathsim-fusion[water]
+```
+
 ## Quick Example
 
 ```python
