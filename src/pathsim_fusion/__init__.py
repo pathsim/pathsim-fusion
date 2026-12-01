@@ -12,7 +12,7 @@ except ImportError:
     __version__ = "unknown"
 
 # Pure-Python blocks — eager.
-from .power import PulsedPowerSource
+from .power import PulsedPowerSource, ShaftGenerator
 from .tritium import (
     GLC,
     AirDetritiationSystem,
@@ -59,6 +59,7 @@ __all__ = [
     "PlasmaFacingComponent",
     "PulsedPowerSource",
     "SecondaryPump",
+    "ShaftGenerator",
     "Stack",
     "StorageAndManagement",
     "TokamakExhaustProcessing",
