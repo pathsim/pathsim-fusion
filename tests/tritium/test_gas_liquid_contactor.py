@@ -13,7 +13,7 @@ import warnings
 import numpy as np
 from pathsim import Connection, Simulation
 from pathsim.blocks import BVP1D, Constant, Scope, Source
-from scipy.integrate import solve_bvp
+from scipy.integrate import solve_bvp, solve_ivp
 
 from pathsim_fusion.tritium import GLC, GasLiquidContactor
 from pathsim_fusion.tritium.fc_11_tritium_extraction_system import (
@@ -319,6 +319,74 @@ class TestGasLiquidContactor(unittest.TestCase):
                 with self.subTest(BCs=BCs, c=c):
                     blk.update(0.0)
                     self.assertGreater(blk.outputs["eff"], 0.0)
+
+    def test_low_purge_flow(self):
+        """Both BCs converge at low purge flow and match the plug-flow limit.
+
+        The gas hold-up scales with the purge flow, so the gas Bodenstein number
+        grows without bound as ``flow_g`` goes to zero. Gas dispersion is then
+        negligible and the gas is in plug flow. With the liquid at its inlet
+        concentration to leading order (small transfer number ``phi_l``) the gas
+        balance is an initial value problem, ``w' = k (1 - sqrt((1 - psi xi) w))``,
+        and the C-C tritium balance gives ``eff = phi_l (w(1) - w(0)) / k``.
+        """
+        c_T_in = 1e-3
+        for flow_g in (1e-6, 1e-7, 1e-9, 1e-12):
+            eff = {}
+            for BCs in ("C-C", "O-C"):
+                blk = GasLiquidContactor(BCs=BCs, **_BASE)
+                blk.inputs.update_from_array(np.array((c_T_in, 1.0, 0.0, flow_g)))
+                with self.subTest(BCs=BCs, flow_g=flow_g):
+                    blk.update(0.0)
+                    eff[BCs] = blk.outputs["eff"]
+                    self.assertGreater(eff[BCs], 0.0)
+            p = dict(_BASE)
+            p.update(c_T_in=c_T_in, flow_l=1.0, flow_g=flow_g, y_T2_in=0.0)
+            dim = glc._calculate_dimensionless_groups(p, glc._calculate_properties(p))
+            k, psi = dim["k"], dim["psi"]
+            sol = solve_ivp(
+                lambda xi, w, k=k, psi=psi: [k * (1 - np.sqrt((1 - psi * xi) * w[0]))],
+                (0.0, 1.0),
+                [0.0],
+                method="Radau",
+                rtol=1e-10,
+                atol=1e-30,
+            )
+            eff_plug = dim["phi_l"] * sol.y[0, -1] / k
+            with self.subTest(flow_g=flow_g):
+                np.testing.assert_allclose(eff["C-C"], eff_plug, rtol=1e-3)
+                # the open liquid inlet passes part of the transfer back out
+                self.assertLess(eff["O-C"], eff["C-C"])
+
+    def test_efficiency_vanishes_with_purge_flow(self):
+        """The efficiency decreases monotonically to zero as the purge flow does."""
+        effs = []
+        for flow_g in (1e-4, 1e-6, 1e-8, 1e-10, 1e-12):
+            blk = GasLiquidContactor(BCs="C-C", **_BASE)
+            blk.inputs.update_from_array(np.array((1e-3, 1.0, 0.0, flow_g)))
+            blk.update(0.0)
+            effs.append(blk.outputs["eff"])
+        self.assertTrue(np.all(np.diff(effs) < 0.0))
+        self.assertLess(effs[-1], 1e-9)
+
+    def test_gas_holdup_at_tiny_purge_flow(self):
+        """The gas hold-up solves its correlation down to a vanishing purge flow."""
+        for flow_g in (1e-9, 1e-14, 1e-18):
+            p = dict(_BASE)
+            p.update(c_T_in=1e-3, flow_l=1.0, flow_g=flow_g, y_T2_in=0.0)
+            with self.subTest(flow_g=flow_g):
+                phys = glc._calculate_properties(p)
+                eps = phys["epsilon_g"]
+                # eps_g / (1 - eps_g)^4 = C is linear in the purge flow
+                C = eps / (1 - eps) ** 4
+                p2 = dict(p, flow_g=10 * flow_g)
+                eps2 = glc._calculate_properties(p2)["epsilon_g"]
+                np.testing.assert_allclose(eps2 / (1 - eps2) ** 4, 10 * C, rtol=1e-9)
+                blk = GasLiquidContactor(BCs="C-C", **_BASE)
+                blk.inputs.update_from_array(np.array((1e-3, 1.0, 0.0, flow_g)))
+                blk.update(0.0)
+                self.assertGreaterEqual(blk.outputs["eff"], 0.0)
+                self.assertLess(blk.outputs["eff"], 1e-7)
 
     def test_result_independent_of_history(self):
         """A step change of the input gives the same result as a fresh block."""
