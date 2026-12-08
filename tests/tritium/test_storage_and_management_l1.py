@@ -139,12 +139,12 @@ class TestUraniumHydrideBed(unittest.TestCase):
         np.testing.assert_allclose(outputs(blk), expected, rtol=1e-12)
 
     def test_jacobian(self):
-        """Analytic jacobian matches finite differences on and below the plateau."""
+        """Analytic jacobian matches finite differences, also with no outflow."""
         blk = UraniumHydrideBed(**{**UHB, "decay_constant": 1e-3})
-        u = np.array([1e-3, 100.0, 1e3, 0.7])
-        for n in (0.5, 2.0):
-            with self.subTest(n=n):
+        for n, p_down in [(0.5, 1e3), (2.0, 1e3), (2.0, 1e6)]:
+            with self.subTest(n=n, p_down=p_down):
                 x = np.array([n, 650.0, 0.1])
+                u = np.array([1e-3, 100.0, p_down, 0.7])
                 assert_jacobian(self, blk, x, u)
 
     def test_no_backflow(self):
