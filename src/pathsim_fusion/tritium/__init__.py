@@ -7,7 +7,11 @@ from .fc_05_tokamak_exhaust_processing import TokamakExhaustProcessing
 from .fc_06_isotope_separation_system import IsotopeSeparationSystem
 from .fc_07_isotope_adjustment_system import IsotopeAdjustmentSystem
 from .fc_08_storage_and_management import StorageAndManagement
-from .fc_09_secondary_pump import LiquidRingPumpCascade, SecondaryPump
+from .fc_09_secondary_pump import (
+    CryoViscousCompressor,
+    LiquidRingPumpCascade,
+    SecondaryPump,
+)
 from .fc_10_breeding_blanket import BreedingBlanket
 from .fc_11_tritium_extraction_system import (
     GLC,
@@ -36,6 +40,7 @@ __all__ = [
     "BubbleColumnStaged",
     "Bubbler4",
     "CoolantPurification",
+    "CryoViscousCompressor",
     "DetritiationSystem",
     "DirectInternalRecycling",
     "FuelCycleComponent",
