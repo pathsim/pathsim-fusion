@@ -15,7 +15,11 @@ from pathsim.blocks import Constant
 from pathsim.solvers import ESDIRK43, EUF
 from scipy.special import lambertw
 
-from pathsim_fusion.tritium import PermeatorAgainstVacuum, TubeBankPermeation
+from pathsim_fusion.tritium import (
+    PermeatorAgainstVacuum,
+    SteamGeneratorPermeation,
+    TubeBankPermeation,
+)
 
 # HELPERS ==============================================================================
 
@@ -46,6 +50,16 @@ TBP = {
     "solubility": 5.3e-7,
     "n_cells": 20,
     "initial_value": 0.0,
+}
+
+# steam generator of Franza (2013) area and wall, generic wall constants
+SGP = {
+    "area": 40060.0,
+    "wall_thickness": 3e-3,
+    "permeability": 1e-11,
+    "solubility": 0.5,
+    "recombination_coefficient": 1e-9,
+    "permeation_reduction_factor": 1.0,
 }
 
 # TESTS ================================================================================
@@ -154,6 +168,89 @@ class TestTubeBankPermeation(unittest.TestCase):
                     ]
                 )
                 np.testing.assert_allclose(jac, fd, rtol=1e-5, atol=1e-10)
+
+
+class TestSteamGeneratorPermeation(unittest.TestCase):
+    """Test the 'SteamGeneratorPermeation' block."""
+
+    def test_ports(self):
+        """Partial pressure in, permeation rate out, with passthrough."""
+        self.assertEqual(
+            SteamGeneratorPermeation.input_port_labels, {"partial_pressure": 0}
+        )
+        self.assertEqual(SteamGeneratorPermeation.output_port_labels, {"permeated": 0})
+        self.assertEqual(len(SteamGeneratorPermeation(**SGP)), 1)
+
+    def test_no_pressure_no_flux(self):
+        blk = SteamGeneratorPermeation(**SGP)
+        self.assertEqual(blk.flux(0.0), 0.0)
+        self.assertEqual(blk.flux(-5.0), 0.0)
+
+    def test_steady_balance(self):
+        """The flux balances both surfaces and the bulk, barrier on the bulk only."""
+        for prf in (1.0, 50.0):
+            blk = SteamGeneratorPermeation(
+                **{**SGP, "permeation_reduction_factor": prf}
+            )
+            k_r, k_s = blk.recombination_coefficient, blk.solubility
+            diffusivity = blk.permeability / (prf * k_s)
+            for p in (1e-3, 1.0, 10.0, 1e3):
+                with self.subTest(prf=prf, p=p):
+                    flux = blk.flux(p)
+                    c_down = np.sqrt(flux / k_r)  # downstream recombination
+                    c_up = c_down + flux * blk.wall_thickness / diffusivity  # bulk
+                    upstream = k_r * (k_s**2 * p - c_up**2)  # upstream surface
+                    self.assertAlmostEqual(upstream / flux, 1.0, places=8)
+
+    def test_diffusion_limit(self):
+        """Fast surfaces: the flux is P sqrt(p) / (PRF dx)."""
+        for prf in (1.0, 50.0):
+            with self.subTest(prf=prf):
+                blk = SteamGeneratorPermeation(
+                    **{
+                        **SGP,
+                        "recombination_coefficient": 1e6,
+                        "permeation_reduction_factor": prf,
+                    }
+                )
+                expected = blk.permeability / (prf * blk.wall_thickness) * np.sqrt(10.0)
+                self.assertAlmostEqual(blk.flux(10.0) / expected, 1.0, places=3)
+
+    def test_surface_limit(self):
+        """Slow surfaces: the flux is k_r K_S^2 p / 2 and ignores the PRF."""
+        for prf in (1.0, 50.0):
+            with self.subTest(prf=prf):
+                blk = SteamGeneratorPermeation(
+                    **{
+                        **SGP,
+                        "recombination_coefficient": 1e-16,
+                        "permeation_reduction_factor": prf,
+                    }
+                )
+                expected = blk.recombination_coefficient * blk.solubility**2 * 10.0 / 2
+                self.assertAlmostEqual(blk.flux(10.0) / expected, 1.0, places=4)
+
+    def test_monotonic(self):
+        """More partial pressure, more permeation; a barrier lowers it."""
+        blk = SteamGeneratorPermeation(**SGP)
+        barrier = SteamGeneratorPermeation(
+            **{**SGP, "permeation_reduction_factor": 100.0}
+        )
+        pressures = np.logspace(-4, 4, 17)
+        fluxes = [blk.flux(p) for p in pressures]
+        self.assertTrue(np.all(np.diff(fluxes) > 0))
+        for p in pressures:
+            self.assertLess(barrier.flux(p), blk.flux(p))
+
+    def test_simulation(self):
+        """In a simulation the output is the area times the flux."""
+        blk = SteamGeneratorPermeation(**SGP)
+        src = Constant(3.0)
+        sim = Simulation(
+            [src, blk], [Connection(src, blk)], Solver=ESDIRK43, dt=0.1, log=False
+        )
+        sim.run(0.5)
+        self.assertAlmostEqual(blk.outputs[0] / (blk.area * blk.flux(3.0)), 1.0)
 
 
 if __name__ == "__main__":
