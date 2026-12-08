@@ -1,4 +1,4 @@
-from .L0_water_detritiation_system import WaterDetritiationSystem
+from .l0_water_detritiation_system import WaterDetritiationSystem
 
 __all__ = [
     "WaterDetritiationSystem",

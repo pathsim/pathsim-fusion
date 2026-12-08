@@ -1,7 +1,7 @@
 #########################################################################################
 ##
-##                            Isotope Separation System Blocks
-##       (tritium/FC_06_Isotope_Separation_System/L0_isotope_separation_system.py)
+##                            Heat Exchanger Permeation Blocks
+##       (tritium/FC_13_Heat_Exchanger_Permeation/l0_heat_exchanger_permeation.py)
 ##
 #########################################################################################
 
@@ -14,33 +14,34 @@ from ..fuel_cycle import FuelCycleComponent, _check_fraction
 # BLOCKS ================================================================================
 
 
-class IsotopeSeparationSystem(FuelCycleComponent):
-    """Isotope separation system as a residence time model with a waste fraction.
+class HeatExchangerPermeation(FuelCycleComponent):
+    """Heat exchanger tritium holdup with a permeated fraction (lowest fidelity).
 
-    Lowest fidelity model of the isotope separation. The outflow
-    :math:`I / \\tau` is split by the waste fraction :math:`f_w` into the
-    product that goes to the storage and the waste stream that goes to the
-    detritiation:
-
-    .. math::
-
-        y_{product} = (1 - f_w) \\frac{I}{\\tau}
+    Tritium that reaches the heat exchanger with the breeder or coolant. The
+    outflow :math:`I / \\tau` is split by the permeation fraction
+    :math:`f_p` into the tritium that permeates through the heat exchanger
+    wall and the tritium that returns with the fluid:
 
     .. math::
 
-        y_{waste} = f_w \\frac{I}{\\tau}
+        y_{permeated} = f_p \\frac{I}{\\tau}
+
+    .. math::
+
+        y_{returned} = (1 - f_p) \\frac{I}{\\tau}
 
     The inventory follows the residence time model of
     :class:`FuelCycleComponent`. The defaults are those of the ARC case of
-    Meschini et al., Nucl. Fusion 63, 126005 (2023), Table 4.
+    Meschini et al., Nucl. Fusion 63, 126005 (2023), where the permeated
+    tritium goes to the detritiation system.
 
     Parameters
     ----------
     tau : float
-        Residence time [s]. Must be positive. Default 13320.0.
-    waste_fraction : float
-        Fraction of the outflow that goes to the detritiation [-]. Must be
-        between 0 and 1. Default 0.1.
+        Residence time [s]. Must be positive. Default 1000.0.
+    permeation_fraction : float
+        Fraction of the outflow that permeates through the wall [-]. Must
+        be between 0 and 1. Default 1e-4.
     loss_fraction : float
         Non-radioactive loss as a fraction of the outflow [-]. Must be
         non-negative. Default 0.0.
@@ -57,23 +58,23 @@ class IsotopeSeparationSystem(FuelCycleComponent):
 
     Outputs
     -------
-    inventory (0) : inventory of the isotope separation [unit]
-    product (1) : separated fuel to the storage [unit/s]
-    waste (2) : waste stream to the detritiation [unit/s]
+    inventory (0) : inventory of the heat exchanger [unit]
+    permeated (1) : tritium permeating through the wall [unit/s]
+    returned (2) : tritium returning with the fluid [unit/s]
     loss (3) : non-radioactive loss plus decay [unit/s]
     """
 
     output_port_labels: ClassVar[dict[str, int]] = {
         "inventory": 0,
-        "product": 1,
-        "waste": 2,
+        "permeated": 1,
+        "returned": 2,
         "loss": 3,
     }
 
     def __init__(
         self,
-        tau=13320.0,
-        waste_fraction=0.1,
+        tau=1000.0,
+        permeation_fraction=1e-4,
         loss_fraction=0.0,
         decay_constant=0.0,
         source_term=0.0,
@@ -81,10 +82,10 @@ class IsotopeSeparationSystem(FuelCycleComponent):
     ):
 
         # input validation
-        _check_fraction("waste_fraction", waste_fraction)
+        _check_fraction("permeation_fraction", permeation_fraction)
 
         # store parameters
-        self.waste_fraction = waste_fraction
+        self.permeation_fraction = permeation_fraction
 
         super().__init__(
             tau=tau,
@@ -95,4 +96,4 @@ class IsotopeSeparationSystem(FuelCycleComponent):
         )
 
     def _outlet_fractions(self):
-        return (1 - self.waste_fraction, self.waste_fraction)
+        return (self.permeation_fraction, 1 - self.permeation_fraction)

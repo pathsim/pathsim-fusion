@@ -1,7 +1,7 @@
 #########################################################################################
 ##
-##                              Coolant Purification Blocks
-##            (tritium/FC_12_Coolant_Purification/L0_coolant_purification.py)
+##                             Plasma Facing Component Blocks
+##         (tritium/FC_14_Plasma_Facing_Component/l0_plasma_facing_component.py)
 ##
 #########################################################################################
 
@@ -12,24 +12,24 @@ from ..fuel_cycle import FuelCycleComponent
 # BLOCKS ================================================================================
 
 
-class CoolantPurification(FuelCycleComponent):
-    """Coolant purification system as a residence time model (lowest fidelity).
+class PlasmaFacingComponent(FuelCycleComponent):
+    """Plasma facing component as a residence time model (lowest fidelity).
 
-    Recovers the tritium that permeated into the primary coolant. The
-    inventory leaves as recovered tritium after the residence time
-    :math:`\\tau`:
+    Describes a first wall or a divertor. Tritium implanted from the plasma
+    and tritium arriving with the coolant are the inflows, the inventory
+    leaves after the residence time :math:`\\tau`:
 
     .. math::
 
         \\frac{dI}{dt} = \\sum_i u_i + S - (1 + \\varepsilon) \\frac{I}{\\tau} - \\lambda I
 
-    The default residence time is a placeholder, no reference value is set
-    for this component yet.
+    The default residence time is that of the first wall and divertor in the
+    ARC case of Meschini et al., Nucl. Fusion 63, 126005 (2023).
 
     Parameters
     ----------
     tau : float
-        Residence time [s]. Must be positive. Default 1.0.
+        Residence time [s]. Must be positive. Default 1000.0.
     loss_fraction : float
         Non-radioactive loss as a fraction of the outflow [-]. Must be
         non-negative. Default 0.0.
@@ -46,14 +46,14 @@ class CoolantPurification(FuelCycleComponent):
 
     Outputs
     -------
-    inventory (0) : inventory of the coolant purification [unit]
-    outflow (1) : recovered tritium, ``inventory / tau`` [unit/s]
+    inventory (0) : inventory of the component [unit]
+    outflow (1) : flow leaving the component, ``inventory / tau`` [unit/s]
     loss (2) : non-radioactive loss plus decay [unit/s]
     """
 
     def __init__(
         self,
-        tau=1.0,
+        tau=1000.0,
         loss_fraction=0.0,
         decay_constant=0.0,
         source_term=0.0,

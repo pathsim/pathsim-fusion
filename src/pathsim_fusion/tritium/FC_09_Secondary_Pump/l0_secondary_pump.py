@@ -1,7 +1,7 @@
 #########################################################################################
 ##
-##                            Isotope Adjustment System Blocks
-##       (tritium/FC_07_Isotope_Adjustment_System/L0_isotope_adjustment_system.py)
+##                                 Secondary Pump Blocks
+##                  (tritium/FC_09_Secondary_Pump/l0_secondary_pump.py)
 ##
 #########################################################################################
 
@@ -12,12 +12,12 @@ from ..fuel_cycle import FuelCycleComponent
 # BLOCKS ================================================================================
 
 
-class IsotopeAdjustmentSystem(FuelCycleComponent):
-    """Isotope adjustment system as a residence time model (lowest fidelity).
+class SecondaryPump(FuelCycleComponent):
+    """Secondary vacuum pump as a residence time model (lowest fidelity).
 
-    Holds the fuel while it is blended to the isotope ratio of the fuelling.
-    The blending itself is not part of this model. The inventory leaves
-    after the residence time :math:`\\tau`:
+    Holds the gas in the backing and roughing pumps downstream of the
+    fusion chamber pump. The inventory leaves after the residence time
+    :math:`\\tau`:
 
     .. math::
 
@@ -46,8 +46,8 @@ class IsotopeAdjustmentSystem(FuelCycleComponent):
 
     Outputs
     -------
-    inventory (0) : inventory of the isotope adjustment system [unit]
-    outflow (1) : blended fuel, ``inventory / tau`` [unit/s]
+    inventory (0) : inventory of the pump [unit]
+    outflow (1) : flow leaving the pump, ``inventory / tau`` [unit/s]
     loss (2) : non-radioactive loss plus decay [unit/s]
     """
 

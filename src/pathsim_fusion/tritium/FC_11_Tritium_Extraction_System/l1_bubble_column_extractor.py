@@ -1,7 +1,7 @@
 #########################################################################################
 ##
 ##                            L1 Bubble Column Extractor Block
-##        (tritium/FC_11_Tritium_Extraction_System/L1_bubble_column_extractor.py)
+##        (tritium/FC_11_Tritium_Extraction_System/l1_bubble_column_extractor.py)
 ##
 ##        Level 1 tritium extraction technology (FC-11), with the ports of the L0
 ##           TritiumExtractionSystem so that it can replace it in a fuel cycle.

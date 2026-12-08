@@ -1,7 +1,7 @@
 #########################################################################################
 ##
-##                               Fusion Chamber Pump Blocks
-##             (tritium/FC_03_Fusion_Chamber_Pump/L0_fusion_chamber_pump.py)
+##                            Isotope Separation System Blocks
+##       (tritium/FC_06_Isotope_Separation_System/l0_isotope_separation_system.py)
 ##
 #########################################################################################
 
@@ -14,33 +14,33 @@ from ..fuel_cycle import FuelCycleComponent, _check_fraction
 # BLOCKS ================================================================================
 
 
-class FusionChamberPump(FuelCycleComponent):
-    """Fusion chamber vacuum pump with direct internal recycling (lowest fidelity).
+class IsotopeSeparationSystem(FuelCycleComponent):
+    """Isotope separation system as a residence time model with a waste fraction.
 
-    Holds the unburnt fuel pumped out of the fusion chamber. The outflow
-    :math:`I / \\tau` is split by the direct internal recycling fraction
-    :math:`f_{DIR}` into the fuel that is recycled directly and the exhaust
-    that goes to the exhaust processing:
-
-    .. math::
-
-        y_{recycled} = f_{DIR} \\frac{I}{\\tau}
+    Lowest fidelity model of the isotope separation. The outflow
+    :math:`I / \\tau` is split by the waste fraction :math:`f_w` into the
+    product that goes to the storage and the waste stream that goes to the
+    detritiation:
 
     .. math::
 
-        y_{exhaust} = (1 - f_{DIR}) \\frac{I}{\\tau}
+        y_{product} = (1 - f_w) \\frac{I}{\\tau}
+
+    .. math::
+
+        y_{waste} = f_w \\frac{I}{\\tau}
 
     The inventory follows the residence time model of
     :class:`FuelCycleComponent`. The defaults are those of the ARC case of
-    Meschini et al., Nucl. Fusion 63, 126005 (2023).
+    Meschini et al., Nucl. Fusion 63, 126005 (2023), Table 4.
 
     Parameters
     ----------
     tau : float
-        Residence time [s]. Must be positive. Default 600.0.
-    dir_fraction : float
-        Fraction of the outflow that is recycled directly [-]. Must be
-        between 0 and 1. Default 0.3.
+        Residence time [s]. Must be positive. Default 13320.0.
+    waste_fraction : float
+        Fraction of the outflow that goes to the detritiation [-]. Must be
+        between 0 and 1. Default 0.1.
     loss_fraction : float
         Non-radioactive loss as a fraction of the outflow [-]. Must be
         non-negative. Default 0.0.
@@ -57,23 +57,23 @@ class FusionChamberPump(FuelCycleComponent):
 
     Outputs
     -------
-    inventory (0) : inventory of the pump [unit]
-    recycled (1) : directly recycled fuel, ``dir_fraction * inventory / tau`` [unit/s]
-    exhaust (2) : flow to the exhaust processing [unit/s]
+    inventory (0) : inventory of the isotope separation [unit]
+    product (1) : separated fuel to the storage [unit/s]
+    waste (2) : waste stream to the detritiation [unit/s]
     loss (3) : non-radioactive loss plus decay [unit/s]
     """
 
     output_port_labels: ClassVar[dict[str, int]] = {
         "inventory": 0,
-        "recycled": 1,
-        "exhaust": 2,
+        "product": 1,
+        "waste": 2,
         "loss": 3,
     }
 
     def __init__(
         self,
-        tau=600.0,
-        dir_fraction=0.3,
+        tau=13320.0,
+        waste_fraction=0.1,
         loss_fraction=0.0,
         decay_constant=0.0,
         source_term=0.0,
@@ -81,10 +81,10 @@ class FusionChamberPump(FuelCycleComponent):
     ):
 
         # input validation
-        _check_fraction("dir_fraction", dir_fraction)
+        _check_fraction("waste_fraction", waste_fraction)
 
         # store parameters
-        self.dir_fraction = dir_fraction
+        self.waste_fraction = waste_fraction
 
         super().__init__(
             tau=tau,
@@ -95,4 +95,4 @@ class FusionChamberPump(FuelCycleComponent):
         )
 
     def _outlet_fractions(self):
-        return (self.dir_fraction, 1 - self.dir_fraction)
+        return (1 - self.waste_fraction, self.waste_fraction)

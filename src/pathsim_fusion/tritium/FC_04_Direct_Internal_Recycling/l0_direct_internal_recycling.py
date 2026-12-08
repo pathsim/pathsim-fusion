@@ -1,7 +1,7 @@
 #########################################################################################
 ##
-##                           Tokamak Exhaust Processing Blocks
-##      (tritium/FC_05_Tokamak_Exhaust_Processing/L0_tokamak_exhaust_processing.py)
+##                            Direct Internal Recycling Blocks
+##       (tritium/FC_04_Direct_Internal_Recycling/l0_direct_internal_recycling.py)
 ##
 #########################################################################################
 
@@ -12,24 +12,26 @@ from ..fuel_cycle import FuelCycleComponent
 # BLOCKS ================================================================================
 
 
-class TokamakExhaustProcessing(FuelCycleComponent):
-    """Tokamak exhaust processing as a residence time model (lowest fidelity).
+class DirectInternalRecycling(FuelCycleComponent):
+    """Direct internal recycling as a residence time model (lowest fidelity).
 
-    Cleans the exhaust of the fusion chamber (fuel cleanup) before the
-    isotope separation. The inventory leaves after the residence time
-    :math:`\\tau`:
+    Holds the unburnt fuel that returns to the fuelling without passing the
+    exhaust processing and the isotope separation. The share of the pumped
+    fuel that takes this path is set upstream, for example by the
+    ``dir_fraction`` of :class:`FusionChamberPump`. The inventory leaves
+    after the residence time :math:`\\tau`:
 
     .. math::
 
         \\frac{dI}{dt} = \\sum_i u_i + S - (1 + \\varepsilon) \\frac{I}{\\tau} - \\lambda I
 
-    The default residence time is that of the fuel cleanup in the ARC case
-    of Meschini et al., Nucl. Fusion 63, 126005 (2023), Table 4.
+    The default residence time is a placeholder, no reference value is set
+    for this component yet.
 
     Parameters
     ----------
     tau : float
-        Residence time [s]. Must be positive. Default 1080.0.
+        Residence time [s]. Must be positive. Default 1.0.
     loss_fraction : float
         Non-radioactive loss as a fraction of the outflow [-]. Must be
         non-negative. Default 0.0.
@@ -46,14 +48,14 @@ class TokamakExhaustProcessing(FuelCycleComponent):
 
     Outputs
     -------
-    inventory (0) : inventory of the exhaust processing [unit]
-    outflow (1) : flow to the isotope separation, ``inventory / tau`` [unit/s]
+    inventory (0) : inventory of the direct internal recycling [unit]
+    outflow (1) : recycled fuel, ``inventory / tau`` [unit/s]
     loss (2) : non-radioactive loss plus decay [unit/s]
     """
 
     def __init__(
         self,
-        tau=1080.0,
+        tau=1.0,
         loss_fraction=0.0,
         decay_constant=0.0,
         source_term=0.0,

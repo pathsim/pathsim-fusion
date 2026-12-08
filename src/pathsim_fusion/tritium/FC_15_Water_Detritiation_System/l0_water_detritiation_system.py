@@ -1,7 +1,7 @@
 #########################################################################################
 ##
-##                             Air Detritiation System Blocks
-##         (tritium/FC_17_Air_Detritiation_System/L0_air_detritiation_system.py)
+##                            Water Detritiation System Blocks
+##       (tritium/FC_15_Water_Detritiation_System/l0_water_detritiation_system.py)
 ##
 #########################################################################################
 
@@ -12,11 +12,11 @@ from ..fuel_cycle import FuelCycleComponent
 # BLOCKS ================================================================================
 
 
-class AirDetritiationSystem(FuelCycleComponent):
-    """Air detritiation system as a residence time model (lowest fidelity).
+class WaterDetritiationSystem(FuelCycleComponent):
+    """Water detritiation system as a residence time model (lowest fidelity).
 
-    Recovers tritium from the air of rooms and buildings. The inventory
-    leaves as recovered tritium after the residence time :math:`\\tau`:
+    Recovers tritium from tritiated water. The inventory leaves as
+    recovered tritium after the residence time :math:`\\tau`:
 
     .. math::
 
@@ -45,7 +45,7 @@ class AirDetritiationSystem(FuelCycleComponent):
 
     Outputs
     -------
-    inventory (0) : inventory of the air detritiation system [unit]
+    inventory (0) : inventory of the water detritiation system [unit]
     outflow (1) : recovered tritium, ``inventory / tau`` [unit/s]
     loss (2) : non-radioactive loss plus decay [unit/s]
     """

@@ -1,7 +1,7 @@
 #########################################################################################
 ##
-##                                 Secondary Pump Blocks
-##                  (tritium/FC_09_Secondary_Pump/L0_secondary_pump.py)
+##                              Coolant Purification Blocks
+##            (tritium/FC_12_Coolant_Purification/l0_coolant_purification.py)
 ##
 #########################################################################################
 
@@ -12,11 +12,11 @@ from ..fuel_cycle import FuelCycleComponent
 # BLOCKS ================================================================================
 
 
-class SecondaryPump(FuelCycleComponent):
-    """Secondary vacuum pump as a residence time model (lowest fidelity).
+class CoolantPurification(FuelCycleComponent):
+    """Coolant purification system as a residence time model (lowest fidelity).
 
-    Holds the gas in the backing and roughing pumps downstream of the
-    fusion chamber pump. The inventory leaves after the residence time
+    Recovers the tritium that permeated into the primary coolant. The
+    inventory leaves as recovered tritium after the residence time
     :math:`\\tau`:
 
     .. math::
@@ -46,8 +46,8 @@ class SecondaryPump(FuelCycleComponent):
 
     Outputs
     -------
-    inventory (0) : inventory of the pump [unit]
-    outflow (1) : flow leaving the pump, ``inventory / tau`` [unit/s]
+    inventory (0) : inventory of the coolant purification [unit]
+    outflow (1) : recovered tritium, ``inventory / tau`` [unit/s]
     loss (2) : non-radioactive loss plus decay [unit/s]
     """
 

@@ -1,7 +1,7 @@
 #########################################################################################
 ##
-##                             Plasma Facing Component Blocks
-##         (tritium/FC_14_Plasma_Facing_Component/L0_plasma_facing_component.py)
+##                             Gas Detritiation System Blocks
+##         (tritium/FC_16_Gas_Detritiation_System/l0_gas_detritiation_system.py)
 ##
 #########################################################################################
 
@@ -12,24 +12,23 @@ from ..fuel_cycle import FuelCycleComponent
 # BLOCKS ================================================================================
 
 
-class PlasmaFacingComponent(FuelCycleComponent):
-    """Plasma facing component as a residence time model (lowest fidelity).
+class GasDetritiationSystem(FuelCycleComponent):
+    """Gas detritiation system as a residence time model (lowest fidelity).
 
-    Describes a first wall or a divertor. Tritium implanted from the plasma
-    and tritium arriving with the coolant are the inflows, the inventory
-    leaves after the residence time :math:`\\tau`:
+    Recovers tritium from glovebox and vent gases. The inventory leaves as
+    recovered tritium after the residence time :math:`\\tau`:
 
     .. math::
 
         \\frac{dI}{dt} = \\sum_i u_i + S - (1 + \\varepsilon) \\frac{I}{\\tau} - \\lambda I
 
-    The default residence time is that of the first wall and divertor in the
-    ARC case of Meschini et al., Nucl. Fusion 63, 126005 (2023).
+    The default residence time is a placeholder, no reference value is set
+    for this component yet.
 
     Parameters
     ----------
     tau : float
-        Residence time [s]. Must be positive. Default 1000.0.
+        Residence time [s]. Must be positive. Default 1.0.
     loss_fraction : float
         Non-radioactive loss as a fraction of the outflow [-]. Must be
         non-negative. Default 0.0.
@@ -46,14 +45,14 @@ class PlasmaFacingComponent(FuelCycleComponent):
 
     Outputs
     -------
-    inventory (0) : inventory of the component [unit]
-    outflow (1) : flow leaving the component, ``inventory / tau`` [unit/s]
+    inventory (0) : inventory of the gas detritiation system [unit]
+    outflow (1) : recovered tritium, ``inventory / tau`` [unit/s]
     loss (2) : non-radioactive loss plus decay [unit/s]
     """
 
     def __init__(
         self,
-        tau=1000.0,
+        tau=1.0,
         loss_fraction=0.0,
         decay_constant=0.0,
         source_term=0.0,

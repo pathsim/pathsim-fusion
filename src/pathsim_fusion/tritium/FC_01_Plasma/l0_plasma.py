@@ -1,7 +1,6 @@
 #########################################################################################
 ##
-##                             Gas Detritiation System Blocks
-##         (tritium/FC_16_Gas_Detritiation_System/L0_gas_detritiation_system.py)
+##                          Plasma Blocks (tritium/FC_01_Plasma/l0_plasma.py)
 ##
 #########################################################################################
 
@@ -12,11 +11,13 @@ from ..fuel_cycle import FuelCycleComponent
 # BLOCKS ================================================================================
 
 
-class GasDetritiationSystem(FuelCycleComponent):
-    """Gas detritiation system as a residence time model (lowest fidelity).
+class Plasma(FuelCycleComponent):
+    """Plasma as a residence time model (lowest fidelity).
 
-    Recovers tritium from glovebox and vent gases. The inventory leaves as
-    recovered tritium after the residence time :math:`\\tau`:
+    Holds the fuel inside the plasma. The fuel injected by the fuelling
+    system is the inflow, the inventory leaves towards the fusion chamber
+    pump after the residence time :math:`\\tau`. The burning of the fuel is
+    not part of this model:
 
     .. math::
 
@@ -45,8 +46,8 @@ class GasDetritiationSystem(FuelCycleComponent):
 
     Outputs
     -------
-    inventory (0) : inventory of the gas detritiation system [unit]
-    outflow (1) : recovered tritium, ``inventory / tau`` [unit/s]
+    inventory (0) : inventory of the plasma [unit]
+    outflow (1) : flow to the fusion chamber pump, ``inventory / tau`` [unit/s]
     loss (2) : non-radioactive loss plus decay [unit/s]
     """
 

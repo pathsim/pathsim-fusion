@@ -1,6 +1,7 @@
 #########################################################################################
 ##
-##                          Plasma Blocks (tritium/FC_01_Plasma/L0_plasma.py)
+##                            Isotope Adjustment System Blocks
+##       (tritium/FC_07_Isotope_Adjustment_System/l0_isotope_adjustment_system.py)
 ##
 #########################################################################################
 
@@ -11,13 +12,12 @@ from ..fuel_cycle import FuelCycleComponent
 # BLOCKS ================================================================================
 
 
-class Plasma(FuelCycleComponent):
-    """Plasma as a residence time model (lowest fidelity).
+class IsotopeAdjustmentSystem(FuelCycleComponent):
+    """Isotope adjustment system as a residence time model (lowest fidelity).
 
-    Holds the fuel inside the plasma. The fuel injected by the fuelling
-    system is the inflow, the inventory leaves towards the fusion chamber
-    pump after the residence time :math:`\\tau`. The burning of the fuel is
-    not part of this model:
+    Holds the fuel while it is blended to the isotope ratio of the fuelling.
+    The blending itself is not part of this model. The inventory leaves
+    after the residence time :math:`\\tau`:
 
     .. math::
 
@@ -46,8 +46,8 @@ class Plasma(FuelCycleComponent):
 
     Outputs
     -------
-    inventory (0) : inventory of the plasma [unit]
-    outflow (1) : flow to the fusion chamber pump, ``inventory / tau`` [unit/s]
+    inventory (0) : inventory of the isotope adjustment system [unit]
+    outflow (1) : blended fuel, ``inventory / tau`` [unit/s]
     loss (2) : non-radioactive loss plus decay [unit/s]
     """
 

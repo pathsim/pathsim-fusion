@@ -1,7 +1,7 @@
 #########################################################################################
 ##
-##                                Breeding Blanket Blocks
-##                (tritium/FC_10_Breeding_Blanket/L0_breeding_blanket.py)
+##                             Air Detritiation System Blocks
+##         (tritium/FC_17_Air_Detritiation_System/l0_air_detritiation_system.py)
 ##
 #########################################################################################
 
@@ -12,25 +12,23 @@ from ..fuel_cycle import FuelCycleComponent
 # BLOCKS ================================================================================
 
 
-class BreedingBlanket(FuelCycleComponent):
-    """Breeding blanket as a residence time model (lowest fidelity).
+class AirDetritiationSystem(FuelCycleComponent):
+    """Air detritiation system as a residence time model (lowest fidelity).
 
-    Tritium bred in the blanket and tritium returned to it are the inflows.
-    The inventory leaves towards the tritium extraction after the residence
-    time :math:`\\tau`:
+    Recovers tritium from the air of rooms and buildings. The inventory
+    leaves as recovered tritium after the residence time :math:`\\tau`:
 
     .. math::
 
         \\frac{dI}{dt} = \\sum_i u_i + S - (1 + \\varepsilon) \\frac{I}{\\tau} - \\lambda I
 
-    The breeding rate (tritium breeding ratio times burn rate) is one of the
-    inflows. The default residence time is the breeding zone of the ARC case
-    of Meschini et al., Nucl. Fusion 63, 126005 (2023).
+    The default residence time is a placeholder, no reference value is set
+    for this component yet.
 
     Parameters
     ----------
     tau : float
-        Residence time [s]. Must be positive. Default 4500.0.
+        Residence time [s]. Must be positive. Default 1.0.
     loss_fraction : float
         Non-radioactive loss as a fraction of the outflow [-]. Must be
         non-negative. Default 0.0.
@@ -47,14 +45,14 @@ class BreedingBlanket(FuelCycleComponent):
 
     Outputs
     -------
-    inventory (0) : inventory of the blanket [unit]
-    outflow (1) : flow to the tritium extraction, ``inventory / tau`` [unit/s]
+    inventory (0) : inventory of the air detritiation system [unit]
+    outflow (1) : recovered tritium, ``inventory / tau`` [unit/s]
     loss (2) : non-radioactive loss plus decay [unit/s]
     """
 
     def __init__(
         self,
-        tau=4500.0,
+        tau=1.0,
         loss_fraction=0.0,
         decay_constant=0.0,
         source_term=0.0,

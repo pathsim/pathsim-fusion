@@ -89,6 +89,3 @@ omit = ["*/_version.py"]
 [tool.ruff]
 src = ["src", "tests"]
 
-[tool.ruff.lint.per-file-ignores]
-# fuel cycle component folders and files keep the FC_xx / Lx prefixes in capitals
-"src/pathsim_fusion/tritium/FC_*/*.py" = ["N999"]

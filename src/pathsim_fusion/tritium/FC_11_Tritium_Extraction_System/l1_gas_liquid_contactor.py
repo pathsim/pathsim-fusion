@@ -16,6 +16,7 @@ from typing import ClassVar
 import numpy as np
 import scipy.constants as const
 from pathsim.blocks import BVP1D
+from pathsim.utils.deprecation import deprecated
 from scipy.integrate import quad
 from scipy.optimize import root_scalar
 
@@ -687,5 +688,12 @@ class GasLiquidContactor(BVP1D):
         return self._results
 
 
-# Short name kept so that scripts written for earlier releases still run.
-GLC = GasLiquidContactor
+# short name of earlier releases, a subclass so that PathView still finds it
+@deprecated(version="0.4.0", replacement="GasLiquidContactor")
+class GLC(GasLiquidContactor):
+    """Counter-current bubble column gas-liquid contactor, old name of GasLiquidContactor.
+
+    Same block as :class:`GasLiquidContactor`, kept so that scripts and PathView
+    diagrams written for earlier releases still run. See
+    :class:`GasLiquidContactor` for the parameters, inputs and outputs.
+    """

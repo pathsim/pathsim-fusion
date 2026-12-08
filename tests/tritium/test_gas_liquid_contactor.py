@@ -1,13 +1,14 @@
 ########################################################################################
 ##
 ##                                  TESTS FOR
-##         'tritium/FC_11_Tritium_Extraction_System/L1_gas_liquid_contactor.py'
+##         'tritium/FC_11_Tritium_Extraction_System/l1_gas_liquid_contactor.py'
 ##
 ########################################################################################
 
 # IMPORTS ==============================================================================
 
 import unittest
+import warnings
 
 import numpy as np
 from pathsim import Connection, Simulation
@@ -16,7 +17,7 @@ from scipy.integrate import solve_bvp
 
 from pathsim_fusion.tritium import GLC, GasLiquidContactor
 from pathsim_fusion.tritium.FC_11_Tritium_Extraction_System import (
-    L1_gas_liquid_contactor as glc,
+    l1_gas_liquid_contactor as glc,
 )
 
 # HELPERS =============================================================================
@@ -98,10 +99,31 @@ class TestGasLiquidContactor(unittest.TestCase):
     block and seeds it with the Malara (1995) tritium-extraction model.
     """
 
-    def test_short_name(self):
-        """The short name 'GLC' of earlier releases is the same class."""
-        self.assertIs(GLC, GasLiquidContactor)
-        self.assertEqual(GLC.__name__, "GasLiquidContactor")
+    def test_short_name_warns(self):
+        """The old name 'GLC' warns that it is deprecated and names the new block."""
+        with self.assertWarns(DeprecationWarning) as caught:
+            GLC(BCs="C-C", **_BASE)
+        self.assertIn("GasLiquidContactor", str(caught.warning))
+
+    def test_new_name_does_not_warn(self):
+        """GasLiquidContactor itself is not affected by the deprecation of GLC."""
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", DeprecationWarning)
+            GasLiquidContactor(BCs="C-C", **_BASE)
+
+    def test_short_name_same_block(self):
+        """GLC is the same block: subclass, same ports, same solution."""
+        self.assertTrue(issubclass(GLC, GasLiquidContactor))
+        self.assertEqual(GLC.input_port_labels, GasLiquidContactor.input_port_labels)
+        self.assertEqual(GLC.output_port_labels, GasLiquidContactor.output_port_labels)
+
+        new = GasLiquidContactor(BCs="C-C", **_BASE)
+        with self.assertWarns(DeprecationWarning):
+            old = GLC(BCs="C-C", **_BASE)
+        for blk in (new, old):
+            blk.inputs.update_from_array(np.array(_INPUT))
+            blk.update(0.0)
+        np.testing.assert_allclose(old.outputs.to_array(), new.outputs.to_array())
 
     def test_init(self):
         """The block is a BVP1D subclass seeded with the gas-liquid contactor problem dimensions."""

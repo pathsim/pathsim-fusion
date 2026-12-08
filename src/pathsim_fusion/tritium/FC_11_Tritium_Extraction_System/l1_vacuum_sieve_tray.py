@@ -1,7 +1,7 @@
 #########################################################################################
 ##
 ##                               L1 Vacuum Sieve Tray Block
-##           (tritium/FC_11_Tritium_Extraction_System/L1_vacuum_sieve_tray.py)
+##           (tritium/FC_11_Tritium_Extraction_System/l1_vacuum_sieve_tray.py)
 ##
 ##        Level 1 tritium extraction technology (FC-11), with the ports of the L0
 ##           TritiumExtractionSystem so that it can replace it in a fuel cycle.
