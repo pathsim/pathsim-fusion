@@ -14,7 +14,11 @@ from pathsim import Connection, Simulation
 from pathsim.blocks import Constant, Integrator
 from pathsim.solvers import ESDIRK43, EUF
 
-from pathsim_fusion.tritium import UraniumHydrideBed, ZirconiumCobaltHydrideBed
+from pathsim_fusion.tritium import (
+    HydrideBedDeliveryLag,
+    UraniumHydrideBed,
+    ZirconiumCobaltHydrideBed,
+)
 
 # HELPERS ==============================================================================
 
@@ -82,6 +86,15 @@ UHB = {
     "decay_constant": DECAY,
     "initial_value": 2.0,
     "initial_temperature": 650.0,
+}
+
+HBL = {
+    "time_constant": 50.0,
+    "gain": 1.0,
+    "max_flow": 0.02,
+    "low_inventory": 0.5,
+    "decay_constant": 0.0,
+    "initial_value": 10.0,
 }
 
 # TESTS ================================================================================
@@ -229,6 +242,74 @@ class TestZirconiumCobaltHydrideBed(unittest.TestCase):
         )
         balance = 2.0 + 1e-4 * 2000.0 - delivered.outputs[0] - decayed.outputs[0]
         self.assertGreater(delivered.outputs[0], 0.5)
+        self.assertAlmostEqual(blk.outputs[0], balance, places=6)
+
+
+class TestHydrideBedDeliveryLag(unittest.TestCase):
+    """Test the 'HydrideBedDeliveryLag' block."""
+
+    def test_ports(self):
+        self.assertEqual(
+            HydrideBedDeliveryLag.input_port_labels, {"inflow": 0, "demand": 1}
+        )
+        self.assertEqual(
+            HydrideBedDeliveryLag.output_port_labels,
+            {"inventory": 0, "loss": 1, "outflow": 2},
+        )
+
+    def test_no_passthrough(self):
+        """Outputs depend on the state only."""
+        self.assertEqual(len(HydrideBedDeliveryLag(**HBL)), 0)
+
+    def test_initial_outputs(self):
+        """The delivered flow starts at zero, whatever the demand."""
+        blk = HydrideBedDeliveryLag(**{**HBL, "decay_constant": 1e-3})
+        blk.set_solver(EUF, parent=None)
+        blk.inputs[0] = 1e-3
+        blk.inputs[1] = 0.01
+        blk.update(0.0)
+        np.testing.assert_allclose(outputs(blk), [10.0, 1e-2, 0.0])
+
+    def test_jacobian(self):
+        """Analytic jacobian matches finite differences, full and nearly empty."""
+        blk = HydrideBedDeliveryLag(**{**HBL, "decay_constant": 1e-3})
+        u = np.array([1e-3, 0.01])
+        for inventory in (0.2, 5.0):
+            with self.subTest(inventory=inventory):
+                assert_jacobian(self, blk, np.array([0.015, inventory]), u)
+
+    def test_step_response(self):
+        """First-order step of the delivered flow and the inventory it draws."""
+        blk = HydrideBedDeliveryLag(**{**HBL, "gain": 2.0})
+        run(blk, [0.0, 0.005], 100.0)
+        target, tau, t = 0.01, 50.0, 100.0
+        flow = target * (1 - np.exp(-t / tau))
+        drawn = target * (t - tau * (1 - np.exp(-t / tau)))
+        self.assertAlmostEqual(blk.outputs[2], flow, places=8)
+        self.assertAlmostEqual(blk.outputs[0], 10.0 - drawn, places=6)
+
+    def test_saturation(self):
+        """The delivered flow is limited to max_flow, and a negative demand to 0."""
+        for demand, expected in [(1.0, 0.02), (-1.0, 0.0)]:
+            with self.subTest(demand=demand):
+                blk = HydrideBedDeliveryLag(**{**HBL, "initial_value": 100.0})
+                run(blk, [0.0, demand], 1000.0, dt=5.0)
+                self.assertAlmostEqual(blk.outputs[2], expected, places=6)
+
+    def test_empty_bed(self):
+        """A bed drawn down at full flow never goes below empty."""
+        blk = HydrideBedDeliveryLag(**{**HBL, "initial_value": 1.0})
+        run(blk, [0.0, 1.0], 2000.0, dt=5.0)
+        self.assertAlmostEqual(blk.outputs[0], 0.0, places=6)
+        self.assertGreater(blk.outputs[0], -1e-9)
+        self.assertLess(blk.outputs[2], 1e-7)
+
+    def test_mass_balance(self):
+        """Inventory change equals loading minus delivery and decay."""
+        blk = HydrideBedDeliveryLag(**{**HBL, "decay_constant": 1e-4})
+        delivered, decayed = run(blk, [2e-3, 0.015], 1000.0, integrate=(2, 1))
+        balance = 10.0 + 2e-3 * 1000.0 - delivered.outputs[0] - decayed.outputs[0]
+        self.assertGreater(delivered.outputs[0], 5.0)
         self.assertAlmostEqual(blk.outputs[0], balance, places=6)
 
 
