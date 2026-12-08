@@ -14,7 +14,7 @@ from pathsim import Connection, Simulation
 from pathsim.blocks import Constant, Integrator
 from pathsim.solvers import ESDIRK43, EUF
 
-from pathsim_fusion.tritium import BypassCoolantPurification
+from pathsim_fusion.tritium import BypassCoolantPurification, RegenerativeSorptionBed
 
 # HELPERS ==============================================================================
 
@@ -69,6 +69,24 @@ BYPASS = {
     "initial_value": 0.0,
 }
 
+# two staggered beds with a short cycle, for fast simulations
+BEDS = {
+    "coolant_mass": 100.0,
+    "coolant_flow": 10.0,
+    "bypass_fraction": 0.1,
+    "bed_mass": 5.0,
+    "n_beds": 2,
+    "n_nodes": 5,
+    "ldf_coefficient": 1e-2,
+    "isotherm_constant": 50.0,
+    "adsorption_time": 500.0,
+    "regeneration_time": 500.0,
+    "release_time": 50.0,
+    "leak_rate": 1e-5,
+    "decay_constant": 2e-5,
+    "initial_value": 10.0,
+}
+
 # TESTS ================================================================================
 
 
@@ -113,6 +131,109 @@ class TestBypassCoolantPurification(unittest.TestCase):
         blk = BypassCoolantPurification(**{**BYPASS, "initial_value": 50.0})
         out, cum_out, cum_loss = run_with_balance(blk, 0.5, 300.0)
         self.assertAlmostEqual(out[0] + cum_out + cum_loss, 50.0 + 0.5 * 300.0, 4)
+
+
+class TestRegenerativeSorptionBed(unittest.TestCase):
+    """Test the 'RegenerativeSorptionBed' block."""
+
+    def test_ports(self):
+        """L0 CoolantPurification ports plus the bed inventory, no passthrough."""
+        self.assertIsNone(RegenerativeSorptionBed.input_port_labels)
+        self.assertEqual(
+            RegenerativeSorptionBed.output_port_labels,
+            {"inventory": 0, "outflow": 1, "loss": 2, "bed_inventory": 3},
+        )
+        self.assertEqual(len(RegenerativeSorptionBed(**BEDS)), 0)
+
+    def test_staggered_phases(self):
+        """Beds start staggered over the cycle; two events per bed switch them."""
+        two = RegenerativeSorptionBed(**BEDS)
+        self.assertEqual(list(two.adsorbing), [True, False])
+        self.assertEqual(len(two.events), 4)
+
+        four = RegenerativeSorptionBed(
+            **{
+                **BEDS,
+                "n_beds": 4,
+                "adsorption_time": 750.0,
+                "regeneration_time": 250.0,
+            }
+        )
+        self.assertEqual(list(four.adsorbing), [True, False, True, True])
+
+    def test_initial_outputs(self):
+        """Clean beds: all the inventory is in the coolant, nothing released."""
+        blk = RegenerativeSorptionBed(**BEDS)
+        blk.set_solver(EUF, parent=None)
+        blk.update(0.0)
+        self.assertAlmostEqual(blk.outputs[0], 10.0)
+        self.assertEqual(blk.outputs[1], 0.0)
+        self.assertAlmostEqual(blk.outputs[2], (1e-5 + 2e-5) * 10.0)
+        self.assertEqual(blk.outputs[3], 0.0)
+
+    def test_clean_bed_removal(self):
+        """A clean bed removes the share 1 - (1 + a)^-N of what flows through."""
+        blk = RegenerativeSorptionBed(**BEDS)
+        x = np.zeros(1 + 2 * 5)
+        x[0] = 10.0
+        removal, dq = blk._bed_rates(x)
+        flow = 0.1 * 10.0
+        a = (5.0 / 5) * 1e-2 * 50.0 / flow
+        expected = flow * 10.0 / 100.0 * (1 - (1 + a) ** -5)
+        self.assertAlmostEqual(removal, expected)
+        self.assertAlmostEqual(np.sum(dq) * 5.0 / 5, removal)
+
+    def test_regenerating_bed_release(self):
+        """A regenerating bed releases its loading with the release time."""
+        blk = RegenerativeSorptionBed(**BEDS)
+        x = np.zeros(1 + 2 * 5)
+        x[6:] = 3.0
+        _, dq = blk._bed_rates(x)
+        np.testing.assert_allclose(dq[1], -(1 / 50.0 + 2e-5) * 3.0)
+
+    def test_no_bed_adsorbing(self):
+        """With every bed regenerating, nothing is removed from the coolant."""
+        blk = RegenerativeSorptionBed(**BEDS)
+        blk.adsorbing[:] = False
+        removal, _ = blk._bed_rates(np.concatenate(([10.0], np.zeros(10))))
+        self.assertEqual(removal, 0.0)
+
+    def test_saturation(self):
+        """One bed that never regenerates ends at equilibrium with the coolant."""
+        params = {
+            **BEDS,
+            "n_beds": 1,
+            "adsorption_time": 1e9,
+            "regeneration_time": 1.0,
+            "leak_rate": 0.0,
+            "decay_constant": 0.0,
+        }
+        blk = RegenerativeSorptionBed(**params)
+        out, _, _ = run_with_balance(blk, 0.0, 20000.0, dt=10.0)
+        c = 10.0 / (100.0 + 5.0 * 50.0)
+        self.assertAlmostEqual(out[0], 10.0, places=6)
+        self.assertAlmostEqual(out[3], 5.0 * 50.0 * c, places=5)
+
+    def test_phase_switches(self):
+        """Events swap the phases: at 750 s bed 0 regenerates and bed 1 adsorbs."""
+        blk = RegenerativeSorptionBed(**BEDS)
+        out, cum_out, _ = run_with_balance(blk, 0.0, 750.0)
+        self.assertEqual(list(blk.adsorbing), [False, True])
+        self.assertGreater(out[1], 0.0)
+        self.assertGreater(cum_out, 0.0)
+
+    def test_mass_balance(self):
+        """Across several cycles, inventory plus what left equals what came in."""
+        blk = RegenerativeSorptionBed(**BEDS)
+        out, cum_out, cum_loss = run_with_balance(blk, 0.01, 3000.0)
+        self.assertAlmostEqual(out[0] + cum_out + cum_loss, 10.0 + 0.01 * 3000.0, 6)
+
+    def test_reset(self):
+        """Reset sets the beds back to their phases at t = 0."""
+        blk = RegenerativeSorptionBed(**BEDS)
+        run_with_balance(blk, 0.0, 750.0)
+        blk.reset()
+        self.assertEqual(list(blk.adsorbing), [True, False])
 
 
 if __name__ == "__main__":
