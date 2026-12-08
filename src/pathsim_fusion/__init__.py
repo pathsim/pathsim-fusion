@@ -16,6 +16,7 @@ from .power import PulsedPowerSource, ShaftGenerator, TurbineGovernor
 from .tritium import (
     GLC,
     AirDetritiationSystem,
+    BatchCryopump,
     BreedingBlanket,
     BubbleColumnExtractor,
     BubbleColumnStaged,
@@ -47,6 +48,7 @@ from .tritium import (
 __all__ = [
     "GLC",
     "AirDetritiationSystem",
+    "BatchCryopump",
     "BreedingBlanket",
     "BubbleColumnExtractor",
     "BubbleColumnStaged",
