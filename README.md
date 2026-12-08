@@ -51,6 +51,8 @@ PathSim block interface and can be connected into simulation diagrams.
 | `IsotopeAdjustmentSystem` | Isotope adjustment system, residence time model | `tau` |
 | `SecondaryPump` | Backing and roughing pumps, residence time model | `tau` |
 | `CoolantPurification` | Coolant purification system, residence time model | `tau` |
+| `BypassCoolantPurification` | L1 coolant purification: a bypass fraction of the coolant flow is cleaned (Franza 2013 Eq. 3.6); L0 ports plus HT `partial_pressure` | `coolant_mass`, `coolant_flow`, `bypass_fraction`, `efficiency`, `leak_rate` |
+| `RegenerativeSorptionBed` | L1 coolant purification: staggered sorption beds (LDF, linear isotherm, N nodes) that adsorb then regenerate on a schedule; L0 ports plus `bed_inventory` | `bed_mass`, `n_beds`, `n_nodes`, `ldf_coefficient`, `isotherm_constant`, `adsorption_time`, `regeneration_time`, `release_time` |
 | `WaterDetritiationSystem` | Water detritiation system, residence time model | `tau` |
 | `GasDetritiationSystem` | Gas detritiation system, residence time model | `tau` |
 | `AirDetritiationSystem` | Air detritiation system, residence time model | `tau` |
