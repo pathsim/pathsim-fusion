@@ -5,7 +5,7 @@ from .fc_03_fusion_chamber_pump import FusionChamberPump
 from .fc_04_direct_internal_recycling import DirectInternalRecycling
 from .fc_05_tokamak_exhaust_processing import TokamakExhaustProcessing
 from .fc_06_isotope_separation_system import IsotopeSeparationSystem
-from .fc_07_isotope_adjustment_system import IsotopeAdjustmentSystem
+from .fc_07_isotope_adjustment_system import FuelBufferVessel, IsotopeAdjustmentSystem
 from .fc_08_storage_and_management import StorageAndManagement
 from .fc_09_secondary_pump import SecondaryPump
 from .fc_10_breeding_blanket import BreedingBlanket
@@ -38,6 +38,7 @@ __all__ = [
     "CoolantPurification",
     "DetritiationSystem",
     "DirectInternalRecycling",
+    "FuelBufferVessel",
     "FuelCycleComponent",
     "FuellingSystem",
     "FusionChamberPump",
