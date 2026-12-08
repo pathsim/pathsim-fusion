@@ -14,7 +14,11 @@ from pathsim import Connection, Simulation
 from pathsim.blocks import Constant
 from pathsim.solvers import ESDIRK43, EUF
 
-from pathsim_fusion.tritium import PlasmaBurnRelations, TorusGasVolume
+from pathsim_fusion.tritium import (
+    CoreParticleBalance,
+    PlasmaBurnRelations,
+    TorusGasVolume,
+)
 
 # HELPERS ==============================================================================
 
@@ -56,6 +60,20 @@ PBR = {
     "first_wall_fraction": 1e-4,
     "divertor_fraction": 1e-4,
 }
+
+# ITER-sized core: 830 m3, 10 keV
+CPB = {
+    "plasma_volume": 830.0,
+    "ion_temperature": 10.0,
+    "particle_confinement_time": 3.0,
+    "helium_confinement_time": 15.0,
+    "impurity_confinement_time": 20.0,
+    "impurity_charge": 10.0,
+    "initial_value": [0.0, 0.0, 0.0, 0.0, 0.0],
+}
+
+AVOGADRO = 6.02214076e23
+E_DT = 17.6e6 * 1.602176634e-19
 
 # TESTS ================================================================================
 
@@ -212,6 +230,99 @@ class TestPlasmaBurnRelations(unittest.TestCase):
         out = run_with_inputs(blk, [1.5], 1.0)
         self.assertAlmostEqual(out[0], 0.03)
         self.assertAlmostEqual(out[1], 1.5 * (1 - 0.02 - 2e-4))
+
+
+class TestCoreParticleBalance(unittest.TestCase):
+    """Test the 'CoreParticleBalance' block."""
+
+    def test_ports(self):
+        self.assertEqual(
+            CoreParticleBalance.input_port_labels,
+            {"n_H_in": 0, "n_D_in": 1, "n_T_in": 2, "n_He_in": 3, "n_Z_in": 4},
+        )
+        self.assertEqual(
+            CoreParticleBalance.output_port_labels,
+            {
+                "n_H_out": 0,
+                "n_D_out": 1,
+                "n_T_out": 2,
+                "n_He_out": 3,
+                "n_Z_out": 4,
+                "burn_rate": 5,
+                "p_fus": 6,
+                "f_dil": 7,
+                "inventory": 8,
+            },
+        )
+
+    def test_no_passthrough(self):
+        """Outputs depend on the state only, so the block closes no algebraic loop."""
+        self.assertEqual(len(CoreParticleBalance(**CPB)), 0)
+
+    def test_reactivity(self):
+        """Bosch-Hale D-T reactivity against their Table VIII [cm3/s]."""
+        for temperature, expected in (
+            (1.0, 6.857e-21),
+            (10.0, 1.136e-16),
+            (20.0, 4.330e-16),
+            (50.0, 8.649e-16),
+        ):
+            with self.subTest(T=temperature):
+                blk = CoreParticleBalance(**{**CPB, "ion_temperature": temperature})
+                self.assertAlmostEqual(blk.reactivity / (expected * 1e-6), 1.0, 3)
+
+    def test_initial_outputs(self):
+        """Every output from the state, with distinct contents per species."""
+        content = [0.01, 0.12, 0.1, 0.02, 0.003]
+        blk = CoreParticleBalance(**{**CPB, "initial_value": content})
+        blk.set_solver(EUF, parent=None)
+        blk.update(0.0)
+        taus = [3.0, 3.0, 3.0, 15.0, 20.0]
+        for i in range(5):
+            self.assertAlmostEqual(blk.outputs[i], content[i] / taus[i])
+        burn = AVOGADRO * blk.reactivity / 830.0 * 0.12 * 0.1
+        self.assertAlmostEqual(blk.outputs[5] / burn, 1.0)
+        self.assertAlmostEqual(blk.outputs[6] / (burn * AVOGADRO * E_DT), 1.0)
+        electrons = 0.01 + 0.12 + 0.1 + 2 * 0.02 + 10.0 * 0.003
+        self.assertAlmostEqual(blk.outputs[7], 0.02 / electrons)
+        self.assertAlmostEqual(blk.outputs[8], 0.1)
+
+    def test_empty_core(self):
+        """An empty core burns nothing and has zero dilution, without dividing by 0."""
+        blk = CoreParticleBalance(**CPB)
+        blk.set_solver(EUF, parent=None)
+        blk.update(0.0)
+        self.assertEqual(blk.outputs[5], 0.0)
+        self.assertEqual(blk.outputs[7], 0.0)
+
+    def test_steady_state(self):
+        """Equal D and T fuelling: the steady content solves k N^2 + N / tau = u."""
+        blk = CoreParticleBalance(**CPB)
+        fuel = [0.001, 0.05, 0.05, 0.0, 0.0002]
+        out = run_with_inputs(blk, fuel, 400.0)
+        k = blk.burn_coefficient
+        tau = 3.0
+        n = (-1 / tau + np.sqrt(1 / tau**2 + 4 * k * 0.05)) / (2 * k)
+        burn = k * n**2
+        self.assertAlmostEqual(out[5] / burn, 1.0, places=4)
+        self.assertAlmostEqual(out[8] / n, 1.0, places=4)
+        self.assertAlmostEqual(out[3] / burn, 1.0, places=4)
+        self.assertAlmostEqual(out[0] / 0.001, 1.0, places=4)
+        self.assertAlmostEqual(out[4] / 0.0002, 1.0, places=4)
+        # tritium balance: what comes in is burned or leaves
+        self.assertAlmostEqual((out[2] + out[5]) / 0.05, 1.0, places=4)
+
+    def test_jacobian(self):
+        """Analytic jacobian matches finite differences."""
+        blk = CoreParticleBalance(**CPB)
+        x = np.array([0.01, 0.12, 0.1, 0.02, 0.003])
+        u = np.array([0.001, 0.05, 0.04, 0.0, 0.0002])
+        np.testing.assert_allclose(
+            blk.op_dyn.jac_x(x, u, 0.0),
+            numerical_jacobian(blk.op_dyn, x, u, eps=1e-9),
+            rtol=1e-4,
+            atol=1e-8,
+        )
 
 
 if __name__ == "__main__":
