@@ -1,0 +1,142 @@
+#########################################################################################
+##
+##                        L1 Bypass Coolant Purification Block
+##     (tritium/fc_12_coolant_purification/l1_bypass_coolant_purification.py)
+##
+##        Level 1 coolant purification (FC-12), with the ports of the L0
+##              CoolantPurification so that it can replace it in a fuel cycle.
+##
+#########################################################################################
+
+# IMPORTS ===============================================================================
+
+from typing import ClassVar
+
+import numpy as np
+from pathsim.blocks import DynamicalSystem
+
+# BLOCKS ================================================================================
+
+
+class BypassCoolantPurification(DynamicalSystem):
+    """Coolant purification on a bypass: a fraction of the coolant flow is cleaned.
+
+    The tritium that permeates into the primary coolant is held in the
+    coolant inventory :math:`I = m_c C`. A fraction :math:`\\alpha` of the
+    coolant mass flow :math:`W` goes through the purification system, which
+    removes a fraction :math:`\\eta` of the tritium it sees. Franza (2013,
+    KIT, Eq. 3.6) gives the removal rate with the bypass mixed back in:
+
+    .. math::
+
+        \\Phi = W \\frac{2 \\alpha \\eta}{2 - \\alpha \\eta} C
+
+    which is the L0 residence time model with
+    :math:`\\tau = m_c (2 - \\alpha \\eta) / (2 \\alpha \\eta W)`. With a leak
+    of the coolant and decay:
+
+    .. math::
+
+        \\frac{dI}{dt} = \\sum_i u_i - \\Phi - (k_{leak} + \\lambda) I
+
+    The partial pressure of the tritium (as HT) in the coolant follows from
+    Dalton's law, :math:`p_{HT} = p_c I M_c / m_c`. It drives the permeation
+    in the steam generator.
+
+    Parameters
+    ----------
+    coolant_mass : float
+        Mass of coolant in the primary loop [kg].
+    coolant_flow : float
+        Mass flow of coolant in the primary loop [kg/s].
+    bypass_fraction : float
+        Fraction of the coolant flow sent to the purification system [-].
+    efficiency : float
+        Fraction of the tritium removed in one pass through the purification
+        system [-].
+    leak_rate : float
+        Fraction of the coolant inventory leaking out per second [1/s].
+    coolant_pressure : float
+        Pressure of the coolant [Pa].
+    coolant_molar_mass : float
+        Molar mass of the coolant [kg/mol].
+    decay_constant : float
+        Radioactive decay constant [1/s].
+    initial_value : float
+        Initial inventory [mol].
+
+    Inputs
+    ------
+    inflows (0, 1, ...) : tritium entering the coolant, summed [mol/s]
+
+    Outputs
+    -------
+    inventory (0) : tritium held in the coolant [mol]
+    outflow (1) : tritium recovered by the purification system [mol/s]
+    loss (2) : tritium leaked plus decayed [mol/s]
+    partial_pressure (3) : partial pressure of HT in the coolant [Pa]
+    """
+
+    input_port_labels = None
+
+    output_port_labels: ClassVar[dict[str, int]] = {
+        "inventory": 0,
+        "outflow": 1,
+        "loss": 2,
+        "partial_pressure": 3,
+    }
+
+    def __init__(
+        self,
+        coolant_mass: float,
+        coolant_flow: float,
+        bypass_fraction: float,
+        efficiency: float,
+        leak_rate: float,
+        coolant_pressure: float,
+        coolant_molar_mass: float,
+        decay_constant: float,
+        initial_value: float,
+    ):
+
+        # store parameters
+        self.coolant_mass = coolant_mass
+        self.coolant_flow = coolant_flow
+        self.bypass_fraction = bypass_fraction
+        self.efficiency = efficiency
+        self.leak_rate = leak_rate
+        self.coolant_pressure = coolant_pressure
+        self.coolant_molar_mass = coolant_molar_mass
+        self.decay_constant = decay_constant
+
+        # rhs of the inventory ode
+        def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            rate = 1 / self.tau + self.leak_rate + self.decay_constant
+            return np.sum(u) - rate * x
+
+        # jacobian of rhs wrt x
+        def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            rate = 1 / self.tau + self.leak_rate + self.decay_constant
+            return np.array([[-rate]])
+
+        # output function: inventory, outflow, loss and partial pressure
+        def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            inventory = x[0]
+            outflow = inventory / self.tau
+            loss = (self.leak_rate + self.decay_constant) * inventory
+            moles_coolant = self.coolant_mass / self.coolant_molar_mass
+            pressure = self.coolant_pressure * inventory / moles_coolant
+            return np.array([inventory, outflow, loss, pressure])
+
+        super().__init__(
+            func_dyn=_fn_d,
+            jac_dyn=_jc_d,
+            func_alg=_fn_a,
+            initial_value=np.array([initial_value]),
+        )
+
+    @property
+    def tau(self) -> float:
+        """Residence time of the tritium in the coolant before removal [s]."""
+        alpha_eta = self.bypass_fraction * self.efficiency
+        return self.coolant_mass * (2 - alpha_eta) / (2 * alpha_eta * self.coolant_flow)
