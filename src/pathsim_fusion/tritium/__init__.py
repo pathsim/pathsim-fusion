@@ -19,6 +19,12 @@ from .secondary_pump import SecondaryPump
 from .stack import Stack
 from .storage_and_management import StorageAndManagement
 from .tokamak_exhaust_processing import TokamakExhaustProcessing
+from .tritium_extraction_l1 import (
+    BubbleColumnExtractor,
+    BubbleColumnStaged,
+    PermeatorAgainstVacuum,
+    VacuumSieveTray,
+)
 from .tritium_extraction_system import TritiumExtractionSystem
 from .water_detritiation_system import WaterDetritiationSystem
 
@@ -26,6 +32,8 @@ __all__ = [
     "GLC",
     "AirDetritiationSystem",
     "BreedingBlanket",
+    "BubbleColumnExtractor",
+    "BubbleColumnStaged",
     "Bubbler4",
     "CoolantPurification",
     "DetritiationSystem",
@@ -38,6 +46,7 @@ __all__ = [
     "IonisationChamber",
     "IsotopeAdjustmentSystem",
     "IsotopeSeparationSystem",
+    "PermeatorAgainstVacuum",
     "Plasma",
     "PlasmaFacingComponent",
     "SecondaryPump",
@@ -45,5 +54,6 @@ __all__ = [
     "StorageAndManagement",
     "TokamakExhaustProcessing",
     "TritiumExtractionSystem",
+    "VacuumSieveTray",
     "WaterDetritiationSystem",
 ]
