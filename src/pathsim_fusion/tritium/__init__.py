@@ -5,6 +5,7 @@ from .fc_03_fusion_chamber_pump import FusionChamberPump
 from .fc_04_direct_internal_recycling import DirectInternalRecycling
 from .fc_05_tokamak_exhaust_processing import TokamakExhaustProcessing
 from .fc_06_isotope_separation_system import (
+    CryogenicDistillationColumn,
     CryogenicDistillationShortcut,
     IsotopeSeparationSystem,
 )
@@ -39,6 +40,7 @@ __all__ = [
     "BubbleColumnStaged",
     "Bubbler4",
     "CoolantPurification",
+    "CryogenicDistillationColumn",
     "CryogenicDistillationShortcut",
     "DetritiationSystem",
     "DirectInternalRecycling",
