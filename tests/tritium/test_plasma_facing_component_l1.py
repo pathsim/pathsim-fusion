@@ -14,7 +14,11 @@ from pathsim import Connection, Simulation
 from pathsim.blocks import Constant, Integrator
 from pathsim.solvers import ESDIRK43, EUF
 
-from pathsim_fusion.tritium import PlasmaFacingDelayLag, PlasmaFacingImplantation
+from pathsim_fusion.tritium import (
+    PlasmaFacingDelayLag,
+    PlasmaFacingImplantation,
+    PlasmaFacingTrapping,
+)
 
 # HELPERS ==============================================================================
 
@@ -80,6 +84,28 @@ PFI = {
 
 # tritium implanted for the INTOR flux of 2.5e16 /cm2/s [mol/s]
 PFI_INFLOW = 2.5e20 / AVOGADRO * PFI["area"] * PFI["tritium_fraction"]
+
+# two trap types with different depths, at 600 K
+PFT = {
+    "tau": 100.0,
+    "loss_fraction": 0.1,
+    "decay_constant": 0.0,
+    "temperature": 600.0,
+    "trap_capacity": [50.0, 20.0],
+    "trapping_prefactor": [0.1, 0.1],
+    "trapping_energy": [0.2, 0.2],
+    "detrapping_prefactor": [1e13, 1e13],
+    "detrapping_energy": [1.5, 1.8],
+    "initial_value": 0.0,
+}
+
+NO_TRAPS = {
+    "trap_capacity": [],
+    "trapping_prefactor": [],
+    "trapping_energy": [],
+    "detrapping_prefactor": [],
+    "detrapping_energy": [],
+}
 
 # TESTS ================================================================================
 
@@ -238,6 +264,76 @@ class TestPlasmaFacingImplantation(unittest.TestCase):
                 mean = self.reference_mean_concentration(blk, PFI_INFLOW)
                 expected = 0.5 * 400.0 * 5e-3 * mean
                 self.assertAlmostEqual(out[0] / expected, 1.0, places=6)
+
+
+class TestPlasmaFacingTrapping(unittest.TestCase):
+    """Test the 'PlasmaFacingTrapping' block."""
+
+    def test_ports(self):
+        """L0 PlasmaFacingComponent ports first, then the two inventories."""
+        self.assertIsNone(PlasmaFacingTrapping.input_port_labels)
+        self.assertEqual(
+            PlasmaFacingTrapping.output_port_labels,
+            {**PFC_PORTS, "mobile_inventory": 3, "trapped_inventory": 4},
+        )
+        self.assertEqual(len(PlasmaFacingTrapping(**PFT)), 0)
+
+    def test_rates(self):
+        """Arrhenius trapping and detrapping rates at the wall temperature."""
+        blk = PlasmaFacingTrapping(**PFT)
+        kt = 8.617333262e-5 * 600.0
+        np.testing.assert_allclose(blk.trapping_rate, 0.1 * np.exp(-0.2 / kt))
+        np.testing.assert_allclose(
+            blk.detrapping_rate, 1e13 * np.exp(-np.array([1.5, 1.8]) / kt)
+        )
+
+    def test_initial_outputs(self):
+        """Initial inventory is mobile; the traps start empty."""
+        blk = PlasmaFacingTrapping(**{**PFT, "initial_value": 5.0})
+        blk.set_solver(EUF, parent=None)
+        blk.update(0.0)
+        self.assertTrue(np.allclose(outputs(blk), [5.0, 0.05, 0.005, 5.0, 0.0]))
+
+    def test_jacobian(self):
+        """Analytic jacobian matches finite differences."""
+        blk = PlasmaFacingTrapping(**{**PFT, "decay_constant": 1e-3})
+        x, u = np.array([30.0, 10.0, 5.0]), np.array([1.0])
+        numeric = np.zeros((3, 3))
+        for j in range(3):
+            step = np.zeros(3)
+            step[j] = 1e-4
+            numeric[:, j] = (
+                blk.op_dyn(x + step, u, 0.0) - blk.op_dyn(x - step, u, 0.0)
+            ) / 2e-4
+        np.testing.assert_allclose(blk.op_dyn.jac_x(x, u, 0.0), numeric, rtol=1e-6)
+
+    def test_steady_state(self):
+        """Mobile inventory as at L0; each trap fills to n k I_m / (k I_m + p)."""
+        blk = PlasmaFacingTrapping(**PFT)
+        out, _ = run(blk, 2.0, 20000.0)
+        mobile = 2.0 * PFT["tau"] / (1 + PFT["loss_fraction"])
+        k, p = blk.trapping_rate, blk.detrapping_rate
+        trapped = np.sum(np.array(PFT["trap_capacity"]) * k * mobile / (k * mobile + p))
+        self.assertAlmostEqual(out[3], mobile, places=4)
+        self.assertAlmostEqual(out[4], trapped, places=4)
+        self.assertAlmostEqual(out[0], mobile + trapped, places=4)
+        self.assertAlmostEqual(out[1], 2.0 / 1.1, places=5)
+        self.assertAlmostEqual(out[2], 0.2 / 1.1, places=5)
+
+    def test_no_traps_is_l0(self):
+        """Without traps, the inventory follows the L0 exponential approach."""
+        blk = PlasmaFacingTrapping(**{**PFT, **NO_TRAPS})
+        out, _ = run(blk, 2.0, 50.0, dt=0.1)
+        steady = 2.0 * 100.0 / 1.1
+        expected = steady * (1 - np.exp(-1.1 * 50.0 / 100.0))
+        self.assertAlmostEqual(out[0], expected, places=3)
+        self.assertEqual(out[4], 0.0)
+
+    def test_mass_balance(self):
+        """Inventory plus cumulative outflow and loss equals what came in."""
+        blk = PlasmaFacingTrapping(**{**PFT, "decay_constant": 1e-3})
+        out, removed = run(blk, 2.0, 500.0)
+        self.assertAlmostEqual(out[0] + removed, 2.0 * 500.0, places=3)
 
 
 if __name__ == "__main__":
