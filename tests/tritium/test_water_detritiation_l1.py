@@ -14,7 +14,7 @@ from pathsim import Connection, Simulation
 from pathsim.blocks import Constant
 from pathsim.solvers import ESDIRK43, EUF
 
-from pathsim_fusion.tritium import WaterDetritiationCECE
+from pathsim_fusion.tritium import WaterDetritiationCECE, WaterDetritiationStagedColumn
 
 # HELPERS ==============================================================================
 
@@ -42,6 +42,15 @@ CECE = {
     "electrolyser_holdup": 2111.0,
     "decay_constant": 1.78e-9,
     "initial_value": 0.0,
+}
+
+# short column with a modest Kremser factor, so the top fraction is resolvable
+STAGED = {
+    **CECE,
+    "n_stages": 5,
+    "separation_factor": 1.5,
+    "liquid_flow": 0.3,
+    "stage_holdup": 100.0,
 }
 
 # TESTS ================================================================================
@@ -102,6 +111,84 @@ class TestWaterDetritiationCECE(unittest.TestCase):
         self.assertAlmostEqual(out[0] / (inflow / blk.removal_rate), 1.0, places=5)
         self.assertAlmostEqual((out[1] + out[2] + out[3]) / inflow, 1.0, places=5)
         self.assertGreater(out[3], 0.0)
+
+
+class TestWaterDetritiationStagedColumn(unittest.TestCase):
+    """Test the 'WaterDetritiationStagedColumn' block."""
+
+    def test_ports(self):
+        """Same ports as the CECE block."""
+        self.assertIsNone(WaterDetritiationStagedColumn.input_port_labels)
+        self.assertEqual(WaterDetritiationStagedColumn.output_port_labels, WDS_PORTS)
+
+    def test_no_passthrough(self):
+        """Outputs depend on the state only."""
+        self.assertEqual(len(WaterDetritiationStagedColumn(**STAGED)), 0)
+
+    def test_initial_outputs(self):
+        """Initial inventory at a uniform fraction over stages and electrolyser."""
+        blk = WaterDetritiationStagedColumn(**{**STAGED, "initial_value": 3.0})
+        self.assertEqual(len(blk.initial_value), 6)
+        x = 3.0 / (5 * 100.0 + 2111.0)
+        self.assertTrue(np.allclose(blk.initial_value, x))
+
+        blk.set_solver(EUF, parent=None)
+        blk.update(0.0)
+        self.assertAlmostEqual(blk.outputs[0], 3.0)
+        self.assertAlmostEqual(blk.outputs[1], 0.078 * x / 5.0)
+        self.assertAlmostEqual(blk.outputs[2], 1.78e-9 * 3.0)
+        self.assertAlmostEqual(blk.outputs[3], 0.37 * x / 1.5)
+
+    def test_conservation_closed(self):
+        """With no hydrogen out and no decay, the inventory only moves around."""
+        blk = WaterDetritiationStagedColumn(
+            **{
+                **STAGED,
+                "gas_flow": 0.0,
+                "iss_flow": 0.0,
+                "decay_constant": 0.0,
+                "initial_value": 3.0,
+            }
+        )
+        out = run(blk, 0.0, 1e4)
+        self.assertAlmostEqual(out[0], 3.0)
+        self.assertAlmostEqual(blk.engine.state[0], 0.0, places=8)
+
+    def test_steady_state_matches_cece(self):
+        """At steady state the column gives the Kremser factor and CECE outputs."""
+        inflow = 1e-6
+        staged = WaterDetritiationStagedColumn(**STAGED)
+        cece = WaterDetritiationCECE(
+            **{k: v for k, v in STAGED.items() if k != "stage_holdup"}
+        )
+        out = run(staged, inflow, 5e6, dt=1000.0)
+
+        x = staged.engine.state
+        y_bottom = x[-1] / staged.electrolysis_separation_factor
+        y_top = x[0] / staged.separation_factor
+        self.assertAlmostEqual(
+            (y_bottom / y_top) / cece.detritiation_factor, 1.0, places=5
+        )
+
+        removal = cece.removal_rate
+        self.assertAlmostEqual(
+            x[-1] * staged.electrolyser_holdup / (inflow / removal), 1.0, places=5
+        )
+        self.assertAlmostEqual(
+            out[1] / (cece.iss_flow * inflow / removal / (2111.0 * 5.0)),
+            1.0,
+            places=5,
+        )
+        self.assertAlmostEqual((out[1] + out[2] + out[3]) / inflow, 1.0, places=5)
+
+    def test_column_holds_more(self):
+        """The staged block holds the column tritium on top of the electrolyser."""
+        inflow = 1e-6
+        staged = WaterDetritiationStagedColumn(**STAGED)
+        out = run(staged, inflow, 5e6, dt=1000.0)
+        x = staged.engine.state
+        self.assertGreater(out[0], staged.electrolyser_holdup * x[-1])
+        self.assertTrue(np.all(np.diff(x[:-1]) > 0))
 
 
 if __name__ == "__main__":
