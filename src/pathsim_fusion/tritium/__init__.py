@@ -23,13 +23,14 @@ from .fc_13_heat_exchanger_permeation import HeatExchangerPermeation
 from .fc_14_plasma_facing_component import PlasmaFacingComponent
 from .fc_15_water_detritiation_system import WaterDetritiationSystem
 from .fc_16_gas_detritiation_system import GasDetritiationSystem
-from .fc_17_air_detritiation_system import AirDetritiationSystem
+from .fc_17_air_detritiation_system import AirDetritiationRoom, AirDetritiationSystem
 from .fc_18_stack import Stack
 from .fuel_cycle import FuelCycleComponent
 from .measurement import Bubbler4, IonisationChamber
 
 __all__ = [
     "GLC",
+    "AirDetritiationRoom",
     "AirDetritiationSystem",
     "BreedingBlanket",
     "BubbleColumnExtractor",
