@@ -113,7 +113,7 @@ class CryoViscousCompressor(DynamicalSystem):
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            regenerating = ~self.accumulating
+            regenerating = (~self.accumulating).astype(float)
             return np.diag(-regenerating / self.release_time - self.decay_constant)
 
         # output function: inventory, outflow and loss
