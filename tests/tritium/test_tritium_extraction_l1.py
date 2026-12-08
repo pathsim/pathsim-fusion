@@ -13,11 +13,13 @@ import numpy as np
 from pathsim import Connection, Simulation
 from pathsim.blocks import Constant
 from pathsim.solvers import ESDIRK43, EUF
+from scipy.optimize import brentq
 from scipy.special import lambertw
 
 from pathsim_fusion.tritium import (
     BubbleColumnExtractor,
     BubbleColumnStaged,
+    LiquidVacuumContactor,
     PermeatorAgainstVacuum,
     VacuumSieveTray,
 )
@@ -85,6 +87,18 @@ BCS = {
     "initial_value": 0.0,
 }
 
+# film with C(0) = 1 at an inflow of 1e-3 mol/s (c_in = 1 mol/m3)
+LVC = {
+    "height": 2.0,
+    "film_thickness": 2e-3,
+    "film_width": 1.0,
+    "velocity": 0.5,
+    "mass_transfer_coefficient": 2e-4,
+    "recombination_coefficient": 2e-4,
+    "n_cells": 20,
+    "initial_value": 0.0,
+}
+
 # TESTS ================================================================================
 
 
@@ -92,7 +106,12 @@ class TestPorts(unittest.TestCase):
     """The L1 extraction blocks keep the ports of the L0 TritiumExtractionSystem."""
 
     def test_ports(self):
-        for cls in (PermeatorAgainstVacuum, VacuumSieveTray, BubbleColumnExtractor):
+        for cls in (
+            PermeatorAgainstVacuum,
+            VacuumSieveTray,
+            BubbleColumnExtractor,
+            LiquidVacuumContactor,
+        ):
             with self.subTest(cls=cls.__name__):
                 self.assertIsNone(cls.input_port_labels)
                 self.assertEqual(cls.output_port_labels, TES_PORTS)
@@ -107,6 +126,7 @@ class TestPorts(unittest.TestCase):
             (PermeatorAgainstVacuum, PAV),
             (VacuumSieveTray, VST),
             (BubbleColumnExtractor, BCE),
+            (LiquidVacuumContactor, LVC),
         ]:
             with self.subTest(cls=cls.__name__):
                 self.assertEqual(len(cls(**params)), 0)
@@ -255,6 +275,107 @@ class TestBubbleColumnStaged(unittest.TestCase):
         self.assertAlmostEqual(out[1] / inflow, 0.078, places=3)
         self.assertAlmostEqual((out[1] + out[2]) / inflow, 1.0, places=5)
         self.assertAlmostEqual(out[1], 2 * blk.gas_flow_rate * out[4], places=10)
+
+
+class TestLiquidVacuumContactor(unittest.TestCase):
+    """Test the 'LiquidVacuumContactor' block."""
+
+    def test_geometry(self):
+        blk = LiquidVacuumContactor(**LVC)
+        self.assertAlmostEqual(blk.flow_rate, 0.5 * 2e-3 * 1.0)
+        self.assertAlmostEqual(blk.volume, 2.0 * 2e-3 * 1.0)
+        self.assertAlmostEqual(blk.specific_area, 1 / 2e-3)
+        self.assertAlmostEqual(blk.tau, 2.0 * 2e-4 / (0.5 * 2e-3))
+
+    def test_flux_closes_the_series_resistance(self):
+        """The flux equals both K_t (c - c_s) and K_r c_s^2, for any concentration."""
+        blk = LiquidVacuumContactor(**{**LVC, "recombination_coefficient": 3e-3})
+        c = np.array([1e-6, 0.1, 1.0, 50.0])
+        c_s = blk._surface_concentration(c)
+        flux = blk._flux(c)
+        np.testing.assert_allclose(flux, 2e-4 * (c - c_s), rtol=1e-12)
+        np.testing.assert_allclose(flux, 3e-3 * c_s**2, rtol=1e-9)
+        self.assertEqual(blk._flux(np.array([-1.0]))[0], 0.0)
+
+    def test_jacobian(self):
+        """The analytic jacobian matches central finite differences."""
+        blk = LiquidVacuumContactor(**{**LVC, "n_cells": 4})
+        x = np.array([0.2, 1.0, 3.0, 10.0])
+        u = np.array([1e-3, 2e-4])
+        h = 1e-6
+        numeric = np.array(
+            [
+                (blk.func_dyn(x + h * e, u, 0.0) - blk.func_dyn(x - h * e, u, 0.0))
+                / (2 * h)
+                for e in np.eye(4)
+            ]
+        ).T
+        np.testing.assert_allclose(blk.jac_dyn(x, u, 0.0), numeric, atol=1e-6)
+
+    def test_initial_outputs(self):
+        """Initial inventory is spread over the cells; extraction follows the flux."""
+        blk = LiquidVacuumContactor(**{**LVC, "n_cells": 4, "initial_value": 0.02})
+        blk.set_solver(EUF, parent=None)
+        blk.update(0.0)
+        c = 0.02 / blk.volume
+        self.assertAlmostEqual(blk.outputs[0], 0.02)
+        self.assertAlmostEqual(
+            blk.outputs[1], blk.volume * blk.specific_area * blk._flux(np.array([c]))[0]
+        )
+        self.assertAlmostEqual(blk.outputs[2], blk.flow_rate * c)
+        self.assertEqual(blk.outputs[3], 0.0)
+
+    def test_liquid_limited_tanks_in_series(self):
+        """Fast recombination: N tanks in series, tending to 1 - exp(-tau)."""
+        for n_cells in (1, 10):
+            with self.subTest(n_cells=n_cells):
+                blk = LiquidVacuumContactor(
+                    **{**LVC, "recombination_coefficient": 1e9, "n_cells": n_cells}
+                )
+                out = run_to_steady(blk, 1e-3, 60.0)
+                expected = 1 - (1 + blk.tau / n_cells) ** (-n_cells)
+                self.assertAlmostEqual(out[1] / 1e-3, expected, places=4)
+                self.assertAlmostEqual((out[1] + out[2]) / 1e-3, 1.0, places=6)
+        blk = LiquidVacuumContactor(
+            **{**LVC, "recombination_coefficient": 1e9, "n_cells": 200}
+        )
+        out = run_to_steady(blk, 1e-3, 60.0)
+        self.assertAlmostEqual(out[1] / 1e-3, 1 - np.exp(-blk.tau), places=3)
+
+    def test_surface_limited_converges_to_alberghi(self):
+        """Slow recombination: many cells approach 1 - 1 / (tau / C(0) + 1)."""
+        recombination = 1e-9
+        blk = LiquidVacuumContactor(
+            **{**LVC, "recombination_coefficient": recombination, "n_cells": 200}
+        )
+        inflow = 1e-3
+        out = run_to_steady(blk, inflow, 60.0)
+        c_0 = inflow / blk.flow_rate
+        C_0 = blk.mass_transfer_coefficient / (recombination * c_0)
+        expected = 1 - 1 / (blk.tau / C_0 + 1)
+        self.assertAlmostEqual(out[1] / inflow / expected, 1.0, places=3)
+
+    def test_mixed_regime_cells_by_hand(self):
+        """C(0) = 1: each cell's steady balance, solved by hand, matches the outputs."""
+        blk = LiquidVacuumContactor(**{**LVC, "n_cells": 5})
+        inflow = 1e-3
+        out = run_to_steady(blk, inflow, 60.0)
+
+        rate = blk.n_cells * blk.flow_rate / blk.volume
+        c_upstream = inflow / blk.flow_rate
+        cells = []
+        for _ in range(blk.n_cells):
+
+            def balance(c, c_up=c_upstream):
+                flux = blk.specific_area * blk._flux(np.array([c]))[0]
+                return rate * (c_up - c) - flux
+
+            c_upstream = brentq(balance, 0.0, c_upstream)
+            cells.append(c_upstream)
+
+        self.assertAlmostEqual(out[2], blk.flow_rate * cells[-1], places=9)
+        self.assertAlmostEqual(out[0], blk.volume / blk.n_cells * sum(cells), places=9)
+        self.assertAlmostEqual((out[1] + out[2]) / inflow, 1.0, places=6)
 
 
 # RUN TESTS LOCALLY ====================================================================
