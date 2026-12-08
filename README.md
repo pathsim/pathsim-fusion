@@ -37,6 +37,10 @@ PathSim block interface and can be connected into simulation diagrams.
 | `TokamakExhaustProcessing` | Exhaust processing (fuel cleanup), residence time model | `tau` |
 | `DetritiationSystem` | Detritiation system, residence time model | `tau` |
 | `TritiumExtractionSystem` | Tritium extraction, residence time model with an extraction efficiency (outlets `extracted`, `residual`) | `tau`, `efficiency` |
+| `PermeatorAgainstVacuum` | L1 tritium extraction: breeder through tubes into vacuum, N cells, Henry (FLiBe) or Sieverts (PbLi) liquid; L0 extraction ports | `length`, `inner_diameter`, `velocity`, `n_tubes`, `permeability`, `solubility_law`, `solubility`, `n_cells` |
+| `VacuumSieveTray` | L1 tritium extraction: droplets releasing tritium during their fall (Mertens 2016); L0 extraction ports | `droplet_diameter`, `fall_height`, `nozzle_velocity`, `diffusivity` |
+| `BubbleColumnExtractor` | L1 tritium extraction: bubble column with closed-form efficiency and axial dispersion (Malara 1995 Eq. 34); L0 extraction ports | `height`, `diameter`, `flow_rate`, `volumetric_transfer_coefficient`, `dispersion_coefficient` |
+| `BubbleColumnStaged` | L1 tritium extraction: staged bubble column with gas back-pressure (DAE); L0 extraction ports plus `y_T2_out` | `gas_flow_rate`, `gas_pressure`, `solubility`, `n_cells` |
 | `HeatExchangerPermeation` | Heat exchanger tritium holdup with a permeated fraction (outlets `permeated`, `returned`) | `tau`, `permeation_fraction` |
 | `FusionChamberPump` | Fusion chamber vacuum pump with direct internal recycling (outlets `recycled`, `exhaust`) | `tau`, `dir_fraction` |
 | `IsotopeSeparationSystem` | Isotope separation, residence time model with a waste fraction (outlets `product`, `waste`) | `tau`, `waste_fraction` |
