@@ -20,6 +20,7 @@ from .fc_11_tritium_extraction_system import (
 )
 from .fc_12_coolant_purification import CoolantPurification
 from .fc_13_heat_exchanger_permeation import (
+    DoubleWallPermeation,
     HeatExchangerPermeation,
     SteamGeneratorPermeation,
     TubeBankPermeation,
@@ -42,6 +43,7 @@ __all__ = [
     "CoolantPurification",
     "DetritiationSystem",
     "DirectInternalRecycling",
+    "DoubleWallPermeation",
     "FuelCycleComponent",
     "FuellingSystem",
     "FusionChamberPump",
