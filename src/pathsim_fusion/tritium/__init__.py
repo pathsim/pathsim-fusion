@@ -25,6 +25,7 @@ from .fc_15_water_detritiation_system import WaterDetritiationSystem
 from .fc_16_gas_detritiation_system import (
     GasDetritiationOxidiserDryer,
     GasDetritiationSystem,
+    GasDetritiationWetScrubber,
 )
 from .fc_17_air_detritiation_system import AirDetritiationSystem
 from .fc_18_stack import Stack
@@ -46,6 +47,7 @@ __all__ = [
     "FusionChamberPump",
     "GasDetritiationOxidiserDryer",
     "GasDetritiationSystem",
+    "GasDetritiationWetScrubber",
     "GasLiquidContactor",
     "HeatExchangerPermeation",
     "IonisationChamber",
