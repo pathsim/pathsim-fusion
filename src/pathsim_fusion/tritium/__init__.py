@@ -21,6 +21,7 @@ from .fc_11_tritium_extraction_system import (
 from .fc_12_coolant_purification import (
     BypassCoolantPurification,
     CoolantPurification,
+    RegenerativeSorptionBed,
 )
 from .fc_13_heat_exchanger_permeation import HeatExchangerPermeation
 from .fc_14_plasma_facing_component import PlasmaFacingComponent
@@ -54,6 +55,7 @@ __all__ = [
     "PermeatorAgainstVacuum",
     "Plasma",
     "PlasmaFacingComponent",
+    "RegenerativeSorptionBed",
     "SecondaryPump",
     "Stack",
     "StorageAndManagement",
