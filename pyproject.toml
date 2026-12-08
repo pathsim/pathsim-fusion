@@ -26,7 +26,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Physics",
 ]
 dependencies = [
-    # GLC passes a graded initial mesh to BVP1D, from pathsim 0.30.3
+    # GasLiquidContactor passes a graded initial mesh to BVP1D, from pathsim 0.30.3
     "pathsim>=0.30.3",
     "numpy>=1.15",
     "scipy>=1.2",
@@ -88,3 +88,7 @@ omit = ["*/_version.py"]
 
 [tool.ruff]
 src = ["src", "tests"]
+
+[tool.ruff.lint.per-file-ignores]
+# fuel cycle component folders and files keep the FC_xx / Lx prefixes in capitals
+"src/pathsim_fusion/tritium/FC_*/*.py" = ["N999"]
