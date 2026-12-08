@@ -24,6 +24,7 @@ from .fc_14_plasma_facing_component import (
     PlasmaFacingComponent,
     PlasmaFacingDelayLag,
     PlasmaFacingImplantation,
+    PlasmaFacingTrapping,
 )
 from .fc_15_water_detritiation_system import WaterDetritiationSystem
 from .fc_16_gas_detritiation_system import GasDetritiationSystem
@@ -56,6 +57,7 @@ __all__ = [
     "PlasmaFacingComponent",
     "PlasmaFacingDelayLag",
     "PlasmaFacingImplantation",
+    "PlasmaFacingTrapping",
     "SecondaryPump",
     "Stack",
     "StorageAndManagement",
