@@ -19,7 +19,7 @@ from .fc_11_tritium_extraction_system import (
     VacuumSieveTray,
 )
 from .fc_12_coolant_purification import CoolantPurification
-from .fc_13_heat_exchanger_permeation import HeatExchangerPermeation
+from .fc_13_heat_exchanger_permeation import HeatExchangerPermeation, TubeBankPermeation
 from .fc_14_plasma_facing_component import PlasmaFacingComponent
 from .fc_15_water_detritiation_system import WaterDetritiationSystem
 from .fc_16_gas_detritiation_system import GasDetritiationSystem
@@ -55,6 +55,7 @@ __all__ = [
     "StorageAndManagement",
     "TokamakExhaustProcessing",
     "TritiumExtractionSystem",
+    "TubeBankPermeation",
     "VacuumSieveTray",
     "WaterDetritiationSystem",
 ]
