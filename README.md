@@ -43,6 +43,8 @@ PathSim block interface and can be connected into simulation diagrams.
 | `BubbleColumnStaged` | L1 tritium extraction: staged bubble column with gas back-pressure (DAE); L0 extraction ports plus `y_T2_out` | `gas_flow_rate`, `gas_pressure`, `solubility`, `n_cells` |
 | `HeatExchangerPermeation` | Heat exchanger tritium holdup with a permeated fraction (outlets `permeated`, `returned`) | `tau`, `permeation_fraction` |
 | `FusionChamberPump` | Fusion chamber vacuum pump with direct internal recycling (outlets `recycled`, `exhaust`) | `tau`, `dir_fraction` |
+| `BatchCryopump` | L1 fusion chamber pump: staggered cryopumps that alternately pump and regenerate (scheduled phases); L0 pump ports plus `max_pump_inventory` | `n_pumps`, `pumping_time`, `regeneration_time`, `release_time`, `dir_fraction` |
+| `ChamberPumpingVolume` | L1 fusion chamber pump: well-mixed gas volume pumped through N ports (Teichmann 2024 Eq. 8), one port per species (H, D, T, He, Z), pressure output | `volume`, `temperature`, `n_ports`, `pumping_speed` |
 | `IsotopeSeparationSystem` | Isotope separation, residence time model with a waste fraction (outlets `product`, `waste`) | `tau`, `waste_fraction` |
 | `StorageAndManagement` | Fuel storage: accumulates its inflows, withdrawals are negative inflows, decays | `decay_constant`, `initial_value` |
 | `Plasma` | Plasma fuel holdup, residence time model | `tau` |
