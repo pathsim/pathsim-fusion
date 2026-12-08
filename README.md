@@ -44,6 +44,8 @@ PathSim block interface and can be connected into simulation diagrams.
 | `HeatExchangerPermeation` | Heat exchanger tritium holdup with a permeated fraction (outlets `permeated`, `returned`) | `tau`, `permeation_fraction` |
 | `FusionChamberPump` | Fusion chamber vacuum pump with direct internal recycling (outlets `recycled`, `exhaust`) | `tau`, `dir_fraction` |
 | `IsotopeSeparationSystem` | Isotope separation, residence time model with a waste fraction (outlets `product`, `waste`) | `tau`, `waste_fraction` |
+| `CryogenicDistillationShortcut` | L1 isotope separation: column lumped into one hold-up per species, top/bottom split from the Fenske equation on a light/heavy key; H, D, T ports in, top and bottom per species out | `residence_time`, `distillate_fraction`, `relative_volatility`, `n_stages`, `n_light` |
+| `CryogenicDistillationColumn` | L1 isotope separation: equilibrium-stage column (condenser, trays, reboiler) with constant relative volatilities and constant molal hold-ups; H, D, T ports in, top and bottom per species out | `n_stages`, `feed_stage`, `relative_volatility`, `reflux_ratio`, `distillate_fraction`, `stage_holdup` |
 | `StorageAndManagement` | Fuel storage: accumulates its inflows, withdrawals are negative inflows, decays | `decay_constant`, `initial_value` |
 | `Plasma` | Plasma fuel holdup, residence time model | `tau` |
 | `FuellingSystem` | Fuelling system, residence time model | `tau` |
