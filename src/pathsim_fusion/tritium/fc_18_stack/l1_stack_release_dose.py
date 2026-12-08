@@ -24,13 +24,12 @@ class StackReleaseDose(DynamicalSystem):
 
     The release is tracked in two chemical forms, because HTO gives about
     25 times the dose of HT per gram (Raskob et al., Fusion Eng. Des. 230,
-    115889 (2026), Table 10). Two states hold the release since the start,
-    as the L0 ``Stack`` does, with radioactive decay:
+    115889 (2026), Table 10). One state holds the release since the start,
+    with radioactive decay, as the L0 ``Stack`` does:
 
     .. math::
 
-        \\frac{dR_{HT}}{dt} = u_{HT} - \\lambda R_{HT}, \\qquad
-        \\frac{dR_{HTO}}{dt} = u_{HTO} - \\lambda R_{HTO}
+        \\frac{dR}{dt} = u_{HT} + u_{HTO} - \\lambda R
 
     Two more states hold the release over the current accounting period,
     :math:`W_{HT}` and :math:`W_{HTO}`, which follow
@@ -58,7 +57,7 @@ class StackReleaseDose(DynamicalSystem):
     decay_constant : float
         Radioactive decay constant of the released tritium [1/s].
     initial_value : float
-        Initial cumulative release, split evenly between HT and HTO [mol].
+        Initial cumulative release [mol].
 
     Inputs
     ------
@@ -102,29 +101,24 @@ class StackReleaseDose(DynamicalSystem):
         self.accounting_period = accounting_period
         self.decay_constant = decay_constant
 
-        # rhs of the release odes, state [R_HT, R_HTO, W_HT, W_HTO]
+        # rhs of the release odes, state [R, W_HT, W_HTO]
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            lam = self.decay_constant
-            return np.array([u[0] - lam * x[0], u[1] - lam * x[1], u[0], u[1]])
+            return np.array([u[0] + u[1] - self.decay_constant * x[0], u[0], u[1]])
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            lam = self.decay_constant
-            return np.diag([-lam, -lam, 0.0, 0.0])
+            return np.diag([-self.decay_constant, 0.0, 0.0])
 
         # output function: inventory, loss, period releases and dose
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            inventory = x[0] + x[1]
-            dose = self.dose_factor_ht * x[2] + self.dose_factor_hto * x[3]
-            return np.array(
-                [inventory, self.decay_constant * inventory, x[2], x[3], dose]
-            )
+            dose = self.dose_factor_ht * x[1] + self.dose_factor_hto * x[2]
+            return np.array([x[0], self.decay_constant * x[0], x[1], x[2], dose])
 
         super().__init__(
             func_dyn=_fn_d,
             jac_dyn=_jc_d,
             func_alg=_fn_a,
-            initial_value=np.array([initial_value / 2, initial_value / 2, 0.0, 0.0]),
+            initial_value=np.array([initial_value, 0.0, 0.0]),
         )
 
         # reset the period release at the end of each accounting period
@@ -139,5 +133,5 @@ class StackReleaseDose(DynamicalSystem):
     def _reset_period(self, t: float) -> None:
         """Set the release of the current accounting period to zero."""
         x = self.engine.get()
-        x[2:] = 0.0
+        x[1:] = 0.0
         self.engine.set(x)
