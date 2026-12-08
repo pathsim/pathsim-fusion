@@ -1,7 +1,7 @@
 ########################################################################################
 ##
 ##                                  TESTS FOR
-##         'tritium/FC_11_Tritium_Extraction_System/l1_gas_liquid_contactor.py'
+##         'tritium/fc_11_tritium_extraction_system/l1_gas_liquid_contactor.py'
 ##
 ########################################################################################
 
@@ -16,7 +16,7 @@ from pathsim.blocks import BVP1D, Constant, Scope, Source
 from scipy.integrate import solve_bvp
 
 from pathsim_fusion.tritium import GLC, GasLiquidContactor
-from pathsim_fusion.tritium.FC_11_Tritium_Extraction_System import (
+from pathsim_fusion.tritium.fc_11_tritium_extraction_system import (
     l1_gas_liquid_contactor as glc,
 )
 

@@ -1,15 +1,15 @@
 from .detritiation_system import DetritiationSystem
-from .FC_01_Plasma import Plasma
-from .FC_02_Fuelling_System import FuellingSystem
-from .FC_03_Fusion_Chamber_Pump import FusionChamberPump
-from .FC_04_Direct_Internal_Recycling import DirectInternalRecycling
-from .FC_05_Tokamak_Exhaust_Processing import TokamakExhaustProcessing
-from .FC_06_Isotope_Separation_System import IsotopeSeparationSystem
-from .FC_07_Isotope_Adjustment_System import IsotopeAdjustmentSystem
-from .FC_08_Storage_And_Management import StorageAndManagement
-from .FC_09_Secondary_Pump import SecondaryPump
-from .FC_10_Breeding_Blanket import BreedingBlanket
-from .FC_11_Tritium_Extraction_System import (
+from .fc_01_plasma import Plasma
+from .fc_02_fuelling_system import FuellingSystem
+from .fc_03_fusion_chamber_pump import FusionChamberPump
+from .fc_04_direct_internal_recycling import DirectInternalRecycling
+from .fc_05_tokamak_exhaust_processing import TokamakExhaustProcessing
+from .fc_06_isotope_separation_system import IsotopeSeparationSystem
+from .fc_07_isotope_adjustment_system import IsotopeAdjustmentSystem
+from .fc_08_storage_and_management import StorageAndManagement
+from .fc_09_secondary_pump import SecondaryPump
+from .fc_10_breeding_blanket import BreedingBlanket
+from .fc_11_tritium_extraction_system import (
     GLC,
     BubbleColumnExtractor,
     BubbleColumnStaged,
@@ -18,13 +18,13 @@ from .FC_11_Tritium_Extraction_System import (
     TritiumExtractionSystem,
     VacuumSieveTray,
 )
-from .FC_12_Coolant_Purification import CoolantPurification
-from .FC_13_Heat_Exchanger_Permeation import HeatExchangerPermeation
-from .FC_14_Plasma_Facing_Component import PlasmaFacingComponent
-from .FC_15_Water_Detritiation_System import WaterDetritiationSystem
-from .FC_16_Gas_Detritiation_System import GasDetritiationSystem
-from .FC_17_Air_Detritiation_System import AirDetritiationSystem
-from .FC_18_Stack import Stack
+from .fc_12_coolant_purification import CoolantPurification
+from .fc_13_heat_exchanger_permeation import HeatExchangerPermeation
+from .fc_14_plasma_facing_component import PlasmaFacingComponent
+from .fc_15_water_detritiation_system import WaterDetritiationSystem
+from .fc_16_gas_detritiation_system import GasDetritiationSystem
+from .fc_17_air_detritiation_system import AirDetritiationSystem
+from .fc_18_stack import Stack
 from .fuel_cycle import FuelCycleComponent
 from .measurement import Bubbler4, IonisationChamber
 
