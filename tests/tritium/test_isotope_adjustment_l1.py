@@ -14,7 +14,7 @@ from pathsim import Connection, Simulation
 from pathsim.blocks import Constant, Scope, Source
 from pathsim.solvers import ESDIRK43, EUF
 
-from pathsim_fusion.tritium import FuelBufferVessel
+from pathsim_fusion.tritium import FuelBufferVessel, IsotopeRebalancingUnit
 
 # HELPERS ==============================================================================
 
@@ -54,6 +54,17 @@ FBV = {
     "decay_constant": 0.0,
     "initial_value": atoms_at(0.9e5, 1.0, 300.0, (0.01, 0.0, 0.99, 0.0)),
 }
+
+# Schwenzer 2024 Table 6.2: 2380 s cycles, 8 % exchanged per cycle
+IRU = {
+    "cycle_time": 2380.0,
+    "exchange_fraction": 0.08,
+    "light_fractions": [0.6, 0.2, 0.1],
+    "decay_constant": 0.0,
+    "initial_value": [0.0, 0.0, 0.0],
+}
+
+M_T = 3.01605  # molar mass of tritium [g/mol]
 
 # TESTS ================================================================================
 
@@ -224,6 +235,101 @@ class TestFuelBufferVessel(unittest.TestCase):
         blk.makeup_on, blk.discharging = 1.0, 1.0
         sim.reset()
         self.assertEqual((blk.makeup_on, blk.discharging), (0.0, 0.0))
+
+
+class TestIsotopeRebalancingUnit(unittest.TestCase):
+    """Test the 'IsotopeRebalancingUnit' block."""
+
+    def run_constant(self, feed, duration, **kwargs):
+        """Feed constant H, D, T flows and return the block at the end."""
+        blk = IsotopeRebalancingUnit(**{**IRU, **kwargs})
+        srcs = [Constant(f) for f in feed]
+        sim = Simulation(
+            [*srcs, blk],
+            [Connection(s, blk[i]) for i, s in enumerate(srcs)],
+            Solver=ESDIRK43,
+            dt=100.0,
+            log=False,
+        )
+        sim.run(duration)
+        return blk
+
+    def test_ports(self):
+        self.assertEqual(
+            IsotopeRebalancingUnit.input_port_labels,
+            {"n_H_in": 0, "n_D_in": 1, "n_T_in": 2},
+        )
+        labels = IsotopeRebalancingUnit.output_port_labels
+        self.assertEqual(list(labels.values()), list(range(8)))
+        self.assertEqual(labels["inventory"], 6)
+        self.assertEqual(labels["loss"], 7)
+
+    def test_no_passthrough(self):
+        self.assertEqual(len(IsotopeRebalancingUnit(**IRU)), 0)
+
+    def test_residence_time(self):
+        """t_cycle / f_exch = 29 750 s (Schwenzer 2024 Table 6.2)."""
+        self.assertAlmostEqual(IsotopeRebalancingUnit(**IRU).residence_time, 29750.0)
+
+    def test_outputs(self):
+        """Each species' outflow is split by its light fraction; decoys per port."""
+        x0 = [1.0, 2.0, 3.0]
+        blk = IsotopeRebalancingUnit(**{**IRU, "initial_value": x0})
+        blk.set_solver(EUF, parent=None)
+        for i, val in enumerate([7.0, 8.0, 9.0]):
+            blk.inputs[i] = val
+        blk.update(0.0)
+        out = np.array([blk.outputs[i] for i in range(8)])
+        outflow = np.array(x0) / 29750.0
+        light = np.array([0.6, 0.2, 0.1]) * outflow
+        np.testing.assert_allclose(out[0:3], outflow - light)
+        np.testing.assert_allclose(out[3:6], light)
+        self.assertAlmostEqual(out[6], 3.0)
+        self.assertEqual(out[7], 0.0)
+
+    def test_balance_and_jacobian(self):
+        """Rate of change = in - heavy - light - decay; analytic jacobian is exact."""
+        x = np.array([1.0, 2.0, 3.0])
+        u = np.array([7.0, 8.0, 9.0])
+        blk = IsotopeRebalancingUnit(
+            **{**IRU, "initial_value": list(x), "decay_constant": 1e-4}
+        )
+        blk.set_solver(EUF, parent=None)
+        for i, val in enumerate(u):
+            blk.inputs[i] = val
+        blk.update(0.0)
+        out = np.array([blk.outputs[i] for i in range(8)])
+        dx = blk.op_dyn(x, u, 0.0)
+        expected = u - out[0:3] - out[3:6] - np.array([0.0, 0.0, out[7]])
+        np.testing.assert_allclose(dx, expected)
+
+        eps = 1e-6
+        numeric = np.column_stack(
+            [
+                (blk.op_dyn(x + eps * e, u, 0.0) - blk.op_dyn(x - eps * e, u, 0.0))
+                / (2 * eps)
+                for e in np.eye(3)
+            ]
+        )
+        np.testing.assert_allclose(blk.op_dyn.jac_x(x, u, 0.0), numeric, atol=1e-9)
+
+    def test_step_response(self):
+        """From empty, I_T(t) = F tau (1 - exp(-t / tau)) with decay in tau."""
+        lam = 1e-5
+        blk = self.run_constant([0.0, 0.0, 2e-3], 29750.0, decay_constant=lam)
+        tau = 1 / (1 / 29750.0 + lam)
+        expected = 2e-3 * tau * (1 - np.exp(-29750.0 / tau))
+        self.assertAlmostEqual(blk.outputs[6] / expected, 1.0, places=4)
+
+    def test_schwenzer_inventory(self):
+        """11.1 Pa m3/s at x_T = 0.495 holds about 433.7 g of T in the columns."""
+        # Pa m3/s at 273.15 K, Q2 molecules -> T atoms
+        n_t = 2 * 0.495 * 11.1 / (R * 273.15)
+        blk = self.run_constant([0.0, 0.0, n_t], 20 * 29750.0)
+        self.assertAlmostEqual(blk.outputs[6] * M_T, 433.7, delta=1.0)
+        # steady state: all that enters leaves, split into heavy and light
+        self.assertAlmostEqual((blk.outputs[2] + blk.outputs[5]) / n_t, 1.0, places=5)
+        self.assertAlmostEqual(blk.outputs[5] / n_t, 0.1, places=5)
 
 
 if __name__ == "__main__":
