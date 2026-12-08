@@ -1,5 +1,5 @@
 from .detritiation_system import DetritiationSystem
-from .fc_01_plasma import Plasma
+from .fc_01_plasma import Plasma, TorusGasVolume
 from .fc_02_fuelling_system import FuellingSystem
 from .fc_03_fusion_chamber_pump import FusionChamberPump
 from .fc_04_direct_internal_recycling import DirectInternalRecycling
@@ -54,6 +54,7 @@ __all__ = [
     "Stack",
     "StorageAndManagement",
     "TokamakExhaustProcessing",
+    "TorusGasVolume",
     "TritiumExtractionSystem",
     "VacuumSieveTray",
     "WaterDetritiationSystem",
