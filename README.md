@@ -50,6 +50,8 @@ PathSim block interface and can be connected into simulation diagrams.
 | `DirectInternalRecycling` | Direct internal recycling loop, residence time model | `tau` |
 | `IsotopeAdjustmentSystem` | Isotope adjustment system, residence time model | `tau` |
 | `SecondaryPump` | Backing and roughing pumps, residence time model | `tau` |
+| `LiquidRingPumpCascade` | L1 secondary pump: ring line and transfer line of a liquid ring pump train, per species (H, D, T, He, Z), bypass holding the ring pressure in dwell (Schwenzer 2024) | `ring_volume`, `transfer_volume`, `ring_pumping_speed`, `transfer_pumping_speed`, `minimum_ring_pressure` |
+| `CryoViscousCompressor` | L1 secondary pump: staggered cryogenic units that accumulate, then release on regeneration (scheduled phases); L0 secondary pump ports | `n_units`, `accumulation_time`, `regeneration_time`, `release_time` |
 | `CoolantPurification` | Coolant purification system, residence time model | `tau` |
 | `WaterDetritiationSystem` | Water detritiation system, residence time model | `tau` |
 | `GasDetritiationSystem` | Gas detritiation system, residence time model | `tau` |
