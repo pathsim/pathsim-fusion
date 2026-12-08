@@ -52,6 +52,8 @@ PathSim block interface and can be connected into simulation diagrams.
 | `SecondaryPump` | Backing and roughing pumps, residence time model | `tau` |
 | `CoolantPurification` | Coolant purification system, residence time model | `tau` |
 | `WaterDetritiationSystem` | Water detritiation system, residence time model | `tau` |
+| `WaterDetritiationCECE` | L1 water detritiation: electrolyser plus quasi-steady exchange column (Kremser factor); L0 ports plus `release` to the stack | `n_stages`, `separation_factor`, `electrolysis_separation_factor`, `gas_flow`, `liquid_flow`, `iss_flow`, `electrolyser_holdup` |
+| `WaterDetritiationStagedColumn` | L1 water detritiation: electrolyser plus dynamic exchange column of N stages; L0 ports plus `release` to the stack | `n_stages`, `separation_factor`, `gas_flow`, `liquid_flow`, `iss_flow`, `stage_holdup`, `electrolyser_holdup` |
 | `GasDetritiationSystem` | Gas detritiation system, residence time model | `tau` |
 | `AirDetritiationSystem` | Air detritiation system, residence time model | `tau` |
 | `Stack` | Stack: accumulates the tritium released to the environment | `decay_constant`, `initial_value` |
