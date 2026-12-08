@@ -16,9 +16,13 @@ from pathsim.solvers import ESDIRK43, EUF
 from scipy.special import lambertw
 
 from pathsim_fusion.tritium import (
+    DoubleWallPermeation,
     PermeatorAgainstVacuum,
     SteamGeneratorPermeation,
     TubeBankPermeation,
+)
+from pathsim_fusion.tritium.fc_13_heat_exchanger_permeation.l1_double_wall_permeation import (
+    R_GAS,
 )
 
 # HELPERS ==============================================================================
@@ -60,6 +64,29 @@ SGP = {
     "solubility": 0.5,
     "recombination_coefficient": 1e-9,
     "permeation_reduction_factor": 1.0,
+}
+
+# Rader tube with a PbLi-like Sieverts liquid, inside a swept helium gap
+DWP = {
+    "length": 50.0,
+    "inner_diameter": 0.0254,
+    "outer_diameter": 0.0259,
+    "velocity": 2.5,
+    "n_tubes": 1,
+    "mass_transfer_coefficient": 1.71e-4,
+    "permeability": 4.3e-10,
+    "solubility_law": "sieverts",
+    "solubility": 1e-3,
+    "gap_volume": 0.1,
+    "gap_temperature": 800.0,
+    "gap_pressure": 1e5,
+    "sweep_flow": 0.01,
+    "outer_wall_area": 10.0,
+    "outer_wall_thickness": 2e-3,
+    "outer_wall_permeability": 1e-10,
+    "outer_permeation_reduction_factor": 1.0,
+    "n_cells": 10,
+    "initial_value": 0.0,
 }
 
 # TESTS ================================================================================
@@ -251,6 +278,123 @@ class TestSteamGeneratorPermeation(unittest.TestCase):
         )
         sim.run(0.5)
         self.assertAlmostEqual(blk.outputs[0] / (blk.area * blk.flux(3.0)), 1.0)
+
+
+class TestDoubleWallPermeation(unittest.TestCase):
+    """Test the 'DoubleWallPermeation' block."""
+
+    def test_ports(self):
+        """Keeps the ports of the L0 HeatExchangerPermeation, no passthrough."""
+        self.assertIsNone(DoubleWallPermeation.input_port_labels)
+        self.assertEqual(DoubleWallPermeation.output_port_labels, HX_PORTS)
+        self.assertEqual(len(DoubleWallPermeation(**DWP)), 0)
+
+    def test_gap_properties(self):
+        blk = DoubleWallPermeation(**DWP)
+        self.assertAlmostEqual(blk.sweep_rate, 0.01 * R_GAS * 800.0 / (0.1 * 1e5))
+        self.assertAlmostEqual(blk.outer_conductance, 1e-10 * 10.0 / 2e-3)
+        self.assertAlmostEqual(blk.gap_partial_pressure(2.0), 2.0 * R_GAS * 8000.0)
+        self.assertEqual(blk.gap_partial_pressure(-1.0), 0.0)
+
+    def test_initial_outputs(self):
+        """The liquid holds the initial inventory; the empty gap releases nothing."""
+        blk = DoubleWallPermeation(**{**DWP, "n_cells": 4, "initial_value": 2.0})
+        blk.set_solver(EUF, parent=None)
+        blk.update(0.0)
+        self.assertAlmostEqual(blk.outputs[0], 2.0)
+        self.assertEqual(blk.outputs[1], 0.0)
+        self.assertAlmostEqual(blk.outputs[2], blk.flow_rate * 2.0 / blk.volume)
+        self.assertEqual(blk.outputs[3], 0.0)
+
+    def test_steady_state_sieverts(self):
+        """Linear inner flux: tanks in series, then a quadratic in sqrt(n_gap)."""
+        blk = DoubleWallPermeation(**DWP)
+        inflow = 1e-3
+        out = run_to_steady(blk, inflow, 3000.0)
+
+        zeta = blk.permeability / (
+            blk.mass_transfer_coefficient * blk.solubility * blk.wall_thickness
+        )
+        rate = blk.specific_area * blk.mass_transfer_coefficient * zeta / (1 + zeta)
+        tau = blk.volume / blk.flow_rate
+        into_gap = inflow * (1 - (1 + rate * tau / blk.n_cells) ** (-blk.n_cells))
+        a = blk.sweep_rate
+        b = blk.outer_conductance * np.sqrt(
+            R_GAS * blk.gap_temperature / blk.gap_volume
+        )
+        root = (-b + np.sqrt(b**2 + 4 * a * into_gap)) / (2 * a)  # sqrt(n_gap)
+
+        self.assertAlmostEqual(out[1] / (a * root**2), 1.0, places=5)
+        self.assertAlmostEqual(out[2] / (inflow - into_gap), 1.0, places=5)
+        self.assertAlmostEqual(out[3] / (b * root), 1.0, places=5)
+
+    def test_mass_balance(self):
+        """At steady state the three outlets carry the inflow, for both laws."""
+        for law, solubility in (("henry", 5.3e-7), ("sieverts", 1e-3)):
+            with self.subTest(law=law):
+                blk = DoubleWallPermeation(
+                    **{**DWP, "solubility_law": law, "solubility": solubility}
+                )
+                out = run_to_steady(blk, 1e-3, 3000.0)
+                self.assertAlmostEqual(np.sum(out[1:]) / 1e-3, 1.0, places=5)
+
+    def test_sweep_limits(self):
+        """No sweep: all leaks through the outer wall. Strong sweep: no leak."""
+        no_sweep = run_to_steady(
+            DoubleWallPermeation(**{**DWP, "sweep_flow": 0.0}), 1e-3, 5e5
+        )
+        self.assertEqual(no_sweep[1], 0.0)
+        self.assertAlmostEqual(no_sweep[3] / (1e-3 - no_sweep[2]), 1.0, places=4)
+
+        strong = run_to_steady(
+            DoubleWallPermeation(**{**DWP, "sweep_flow": 1e3}), 1e-3, 3000.0
+        )
+        self.assertLess(strong[3], 1e-3 * strong[1])
+
+    def test_inner_wall_is_tube_bank(self):
+        """The liquid side is the tube bank without a barrier."""
+        dwp = run_to_steady(DoubleWallPermeation(**DWP), 1e-3, 3000.0)
+        tbp = run_to_steady(
+            TubeBankPermeation(
+                **{
+                    **{k: DWP[k] for k in TBP if k in DWP},
+                    "permeation_reduction_factor": 1.0,
+                }
+            ),
+            1e-3,
+            3000.0,
+        )
+        self.assertAlmostEqual(dwp[2] / tbp[2], 1.0, places=6)
+
+    def test_jacobian(self):
+        """Analytic jacobian matches finite differences, for both laws."""
+        for law, solubility in (("henry", 5.3e-7), ("sieverts", 1e-3)):
+            with self.subTest(law=law):
+                blk = DoubleWallPermeation(
+                    **{**DWP, "solubility_law": law, "solubility": solubility}
+                )
+                x = np.append(np.linspace(1e-4, 5e-3, blk.n_cells), 1e-2)
+                u = np.array([1e-3])
+                jac = blk.jac_dyn(x, u, 0.0)
+                eps = 1e-9
+                fd = np.column_stack(
+                    [
+                        (
+                            blk.func_dyn(x + eps * e, u, 0.0)
+                            - blk.func_dyn(x - eps * e, u, 0.0)
+                        )
+                        / (2 * eps)
+                        for e in np.eye(blk.n_cells + 1)
+                    ]
+                )
+                np.testing.assert_allclose(jac, fd, rtol=1e-5, atol=1e-10)
+
+    def test_jacobian_empty_gap(self):
+        """The slope of the outer leak stays finite when the gap is empty."""
+        blk = DoubleWallPermeation(**DWP)
+        jac = blk.jac_dyn(np.zeros(blk.n_cells + 1), np.array([0.0]), 0.0)
+        self.assertTrue(np.all(np.isfinite(jac)))
+        self.assertLess(jac[-1, -1], 0.0)
 
 
 if __name__ == "__main__":
