@@ -1,32 +1,32 @@
-from .air_detritiation_system import AirDetritiationSystem
-from .breeding_blanket import BreedingBlanket
-from .bubbler import Bubbler4
-from .coolant_purification import CoolantPurification
 from .detritiation_system import DetritiationSystem
-from .direct_internal_recycling import DirectInternalRecycling
-from .fuel_cycle import FuelCycleComponent
-from .fuelling_system import FuellingSystem
-from .fusion_chamber_pump import FusionChamberPump
-from .gas_detritiation_system import GasDetritiationSystem
-from .glc import GLC
-from .heat_exchanger_permeation import HeatExchangerPermeation
-from .ionisation_chamber import IonisationChamber
-from .isotope_adjustment_system import IsotopeAdjustmentSystem
-from .isotope_separation_system import IsotopeSeparationSystem
-from .plasma import Plasma
-from .plasma_facing_component import PlasmaFacingComponent
-from .secondary_pump import SecondaryPump
-from .stack import Stack
-from .storage_and_management import StorageAndManagement
-from .tokamak_exhaust_processing import TokamakExhaustProcessing
-from .tritium_extraction_l1 import (
+from .fc_01_plasma import Plasma
+from .fc_02_fuelling_system import FuellingSystem
+from .fc_03_fusion_chamber_pump import FusionChamberPump
+from .fc_04_direct_internal_recycling import DirectInternalRecycling
+from .fc_05_tokamak_exhaust_processing import TokamakExhaustProcessing
+from .fc_06_isotope_separation_system import IsotopeSeparationSystem
+from .fc_07_isotope_adjustment_system import IsotopeAdjustmentSystem
+from .fc_08_storage_and_management import StorageAndManagement
+from .fc_09_secondary_pump import SecondaryPump
+from .fc_10_breeding_blanket import BreedingBlanket
+from .fc_11_tritium_extraction_system import (
+    GLC,
     BubbleColumnExtractor,
     BubbleColumnStaged,
+    GasLiquidContactor,
     PermeatorAgainstVacuum,
+    TritiumExtractionSystem,
     VacuumSieveTray,
 )
-from .tritium_extraction_system import TritiumExtractionSystem
-from .water_detritiation_system import WaterDetritiationSystem
+from .fc_12_coolant_purification import CoolantPurification
+from .fc_13_heat_exchanger_permeation import HeatExchangerPermeation
+from .fc_14_plasma_facing_component import PlasmaFacingComponent
+from .fc_15_water_detritiation_system import WaterDetritiationSystem
+from .fc_16_gas_detritiation_system import GasDetritiationSystem
+from .fc_17_air_detritiation_system import AirDetritiationSystem
+from .fc_18_stack import Stack
+from .fuel_cycle import FuelCycleComponent
+from .measurement import Bubbler4, IonisationChamber
 
 __all__ = [
     "GLC",
@@ -42,6 +42,7 @@ __all__ = [
     "FuellingSystem",
     "FusionChamberPump",
     "GasDetritiationSystem",
+    "GasLiquidContactor",
     "HeatExchangerPermeation",
     "IonisationChamber",
     "IsotopeAdjustmentSystem",

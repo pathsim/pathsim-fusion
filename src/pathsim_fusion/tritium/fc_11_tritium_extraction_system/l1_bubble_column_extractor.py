@@ -1,0 +1,154 @@
+#########################################################################################
+##
+##                            L1 Bubble Column Extractor Block
+##        (tritium/fc_11_tritium_extraction_system/l1_bubble_column_extractor.py)
+##
+##        Level 1 tritium extraction technology (FC-11), with the ports of the L0
+##           TritiumExtractionSystem so that it can replace it in a fuel cycle.
+##
+#########################################################################################
+
+# IMPORTS ===============================================================================
+
+from typing import ClassVar
+
+import numpy as np
+from pathsim.blocks import DynamicalSystem
+
+# BLOCKS ================================================================================
+
+
+class BubbleColumnExtractor(DynamicalSystem):
+    """Bubble column: purge gas bubbled through the breeder, closed-form efficiency.
+
+    Gas rises through a column of liquid breeder and carries the tritium
+    away. With tritium dilute in the gas, the efficiency of a column with
+    axial dispersion in the liquid is (Malara, Fusion Technol. 28, 693 (1995),
+    Eq. 34):
+
+    .. math::
+
+        \\eta = 1 - \\frac{4 q}{(1 + q)^2 e^{Bo (q - 1)/2}
+        - (1 - q)^2 e^{-Bo (q + 1)/2}}, \\qquad
+        q = \\sqrt{1 + \\frac{4 N_{TU}}{Bo}}
+
+    with :math:`N_{TU} = a k_l \\tau` and the Bodenstein number
+    :math:`Bo = u_l H / ((1 - \\varepsilon_g) D_l)`. Without dispersion
+    (plug flow, Eq. 26) it is :math:`\\eta = 1 - e^{-N_{TU}}`. The efficiency
+    does not depend on the concentration. The state is the tritium held in
+    the liquid, :math:`I`, with residence time
+    :math:`\\tau = (1 - \\varepsilon_g) A H / Q`:
+
+    .. math::
+
+        \\frac{dI}{dt} = \\sum_i u_i - \\frac{I}{\\tau}
+
+    The extracted tritium is :math:`\\eta I / \\tau` and the residual
+    :math:`(1 - \\eta) I / \\tau`.
+
+    Parameters
+    ----------
+    height : float
+        Height of the column [m].
+    diameter : float
+        Diameter of the column [m].
+    flow_rate : float
+        Volumetric flow rate of the liquid [m3/s].
+    gas_holdup : float
+        Gas volume fraction [-].
+    volumetric_transfer_coefficient : float
+        Specific area times liquid mass-transfer coefficient, per liquid
+        volume [1/s].
+    dispersion_coefficient : float
+        Axial dispersion coefficient of the liquid, zero for plug flow
+        [m2/s].
+    initial_value : float
+        Initial inventory [mol].
+
+    Inputs
+    ------
+    inflows (0, 1, ...) : tritium entering with the breeder, summed [mol/s]
+
+    Outputs
+    -------
+    inventory (0) : tritium held in the liquid [mol]
+    extracted (1) : tritium carried away by the purge gas [mol/s]
+    residual (2) : tritium that leaves with the breeder [mol/s]
+    loss (3) : tritium lost, zero in this model [mol/s]
+    """
+
+    input_port_labels = None
+
+    output_port_labels: ClassVar[dict[str, int]] = {
+        "inventory": 0,
+        "extracted": 1,
+        "residual": 2,
+        "loss": 3,
+    }
+
+    def __init__(
+        self,
+        height: float,
+        diameter: float,
+        flow_rate: float,
+        gas_holdup: float,
+        volumetric_transfer_coefficient: float,
+        dispersion_coefficient: float,
+        initial_value: float,
+    ):
+
+        # store parameters
+        self.height = height
+        self.diameter = diameter
+        self.flow_rate = flow_rate
+        self.gas_holdup = gas_holdup
+        self.volumetric_transfer_coefficient = volumetric_transfer_coefficient
+        self.dispersion_coefficient = dispersion_coefficient
+
+        # rhs of the inventory ode
+        def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            return np.sum(u) - x / self.tau
+
+        # jacobian of rhs wrt x
+        def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            return np.array([[-1 / self.tau]])
+
+        # output function: inventory, extracted, residual and loss
+        def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            outflow = x[0] / self.tau
+            eta = self.efficiency
+            return np.array([x[0], eta * outflow, (1 - eta) * outflow, 0.0])
+
+        super().__init__(
+            func_dyn=_fn_d,
+            jac_dyn=_jc_d,
+            func_alg=_fn_a,
+            initial_value=np.array([initial_value]),
+        )
+
+    @property
+    def tau(self) -> float:
+        """Residence time of the liquid in the column [s]."""
+        cross_section = np.pi * self.diameter**2 / 4
+        return (1 - self.gas_holdup) * cross_section * self.height / self.flow_rate
+
+    @property
+    def efficiency(self) -> float:
+        """Fraction of the tritium carried away by the purge gas [-]."""
+        ntu = self.volumetric_transfer_coefficient * self.tau
+
+        # plug flow, Malara Eq. 26
+        if self.dispersion_coefficient == 0:
+            return 1 - np.exp(-ntu)
+
+        # axial dispersion, Malara Eq. 34
+        superficial_velocity = self.flow_rate / (np.pi * self.diameter**2 / 4)
+        bodenstein = (
+            superficial_velocity
+            * self.height
+            / ((1 - self.gas_holdup) * self.dispersion_coefficient)
+        )
+        q = np.sqrt(1 + 4 * ntu / bodenstein)
+        growing = (1 + q) ** 2 * np.exp(bodenstein * (q - 1) / 2)
+        decaying = (1 - q) ** 2 * np.exp(-bodenstein * (q + 1) / 2)
+        return 1 - 4 * q / (growing - decaying)
