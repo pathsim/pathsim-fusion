@@ -42,6 +42,9 @@ PathSim block interface and can be connected into simulation diagrams.
 | `BubbleColumnExtractor` | L1 tritium extraction: bubble column with closed-form efficiency and axial dispersion (Malara 1995 Eq. 34); L0 extraction ports | `height`, `diameter`, `flow_rate`, `volumetric_transfer_coefficient`, `dispersion_coefficient` |
 | `BubbleColumnStaged` | L1 tritium extraction: staged bubble column with gas back-pressure (DAE); L0 extraction ports plus `y_T2_out` | `gas_flow_rate`, `gas_pressure`, `solubility`, `n_cells` |
 | `HeatExchangerPermeation` | Heat exchanger tritium holdup with a permeated fraction (outlets `permeated`, `returned`) | `tau`, `permeation_fraction` |
+| `TubeBankPermeation` | L1 heat exchanger permeation: liquid primary through tubes, N cells, Henry (FLiBe) or Sieverts (PbLi) liquid, barrier PRF; L0 heat exchanger ports | `length`, `inner_diameter`, `velocity`, `n_tubes`, `permeability`, `permeation_reduction_factor`, `solubility_law`, `n_cells` |
+| `SteamGeneratorPermeation` | L1 steam generator permeation from coolant gas partial pressure, smooth from surface- to diffusion-limited (Franza 2013, Alberghi 2022); no hold-up | `area`, `wall_thickness`, `permeability`, `recombination_coefficient`, `permeation_reduction_factor` |
+| `DoubleWallPermeation` | L1 double-wall heat exchanger: liquid cells, swept gas gap, outer-wall leak as `loss`; L0 heat exchanger ports | `gap_volume`, `gap_pressure`, `sweep_flow`, `outer_wall_permeability`, `outer_permeation_reduction_factor`, `n_cells` |
 | `FusionChamberPump` | Fusion chamber vacuum pump with direct internal recycling (outlets `recycled`, `exhaust`) | `tau`, `dir_fraction` |
 | `IsotopeSeparationSystem` | Isotope separation, residence time model with a waste fraction (outlets `product`, `waste`) | `tau`, `waste_fraction` |
 | `StorageAndManagement` | Fuel storage: accumulates its inflows, withdrawals are negative inflows, decays | `decay_constant`, `initial_value` |
