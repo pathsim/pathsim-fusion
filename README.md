@@ -55,6 +55,8 @@ PathSim block interface and can be connected into simulation diagrams.
 | `GasDetritiationSystem` | Gas detritiation system, residence time model | `tau` |
 | `AirDetritiationSystem` | Air detritiation system, residence time model | `tau` |
 | `Stack` | Stack: accumulates the tritium released to the environment | `decay_constant`, `initial_value` |
+| `StackReleaseDose` | L1 stack: cumulative release, HT and HTO released per accounting period (reset each period) and the dose they give; L0 stack ports plus `cumulative_ht`, `cumulative_hto`, `dose` | `dose_factor_ht`, `dose_factor_hto`, `accounting_period`, `decay_constant` |
+| `StackPlumeDose` | L1 stack: dose rate downwind from a sector-averaged Gaussian plume (IAEA SRS-19) for the HT and HTO released | `stack_height`, `distance`, `wind_speed`, `wind_fraction`, `sigma_coefficient`, `sigma_exponent`, `dose_coefficient_ht`, `dose_coefficient_hto` |
 | `PulsedPowerSource` | Pulse and dwell thermal power schedule with linear ramps and decay heat in the dwell; outputs power and plasma state (defaults: ARC-like cycle, Colliva 2025) | `P_pulse`, `f_dwell`, `t_burn`, `t_dwell`, `t_ramp_up`, `t_ramp_down`, `t_start` |
 | `ShaftGenerator` | Turbine-generator shaft speed and grid frequency from the single-mass swing equation; inputs mechanical and electrical power (defaults: ARC-class 307.1 MW, 60 Hz, H = 4 s) | `H`, `D`, `S_base`, `f_0`, `omega_0` |
 | `TurbineGovernor` | Steam turbine governor (TGOV1): droop, valve lag with non-windup limits, reheat lead-lag; inputs speed and load reference, outputs mechanical power and valve position (defaults: 5 % droop, ARC HP share) | `R`, `T_v`, `T_rh`, `F_HP`, `D_t`, `V_min`, `V_max`, `P_base`, `P_init` |
