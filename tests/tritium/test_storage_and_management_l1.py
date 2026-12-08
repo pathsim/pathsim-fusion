@@ -14,7 +14,7 @@ from pathsim import Connection, Simulation
 from pathsim.blocks import Constant, Integrator
 from pathsim.solvers import ESDIRK43, EUF
 
-from pathsim_fusion.tritium import UraniumHydrideBed
+from pathsim_fusion.tritium import UraniumHydrideBed, ZirconiumCobaltHydrideBed
 
 # HELPERS ==============================================================================
 
@@ -186,6 +186,44 @@ class TestUraniumHydrideBed(unittest.TestCase):
         """Inventory change equals loading minus delivery and decay."""
         params = {**UHB, "decay_constant": 1e-4, "initial_temperature": 700.0}
         blk = UraniumHydrideBed(**params)
+        delivered, decayed = run(
+            blk, [1e-4, 2000.0, 1e3, 1.0], 2000.0, integrate=(2, 1)
+        )
+        balance = 2.0 + 1e-4 * 2000.0 - delivered.outputs[0] - decayed.outputs[0]
+        self.assertGreater(delivered.outputs[0], 0.5)
+        self.assertAlmostEqual(blk.outputs[0], balance, places=6)
+
+
+class TestZirconiumCobaltHydrideBed(unittest.TestCase):
+    """Test the 'ZirconiumCobaltHydrideBed' block."""
+
+    def test_ports(self):
+        self.assertEqual(ZirconiumCobaltHydrideBed.input_port_labels, BED_INPUTS)
+        self.assertEqual(ZirconiumCobaltHydrideBed.output_port_labels, BED_OUTPUTS)
+        self.assertEqual(len(ZirconiumCobaltHydrideBed(**UHB)), 1)
+
+    def test_material(self):
+        """Jat plateau and the heat of desorption."""
+        blk = ZirconiumCobaltHydrideBed(**UHB)
+        p = 10 ** (11.39 - 4369.4 / 623.0)
+        self.assertAlmostEqual(blk.plateau_pressure(623.0), p)
+        self.assertAlmostEqual(blk.desorption_enthalpy / 1e3, 83.7, places=1)
+
+    def test_initial_outputs(self):
+        """The ZrCo plateau sets the delivered flow and p_eq."""
+        blk = ZirconiumCobaltHydrideBed(**UHB)
+        blk.set_solver(EUF, parent=None)
+        for i, value in enumerate([1e-3, 50.0, 1e3, 0.5]):
+            blk.inputs[i] = value
+        blk.update(0.0)
+        p = 10 ** (11.39 - 4369.4 / 650.0)
+        expected = [2.0, DECAY * 2.0, 0.5 * 1e-7 * (p - 1e3), 650.0, p, 0.0]
+        np.testing.assert_allclose(outputs(blk), expected, rtol=1e-12)
+
+    def test_mass_balance(self):
+        """Inventory change equals loading minus delivery and decay."""
+        params = {**UHB, "decay_constant": 1e-4, "conductance": 1e-6}
+        blk = ZirconiumCobaltHydrideBed(**params)
         delivered, decayed = run(
             blk, [1e-4, 2000.0, 1e3, 1.0], 2000.0, integrate=(2, 1)
         )
