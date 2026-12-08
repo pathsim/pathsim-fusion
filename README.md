@@ -47,6 +47,8 @@ PathSim block interface and can be connected into simulation diagrams.
 | `StorageAndManagement` | Fuel storage: accumulates its inflows, withdrawals are negative inflows, decays | `decay_constant`, `initial_value` |
 | `Plasma` | Plasma fuel holdup, residence time model | `tau` |
 | `FuellingSystem` | Fuelling system, residence time model | `tau` |
+| `PelletFuellingSplit` | L1 fuelling: pellet freezing delay (N tanks), then a split between plasma, vacuum vessel and fuel line pumps (Coleman 2019); L0 fuelling ports plus `vessel_gas`, `recovered` | `freeze_time`, `n_tanks`, `fuelling_efficiency`, `pump_efficiency` |
+| `PelletInjectionLine` | L1 fuelling: manifold, liquefier and extruder hold-ups, losses and dwell returned to the manifold, gas puff passed through (Schwenzer 2024); L0 fuelling outputs plus `puff_out` | `manifold_residence_time`, `liquefier_residence_time`, `extruder_residence_time`, `n_cells`, `loss_fraction` |
 | `DirectInternalRecycling` | Direct internal recycling loop, residence time model | `tau` |
 | `IsotopeAdjustmentSystem` | Isotope adjustment system, residence time model | `tau` |
 | `SecondaryPump` | Backing and roughing pumps, residence time model | `tau` |
