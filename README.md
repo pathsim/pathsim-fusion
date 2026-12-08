@@ -48,6 +48,8 @@ PathSim block interface and can be connected into simulation diagrams.
 | `Plasma` | Plasma fuel holdup, residence time model | `tau` |
 | `FuellingSystem` | Fuelling system, residence time model | `tau` |
 | `DirectInternalRecycling` | Direct internal recycling loop, residence time model | `tau` |
+| `DirectRecyclingSplit` | L1 direct recycling: fixed share of H, D, T permeated, cut-off below an upstream pressure (Schwenzer 2024); one port per species | `efficiency`, `cutoff_pressure` |
+| `MetalFoilPump` | L1 direct recycling: superpermeating foil into a pumped downstream volume (Peters 2020); one port per species, plus `p_d` and inventories | `area`, `volume`, `sticking_upstream`, `sticking_downstream`, `absorbed_flux`, `pumping_speed` |
 | `IsotopeAdjustmentSystem` | Isotope adjustment system, residence time model | `tau` |
 | `SecondaryPump` | Backing and roughing pumps, residence time model | `tau` |
 | `CoolantPurification` | Coolant purification system, residence time model | `tau` |
