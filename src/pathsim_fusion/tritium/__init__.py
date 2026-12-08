@@ -2,7 +2,10 @@ from .detritiation_system import DetritiationSystem
 from .fc_01_plasma import Plasma
 from .fc_02_fuelling_system import FuellingSystem
 from .fc_03_fusion_chamber_pump import FusionChamberPump
-from .fc_04_direct_internal_recycling import DirectInternalRecycling
+from .fc_04_direct_internal_recycling import (
+    DirectInternalRecycling,
+    DirectRecyclingSplit,
+)
 from .fc_05_tokamak_exhaust_processing import TokamakExhaustProcessing
 from .fc_06_isotope_separation_system import IsotopeSeparationSystem
 from .fc_07_isotope_adjustment_system import IsotopeAdjustmentSystem
@@ -38,6 +41,7 @@ __all__ = [
     "CoolantPurification",
     "DetritiationSystem",
     "DirectInternalRecycling",
+    "DirectRecyclingSplit",
     "FuelCycleComponent",
     "FuellingSystem",
     "FusionChamberPump",
