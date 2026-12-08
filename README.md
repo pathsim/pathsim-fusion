@@ -34,6 +34,9 @@ PathSim block interface and can be connected into simulation diagrams.
 | `FuelCycleComponent` | Lumped fuel cycle component with a residence time (dI/dt = inflows + S − (1+ε)·I/τ − λ·I; outputs inventory, outflow, loss) | `tau`, `loss_fraction`, `decay_constant`, `source_term`, `initial_value` |
 | `BreedingBlanket` | Breeding blanket, residence time model (outputs inventory, outflow, loss) | `tau` |
 | `PlasmaFacingComponent` | First wall or divertor, residence time model | `tau` |
+| `PlasmaFacingDelayLag` | L1 plasma facing component: dead time (Erlang chain) then first-order lag before tritium leaves the wall; L0 ports | `dead_time`, `lag_time`, `n_stages`, `steady_fraction` |
+| `PlasmaFacingImplantation` | L1 plasma facing component: steady implantation, recycling and permeation with a temperature gradient (Doyle and Brice 1985, `Function`); outputs inventory, permeation, recycled, loss | `area`, `thickness`, `implantation_depth`, `plasma_side_temperature`, `coolant_side_temperature`, `recombination_prefactor` |
+| `PlasmaFacingTrapping` | L1 plasma facing component: mobile and trapped inventories per trap type (Meschini 2025); L0 ports plus `mobile_inventory`, `trapped_inventory` | `tau`, `temperature`, `trap_capacity`, `detrapping_energy` |
 | `TokamakExhaustProcessing` | Exhaust processing (fuel cleanup), residence time model | `tau` |
 | `DetritiationSystem` | Detritiation system, residence time model | `tau` |
 | `TritiumExtractionSystem` | Tritium extraction, residence time model with an extraction efficiency (outlets `extracted`, `residual`) | `tau`, `efficiency` |
