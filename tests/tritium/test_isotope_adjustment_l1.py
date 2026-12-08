@@ -157,6 +157,18 @@ class TestFuelBufferVessel(unittest.TestCase):
         self.assertAlmostEqual(blk.outputs[6], 0.05)
         self.assertAlmostEqual(blk.outputs[5], 0.0)
 
+    def test_empty_vessel(self):
+        """An empty vessel delivers nothing and makes up at the set-point split."""
+        blk = self.make(initial_value=[0.0] * 5)
+        self.assertEqual((blk.makeup_on, blk.discharging), (1.0, 0.0))
+        blk.inputs[5] = 0.4
+        blk.update(0.0)
+        out = outputs(blk)
+        np.testing.assert_allclose(out[0:5], 0.0)
+        np.testing.assert_allclose(out[5:7], [0.025, 0.025])
+        self.assertEqual(out[12], 0.0)
+        self.assertEqual(out[13], 0.0)
+
     def test_makeup_off(self):
         blk = self.make()
         blk.update(0.0)
