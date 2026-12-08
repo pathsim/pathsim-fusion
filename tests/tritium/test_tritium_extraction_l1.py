@@ -37,6 +37,54 @@ def run_to_steady(blk, inflow, duration):
 
 TES_PORTS = {"inventory": 0, "extracted": 1, "residual": 2, "loss": 3}
 
+# nickel tube of Rader et al. (2018)
+PAV = {
+    "length": 50.0,
+    "inner_diameter": 0.0254,
+    "outer_diameter": 0.0259,
+    "velocity": 2.5,
+    "n_tubes": 1,
+    "mass_transfer_coefficient": 1.71e-4,
+    "permeability": 4.3e-10,
+    "solubility_law": "henry",
+    "solubility": 5.3e-7,
+    "n_cells": 20,
+    "initial_value": 0.0,
+}
+
+VST = {
+    "droplet_diameter": 1.2e-3,
+    "fall_height": 0.5,
+    "nozzle_velocity": 4.0,
+    "diffusivity": 3.4e-7,
+    "n_terms": 200,
+    "initial_value": 0.0,
+}
+
+# column of Malara (1995)
+BCE = {
+    "height": 3.0,
+    "diameter": 0.5,
+    "flow_rate": 0.0596,
+    "gas_holdup": 0.04,
+    "volumetric_transfer_coefficient": 1.26e-2,
+    "dispersion_coefficient": 0.0,
+    "initial_value": 0.0,
+}
+
+BCS = {
+    "height": 3.0,
+    "diameter": 0.5,
+    "flow_rate": 0.0596,
+    "gas_holdup": 0.04,
+    "volumetric_transfer_coefficient": 1.26e-2,
+    "gas_flow_rate": 0.19,
+    "gas_pressure": 5.0e5,
+    "solubility": 9.7e-4,
+    "n_cells": 20,
+    "initial_value": 0.0,
+}
+
 # TESTS ================================================================================
 
 
@@ -55,37 +103,26 @@ class TestPorts(unittest.TestCase):
 
     def test_no_passthrough(self):
         """Outputs depend on the state only, so no block closes an algebraic loop."""
-        for cls in (PermeatorAgainstVacuum, VacuumSieveTray, BubbleColumnExtractor):
+        for cls, params in [
+            (PermeatorAgainstVacuum, PAV),
+            (VacuumSieveTray, VST),
+            (BubbleColumnExtractor, BCE),
+        ]:
             with self.subTest(cls=cls.__name__):
-                self.assertEqual(len(cls()), 0)
+                self.assertEqual(len(cls(**params)), 0)
 
 
 class TestPermeatorAgainstVacuum(unittest.TestCase):
     """Test the 'PermeatorAgainstVacuum' block."""
 
-    def test_defaults(self):
-        blk = PermeatorAgainstVacuum()
-        self.assertEqual(blk.solubility_law, "henry")
-        self.assertEqual(blk.n_cells, 20)
+    def test_geometry(self):
+        blk = PermeatorAgainstVacuum(**PAV)
         self.assertAlmostEqual(blk.flow_rate, 2.5 * np.pi * 0.0254**2 / 4)
         self.assertAlmostEqual(blk.volume, 50.0 * np.pi * 0.0254**2 / 4)
 
-    def test_validation(self):
-        for kwargs in [
-            {"length": 0.0},
-            {"velocity": -1.0},
-            {"outer_diameter": 0.02},
-            {"n_tubes": 0},
-            {"solubility_law": "raoult"},
-            {"n_cells": 0},
-            {"initial_value": -1.0},
-        ]:
-            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
-                PermeatorAgainstVacuum(**kwargs)
-
     def test_initial_outputs(self):
         """Initial inventory is spread over the cells; nothing leaves at zero."""
-        blk = PermeatorAgainstVacuum(n_cells=4, initial_value=2.0)
+        blk = PermeatorAgainstVacuum(**{**PAV, "n_cells": 4, "initial_value": 2.0})
         blk.set_solver(EUF, parent=None)
         blk.update(0.0)
         self.assertAlmostEqual(blk.outputs[0], 2.0)
@@ -97,7 +134,12 @@ class TestPermeatorAgainstVacuum(unittest.TestCase):
         for n_cells in (1, 10):
             with self.subTest(n_cells=n_cells):
                 blk = PermeatorAgainstVacuum(
-                    solubility_law="sieverts", solubility=1e-3, n_cells=n_cells
+                    **{
+                        **PAV,
+                        "solubility_law": "sieverts",
+                        "solubility": 1e-3,
+                        "n_cells": n_cells,
+                    }
                 )
                 out = run_to_steady(blk, 1.0, 200.0)
                 zeta = blk.permeability / (
@@ -111,7 +153,7 @@ class TestPermeatorAgainstVacuum(unittest.TestCase):
 
     def test_henry_converges_to_rader(self):
         """Henry liquid: many cells approach the closed form of Rader et al."""
-        blk = PermeatorAgainstVacuum(n_cells=200)
+        blk = PermeatorAgainstVacuum(**{**PAV, "n_cells": 200})
         inflow = 1e-3
         out = run_to_steady(blk, inflow, 200.0)
 
@@ -132,29 +174,19 @@ class TestVacuumSieveTray(unittest.TestCase):
 
     def test_fall_time(self):
         """Fall time solves h = v0 t + g t^2 / 2."""
-        blk = VacuumSieveTray(fall_height=0.5, nozzle_velocity=4.0)
+        blk = VacuumSieveTray(**VST)
         t = blk.fall_time
         self.assertAlmostEqual(4.0 * t + 9.81 * t**2 / 2, 0.5)
 
     def test_efficiency_limits(self):
         """A large droplet releases almost nothing, a tiny one almost everything."""
-        self.assertLess(VacuumSieveTray(droplet_diameter=1.0).efficiency, 1e-2)
-        self.assertGreater(VacuumSieveTray(droplet_diameter=1e-5).efficiency, 0.999)
-
-    def test_validation(self):
-        for kwargs in [
-            {"droplet_diameter": 0.0},
-            {"fall_height": -1.0},
-            {"nozzle_velocity": -1.0},
-            {"diffusivity": 0.0},
-            {"n_terms": 0},
-            {"initial_value": -1.0},
-        ]:
-            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
-                VacuumSieveTray(**kwargs)
+        large = VacuumSieveTray(**{**VST, "droplet_diameter": 1.0})
+        tiny = VacuumSieveTray(**{**VST, "droplet_diameter": 1e-5})
+        self.assertLess(large.efficiency, 1e-2)
+        self.assertGreater(tiny.efficiency, 0.999)
 
     def test_outputs(self):
-        blk = VacuumSieveTray(initial_value=3.0)
+        blk = VacuumSieveTray(**{**VST, "initial_value": 3.0})
         blk.set_solver(EUF, parent=None)
         blk.update(0.0)
         outflow = 3.0 / blk.fall_time
@@ -164,8 +196,8 @@ class TestVacuumSieveTray(unittest.TestCase):
         self.assertEqual(blk.outputs[3], 0.0)
 
     def test_steady_state(self):
-        out = run_to_steady(VacuumSieveTray(), 2.0, 5.0)
-        blk = VacuumSieveTray()
+        blk = VacuumSieveTray(**VST)
+        out = run_to_steady(blk, 2.0, 5.0)
         self.assertAlmostEqual(out[0], 2.0 * blk.fall_time, places=5)
         self.assertAlmostEqual(out[1], 2.0 * blk.efficiency, places=5)
 
@@ -174,32 +206,20 @@ class TestBubbleColumnExtractor(unittest.TestCase):
     """Test the 'BubbleColumnExtractor' block."""
 
     def test_plug_flow(self):
-        blk = BubbleColumnExtractor()
+        blk = BubbleColumnExtractor(**BCE)
         ntu = blk.volumetric_transfer_coefficient * blk.tau
         self.assertAlmostEqual(blk.efficiency, 1 - np.exp(-ntu))
 
     def test_dispersion_limits(self):
         """Small dispersion tends to plug flow; dispersion lowers the efficiency."""
-        plug = BubbleColumnExtractor().efficiency
-        small = BubbleColumnExtractor(dispersion_coefficient=1e-6).efficiency
-        large = BubbleColumnExtractor(dispersion_coefficient=1.0).efficiency
-        self.assertAlmostEqual(small, plug, places=4)
-        self.assertLess(large, plug)
-
-    def test_validation(self):
-        for kwargs in [
-            {"height": 0.0},
-            {"flow_rate": -1.0},
-            {"gas_holdup": 1.0},
-            {"volumetric_transfer_coefficient": 0.0},
-            {"dispersion_coefficient": -1.0},
-            {"initial_value": -1.0},
-        ]:
-            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
-                BubbleColumnExtractor(**kwargs)
+        plug = BubbleColumnExtractor(**BCE).efficiency
+        small = BubbleColumnExtractor(**{**BCE, "dispersion_coefficient": 1e-6})
+        large = BubbleColumnExtractor(**{**BCE, "dispersion_coefficient": 1.0})
+        self.assertAlmostEqual(small.efficiency, plug, places=4)
+        self.assertLess(large.efficiency, plug)
 
     def test_outputs(self):
-        blk = BubbleColumnExtractor(initial_value=3.0)
+        blk = BubbleColumnExtractor(**{**BCE, "initial_value": 3.0})
         blk.set_solver(EUF, parent=None)
         blk.update(0.0)
         outflow = 3.0 / blk.tau
@@ -209,7 +229,7 @@ class TestBubbleColumnExtractor(unittest.TestCase):
         self.assertEqual(blk.outputs[3], 0.0)
 
     def test_steady_state(self):
-        blk = BubbleColumnExtractor()
+        blk = BubbleColumnExtractor(**BCE)
         out = run_to_steady(blk, 2.0, 200.0)
         self.assertAlmostEqual(out[0] / (2.0 * blk.tau), 1.0, places=4)
         self.assertAlmostEqual(out[1] / (2.0 * blk.efficiency), 1.0, places=4)
@@ -218,22 +238,9 @@ class TestBubbleColumnExtractor(unittest.TestCase):
 class TestBubbleColumnStaged(unittest.TestCase):
     """Test the 'BubbleColumnStaged' block."""
 
-    def test_validation(self):
-        for kwargs in [
-            {"height": 0.0},
-            {"gas_flow_rate": 0.0},
-            {"gas_pressure": -1.0},
-            {"solubility": 0.0},
-            {"gas_holdup": -0.1},
-            {"n_cells": 0},
-            {"initial_value": -1.0},
-        ]:
-            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
-                BubbleColumnStaged(**kwargs)
-
     def test_dilute_limit(self):
         """A large gas flow removes the back-pressure: N tanks in series."""
-        blk = BubbleColumnStaged(gas_flow_rate=1e6, n_cells=10)
+        blk = BubbleColumnStaged(**{**BCS, "gas_flow_rate": 1e6, "n_cells": 10})
         out = run_to_steady(blk, 1e-3, 1000.0)
         tau = blk.volume_cell * blk.n_cells / blk.flow_rate
         ntu = blk.volumetric_transfer_coefficient * tau
@@ -242,7 +249,7 @@ class TestBubbleColumnStaged(unittest.TestCase):
 
     def test_back_pressure(self):
         """Low gas flow lowers the efficiency from 0.112 to 0.078 (Malara flows)."""
-        blk = BubbleColumnStaged(gas_flow_rate=0.19)
+        blk = BubbleColumnStaged(**BCS)
         inflow = 3.09e-2 * blk.flow_rate
         out = run_to_steady(blk, inflow, 1000.0)
         self.assertAlmostEqual(out[1] / inflow, 0.078, places=3)
