@@ -14,7 +14,8 @@ from pathsim import Connection, Simulation
 from pathsim.blocks import Constant
 from pathsim.solvers import ESDIRK43, EUF
 
-from pathsim_fusion.tritium import StackReleaseDose
+from pathsim_fusion.tritium import StackPlumeDose, StackReleaseDose
+from pathsim_fusion.tritium.fc_18_stack.l1_stack_plume_dose import SPECIFIC_ACTIVITY_T
 
 # HELPERS ==============================================================================
 
@@ -41,6 +42,33 @@ SRD = {
     "decay_constant": 0.0,
     "initial_value": 0.0,
 }
+
+# receptor 1 km downwind of a 30 m stack
+SPD = {
+    "stack_height": 30.0,
+    "distance": 1000.0,
+    "wind_speed": 5.0,
+    "wind_fraction": 0.25,
+    "sigma_coefficient": 0.06,
+    "sigma_exponent": 0.92,
+    "breathing_rate": 2.66e-4,
+    "dose_coefficient_ht": 1.8e-15,
+    "dose_coefficient_hto": 1.8e-11,
+}
+
+
+def plume_concentration(activity_rate, p):
+    """Gaussian plume averaged over one of 12 sectors, written out [Bq/m3]."""
+    x = p["distance"]
+    sigma_z = p["sigma_coefficient"] * x ** p["sigma_exponent"]
+    sector_width = 2 * np.pi * x / 12
+    vertical = (
+        np.sqrt(2 / np.pi) / sigma_z * np.exp(-0.5 * (p["stack_height"] / sigma_z) ** 2)
+    )
+    return (
+        p["wind_fraction"] * activity_rate * vertical / (sector_width * p["wind_speed"])
+    )
+
 
 # TESTS ================================================================================
 
@@ -116,6 +144,75 @@ class TestStackReleaseDose(unittest.TestCase):
         # the period release counts what left the stack, without decay
         np.testing.assert_allclose(out[2], 40.0, rtol=1e-8)
         np.testing.assert_allclose(out[3], 120.0, rtol=1e-8)
+
+
+class TestStackPlumeDose(unittest.TestCase):
+    """Test the 'StackPlumeDose' block."""
+
+    def evaluate(self, blk, release_ht, release_hto):
+        blk.inputs[0] = release_ht
+        blk.inputs[1] = release_hto
+        blk.update(0.0)
+        return np.array([blk.outputs[i] for i in range(3)])
+
+    def test_ports(self):
+        self.assertEqual(
+            StackPlumeDose.input_port_labels, {"release_ht": 0, "release_hto": 1}
+        )
+        self.assertEqual(
+            StackPlumeDose.output_port_labels,
+            {"dose_rate_ht": 0, "dose_rate_hto": 1, "air_concentration": 2},
+        )
+
+    def test_passthrough(self):
+        """Algebraic block: the outputs follow the releases directly."""
+        self.assertEqual(len(StackPlumeDose(**SPD)), 1)
+
+    def test_specific_activity(self):
+        """About 3.57e14 Bq per gram of tritium, at 3.016 g/mol."""
+        np.testing.assert_allclose(SPECIFIC_ACTIVITY_T, 3.57e14 * 3.016, rtol=1e-2)
+
+    def test_dilution_factor(self):
+        """Matches the sector-averaged plume, also at ground level."""
+        for height in (30.0, 0.0):
+            with self.subTest(stack_height=height):
+                p = {**SPD, "stack_height": height}
+                blk = StackPlumeDose(**p)
+                np.testing.assert_allclose(
+                    blk.dilution_factor, plume_concentration(1.0, p), rtol=1e-12
+                )
+
+    def test_outputs(self):
+        """Each form gives its own dose rate; the concentration sums both."""
+        blk = StackPlumeDose(**SPD)
+        out = self.evaluate(blk, 2e-9, 5e-9)
+        c_ht = plume_concentration(SPECIFIC_ACTIVITY_T * 2e-9, SPD)
+        c_hto = plume_concentration(SPECIFIC_ACTIVITY_T * 5e-9, SPD)
+        np.testing.assert_allclose(out[0], 2.66e-4 * 1.8e-15 * c_ht, rtol=1e-12)
+        np.testing.assert_allclose(out[1], 2.66e-4 * 1.8e-11 * c_hto, rtol=1e-12)
+        np.testing.assert_allclose(out[2], c_ht + c_hto, rtol=1e-12)
+
+    def test_no_release(self):
+        np.testing.assert_allclose(self.evaluate(StackPlumeDose(**SPD), 0.0, 0.0), 0.0)
+
+    def test_simulation_by_port_name(self):
+        """Runs in a Simulation wired by port name, same result as one update."""
+        plume = StackPlumeDose(**SPD)
+        src_ht, src_hto = Constant(2e-9), Constant(5e-9)
+        sim = Simulation(
+            [src_ht, src_hto, plume],
+            [
+                Connection(src_ht, plume["release_ht"]),
+                Connection(src_hto, plume["release_hto"]),
+            ],
+            dt=1.0,
+            log=False,
+        )
+        sim.run(3.0)
+        expected = self.evaluate(StackPlumeDose(**SPD), 2e-9, 5e-9)
+        np.testing.assert_allclose(
+            [plume.outputs[i] for i in range(3)], expected, rtol=1e-12
+        )
 
 
 if __name__ == "__main__":
