@@ -1,7 +1,11 @@
 from .detritiation_system import DetritiationSystem
 from .fc_01_plasma import Plasma
 from .fc_02_fuelling_system import FuellingSystem
-from .fc_03_fusion_chamber_pump import BatchCryopump, FusionChamberPump
+from .fc_03_fusion_chamber_pump import (
+    BatchCryopump,
+    ChamberPumpingVolume,
+    FusionChamberPump,
+)
 from .fc_04_direct_internal_recycling import DirectInternalRecycling
 from .fc_05_tokamak_exhaust_processing import TokamakExhaustProcessing
 from .fc_06_isotope_separation_system import IsotopeSeparationSystem
@@ -36,6 +40,7 @@ __all__ = [
     "BubbleColumnExtractor",
     "BubbleColumnStaged",
     "Bubbler4",
+    "ChamberPumpingVolume",
     "CoolantPurification",
     "DetritiationSystem",
     "DirectInternalRecycling",
