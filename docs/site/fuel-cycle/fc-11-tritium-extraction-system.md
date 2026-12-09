@@ -124,7 +124,9 @@ import numpy as np
 from scipy.special import lambertw
 
 
-def mass_transfer_coefficient(diffusivity, v, d, density, viscosity, alpha=0.023, beta=0.83, gamma=1 / 3):
+def mass_transfer_coefficient(
+    diffusivity, v, d, density, viscosity, alpha=0.023, beta=0.83, gamma=1 / 3
+):
     """K_T from Sh = alpha Re^beta Sc^gamma [m/s]."""
     reynolds = density * v * d / viscosity
     schmidt = viscosity / (density * diffusivity)
@@ -224,9 +226,20 @@ class PermeatorAgainstVacuum(DynamicalSystem):
     input_port_labels = None  # any number of inflows, summed [mol/s]
     output_port_labels = {"inventory": 0, "extracted": 1, "residual": 2, "loss": 3}
 
-    def __init__(self, length, inner_diameter, outer_diameter, velocity, n_tubes,
-                 mass_transfer_coefficient, permeability, solubility_law, solubility,
-                 n_cells, initial_value=0.0):
+    def __init__(
+        self,
+        length,
+        inner_diameter,
+        outer_diameter,
+        velocity,
+        n_tubes,
+        mass_transfer_coefficient,
+        permeability,
+        solubility_law,
+        solubility,
+        n_cells,
+        initial_value=0.0,
+    ):
         d, d_o, k_t = inner_diameter, outer_diameter, mass_transfer_coefficient
         flow_area = n_tubes * np.pi * d**2 / 4
         flow_rate = velocity * flow_area  # [m3/s]
@@ -249,7 +262,9 @@ class PermeatorAgainstVacuum(DynamicalSystem):
         # outputs: inventory, extracted, residual, loss
         def outputs(c, u, t):
             extracted = cell_volume * specific_area * np.sum(flux(c))
-            return np.array([cell_volume * np.sum(c), extracted, flow_rate * c[-1], 0.0])
+            return np.array(
+                [cell_volume * np.sum(c), extracted, flow_rate * c[-1], 0.0]
+            )
 
         super().__init__(
             func_dyn=rhs,
@@ -403,9 +418,16 @@ class BubbleColumnExtractor(DynamicalSystem):
     input_port_labels = None  # any number of inflows, summed [mol/s]
     output_port_labels = {"inventory": 0, "extracted": 1, "residual": 2, "loss": 3}
 
-    def __init__(self, height, diameter, flow_rate, gas_holdup,
-                 volumetric_transfer_coefficient, dispersion_coefficient=0.0,
-                 initial_value=0.0):
+    def __init__(
+        self,
+        height,
+        diameter,
+        flow_rate,
+        gas_holdup,
+        volumetric_transfer_coefficient,
+        dispersion_coefficient=0.0,
+        initial_value=0.0,
+    ):
         cross_section = np.pi * diameter**2 / 4
         self.tau = (1 - gas_holdup) * cross_section * height / flow_rate  # [s]
 
@@ -528,12 +550,18 @@ The droplet functions return the published tables:
 ```python
 # 1.2 mm droplets leaving at 4 m/s, 0.5 m and 5 m falls
 for diffusivity in (1.23e-9, 5.04e-9, 3.4e-7):
-    etas = [efficiency_droplet(diffusivity, fall_time(4.0, h), 1.2e-3) for h in (0.5, 5.0)]
-    print(", ".join(f"{eta:.1%}" for eta in etas))  # 6.5%, 15.6% / 12.8%, 30.2% / 78.0%, 99.9%
+    etas = [
+        efficiency_droplet(diffusivity, fall_time(4.0, h), 1.2e-3) for h in (0.5, 5.0)
+    ]
+    print(
+        ", ".join(f"{eta:.1%}" for eta in etas)
+    )  # 6.5%, 15.6% / 12.8%, 30.2% / 78.0%, 99.9%
 
 # 0.4 mm and 1.0 mm nozzles, 1 m tank, fitted diffusivity
 for nozzle, time in ((0.4e-3, 0.245), (1.0e-3, 0.238)):
-    print(f"{efficiency_droplet(3.4e-7, time, droplet_diameter(nozzle)):.3f}")  # 0.998 / 0.747
+    print(
+        f"{efficiency_droplet(3.4e-7, time, droplet_diameter(nozzle)):.3f}"
+    )  # 0.998 / 0.747
 ```
 
 | Symbol | Meaning | Typical value | Source |
@@ -561,10 +589,19 @@ class VacuumSieveTray(DynamicalSystem):
     input_port_labels = None  # any number of inflows, summed [mol/s]
     output_port_labels = {"inventory": 0, "extracted": 1, "residual": 2, "loss": 3}
 
-    def __init__(self, droplet_diameter, fall_height, nozzle_velocity, diffusivity,
-                 n_terms=200, initial_value=0.0):
+    def __init__(
+        self,
+        droplet_diameter,
+        fall_height,
+        nozzle_velocity,
+        diffusivity,
+        n_terms=200,
+        initial_value=0.0,
+    ):
         self.fall_time = fall_time(nozzle_velocity, fall_height)
-        self.efficiency = efficiency_droplet(diffusivity, self.fall_time, droplet_diameter, n_terms)
+        self.efficiency = efficiency_droplet(
+            diffusivity, self.fall_time, droplet_diameter, n_terms
+        )
 
         def outputs(x, u, t):
             outflow = x[0] / self.fall_time
@@ -600,9 +637,17 @@ class LiquidVacuumContactor(DynamicalSystem):
     input_port_labels = None  # any number of inflows, summed [mol/s]
     output_port_labels = {"inventory": 0, "extracted": 1, "residual": 2, "loss": 3}
 
-    def __init__(self, height, film_thickness, film_width, velocity,
-                 mass_transfer_coefficient, recombination_coefficient, n_cells,
-                 initial_value=0.0):
+    def __init__(
+        self,
+        height,
+        film_thickness,
+        film_width,
+        velocity,
+        mass_transfer_coefficient,
+        recombination_coefficient,
+        n_cells,
+        initial_value=0.0,
+    ):
         k_t, k_r = mass_transfer_coefficient, recombination_coefficient
         flow_rate = velocity * film_thickness * film_width  # [m3/s]
         volume = height * film_thickness * film_width  # [m3]
@@ -621,7 +666,9 @@ class LiquidVacuumContactor(DynamicalSystem):
 
         def outputs(c, u, t):
             extracted = cell_volume * specific_area * np.sum(flux(c))
-            return np.array([cell_volume * np.sum(c), extracted, flow_rate * c[-1], 0.0])
+            return np.array(
+                [cell_volume * np.sum(c), extracted, flow_rate * c[-1], 0.0]
+            )
 
         super().__init__(
             func_dyn=rhs,
