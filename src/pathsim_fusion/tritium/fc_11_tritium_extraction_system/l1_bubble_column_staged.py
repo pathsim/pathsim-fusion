@@ -127,7 +127,8 @@ class BubbleColumnStaged(SemiExplicitDAE):
 
         # rhs of the liquid stages
         def _fn_d(c: np.ndarray, w: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            c_in = np.sum(u) / self.flow_rate
+            inflows = u
+            c_in = np.sum(inflows) / self.flow_rate
             c_upstream = np.concatenate(([c_in], c[:-1]))
             carried = self.flow_rate * (c_upstream - c)
             return (carried - _transfer(c, w)) / self.volume_cell
