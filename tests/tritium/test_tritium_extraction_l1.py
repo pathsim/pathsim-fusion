@@ -13,6 +13,7 @@ import numpy as np
 from pathsim import Connection, Simulation
 from pathsim.blocks import Constant
 from pathsim.solvers import ESDIRK43, EUF
+from scipy.constants import g
 from scipy.optimize import brentq
 from scipy.special import lambertw
 
@@ -196,7 +197,7 @@ class TestVacuumSieveTray(unittest.TestCase):
         """Fall time solves h = v0 t + g t^2 / 2."""
         blk = VacuumSieveTray(**VST)
         t = blk.fall_time
-        self.assertAlmostEqual(4.0 * t + 9.81 * t**2 / 2, 0.5)
+        self.assertAlmostEqual(4.0 * t + g * t**2 / 2, 0.5)
 
     def test_efficiency_limits(self):
         """A large droplet releases almost nothing, a tiny one almost everything."""
