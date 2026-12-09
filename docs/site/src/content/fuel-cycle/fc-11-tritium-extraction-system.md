@@ -1,125 +1,236 @@
-# FC-11 Tritium extraction system
+---
+id: FC-11
+title: "Tritium extraction system"
+aka: "TES"
+order: 110
+status: extended
+summary: "Takes the bred tritium out of the breeder, between the blanket outlet and the heat exchanger. Whatever it fails to remove is carried on to the heat exchanger and drives the permeation losses there."
+receives: "Breeder carrying bred tritium, from the breeding blanket (FC-10)"
+sends: "Extracted tritium to the inner fuel cycle; cleaner breeder to the heat exchanger (FC-13)"
+technologies:
+  - key: A
+    name: "Permeator against vacuum"
+    anchor: a-permeator-against-vacuum
+    how: "The breeder flows through metal tubes. Tritium crosses the tube wall into a vacuum."
+    reported: "3 % to 70 % for PbLi, depending on the solubility data used; 42 % for a FLiBe design. Models only."
+    blocks: ["PermeatorAgainstVacuum"]
+  - key: B
+    name: "Gas-liquid contactor"
+    anchor: b-gas-liquid-contactor
+    how: "An inert gas bubbles up through the breeder, or the breeder runs down a packed column, and the gas carries the tritium away."
+    reported: "Up to 30 % measured in packed columns; 8 % to 27 % per column in models."
+    blocks: ["BubbleColumnExtractor", "BubbleColumnStaged", "GasLiquidContactor"]
+  - key: C
+    name: "Vacuum sieve tray"
+    anchor: c-vacuum-sieve-tray
+    how: "The breeder falls through a vacuum as droplets, which release tritium during the fall."
+    reported: "75 % to 99.8 % predicted with a fitted diffusivity; at most 1.2 % measured at KIT."
+    blocks: ["VacuumSieveTray"]
+  - key: D
+    name: "Liquid-vacuum contactor"
+    anchor: d-liquid-vacuum-contactor
+    how: "The breeder runs as a film whose free surface faces a vacuum."
+    reported: "No measurement found."
+    blocks: ["LiquidVacuumContactor (in review)"]
+---
+## What it does
 
-## What it is
+The tritium extraction system (TES) sits in the breeder loop between the blanket outlet and the heat exchanger. Breeder carrying the bred tritium goes in. Two streams come out: the extracted tritium, which goes to the inner fuel cycle, and the breeder with whatever tritium is left, which goes on to the heat exchanger [Humrickhouse 2015].
 
-The tritium extraction system (TES) removes bred tritium from the breeder stream. It sits between the blanket outlet and the heat exchanger. Whatever it fails to remove drives permeation losses downstream [Humrickhouse 2015].
+Its performance is one number, the extraction efficiency: the fraction of the tritium entering with the breeder that is removed in one pass,
 
-Tritium-laden breeder goes in. Cleaner breeder goes out to the heat exchanger, and a tritium gas stream goes to the inner fuel cycle. Performance is given by an efficiency, the fraction of inlet tritium removed [Humrickhouse 2015].
+$$
+\eta = 1 - \frac{c_\mathrm{out}}{c_\mathrm{in}}
+\label{efficiency}
+$$
 
-Three families exist. A permeator against vacuum (PAV) lets tritium cross a metal membrane into vacuum. A gas-liquid contactor (bubble or packed column) strips tritium into an inert gas. A liquid-vacuum contactor or vacuum sieve tray exposes the liquid, as film or droplets, directly to vacuum [Alberghi 2022; Diaz-Alvarez 2021].
+:::where
+- $c_\mathrm{in}$: tritium concentration in the breeder entering the system [mol/m³]
+- $c_\mathrm{out}$: tritium concentration in the breeder leaving it [mol/m³]
+:::
 
-## L0 block
+The efficiency matters twice. The extracted stream is the fuel the plant breeds. The residual sets the tritium pressure in the heat exchanger, and so the permeation into the coolant [Humrickhouse 2015].
 
-At L0 the extraction system is a residence time with an efficiency. The
-inventory $I$ leaves at the rate $I / \tau$, and the efficiency $\eta$ splits
-that outflow into extracted tritium and the residual that stays in the breeder
-[Meschini 2023]:
+Four technologies are proposed, in three families: a permeator against vacuum, a gas-liquid contactor, and two ways of exposing the liquid directly to vacuum, as droplets or as a film [Alberghi 2022; Diaz-Alvarez 2021]. None has been demonstrated at plant scale, and the published efficiencies for the same technology differ by more than an order of magnitude. The sections below say where each number comes from.
 
-```{math}
+## L0 model
+
+At L0 the extraction system is a residence time with a fixed efficiency [Meschini 2023]. The tritium inventory $I$ of the system leaves at the rate $I / \tau$:
+
+$$
 \frac{dI}{dt} = \sum_i u_i - \frac{I}{\tau}
-```
+\label{l0-balance}
+$$
 
-```{math}
-y_\mathrm{extracted} = \eta \frac{I}{\tau} \; , \quad y_\mathrm{residual} = (1 - \eta) \frac{I}{\tau}
-```
+and the efficiency splits that outflow between the two outlets:
 
-```python
+$$
+y_\mathrm{extracted} = \eta \, \frac{I}{\tau} \; , \qquad y_\mathrm{residual} = (1 - \eta) \, \frac{I}{\tau}
+\label{l0-outlets}
+$$
+
+:::where
+- $I$: tritium inventory of the extraction system [mol]
+- $u_i$: the tritium inflows, summed [mol/s]
+- $\tau$: residence time [s]
+- $\eta$: extraction efficiency, as in [](#eq:efficiency) [-]
+- $y_\mathrm{extracted}$: tritium sent to the inner fuel cycle [mol/s]
+- $y_\mathrm{residual}$: tritium that stays in the breeder [mol/s]
+:::
+
+Both parameters are inputs. The ARC study varies the efficiency over 0.7 ± 0.3 and the residence time over 1 h to 240 h around 24 h [Meschini 2023, Tables 4, 5]. The model says nothing about what sets either number, which is what the L1 models add.
+
+::block{name=TritiumExtractionSystem}
+
+```python title="The L0 block"
 from pathsim_fusion import TritiumExtractionSystem
 
 # ARC sensitivity study: 24 h residence time, efficiency 0.7
 tes = TritiumExtractionSystem(tau=24 * 3600, efficiency=0.7)
 ```
 
-Every L1 block below has the same ports (`inventory`, `extracted`, `residual`,
-`loss`), so it replaces the L0 block in a fuel cycle without rewiring.
+Every L1 block below has the same four output ports (`inventory`, `extracted`, `residual`, `loss`), so it replaces the L0 block in a fuel cycle without rewiring.
 
-## L1 candidates
+## L1 models
 
-### Candidate A - Permeator tube with two dimensionless numbers (PAV)
+### A. Permeator against vacuum
 
-**Idea.** A tube bank is treated as plug flow with a radial series resistance: liquid boundary layer, solubility jump, membrane diffusion. Efficiency is then a closed-form function of two dimensionless numbers. Published for PbLi (Sieverts) and FLiBe (Henry), and extended to surface-limited membranes.
+The breeder flows through a bank of parallel metal tubes with a vacuum outside. Tritium has to cross three resistances in series to leave: the boundary layer of the liquid at the wall, the change of solubility from liquid to metal, and diffusion through the tube wall. The model treats each tube as plug flow and solves for the concentration along it [Humrickhouse 2015].
 
-**State variables.** None for the steady efficiency map (algebraic). For dynamics, add one hold-up inventory with transit time L/v (own addition).
+It assumes an isothermal tube, zero tritium pressure on the vacuum side, no tritium held in the wall, and fully developed turbulent flow.
 
-**Equations, Sieverts liquid (PbLi)** [Humrickhouse 2015, eqs. 8, 9, 16, 19, 20]:
+#### Liquid that follows Sieverts' law (PbLi)
 
-```{math}
-J = K_T C_B \frac{\zeta}{1 + \zeta}
-```
+In PbLi, as in the metal wall, the dissolved concentration goes with the square root of the tritium pressure. The three resistances then add up to a flux that is linear in the bulk concentration [Humrickhouse 2015, eqs. 8, 9]:
 
-```{math}
-\zeta = \frac{2 \Phi_s}{K_T K_l \, d \ln(d_o / d)}
-```
+$$
+J = K_T \, c \, \frac{\zeta}{1 + \zeta}
+\label{pav-flux}
+$$
 
-```{math}
-\frac{\partial C_B(z)}{\partial z} = - \frac{4 K_T}{v d} \frac{\zeta}{1 + \zeta} C_B(z)
-```
+$$
+\zeta = \frac{2 \, \Phi_s}{K_T \, K_{S,l} \, d \, \ln(d_o / d)}
+\label{pav-zeta}
+$$
 
-```{math}
-\eta = 1 - \exp\left( - \frac{\tau \zeta}{1 + \zeta} \right)
-```
+:::where
+- $J$: tritium flux through the wall, per unit of inner wall area [mol/m²/s]
+- $c$: bulk tritium concentration in the liquid [mol/m³]
+- $K_T$: mass-transfer coefficient of the liquid boundary layer [m/s]
+- $\Phi_s$: permeability of the tube wall [mol/m/s/Pa$^{1/2}$]
+- $K_{S,l}$: Sieverts constant of the liquid [mol/m³/Pa$^{1/2}$]
+- $d$, $d_o$: inner and outer tube diameter [m]
+:::
 
-```{math}
-\tau = \frac{4 K_T L}{v d}
-```
+The dimensionless number $\zeta$ compares how easily tritium permeates the wall with how easily it reaches the wall. For $\zeta \gg 1$ the liquid boundary layer limits and $J \to K_T c$. For $\zeta \ll 1$ the wall limits and $J \to K_T c \, \zeta$.
 
-Mass-transfer coefficient from a Sherwood correlation [Humrickhouse 2015, eqs. 22, 25]:
+A balance over a slice of tube gives the concentration along it [Humrickhouse 2015, eq. 16]:
 
-```{math}
-\mathrm{Sh} = \alpha \, \mathrm{Re}^{\beta} \, \mathrm{Sc}^{\gamma}
-```
+$$
+\frac{dc}{dz} = - \frac{4 K_T}{v \, d} \, \frac{\zeta}{1 + \zeta} \, c
+\label{pav-profile}
+$$
 
-```{math}
-K_T = \frac{\alpha D_l^{1-\gamma} v^{\beta} \rho^{\beta-\gamma}}{d^{1-\beta} \mu^{\beta-\gamma}}
-```
+and integrating over the tube length gives the efficiency in closed form [Humrickhouse 2015, eqs. 19, 20]:
 
-**Equations, Henry liquid (FLiBe)** [Rader 2018, eqs. 12, 14, 15, 17-19], with W the Lambert function:
+$$
+\eta = 1 - \exp\left( - \frac{\tau^* \zeta}{1 + \zeta} \right)
+\label{pav-eta}
+$$
 
-```{math}
-\frac{\partial C_B(z)}{\partial z} = \frac{8 K_T \alpha}{v d} \left( 1 - \sqrt{\frac{C_B(z)}{\alpha} + 1} \right)
-```
+$$
+\tau^* = \frac{4 K_T L}{v \, d}
+\label{pav-tau}
+$$
 
-```{math}
-\xi = \frac{\alpha}{C_0} = \frac{1}{C_0 K_h} \left( \frac{\Phi_s}{K_T \, d \ln(d_o / d)} \right)^2
-```
+:::where
+- $z$: distance along the tube [m]
+- $v$: liquid velocity in the tube [m/s]
+- $L$: tube length [m]
+- $\tau^*$: number of transfer units of the liquid side, written $\tau$ in the source [-]
+:::
 
-```{math}
-\beta = \sqrt{\frac{1}{\xi} + 1} + \ln\left( \sqrt{\frac{1}{\xi} + 1} - 1 \right)
-```
+The mass-transfer coefficient comes from a Sherwood correlation [Humrickhouse 2015, eqs. 22, 25]:
 
-```{math}
-\eta = 1 - \xi \left\{ W\left[ \exp(\beta - \tau - 1) \right]^2 + 2 W\left[ \exp(\beta - \tau - 1) \right] \right\}
-```
+$$
+\mathrm{Sh} = \frac{K_T \, d}{D_l} = \alpha \, \mathrm{Re}^{\beta} \, \mathrm{Sc}^{\gamma}
+\label{pav-sherwood}
+$$
 
-Limits: mass-transport limited (xi much larger than 1) and permeation limited (sqrt(xi) much less than 1, tau below 1/sqrt(xi)):
+:::where
+- $D_l$: diffusivity of tritium in the liquid [m²/s]
+- $\mathrm{Re} = \rho v d / \mu$: Reynolds number, with $\rho$ the density and $\mu$ the viscosity of the liquid [-]
+- $\mathrm{Sc} = \mu / (\rho D_l)$: Schmidt number [-]
+- $\alpha$, $\beta$, $\gamma$: coefficients of the correlation; 0.023, 0.83, 1/3 in the Linton-Sherwood form [-]
+:::
 
-```{math}
-\eta = 1 - \exp(-\tau)
-```
+#### Liquid that follows Henry's law (FLiBe)
 
-```{math}
-\eta = 1 - \left( 1 - \tau \sqrt{\xi} \right)^2
-```
+In FLiBe the dissolved concentration goes with the pressure itself, while the wall still follows Sieverts' law. The flux is then not linear in the concentration, and the efficiency depends on how much tritium comes in. The balance along the tube becomes [Rader 2018, eq. 12]:
 
-**Surface-limited extension** [Alberghi 2022, eqs. 32, 53, 66]. With permeation parameter W = K_r K_{s,s} t sqrt(p_l) / D and plane-wall zeta, the dimensionless local flux and the surface-limited efficiency are:
+$$
+\frac{dc}{dz} = \frac{8 K_T \, c^*}{v \, d} \left( 1 - \sqrt{\frac{c}{c^*} + 1} \right)
+\label{pav-henry-profile}
+$$
 
-```{math}
-J^* = \frac{\left( \sqrt{1 + 4 W (\zeta + 1)} - 1 \right)^2}{4 W (\zeta + 1)^2}
-```
+$$
+c^* = \frac{1}{K_H} \left( \frac{\Phi_s}{K_T \, d \, \ln(d_o / d)} \right)^2 , \qquad \xi = \frac{c^*}{c_\mathrm{in}}
+\label{pav-xi}
+$$
 
-```{math}
-\frac{dc^*_{l,b}}{dy^*} = - \tau \zeta J^*(y^*) \, c^*_{l,b}(y^*)
-```
+:::where
+- $K_H$: Henry constant of the liquid [mol/m³/Pa]
+- $c^*$: the concentration at which the liquid and the wall resist equally, written $\alpha$ in the source [mol/m³]
+- $\xi$: that concentration relative to the inlet concentration [-]
+:::
 
-```{math}
-\eta_\mathrm{SLR} = 1 - \frac{1}{\tau \zeta W(0) + 1}
-```
+Its solution uses the Lambert function $\mathcal{W}$ [Rader 2018, eqs. 14, 15]:
 
-W falls along the tube because it scales with local tritium pressure, so the outlet end can turn surface-limited [Alberghi 2022].
+$$
+\eta = 1 - \xi \left\{ \mathcal{W}\!\left[ e^{\, b - \tau^* - 1} \right]^2 + 2 \, \mathcal{W}\!\left[ e^{\, b - \tau^* - 1} \right] \right\}
+\label{pav-henry-eta}
+$$
 
-**In Python.** The same relations as functions. `k_t` is the liquid mass-transfer coefficient $K_T$, `permeability` the wall permeability $\Phi_s$, `solubility` the Sieverts or Henry constant of the liquid, `d` and `d_o` the inner and outer tube diameters.
+$$
+b = \sqrt{\frac{1}{\xi} + 1} + \ln\left( \sqrt{\frac{1}{\xi} + 1} - 1 \right)
+\label{pav-henry-b}
+$$
 
-```python
+It has two limits [Rader 2018, eqs. 17-19]. When the liquid limits ($\xi \gg 1$) the Sieverts result with $\zeta \to \infty$ comes back, $\eta = 1 - e^{-\tau^*}$. When the wall limits ($\sqrt{\xi} \ll 1$ and $\tau^* < 1 / \sqrt{\xi}$):
+
+$$
+\eta = 1 - \left( 1 - \tau^* \sqrt{\xi} \right)^2
+\label{pav-henry-limit}
+$$
+
+#### Wall limited by its surface
+
+The relations above take diffusion through the wall as the slow step in the metal. If recombination at the vacuum-side surface is slow instead, the local flux falls below [](#eq:pav-flux). For a plane wall of thickness $t$, with $J^* = J / (K_T c)$ the flux relative to the liquid-limited one [Alberghi 2022, eqs. 32, 66]:
+
+$$
+J^* = \frac{\left( \sqrt{1 + 4 W (\zeta + 1)} - 1 \right)^2}{4 W (\zeta + 1)^2} , \qquad W = \frac{K_r \, K_{S,s} \, t \, \sqrt{p_l}}{D_s}
+\label{pav-surface}
+$$
+
+$$
+\eta_\mathrm{SLR} = 1 - \frac{1}{\tau^* \zeta \, W_\mathrm{in} + 1}
+\label{pav-surface-eta}
+$$
+
+:::where
+- $W$: permeation parameter, large when the surface is fast [-]
+- $K_r$: recombination coefficient of the surface
+- $K_{S,s}$: Sieverts constant of the wall metal
+- $D_s$: diffusivity of tritium in the wall metal [m²/s]
+- $p_l$: tritium pressure in equilibrium with the liquid [Pa]
+- $\eta_\mathrm{SLR}$: efficiency in the surface-limited regime, with $W_\mathrm{in}$ the value of $W$ at the inlet [-]
+:::
+
+The wall is diffusion-limited for $W$ above about 400 and surface-limited below about 0.04. Because $W$ falls with the local tritium pressure, the outlet end of a tube can turn surface-limited while the inlet is not [Alberghi 2022].
+
+#### The same relations in Python
+
+```python title="Permeator relations as functions"
 import numpy as np
 from scipy.special import lambertw
 
@@ -127,20 +238,20 @@ from scipy.special import lambertw
 def mass_transfer_coefficient(
     diffusivity, v, d, density, viscosity, alpha=0.023, beta=0.83, gamma=1 / 3
 ):
-    """K_T from Sh = alpha Re^beta Sc^gamma [m/s]."""
+    """K_T from the Sherwood correlation [m/s]."""
     reynolds = density * v * d / viscosity
     schmidt = viscosity / (density * diffusivity)
     return alpha * reynolds**beta * schmidt**gamma * diffusivity / d
 
 
 def transfer_units(k_t, length, v, d):
-    """tau = 4 K_T L / (v d) [-]."""
+    """tau* = 4 K_T L / (v d) [-]."""
     return 4 * k_t * length / (v * d)
 
 
 # Sieverts liquid (PbLi)
 def zeta(permeability, k_t, solubility, d, d_o):
-    """Wall permeation over liquid mass transport [-]."""
+    """Permeation through the wall over transport to the wall [-]."""
     return 2 * permeability / (k_t * solubility * d * np.log(d_o / d))
 
 
@@ -154,24 +265,24 @@ def efficiency_sieverts(tau, zeta):
 
 
 # Henry liquid (FLiBe)
-def alpha_henry(permeability, k_t, solubility, d, d_o):
-    """Concentration scale alpha = xi C_0 [mol/m3]."""
+def concentration_scale(permeability, k_t, solubility, d, d_o):
+    """c*, the concentration at which liquid and wall resist equally [mol/m3]."""
     return (permeability / (k_t * d * np.log(d_o / d))) ** 2 / solubility
 
 
-def flux_henry(c, k_t, alpha):
-    return 2 * k_t * alpha * (np.sqrt(1 + c / alpha) - 1)
+def flux_henry(c, k_t, c_star):
+    return 2 * k_t * c_star * (np.sqrt(1 + c / c_star) - 1)
 
 
 def efficiency_henry(tau, xi):
-    beta = np.sqrt(1 / xi + 1) + np.log(np.sqrt(1 / xi + 1) - 1)
-    w = lambertw(np.exp(beta - tau - 1)).real
+    b = np.sqrt(1 / xi + 1) + np.log(np.sqrt(1 / xi + 1) - 1)
+    w = lambertw(np.exp(b - tau - 1)).real
     return 1 - xi * (w**2 + 2 * w)
 
 
-# Surface-limited wall
+# wall limited by its surface
 def flux_surface_limited(w, zeta):
-    """Dimensionless local flux J* for the permeation parameter W."""
+    """Local flux relative to the liquid-limited flux, J* [-]."""
     return (np.sqrt(1 + 4 * w * (zeta + 1)) - 1) ** 2 / (4 * w * (zeta + 1) ** 2)
 
 
@@ -179,9 +290,9 @@ def efficiency_surface_limited(tau, zeta, w_inlet):
     return 1 - 1 / (tau * zeta * w_inlet + 1)
 ```
 
-The two published cases of the table below come back:
+The functions return the two published designs of the table below:
 
-```python
+```python title="Check against the published designs"
 # RAFM permeator for PbLi: K_T = 0.46 mm/s, 37.3 m tubes of 1 cm, 1.77 m/s, zeta = 0.45
 tau = transfer_units(k_t=0.46e-3, length=37.3, v=1.77, d=0.01)
 print(f"{efficiency_sieverts(tau, zeta=0.45):.2f}")  # 0.70
@@ -191,32 +302,44 @@ tau = transfer_units(k_t=0.171e-3, length=50, v=2.5, d=25.4e-3)
 print(f"{efficiency_henry(tau, xi=174):.3f}")  # 0.416, the paper gives 0.415
 ```
 
-| Symbol | Meaning | Typical value | Source |
+#### Published values
+
+| Case | Conditions | Result | Source |
 |---|---|---|---|
-| alpha, beta, gamma | Sherwood coefficients | 0.023, 0.83, 1/3 (Linton-Sherwood); six sets differ by about a factor two in K_T | [Humrickhouse 2015, Tables I, IV] |
-| Sc (PbLi, 470 C) | Schmidt number range | 40-150 | [Humrickhouse 2015, eq. 29] |
-| m_dot | PbLi flow, ARIES-CS based DEMO-like case | 26000 kg/s | [Humrickhouse 2015, eq. 31] |
-| Nb permeator | 730 C, ~6180 tubes x 5 m, v = 5 m/s | eta = 0.7, zeta = 124.1, volume 3.4 m3 | [Humrickhouse 2015, Table III] |
-| RAFM permeator | 470 C, d = 1 cm, ~19400 tubes x 37.3 m, v = 1.77 m/s | eta = 0.7 (optimistic bound), zeta = 0.45, K_T about 0.46 mm/s, volume 69 m3 | [Humrickhouse 2015, Tables III, IV] |
-| RAFM permeator, pessimistic PbLi data | same geometry | eta about 0.03 | [Humrickhouse 2015, Table IV] |
-| FLiBe / nickel permeator | L = 50 m, d = 25.4 mm, wall 0.25 mm, v = 2.5 m/s, 973.15 K | eta = 0.415, K_T = 0.171 mm/s, Sh = 837, Sc = 595, xi = 174 | [Rader 2018, Tables I, III] |
-| Regime bounds | pure diffusion-limited membrane needs W above about 4e2; surface-limited below about 4e-2 | - | [Alberghi 2022] |
-| eta_TES (ARC L0) | efficiency used in fuel-cycle sensitivity study | 0.7 +/- 0.3 | [Meschini 2023, Table 5] |
-| tau_TES (ARC L0) | residence time | 24 h (range 1-240 h) | [Meschini 2023, Table 4] |
+| Sherwood coefficients | Linton-Sherwood: 0.023, 0.83, 1/3 | Six published sets differ by about a factor of two in $K_T$ | [Humrickhouse 2015, Tables I, IV] |
+| PbLi Schmidt number | 470 °C | 40 to 150 | [Humrickhouse 2015, eq. 29] |
+| PbLi flow | DEMO-like case based on ARIES-CS | 26 000 kg/s | [Humrickhouse 2015, eq. 31] |
+| Niobium permeator, PbLi | 730 °C, about 6180 tubes of 5 m, 5 m/s | $\eta$ = 0.7, $\zeta$ = 124.1, volume 3.4 m³ | [Humrickhouse 2015, Table III] |
+| RAFM steel permeator, PbLi | 470 °C, 1 cm tubes, about 19 400 tubes of 37.3 m, 1.77 m/s | $\eta$ = 0.7 (optimistic bound), $\zeta$ = 0.45, $K_T$ about 0.46 mm/s, volume 69 m³ | [Humrickhouse 2015, Tables III, IV] |
+| Same, pessimistic PbLi data | Same geometry | $\eta$ about 0.03 | [Humrickhouse 2015, Table IV] |
+| Nickel permeator, FLiBe | 50 m tubes of 25.4 mm, wall 0.25 mm, 2.5 m/s, 973 K | $\eta$ = 0.415, $K_T$ = 0.171 mm/s, Sh = 837, Sc = 595, $\xi$ = 174 | [Rader 2018, Tables I, III] |
 
-**What it shows that a residence time cannot.** Efficiency responds to flow, temperature, tube size and membrane choice. It shows which resistance limits extraction, and therefore which design change helps. For FLiBe, efficiency depends on inlet concentration, so it changes during start-up and load following.
+:::discrepancy[Material data move the answer more than the model does]
+With the same geometry and the same equations, the efficiency of the steel permeator for PbLi is 70 % with one published solubility of tritium in PbLi and 3 % with another [Humrickhouse 2015, Table IV]. A study with this model has to state which property set it uses, and should sample the spread.
+:::
 
-**Main limitation.** Isothermal, vacuum side at zero pressure, no trapping or hold-up in the membrane, fully developed turbulent correlations. PbLi solubility uncertainty alone moves efficiency between 3 % and 70 % [Humrickhouse 2015]. The Rader FLiBe solution was verified against a TRANSFORM numerical model within 5 %, not against experiment [Rader 2018].
+:::note[How far this has been checked]
+The FLiBe solution was verified against a numerical model in TRANSFORM to within 5 %, not against an experiment [Rader 2018]. No measured efficiency of a permeator against vacuum at relevant scale was found.
+:::
 
-**As a PathSim block.** The closed forms above are steady. The block keeps the hold-up of the liquid: the tubes are split along their length into `n_cells` well-mixed cells, each losing tritium through the wall at the local flux. The state is the concentration $c_k$ of each cell, with $\tau_r = L / v$ and the inlet concentration $c_0 = \sum_i u_i / Q$:
+#### As a PathSim block
 
-```{math}
-\frac{dc_k}{dt} = \frac{N}{\tau_r} (c_{k-1} - c_k) - \frac{4}{d} J(c_k)
-```
+The closed forms above are steady. A fuel cycle model also needs the tritium held in the tubes, so the block splits the tubes along their length into $N$ well-mixed cells. Each cell receives the liquid of the cell upstream and loses tritium through its wall at the local flux:
 
-As `n_cells` grows the steady efficiency tends to the closed form. A simplified listing of `PermeatorAgainstVacuum`, built on the flux functions above (the block in the package adds the Jacobian):
+$$
+\frac{dc_k}{dt} = \frac{N v}{L} \left( c_{k-1} - c_k \right) - \frac{4}{d} \, J(c_k) , \qquad k = 1 \ldots N
+\label{pav-cells}
+$$
 
-```python
+:::where
+- $c_k$: tritium concentration in cell $k$, the state of the block [mol/m³]
+- $c_0 = \sum_i u_i / Q$: concentration at the inlet, from the tritium inflows $u_i$ and the volumetric flow $Q$ of the liquid
+- $J$: the flux of [](#eq:pav-flux) for a Sieverts liquid, or its Henry counterpart
+:::
+
+As $N$ grows the steady efficiency tends to the closed forms. A simplified listing of `PermeatorAgainstVacuum`, built on the functions above (the block in the package adds the Jacobian):
+
+```python title="PermeatorAgainstVacuum, simplified"
 from pathsim.blocks import DynamicalSystem
 
 
@@ -249,10 +372,14 @@ class PermeatorAgainstVacuum(DynamicalSystem):
 
         if solubility_law == "sieverts":
             z = zeta(permeability, k_t, solubility, d, d_o)
-            flux = lambda c: flux_sieverts(c, k_t, z)
+
+            def flux(c):
+                return flux_sieverts(c, k_t, z)
         else:
-            a = alpha_henry(permeability, k_t, solubility, d, d_o)
-            flux = lambda c: flux_henry(np.maximum(c, 0.0), k_t, a)
+            c_star = concentration_scale(permeability, k_t, solubility, d, d_o)
+
+            def flux(c):
+                return flux_henry(np.maximum(c, 0.0), k_t, c_star)
 
         # cell balances: carried in from upstream, lost through the wall
         def rhs(c, u, t):
@@ -273,9 +400,9 @@ class PermeatorAgainstVacuum(DynamicalSystem):
         )
 ```
 
-Run on its own with a constant inflow, the RAFM permeator settles close to the closed-form 0.70. The wall data are set so that $\zeta = 0.45$; for a Sieverts liquid the efficiency depends on the wall only through $\zeta$.
+Run on its own with a constant inflow, the steel permeator settles close to the closed-form 0.70. The wall data are set so that $\zeta = 0.45$; for a Sieverts liquid the efficiency depends on the wall only through $\zeta$.
 
-```python
+```python title="Run the block"
 from pathsim import Connection, Simulation
 from pathsim.blocks import Constant, Scope
 
@@ -311,55 +438,82 @@ time, (extracted, residual) = scope.read()
 print(f"{extracted[-1] / 1e-3:.3f}")  # 0.696 with 50 cells, 0.700 in the limit
 ```
 
-### Candidate B - Gas-liquid contactor (bubble column, packed column)
+::block{name=PermeatorAgainstVacuum}
 
-**Idea.** Counter-current stripping gas takes up tritium across the liquid boundary layer. The published model is Malara's 1-D axial-dispersion pair of ODEs [Malara 1995], recently re-implemented as a fuel-cycle block [Delaporte-Mathurin 2026]. Malara also gives closed forms for the efficiency when tritium is dilute in the gas.
+**What it adds to L0.** The efficiency responds to flow, temperature, tube size and wall material. The model shows which resistance limits extraction, and so which design change helps. For FLiBe the efficiency depends on the inlet concentration, so it changes during start-up and load following.
 
-**State variables.** Liquid tritium concentration c_T(z) and gas mole fraction y_T2(z); a few axial nodes are enough for a system model.
+### B. Gas-liquid contactor
 
-**Equations** [Malara 1995, eqs. 1, 2, 8], with $z = 0$ at the bottom of the column, where the gas enters:
+An inert purge gas is brought into contact with the breeder, as bubbles rising through a column of liquid or as gas flowing up a packed column that the liquid runs down. Tritium leaves the liquid across its boundary layer and is carried out by the gas. The published model is a pair of ordinary differential equations along the column, with axial dispersion in both phases [Malara 1995], recently re-implemented as a fuel cycle block [Delaporte-Mathurin 2026].
 
-```{math}
-\epsilon_l E_l \frac{d^2 c_T}{dz^2} + u_l \frac{dc_T}{dz} - J_T a = 0
-```
+#### Balances along the column
 
-```{math}
-\frac{1}{RT} \left( - \epsilon_g E_g \frac{d^2 (P y_{T_2})}{dz^2} + \frac{d (u_g P y_{T_2})}{dz} \right) - \frac{1}{2} J_T a = 0
-```
+With $z = 0$ at the bottom, where the gas enters, the liquid balance, the gas balance and the flux between them are [Malara 1995, eqs. 1, 2, 8]:
 
-```{math}
-J_T = h_l \left( c_T - K_s \left( P y_{T_2} \right)^{0.5} \right)
-```
+$$
+\epsilon_l E_l \frac{d^2 c}{dz^2} + u_l \frac{dc}{dz} - J \, a = 0
+\label{glc-liquid}
+$$
 
-The model only needs the product $a h_l$, which Malara correlates directly. The re-implementation splits it with the interfacial area of spherical bubbles [Delaporte-Mathurin 2026]:
+$$
+\frac{1}{R T} \left( - \epsilon_g E_g \frac{d^2 (P y)}{dz^2} + \frac{d (u_g P y)}{dz} \right) - \frac{1}{2} J \, a = 0
+\label{glc-gas}
+$$
 
-```{math}
-a = \frac{6 \epsilon_g}{d_b}
-```
+$$
+J = h_l \left( c - K_{S,l} \sqrt{P y} \right)
+\label{glc-flux}
+$$
 
-**Closed forms, tritium dilute in the gas.** With plug flow in both phases the liquid equation integrates to a number-of-transfer-units form [Malara 1995, eqs. 13, 26]. It is the same expression as the liquid-limited contactor result of [Alberghi 2022, eq. 51]:
+:::where
+- $c$: tritium concentration in the liquid [mol/m³]
+- $y$: mole fraction of T$_2$ in the gas [-]
+- $P$: gas pressure, which falls with height by the weight of the liquid [Pa]
+- $u_l$, $u_g$: superficial velocities of liquid and gas [m/s]
+- $\epsilon_l$, $\epsilon_g$: volume fractions of liquid and gas, $\epsilon_g$ being the gas hold-up [-]
+- $E_l$, $E_g$: axial dispersion coefficients of liquid and gas [m²/s]
+- $h_l$: mass-transfer coefficient of the liquid boundary layer [m/s]
+- $a$: interfacial area per unit of column volume [1/m]
+- $K_{S,l}$: Sieverts constant of the liquid [mol/m³/Pa$^{1/2}$]
+- $R$, $T$: gas constant and temperature
+:::
 
-```{math}
-\eta = 1 - \exp(-\phi_l) \; , \quad \phi_l = \frac{(a h_l) H}{u_l}
-```
+The factor ½ in [](#eq:glc-gas) is there because two tritium atoms leave the liquid for each T$_2$ molecule in the gas. The model only needs the product $a h_l$, which Malara correlates directly. The re-implementation splits it with the area of spherical bubbles of diameter $d_b$, $a = 6 \epsilon_g / d_b$ [Delaporte-Mathurin 2026].
+
+#### Closed forms when tritium is dilute in the gas
+
+When the gas carries so little tritium that its back-pressure can be neglected, the liquid equation can be solved on its own. With plug flow in both phases it gives a number-of-transfer-units form [Malara 1995, eqs. 13, 26], the same expression as the liquid-limited contactor of [Alberghi 2022, eq. 51]:
+
+$$
+\eta = 1 - e^{-\phi_l} , \qquad \phi_l = \frac{(a h_l) \, H}{u_l}
+\label{glc-plug}
+$$
 
 With axial dispersion in the liquid, and a mean gas velocity along the column [Malara 1995, eqs. 13, 29-31, 34]:
 
-```{math}
-\eta = 1 - \frac{4 \, Ma}{(Ma + 1)^2 e^{\lambda_{(+)}} - (Ma - 1)^2 e^{-\lambda_{(-)}}}
-```
+$$
+\eta = 1 - \frac{4 \, Ma}{(Ma + 1)^2 \, e^{\lambda_{(+)}} - (Ma - 1)^2 \, e^{-\lambda_{(-)}}}
+\label{glc-dispersion}
+$$
 
-```{math}
-Ma = \left( 1 + \frac{4 \phi_l}{Bo_l} \right)^{1/2} \; , \quad \lambda_{(\pm)} = \frac{Bo_l (Ma \mp 1)}{2} \; , \quad Bo_l = \frac{u_l H}{(1 - \epsilon_g) E_l}
-```
+$$
+Ma = \sqrt{1 + \frac{4 \phi_l}{Bo_l}} , \qquad \lambda_{(\pm)} = \frac{Bo_l \, (Ma \mp 1)}{2} , \qquad Bo_l = \frac{u_l H}{(1 - \epsilon_g) \, E_l}
+\label{glc-groups}
+$$
 
-Neither closed form depends on the inlet concentration. With a non-negligible gas back-pressure, Sieverts' law makes the equilibrium line curved, so the two ODEs must be integrated.
+:::where
+- $H$: height of the column [m]
+- $\phi_l$: number of transfer units of the liquid [-]
+- $Bo_l$: Bodenstein number of the liquid, large for plug flow, small for a well-mixed column [-]
+:::
 
-**In Python.**
+Neither closed form depends on the inlet concentration. When the back-pressure of tritium in the gas is not negligible, Sieverts' law bends the equilibrium line and the two balances have to be integrated together.
 
-```python
+#### The same relations in Python
+
+```python title="Contactor relations as functions"
 def flux_to_gas(c, h_l, solubility, pressure, y_t2):
-    """Local flux from liquid to gas, J_T [mol/m2/s]."""
+    """Local flux from liquid to gas, J [mol/m2/s]."""
     return h_l * (c - solubility * np.sqrt(pressure * y_t2))
 
 
@@ -378,40 +532,52 @@ def efficiency_dispersion(phi_l, bodenstein):
     return 1 - 4 * ma / (growing - decaying)
 ```
 
-| Symbol | Meaning | Typical value | Source |
+#### Published values
+
+| Case | Conditions | Result | Source |
 |---|---|---|---|
-| T, P_in | temperature, gas inlet pressure | 623 K, 0.5 MPa | [Delaporte-Mathurin 2026, Table 1] |
-| H, D_col | column height, width | 3 m, 0.5 m | [Delaporte-Mathurin 2026, Table 1] |
-| liquid flow | PbLi through one column, half of the blanket flow | 560 kg/s | [Malara 1995, p. 696] |
-| gas flow | purge gas per column | 10 mol/s | [Malara 1995, Table 2] |
-| gas flow, re-implementation | purge gas | 0.19 mol/s | [Delaporte-Mathurin 2026, Table 1] |
-| reference case | average gas hold-up; average a h_l; bubble diameter | 0.04; 1.21e-2 1/s; 1.6 mm | [Malara 1995, p. 696] |
-| eta (numerical) | 1 m and 3 m columns at 10 mol/s | 7.8 % to 8.2 %; 22.8 % to 23.6 % | [Malara 1995, Table 2] |
-| eta (closed form) | 1 m and 3 m columns at 10 mol/s | 8.55 %; 26.8 % | [Malara 1995, Table 2] |
-| eta (re-implementation) | single 3 m column at 0.19 mol/s; peak value for 1 m to 5 m columns | about 10 %; 2.5 % to above 13 % | [Delaporte-Mathurin 2026] |
-| proposed system | three 4.5 m columns in series per line, two lines | about 42 % per column, 80 % overall | [Malara 1995, p. 698] |
-| eta (experiment) | packed columns | up to 30-31 % | [Diaz-Alvarez 2021, citing Alpy 2000 and Utili 2016] |
-| eta (ITER TBM, foreseen) | gas-liquid contactor | about 44 % | [Diaz-Alvarez 2021, citing Ricapito 2015] |
+| Reference column | 623 K, gas inlet at 0.5 MPa, 3 m high, 0.5 m wide | | [Malara 1995, Table 2] |
+| Liquid flow | PbLi through one column, half of the blanket flow | 560 kg/s | [Malara 1995, p. 696] |
+| Gas flow | Purge gas per column | 10 mol/s | [Malara 1995, Table 2] |
+| Gas flow in the re-implementation | Purge gas | 0.19 mol/s | [Delaporte-Mathurin 2026, Table 1] |
+| Reference-case values | Average gas hold-up; average $a h_l$; bubble diameter | 0.04; 1.21 × 10⁻² 1/s; 1.6 mm | [Malara 1995, p. 696] |
+| Efficiency, numerical | 1 m and 3 m columns at 10 mol/s | 7.8 % to 8.2 %; 22.8 % to 23.6 % | [Malara 1995, Table 2] |
+| Efficiency, closed form | 1 m and 3 m columns at 10 mol/s | 8.55 %; 26.8 % | [Malara 1995, Table 2] |
+| Efficiency, re-implementation | 3 m column at 0.19 mol/s; peak for 1 m to 5 m columns | About 10 %; 2.5 % to above 13 % | [Delaporte-Mathurin 2026] |
+| Proposed system | Three 4.5 m columns in series per line, two lines | About 42 % per column, 80 % overall | [Malara 1995, p. 698] |
+| Efficiency, measured | Packed columns | Up to 30 % to 31 % | [Diaz-Alvarez 2021, citing Alpy 2000 and Utili 2016] |
+| Efficiency foreseen for the ITER test blanket | Gas-liquid contactor | About 44 % | [Diaz-Alvarez 2021, citing Ricapito 2015] |
 
-**What it shows that a residence time cannot.** Efficiency against column height, diameter and gas rate, including the optimum diameter caused by axial dispersion. It also gives the tritium partial pressure in the strip gas, which sizes the downstream gas clean-up.
+:::discrepancy[The reference case of the source paper does not reproduce]
+With the gas hold-up and transfer coefficient that Malara quotes for the reference column, the plug-flow closed form [](#eq:glc-plug) gives 11 % for the 3 m column. Malara's Table 2 prints 26.8 % for the same closed form, which should be lower still once dispersion is included. The example below shows the calculation. By our own arithmetic the printed correlations, the quoted reference values and Table 2 do not agree with each other, and the authors of the re-implementation also report that they could not reproduce the paper's results [Delaporte-Mathurin 2026].
 
-**Main limitation.** Hold-up, bubble size, dispersion and a h_l come from correlations printed in [Malara 1995, eqs. 18-22, 35], with no validity range stated and no surface tension given for the Bond number. The authors of the re-implementation state they could not reproduce Malara's own results [Delaporte-Mathurin 2026]. The example below shows the same gap: the quoted reference-case values give about 11 % for a 3 m column, against the 26.8 % printed in Malara's Table 2.
+The correlations for hold-up, bubble size, dispersion and $a h_l$ are printed without a validity range, and no surface tension is given for the Bond number [Malara 1995, eqs. 18-22, 35]. Treat the absolute efficiency of this model as uncertain by a factor of two to three until the original correlations have been checked.
+:::
 
-**As a PathSim block.** Three blocks cover this candidate, in rising order of detail:
+#### As PathSim blocks
+
+Three blocks cover this technology, in rising order of detail:
 
 | Block | Model | Use it when |
 |---|---|---|
-| `BubbleColumnExtractor` | Closed-form efficiency above, with one hold-up state | Tritium is dilute in the gas |
-| `BubbleColumnStaged` | Well-mixed stages with the gas balance as an algebraic constraint | The back-pressure of tritium in the gas matters |
-| `GasLiquidContactor` | The full pair of ODEs with Malara's correlations, as a boundary value problem | Column height, diameter and gas flow are the design variables |
+| `BubbleColumnExtractor` | The closed forms [](#eq:glc-plug) and [](#eq:glc-dispersion), with one hold-up state | Tritium is dilute in the gas |
+| `BubbleColumnStaged` | Well-mixed stages, with the gas balance as an algebraic constraint | The back-pressure of tritium in the gas matters |
+| `GasLiquidContactor` | The full balances [](#eq:glc-liquid) to [](#eq:glc-flux) with Malara's correlations, as a boundary value problem | Column height, diameter and gas flow are the design variables |
 
-A simplified listing of `BubbleColumnExtractor`. The state is the tritium held in the liquid, $I$, which leaves after the residence time $\tau_r = (1 - \epsilon_g) A H / Q$; the efficiency splits the outflow:
+In `BubbleColumnExtractor` the state is the tritium held in the liquid of the column, $I$, which leaves after the residence time of the liquid; the efficiency splits the outflow as in [](#eq:l0-outlets):
 
-```{math}
-\frac{dI}{dt} = \sum_i u_i - \frac{I}{\tau_r}
-```
+$$
+\frac{dI}{dt} = \sum_i u_i - \frac{I}{\tau_r} , \qquad \tau_r = \frac{(1 - \epsilon_g) \, A \, H}{Q}
+\label{glc-holdup}
+$$
 
-```python
+:::where
+- $A$: cross-section of the column [m²]
+- $Q$: volumetric flow of the liquid [m³/s]
+- $\tau_r$: residence time of the liquid in the column [s]
+:::
+
+```python title="BubbleColumnExtractor, simplified"
 class BubbleColumnExtractor(DynamicalSystem):
     """Bubble column with a closed-form efficiency and one hold-up state."""
 
@@ -454,7 +620,7 @@ class BubbleColumnExtractor(DynamicalSystem):
 
 Malara's reference column, with the hold-up and transfer coefficient quoted in the paper and its density of PbLi at 623 K:
 
-```python
+```python title="The reference column"
 density = 10.45e3 * (1 - 1.61e-4 * 623)  # [kg/m3]
 column = BubbleColumnExtractor(
     height=3.0,
@@ -466,47 +632,55 @@ column = BubbleColumnExtractor(
 print(f"{column.tau:.1f} s, {column.efficiency:.3f}")  # 9.5 s, 0.109
 ```
 
-### Candidate C - Droplet or film against vacuum (vacuum sieve tray, liquid-vacuum contactor)
+::block{name=BubbleColumnExtractor}
 
-**Idea.** Droplets fall through vacuum and lose tritium by diffusion to their surface. A rigid-sphere diffusion solution gives efficiency from droplet size and fall time. For films, the liquid-vacuum contactor relations give efficiency from a contact parameter.
+::block{name=BubbleColumnStaged}
 
-**State variables.** None for the efficiency (algebraic). The blocks add the hold-up of the liquid in flight or in the film.
+::block{name=GasLiquidContactor}
 
-**Equations, droplets** [Mertens 2016, eqs. 1, 2; Okino 2012, eqs. 1.1, 1.9], the release from a rigid sphere after Crank, the time of flight from a nozzle, and the droplet diameter from the nozzle diameter $D_0$:
+**What it adds to L0.** Efficiency against column height, diameter and gas rate, including the optimum diameter of 0.4 m to 0.5 m that axial dispersion causes [Malara 1995, p. 697]. It also gives the tritium content of the purge gas, which sizes the gas clean-up downstream.
 
-```{math}
-\eta = 1 - \frac{6}{\pi^2} \sum_{n=1}^{\infty} \frac{1}{n^2} \exp\left( - \frac{4 D n^2 \pi^2 t}{d_d^2} \right)
-```
+### C. Vacuum sieve tray
 
-```{math}
-t_\mathrm{fall} = \frac{- v_n + \sqrt{v_n^2 + 2 g h_\mathrm{fall}}}{g}
-```
+The breeder is pushed through a plate of small nozzles and falls through a vacuum chamber as droplets. During the fall, tritium diffuses to the surface of each droplet and leaves. The model treats a droplet as a rigid sphere with zero concentration at its surface [Mertens 2016].
 
-```{math}
+#### Release from a falling droplet
+
+The fraction released after a time $t$ is the classical series for diffusion out of a sphere [Mertens 2016, eq. 1; Okino 2012, eq. 1.1]:
+
+$$
+\eta = 1 - \frac{6}{\pi^2} \sum_{n=1}^{\infty} \frac{1}{n^2} \exp\left( - \frac{4 D \, n^2 \pi^2 \, t}{d_d^2} \right)
+\label{vst-series}
+$$
+
+The time available is the time of flight from the nozzle to the pool below [Mertens 2016, eq. 2]:
+
+$$
+t_\mathrm{fall} = \frac{- v_n + \sqrt{v_n^2 + 2 g \, h}}{g}
+\label{vst-fall}
+$$
+
+and the droplet size follows from the nozzle size, by the break-up of the jet [Okino 2012, eq. 1.9]:
+
+$$
 d_d \cong 1.89 \, D_0
-```
+\label{vst-diameter}
+$$
 
-**Equations, film against vacuum** [Alberghi 2022, eqs. 15, 18, 42, 51, 52], with tau = H K_t / (v r):
+:::where
+- $D$: diffusivity of tritium in the liquid [m²/s]
+- $d_d$: droplet diameter [m]
+- $D_0$: nozzle diameter; the relation was measured for 0.4 mm to 1.0 mm [m]
+- $v_n$: velocity of the liquid at the nozzle [m/s]
+- $h$: height of the fall [m]
+- $g$: acceleration of gravity [m/s²]
+:::
 
-```{math}
-C = \frac{K_t}{K_r} \frac{1}{K_{s,l} \sqrt{p_l}}
-```
+The efficiency does not depend on the concentration or on the solubility [Mertens 2016, p. 544]. Everything rests on $D$.
 
-```{math}
-J^* = \frac{\left( \sqrt{1 + 4/C} - 1 \right)^2}{4/C}
-```
+#### The same relations in Python
 
-```{math}
-\eta_\mathrm{LLR} = 1 - e^{-\tau}
-```
-
-```{math}
-\eta_\mathrm{SLR} = 1 - \frac{1}{\tau / C(0) + 1}
-```
-
-**In Python.**
-
-```python
+```python title="Droplet relations as functions"
 GRAVITY = 9.81  # [m/s2]
 
 
@@ -524,30 +698,11 @@ def efficiency_droplet(diffusivity, time, droplet_diameter, n_terms=200):
 
 def droplet_diameter(nozzle_diameter):
     return 1.89 * nozzle_diameter
-
-
-# film against vacuum
-def contact_parameter(k_t, k_r, c):
-    """C = K_t / (K_r c), with c = K_s,l sqrt(p_l) the bulk concentration."""
-    return k_t / (k_r * c)
-
-
-def flux_film(contact):
-    """Dimensionless flux J* through liquid transport and surface recombination."""
-    return (np.sqrt(1 + 4 / contact) - 1) ** 2 / (4 / contact)
-
-
-def efficiency_film_liquid_limited(tau):
-    return 1 - np.exp(-tau)
-
-
-def efficiency_film_surface_limited(tau, contact_inlet):
-    return 1 - 1 / (tau / contact_inlet + 1)
 ```
 
-The droplet functions return the published tables:
+The functions return the published tables:
 
-```python
+```python title="Check against the published tables"
 # 1.2 mm droplets leaving at 4 m/s, 0.5 m and 5 m falls
 for diffusivity in (1.23e-9, 5.04e-9, 3.4e-7):
     etas = [
@@ -564,25 +719,30 @@ for nozzle, time in ((0.4e-3, 0.245), (1.0e-3, 0.238)):
     )  # 0.998 / 0.747
 ```
 
-| Symbol | Meaning | Typical value | Source |
+#### Published values
+
+| Case | Conditions | Result | Source |
 |---|---|---|---|
-| d_d, v_n | droplet diameter, nozzle exit speed | 1.2 mm, 4 m/s | [Diaz-Alvarez 2021, Table 2.1] |
-| D (D in PbLi, 400 C) | literature diffusivities | 1.23e-9 and 5.04e-9 m2/s | [Diaz-Alvarez 2021, Table 2.1, citing Reiter and Edao] |
-| D_eff | "quasi-dispersion coefficient" fitted to the Kyoto deuterium droplet tests, 400 C; about 300 times the literature diffusivity | 3.4e-7 m2/s | [Okino 2013] |
-| validity of D_eff | nozzle diameters of the tests | 0.4 to 1.0 mm | [Mertens 2016, p. 542] |
-| eta (1 m tank, fitted D_eff) | 0.4, 0.6, 0.8, 1.0 mm nozzles | 0.998, 0.951, 0.850, 0.747 | [Mertens 2016, Table 1 and p. 545] |
-| eta (0.5 m / 5 m fall) | with the three D values above | 6.5 / 15.6 %; 12.8 / 30.2 %; 78.0 / 99.9 % | [Diaz-Alvarez 2021, Table 2.1] |
-| eta (measured) | 1.2 mm droplets, about 0.5 m fall | at most 1.2 % (from abstract) | [Diaz-Alvarez 2021] |
-| eta (DEMO requirement) | minimum for the extraction system | 80 % (from abstract) | [Diaz-Alvarez 2021] |
-| Regime bounds for C | liquid-limited below about 2e-3; surface-limited above about 4e1 | - | [Alberghi 2022] |
+| Droplet and nozzle | Droplet diameter; nozzle exit speed | 1.2 mm; 4 m/s | [Diaz-Alvarez 2021, Table 2.1] |
+| Diffusivity in PbLi, literature | 400 °C | 1.23 × 10⁻⁹ and 5.04 × 10⁻⁹ m²/s | [Diaz-Alvarez 2021, Table 2.1, citing Reiter and Edao] |
+| Diffusivity fitted to droplet tests | Kyoto deuterium tests, 400 °C; about 300 times the literature value | 3.4 × 10⁻⁷ m²/s | [Okino 2013] |
+| Range of the fit | Nozzle diameters of the tests | 0.4 mm to 1.0 mm | [Mertens 2016, p. 542] |
+| Efficiency, 0.5 m and 5 m falls | With the three diffusivities above | 6.5 % and 15.6 %; 12.8 % and 30.2 %; 78.0 % and 99.9 % | [Diaz-Alvarez 2021, Table 2.1] |
+| Efficiency, 1 m tank, fitted diffusivity | 0.4, 0.6, 0.8 and 1.0 mm nozzles | 0.998, 0.951, 0.850, 0.747 | [Mertens 2016, Table 1 and p. 545] |
+| Efficiency, measured | 1.2 mm droplets, about 0.5 m fall | At most 1.2 % (from the abstract) | [Diaz-Alvarez 2021] |
+| Efficiency required for DEMO | Minimum for the extraction system | 80 % (from the abstract) | [Diaz-Alvarez 2021] |
 
-**What it shows that a residence time cannot.** The strong dependence on droplet size, fall height and the effective diffusivity. It exposes the two-orders-of-magnitude spread between optimistic and measured performance.
+:::discrepancy[Predicted and measured efficiency differ by a factor of sixty or more]
+The high efficiencies come from one fitted number. The Kyoto tests found that droplets release deuterium about 300 times faster than the literature diffusivity allows, and expressed this as an effective diffusivity of 3.4 × 10⁻⁷ m²/s [Okino 2013]. That value was fitted to ratios between droplet sizes, not to an absolute amount released, and holds only for nozzles of 0.4 mm to 1.0 mm [Mertens 2016]. With it, [](#eq:vst-series) predicts 75 % to 99.8 %.
 
-**Main limitation.** The rigid-sphere model assumes diffusion control, and its efficiency rests on one fitted parameter. The fitted diffusivity comes from ratios between droplet sizes, not from an absolute release, and holds only inside the range of the tests [Okino 2013; Mertens 2016]. The KIT experiment, outside that range, suggests either a far lower mass transfer or a surface-limited process [Diaz-Alvarez 2021]. No surface recombination data for PbLi or FLiBe free surfaces were found.
+The later experiment at KIT, with 1.2 mm droplets just outside that range, measured at most 1.2 % [Diaz-Alvarez 2021]. With the literature diffusivities the same equation gives 6.5 % to 30 %. Which value of $D$ applies at plant scale is not known, so the efficiency of this block is an assumption, not a prediction.
+:::
 
-**As a PathSim block.** `VacuumSieveTray` takes the droplet route. The state is the tritium in flight, which lands after the time of flight; the efficiency splits what lands. A simplified listing:
+#### As a PathSim block
 
-```python
+`VacuumSieveTray` keeps the tritium in flight as its state. It lands after the time of flight, and the efficiency splits what lands, as in [](#eq:l0-outlets) with $\tau = t_\mathrm{fall}$. A simplified listing:
+
+```python title="VacuumSieveTray, simplified"
 class VacuumSieveTray(DynamicalSystem):
     """Breeder droplets that release tritium while they fall through vacuum."""
 
@@ -624,13 +784,78 @@ tray = VacuumSieveTray(
 print(f"{tray.fall_time:.3f} s, {tray.efficiency:.3f}")  # 0.238 s, 0.747
 ```
 
-`LiquidVacuumContactor` takes the film route (in review, [pull request 190](https://github.com/pathsim/pathsim-fusion/pull/190)). The film of thickness $r$ and height $H$ is split into `n_cells` well-mixed cells. Each loses tritium through its free surface at the flux $J = K_t (c - c_s) = K_r c_s^2$, liquid transport in series with recombination, which is $K_t c J^*$ in the notation above:
+::block{name=VacuumSieveTray}
 
-```{math}
-\frac{dc_k}{dt} = \frac{N v}{H} (c_{k-1} - c_k) - \frac{1}{r} J(c_k)
+**What it adds to L0.** The strong dependence on droplet size and fall height, and a way to carry the spread between optimistic and measured performance through a plant study by changing one parameter.
+
+### D. Liquid-vacuum contactor
+
+The breeder runs down a surface as a thin film with its free side open to vacuum. Tritium crosses the film and then has to recombine into molecules at the free surface to leave. The model puts these two steps in series [Alberghi 2022].
+
+#### Flux through the film and its surface
+
+Liquid transport brings tritium to the surface at the rate $K_t (c - c_s)$, and recombination removes it at the rate $K_r c_s^2$. Setting the two equal and eliminating the surface concentration $c_s$ gives the flux relative to the liquid-limited one, $J^* = J / (K_t c)$ [Alberghi 2022, eqs. 15, 18, 42]:
+
+$$
+J^* = \frac{\left( \sqrt{1 + 4 / C} - 1 \right)^2}{4 / C} , \qquad C = \frac{K_t}{K_r \, c}
+\label{lvc-flux}
+$$
+
+:::where
+- $K_t$: mass-transfer coefficient of the liquid film [m/s]
+- $K_r$: recombination coefficient of the free surface, for $J = K_r c_s^2$ [m⁴/mol/s]
+- $c$: bulk concentration in the film, $K_{S,l} \sqrt{p_l}$ in the source [mol/m³]
+- $C$: contact parameter; small when the liquid limits, large when the surface limits [-]
+:::
+
+The efficiency of a film of height $H$ and thickness $r$ has a closed form in each limit [Alberghi 2022, eqs. 51, 52]:
+
+$$
+\eta_\mathrm{LLR} = 1 - e^{-\tau^*} , \qquad \eta_\mathrm{SLR} = 1 - \frac{1}{\tau^* / C_\mathrm{in} + 1} , \qquad \tau^* = \frac{H K_t}{v \, r}
+\label{lvc-eta}
+$$
+
+:::where
+- $\eta_\mathrm{LLR}$: efficiency when the liquid limits, $C$ below about 2 × 10⁻³ [-]
+- $\eta_\mathrm{SLR}$: efficiency when the surface limits, $C$ above about 40, with $C_\mathrm{in}$ its value at the inlet [-]
+- $v$: velocity of the film [m/s]
+:::
+
+#### The same relations in Python
+
+```python title="Film relations as functions"
+def contact_parameter(k_t, k_r, c):
+    """C = K_t / (K_r c) [-]."""
+    return k_t / (k_r * c)
+
+
+def flux_film(contact):
+    """Flux relative to the liquid-limited flux, J* [-]."""
+    return (np.sqrt(1 + 4 / contact) - 1) ** 2 / (4 / contact)
+
+
+def efficiency_film_liquid_limited(tau):
+    return 1 - np.exp(-tau)
+
+
+def efficiency_film_surface_limited(tau, contact_inlet):
+    return 1 - 1 / (tau / contact_inlet + 1)
 ```
 
-```python
+:::caution[No data for the key parameter]
+No recombination coefficient for a free surface of PbLi or FLiBe was found, and no measured efficiency of a film contactor. The model can show which regime a design is in for an assumed $K_r$; it cannot yet say what the efficiency will be.
+:::
+
+#### As a PathSim block
+
+`LiquidVacuumContactor` is in review ([pull request 190](https://github.com/pathsim/pathsim-fusion/pull/190)). Like the permeator it splits the film into $N$ well-mixed cells, each losing tritium through its free surface:
+
+$$
+\frac{dc_k}{dt} = \frac{N v}{H} \left( c_{k-1} - c_k \right) - \frac{1}{r} \, J(c_k) , \qquad J = K_t \, (c - c_s) = K_r \, c_s^2
+\label{lvc-cells}
+$$
+
+```python title="LiquidVacuumContactor, simplified"
 class LiquidVacuumContactor(DynamicalSystem):
     """Breeder film whose free surface faces vacuum."""
 
@@ -677,17 +902,29 @@ class LiquidVacuumContactor(DynamicalSystem):
         )
 ```
 
-**Recommendation.** Start with candidate A, because it is closed-form, covers both PbLi and FLiBe, and reuses the same flux law as the blanket wall (FC-10) and heat exchanger (FC-13).
+## Choosing a model
 
-## Unverified leads
+| | States | Needs | Efficiency depends on inlet concentration | Standing of the numbers |
+|---|---|---|---|---|
+| L0 `TritiumExtractionSystem` | 1 | An efficiency and a residence time | No | Inputs, by assumption |
+| A `PermeatorAgainstVacuum` | $N$ cells | Geometry, flow, wall permeability, liquid solubility | Only for a Henry liquid (FLiBe) | Verified against another code; property data dominate |
+| B `BubbleColumnExtractor` | 1 | Geometry, flow, hold-up, $a h_l$, dispersion | No | Source paper not reproducible |
+| B `BubbleColumnStaged` | $N$ stages and $N$ constraints | As above, with gas flow, pressure and solubility | Yes | As above |
+| B `GasLiquidContactor` | Boundary value problem | Geometry, flows, temperature, pressure | Yes | As above |
+| C `VacuumSieveTray` | 1 | Droplet size, fall height, nozzle speed, diffusivity | No | Rests on a fitted diffusivity that a later experiment contradicts |
+| D `LiquidVacuumContactor` | $N$ cells | Film geometry, $K_t$, $K_r$ | Yes | No data for $K_r$ |
 
-- Ricapito et al., "Tritium processing for the European test blanket systems", Fusion Sci. Technol. 67, 543-546 (2015), doi 10.13182/FST14-T75: seen only in the Diaz-Alvarez reference list, as the source of the 44 % figure.
-- A search snippet for a Fusion Science and Technology paper on a conceptual vacuum sieve tray design (https://www.ans.org/pubs/journals/fst/article-12442/) stated 45 % collection efficiency for a 1 m single-stage tray at 500 C. The page was not opened, and title and authors are not confirmed.
+Start with the permeator against vacuum. It is closed-form, covers both PbLi and FLiBe, and uses the same series-resistance flux as the blanket wall (FC-10) and the heat exchanger (FC-13).
+
+## Not yet verified
+
+- The 44 % foreseen for the ITER test blanket is from Ricapito et al., "Tritium processing for the European test blanket systems", Fusion Sci. Technol. 67, 543-546 (2015), doi 10.13182/FST14-T75, seen only in the reference list of Diaz-Alvarez 2021.
+- A search snippet for a Fusion Science and Technology paper on a conceptual vacuum sieve tray design (https://www.ans.org/pubs/journals/fst/article-12442/) stated 45 % collection efficiency for a 1 m single-stage tray at 500 °C. The page was not opened, and title and authors are not confirmed.
 - Okino 2016 (https://doi.org/10.1016/j.fusengdes.2015.10.004), cited by Mertens 2016 for reabsorption by neighbouring droplets, was not read.
-- A packed-column HTU correlation fitted to PbLi data (for example in Alpy 2000 or the Melodie loop papers) was not found.
-- The reference-case values quoted in Malara 1995 (hold-up 0.04, a h_l of 1.21e-2 1/s), its printed correlations and its Table 2 do not agree with each other in our own arithmetic. The sources of the correlations (Yoshida 1988, Sotelo 1994) were not read; they would settle the forms and the validity ranges.
+- A packed-column correlation for the height of a transfer unit fitted to PbLi data (for example in Alpy 2000) was not found.
+- The sources of Malara's correlations (Yoshida 1988, Sotelo 1994) were not read; they would settle the forms and the validity ranges.
 - The equations of Okino 2012, Okino 2013 and Mertens 2016 were read from the text layer of the PDFs and not checked against the rendered pages.
-- The Humrickhouse 2015 and Alberghi 2022 equations and tables of candidate A were not re-checked against the PDFs.
+- The Humrickhouse 2015 and Alberghi 2022 equations and tables were not re-checked against the PDFs.
 
 ## References
 
