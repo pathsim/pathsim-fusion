@@ -229,7 +229,7 @@ class RegenerativeSorptionBed(DynamicalSystem):
         bed_flow = (
             self.bypass_fraction
             * self.coolant_flow
-            / max(np.count_nonzero(self.adsorbing), 1)
+            / max(int(np.count_nonzero(self.adsorbing)), 1)
         )
 
         # node balance c_n = r c_{n-1} + s q_n, so c = p c_0 + L q along a bed
