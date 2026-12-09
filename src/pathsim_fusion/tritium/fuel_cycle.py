@@ -53,16 +53,15 @@ class FuelCycleComponent(DynamicalSystem):
     Parameters
     ----------
     tau : float
-        Residence time [s]. Must be positive. Default 1.0.
+        Residence time [s]. Default 1.0.
     loss_fraction : float
-        Non-radioactive loss as a fraction of the outflow [-]. Must be
-        non-negative. Default 0.0.
+        Non-radioactive loss as a fraction of the outflow [-]. Default 0.0.
     decay_constant : float
-        Radioactive decay constant [1/s]. Must be non-negative. Default 0.0.
+        Radioactive decay constant [1/s]. Default 0.0.
     source_term : float
         Constant generation rate inside the component [unit/s]. Default 0.0.
     initial_value : float
-        Initial inventory [unit]. Must be non-negative. Default 0.0.
+        Initial inventory [unit]. Default 0.0.
 
     Inputs
     ------
@@ -92,23 +91,6 @@ class FuelCycleComponent(DynamicalSystem):
         initial_value=0.0,
     ):
 
-        # input validation
-        if not tau > 0:
-            raise ValueError(f"'tau' must be positive but is {tau}")
-        if not loss_fraction >= 0:
-            raise ValueError(
-                f"'loss_fraction' must be non-negative but is {loss_fraction}"
-            )
-        if not decay_constant >= 0:
-            raise ValueError(
-                f"'decay_constant' must be non-negative but is {decay_constant}"
-            )
-
-        if np.ndim(initial_value) != 0 or not initial_value >= 0:
-            raise ValueError(
-                f"'initial_value' must be a non-negative number but is {initial_value}"
-            )
-
         # store parameters
         self.tau = tau
         self.loss_fraction = loss_fraction
@@ -117,8 +99,9 @@ class FuelCycleComponent(DynamicalSystem):
 
         # rhs of inventory ode
         def _fn_d(x, u, t):
+            inventory, inflows = x, u
             removal = (1 + self.loss_fraction) / self.tau + self.decay_constant
-            return np.sum(u) + self.source_term - removal * x
+            return np.sum(inflows) + self.source_term - removal * inventory
 
         # jacobian of rhs wrt x
         def _jc_d(x, u, t):
@@ -147,9 +130,3 @@ class FuelCycleComponent(DynamicalSystem):
         outflow to several named outlets.
         """
         return (1.0,)
-
-
-def _check_fraction(name, value):
-    """Raise ValueError unless value is a fraction between 0 and 1."""
-    if not 0 <= value <= 1:
-        raise ValueError(f"'{name}' must be between 0 and 1 but is {value}")
