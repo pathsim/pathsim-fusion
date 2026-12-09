@@ -10,15 +10,14 @@
 
 # IMPORTS ===============================================================================
 
-from typing import ClassVar
-
 import numpy as np
-from pathsim.blocks import DynamicalSystem
+
+from .cell_chain import CellChain
 
 # BLOCKS ================================================================================
 
 
-class LiquidVacuumContactor(DynamicalSystem):
+class LiquidVacuumContactor(CellChain):
     """Liquid vacuum contactor: a breeder film whose free surface faces vacuum.
 
     The liquid runs as a film of thickness :math:`r` and width :math:`w` down
@@ -88,15 +87,6 @@ class LiquidVacuumContactor(DynamicalSystem):
         Tritium lost, zero in this model [mol/s].
     """
 
-    input_port_labels = None
-
-    output_port_labels: ClassVar[dict[str, int]] = {
-        "inventory": 0,
-        "extracted": 1,
-        "residual": 2,
-        "loss": 3,
-    }
-
     def __init__(
         self,
         height: float,
@@ -116,51 +106,15 @@ class LiquidVacuumContactor(DynamicalSystem):
         self.velocity = velocity
         self.mass_transfer_coefficient = mass_transfer_coefficient
         self.recombination_coefficient = recombination_coefficient
-        self.n_cells = n_cells
 
-        # geometry of the film
-        self.flow_rate = velocity * film_thickness * film_width  # [m3/s]
-        self.volume = height * film_thickness * film_width  # [m3]
-        self.specific_area = 1 / film_thickness  # free surface per volume [1/m]
-
-        # rhs of the cell balances
-        def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            concentration, inflows = x, u
-            c_in = np.sum(inflows) / self.flow_rate
-            c_upstream = np.concatenate(([c_in], concentration[:-1]))
-            transport = self.transport_rate * (c_upstream - concentration)
-            flux, _ = self._flux(concentration)
-            return transport - self.specific_area * flux
-
-        # jacobian of rhs wrt x
-        def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            concentration = x
-            _, flux_derivative = self._flux(concentration)
-            diagonal = -self.transport_rate - self.specific_area * flux_derivative
-            upstream = np.full(self.n_cells - 1, self.transport_rate)
-            return np.diag(diagonal) + np.diag(upstream, k=-1)
-
-        # output function: inventory, extracted, residual and loss
-        def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            concentration = x
-            volume_cell = self.volume / self.n_cells
-            flux, _ = self._flux(concentration)
-            inventory = volume_cell * np.sum(concentration)
-            extracted = volume_cell * self.specific_area * np.sum(flux)
-            residual = self.flow_rate * concentration[-1]
-            return np.array([inventory, extracted, residual, 0.0])
-
+        # geometry of the film, free surface per volume 1 / r
         super().__init__(
-            func_dyn=_fn_d,
-            jac_dyn=_jc_d,
-            func_alg=_fn_a,
-            initial_value=np.full(self.n_cells, initial_value / self.volume),
+            flow_rate=velocity * film_thickness * film_width,
+            volume=height * film_thickness * film_width,
+            specific_area=1 / film_thickness,
+            n_cells=n_cells,
+            initial_value=initial_value,
         )
-
-    @property
-    def transport_rate(self) -> float:
-        """Rate at which the liquid moves from one cell to the next [1/s]."""
-        return self.n_cells * self.flow_rate / self.volume
 
     @property
     def tau(self) -> float:
