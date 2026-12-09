@@ -13,7 +13,7 @@ Built with [Astro](https://astro.build). The output is a plain static site in
 
 ## Run it locally
 
-You need Node.js 22.12 or newer. The repository's conda environment has it
+You need Node.js 22.23.4 or newer (Astro requires it). The repository's conda environment has it
 (`environment.yml` at the root), along with the package the site scripts import.
 
 ```sh
