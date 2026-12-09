@@ -4,8 +4,8 @@ Run from the repository root:
 
     python docs/site/scripts/figures.py
 
-Our result is a solid teal line, reference data are amber discs with a teal
-edge, as in the slide design guide.
+Our result is a solid PathSim blue line, reference data are white discs with a
+vermilion edge, as in the design guide (docs/site/DESIGN.md).
 """
 
 import sys
@@ -21,12 +21,18 @@ ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "docs" / "site" / "public" / "figures"
 sys.path.insert(0, str(ROOT))
 
-TEAL, AMBER, INK, MUTED, RULE = "#1a4848", "#f7b000", "#1c1c26", "#5e5e6e", "#d5d5dc"
+BLUE, VERMILION, INK, MUTED, RULE = (
+    "#0070c0",
+    "#d14129",
+    "#1c1c26",
+    "#5e5e6e",
+    "#d5d5dc",
+)
 DAY = 86400.0
 
 plt.rcParams.update(
     {
-        "font.family": ["Gill Sans MT", "Gill Sans", "Cabin", "DejaVu Sans"],
+        "font.family": ["Source Sans 3", "Gill Sans MT", "Gill Sans", "DejaVu Sans"],
         "font.size": 11,
         "axes.edgecolor": MUTED,
         "axes.labelcolor": INK,
@@ -64,18 +70,18 @@ def arc_against_meschini():
     marks = np.searchsorted(reference[:, 0], np.arange(0, DURATION + 1, 7200.0))
     marks = np.unique(np.clip(marks, 0, len(reference) - 1))
     for axis, (column, name, title) in zip(axes, panels, strict=True):
-        axis.plot(time / DAY, inventory[name], color=TEAL, linewidth=1.8, zorder=3)
+        axis.plot(time / DAY, inventory[name], color=BLUE, linewidth=1.8, zorder=3)
         axis.plot(
             reference[marks, 0] / DAY,
             reference[marks, column],
             "o",
             markersize=4.5,
-            markerfacecolor=AMBER,
-            markeredgecolor=TEAL,
-            markeredgewidth=0.8,
+            markerfacecolor="white",
+            markeredgecolor=VERMILION,
+            markeredgewidth=1.2,
             zorder=2,
         )
-        axis.set_title(title, loc="left", color=TEAL, fontweight="bold", fontsize=11)
+        axis.set_title(title, loc="left", color=INK, fontweight="bold", fontsize=11)
         axis.set_xlabel("Time [days]")
         axis.set_xlim(0, DURATION / DAY)
     axes[0].set_ylabel("Tritium inventory [kg]")

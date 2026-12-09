@@ -65,11 +65,11 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
       <p class="lead">
         PathSim-Fusion is an open-source library of blocks for the tritium fuel cycle and the balance of plant of a
         fusion power plant. This site gives the equations behind every block, where they come from, the same
-        equations in Python, and the published results the blocks are checked against.
+        equations in Python, and the published models and codes the blocks are compared with.
       </p>
       <p class="actions">
         <a class="btn btn-primary-on-band" href={url('fuel-cycle/')}>Explore the fuel cycle</a>
-        <a class="btn btn-on-band" href={url('studies/')}>See the validation studies</a>
+        <a class="btn btn-on-band" href={url('studies/')}>See the studies</a>
         <a class="btn btn-on-band" href={PATHVIEW}>Open PathView</a>
       </p>
       <p class="install"><code>pip install pathsim-fusion</code></p>
@@ -216,14 +216,14 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
     margin-top: var(--space-xl);
   }
   .btn-primary-on-band {
-    background: var(--color-signal);
-    border-color: var(--color-signal);
-    color: #1c1c26;
+    background: #0070c0;
+    border-color: #0070c0;
+    color: #ffffff;
   }
   .btn-primary-on-band:hover {
-    background: #ffc933;
-    border-color: #ffc933;
-    color: #1c1c26;
+    background: #2a8ad4;
+    border-color: #2a8ad4;
+    color: #ffffff;
   }
   .install {
     color: var(--color-on-band-2);
@@ -231,7 +231,7 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
   }
   .install code {
     border: var(--rule-hair) solid var(--color-on-band-rule);
-    padding: 6px 12px;
+    padding: var(--space-xs) var(--space-sm);
   }
   .section {
     margin-top: var(--space-3xl);

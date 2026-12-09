@@ -1,39 +1,59 @@
 @import 'tailwindcss';
 
-@import '@fontsource-variable/cabin';
-@import '@fontsource-variable/cabin/wght-italic.css';
+@import '@fontsource-variable/source-sans-3';
+@import '@fontsource-variable/source-sans-3/wght-italic.css';
 @import '@fontsource-variable/inconsolata';
 @import 'katex/dist/katex.min.css';
 
-/* PathSim-Fusion design tokens.
-   Colour and type come from the slide design guide: FESTIM teal as the primary
-   colour, FESTIM amber as the one accent, the PathSim greys for text and
-   hairlines. The layout rules follow the LIBRA project site: paper, rules and
-   type carry the design; no cards, shadows, gradients, pills or icons. */
+/* PathSim-Fusion design tokens. The rules are in docs/site/DESIGN.md.
+   The core is the PathSim branding deck: blue #0070c0, grey #808090, dark
+   #1c1c26 / #08080c, light #ffffff / #f0f0f4. Around it sit three highlight
+   colours with fixed jobs: plasma (the one mark), vermilion (caution, not yet
+   verified) and green (verified). Paper, rules and type carry the design. */
 @theme static {
-  --color-paper: #ffffff;
-  --color-paper-2: #f5f5f8;
-  --color-paper-3: #e9e9ef;
-  --color-ink: #1c1c26;
-  --color-ink-2: #44444f;
-  --color-muted: #5e5e6e;
+  --color-paper: #ffffff; /* pathsim_bg_light */
+  --color-paper-2: #f0f0f4; /* pathsim_hd_light: header, wells */
+  --color-paper-3: #e2e2e9;
+  --color-ink: #1c1c26; /* pathsim_bg_dark, as text */
+  --color-ink-2: #3d3d4a;
+  --color-muted: #5e5e6e; /* pathsim_grey, darkened to read as text */
+  --color-grey: #808090; /* pathsim_grey: icons, strokes, never body text */
   --color-rule: #d5d5dc;
   --color-rule-2: #1c1c26;
-  --color-accent: #1a4848; /* FESTIM teal: heads, links, our own results */
-  --color-accent-2: #0f2e2e;
+  --color-accent: #0070c0; /* pathsim_blue: links, actions, our results */
+  --color-accent-2: #00548f;
   --color-accent-ink: #ffffff;
-  --color-signal: #f7b000; /* FESTIM amber: a mark, never text */
-  --color-signal-wash: #fef6dc;
-  --color-focus: #1a4848;
-  --color-band: #143838;
+  --color-accent-wash: #e6f1f9;
+  --color-signal: #b0307a; /* plasma: the one mark on a page */
+  --color-signal-wash: #fbeaf3;
+  --color-caution: #b5341f; /* vermilion (deck #d14129), darkened for text */
+  --color-caution-mark: #d14129;
+  --color-caution-wash: #fdeeea;
+  --color-verified: #007a5a;
+  --color-verified-wash: #e3f4ee;
+  --color-focus: #0070c0;
+  --color-band: #1c1c26;
   --color-on-band: #ffffff;
-  --color-on-band-2: #c5dada;
-  --color-on-band-rule: #3d6464;
+  --color-on-band-2: #b4b4c2;
+  --color-on-band-rule: #3a3a48;
+  --color-header: #f0f0f4;
 
-  /* Gill Sans MT is the PathSim face; Cabin stands in where it is missing. */
-  --font-display: 'Gill Sans MT', 'Gill Sans', 'Cabin Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-body: 'Gill Sans MT', 'Gill Sans', 'Cabin Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: Consolas, 'Inconsolata Variable', ui-monospace, monospace;
+  /* data series, in this order (blue, vermilion, green and plasma follow the
+     Okabe-Ito colour-blind-safe set, which PathSim blue already sits in) */
+  --color-series-1: #0070c0;
+  --color-series-2: #d14129;
+  --color-series-3: #007a5a;
+  --color-series-4: #b0307a;
+  --color-series-5: #56b4e9;
+  --color-series-6: #808090;
+
+  /* One face everywhere, so the site looks the same on every machine: Source
+     Sans 3, an open humanist sans in the family of Gill Sans MT (the face of
+     the PathSim logos and the slide decks) whose figures cannot be misread;
+     a zero is never taken for a capital O. */
+  --font-display: 'Source Sans 3 Variable', 'Gill Sans MT', 'Gill Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Source Sans 3 Variable', 'Gill Sans MT', 'Gill Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Inconsolata Variable', Consolas, ui-monospace, monospace;
 
   --text-display: clamp(2.5rem, 4vw + 1rem, 4.5rem);
   --text-page: clamp(2.125rem, 2.5vw + 1rem, 3.25rem);
@@ -44,7 +64,9 @@
   --text-sm: 0.9375rem;
 }
 
+/* The spacing scale. Every gap, margin and padding is one of these steps. */
 :root {
+  --space-3xs: 2px;
   --space-2xs: 4px;
   --space-xs: 8px;
   --space-sm: 12px;
@@ -57,25 +79,43 @@
   --gutter: clamp(20px, 4vw, 64px);
   --rule-hair: 1px;
   --rule-bar: 2px;
-  --nav-height: 68px;
+  --nav-height: 64px;
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-paper: #15151d;
-  --color-paper-2: #1e1e29;
-  --color-paper-3: #292936;
+  --color-paper: #1c1c26; /* pathsim_bg_dark */
+  --color-paper-2: #13131a;
+  --color-paper-3: #2c2c3a;
   --color-ink: #f0f0f4;
   --color-ink-2: #d2d2dc;
   --color-muted: #a6a6b6;
-  --color-rule: #383846;
+  --color-rule: #3a3a48;
   --color-rule-2: #f0f0f4;
-  --color-accent: #8fd0d0;
-  --color-accent-2: #b8e4e4;
-  --color-accent-ink: #15151d;
-  --color-signal-wash: #3a3115;
-  --color-focus: #8fd0d0;
-  --color-band: #0e2a2a;
+  --color-accent: #56b4e9;
+  --color-accent-2: #8ccbf2;
+  --color-accent-ink: #08080c;
+  --color-accent-wash: #16293a;
+  --color-signal: #e884c0;
+  --color-signal-wash: #3a1c2e;
+  --color-caution: #f0714f;
+  --color-caution-mark: #f0714f;
+  --color-caution-wash: #3a1f18;
+  --color-verified: #3ecf9d;
+  --color-verified-wash: #12332a;
+  --color-focus: #56b4e9;
+  --color-band: #08080c;
+  --color-header: #08080c; /* pathsim_hd_dark */
+  --color-series-1: #56b4e9;
+  --color-series-2: #f0714f;
+  --color-series-3: #3ecf9d;
+  --color-series-4: #e884c0;
+  --color-series-5: #0070c0;
+  --color-series-6: #a6a6b6;
 }
 
 @layer base {
@@ -95,7 +135,7 @@
   h2,
   h3,
   h4 {
-    color: var(--color-accent);
+    color: var(--color-ink);
     font-family: var(--font-display);
     font-weight: 700;
     line-height: 1.15;
@@ -114,8 +154,8 @@
     font-family: var(--font-mono);
   }
   ::selection {
-    background: var(--color-signal);
-    color: #1c1c26;
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
   }
 }
 
@@ -165,9 +205,9 @@
   font-family: var(--font-display);
   font-weight: 700;
   line-height: 1.2;
-  padding: 12px 20px;
+  padding: var(--space-sm) var(--space-lg);
   text-decoration: none;
-  transition: background-color 120ms, color 120ms;
+  transition: background-color var(--dur-micro), color var(--dur-micro);
 }
 .btn:hover {
   background: var(--color-accent);
@@ -309,7 +349,7 @@
 .prose th,
 .table th {
   border-bottom: var(--rule-bar) solid var(--color-rule-2);
-  color: var(--color-accent);
+  color: var(--color-ink);
   font-family: var(--font-display);
   font-weight: 700;
   padding: var(--space-xs) var(--space-md) var(--space-xs) 0;
@@ -356,7 +396,6 @@
 }
 .equation:target {
   background: var(--color-signal-wash);
-  box-shadow: -4px 0 0 var(--color-signal);
 }
 .katex {
   font-size: 1.16em;
@@ -390,10 +429,10 @@
   margin: 0 0 var(--space-2xs);
 }
 
-/* note boxes */
+/* note boxes: a tinted well under a rule, no side stripe */
 .callout {
-  border-left: 4px solid var(--color-accent);
-  background: var(--color-paper-2);
+  background: var(--color-accent-wash);
+  border-top: var(--rule-bar) solid var(--color-accent);
   margin-block: var(--space-lg);
   padding: var(--space-md) var(--space-lg);
 }
@@ -406,13 +445,98 @@
   font-weight: 700;
 }
 .callout-caution,
-.callout-discrepancy {
-  background: var(--color-signal-wash);
-  border-left-color: var(--color-signal);
+.callout-discrepancy,
+.callout-unverified {
+  background: var(--color-caution-wash);
+  border-top-color: var(--color-caution-mark);
 }
 .callout-caution .callout-title,
-.callout-discrepancy .callout-title {
-  color: var(--color-ink);
+.callout-discrepancy .callout-title,
+.callout-unverified .callout-title {
+  color: var(--color-caution);
+}
+
+/* where an equation comes from: a line under it, and a flag when the source
+   has not been checked against the published paper */
+.provenance {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  margin: calc(-1 * var(--space-sm)) 0 var(--space-lg) var(--space-lg);
+}
+.provenance-flag {
+  font-family: var(--font-display);
+  font-weight: 700;
+  margin-right: var(--space-xs);
+}
+.provenance-verified .provenance-flag {
+  color: var(--color-verified);
+}
+.provenance-unverified,
+.provenance-own {
+  width: fit-content;
+  background: var(--color-caution-wash);
+  color: var(--color-ink-2);
+  padding: var(--space-2xs) var(--space-xs);
+}
+.provenance-unverified .provenance-flag,
+.provenance-own .provenance-flag {
+  color: var(--color-caution);
+}
+
+/* block icons: line drawings in the text colour that draw themselves on
+   hover or focus of the row, card or figure that holds them */
+.block-icon {
+  color: var(--color-grey);
+  display: block;
+  flex: none;
+  height: auto;
+  width: 72px;
+}
+.block-icon svg {
+  display: block;
+  height: auto;
+  overflow: visible;
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .block-icon svg :is(path, rect, ellipse, line, polyline, polygon, circle) {
+    transition: color var(--dur-short) var(--ease-out);
+  }
+  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon,
+  .block-icon:hover {
+    color: var(--color-accent);
+  }
+  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon svg > :not([fill='currentColor']),
+  .block-icon:hover svg > :not([fill='currentColor']) {
+    animation: icon-draw var(--dur-long) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+    stroke-dasharray: 1;
+  }
+  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon svg > [fill='currentColor'],
+  .block-icon:hover svg > [fill='currentColor'] {
+    animation: icon-pop var(--dur-long) var(--ease-out) both;
+    animation-delay: calc(200ms + var(--i, 0) * 30ms);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+@keyframes icon-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes icon-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* code */
@@ -427,7 +551,7 @@ figure.code figcaption {
   display: flex;
   font-size: var(--text-sm);
   justify-content: space-between;
-  padding: 6px var(--space-md);
+  padding: var(--space-xs) var(--space-md);
 }
 figure.code .copy {
   color: var(--color-accent);
@@ -510,7 +634,6 @@ figure.code pre {
 }
 .bibliography > li:target {
   background: var(--color-signal-wash);
-  box-shadow: -4px 0 0 var(--color-signal);
 }
 .ref-label {
   color: var(--color-accent);

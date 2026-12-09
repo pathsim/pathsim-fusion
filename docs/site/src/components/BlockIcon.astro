@@ -1,0 +1,22 @@
+---
+// The icon of a block, inlined from the package (src/pathsim_fusion/icons) so
+// it takes the text colour and can be animated. Each top-level shape gets
+// pathLength="1" and an index, which the draw-on animation in global.css uses.
+import { readFileSync, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+interface Props {
+  name: string;
+  size?: number;
+}
+const { name, size = 72 } = Astro.props;
+const file = resolve(process.cwd(), '../../src/pathsim_fusion/icons', `${name}.svg`);
+let svg = '';
+if (existsSync(file)) {
+  let i = 0;
+  svg = readFileSync(file, 'utf8')
+    .replace('<svg ', '<svg aria-hidden="true" focusable="false" ')
+    .replace(/<(path|rect|circle|ellipse|line|polyline|polygon)\b/g, (_, tag) => `<${tag} pathLength="1" style="--i:${i++}"`);
+}
+---
+{svg && <span class="block-icon" style={`width:${size}px`} set:html={svg} />}

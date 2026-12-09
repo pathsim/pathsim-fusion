@@ -4,6 +4,7 @@ title: "TurbineGovernor"
 order: 160
 status: notes
 summary: "The governor is the controller that positions the turbine steam valves. It keeps shaft speed, and therefore grid frequency, near its set point and sets how much power the unit delivers."
+icon: TurbineGovernor
 ---
 ## What it is
 

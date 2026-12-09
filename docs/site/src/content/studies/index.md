@@ -1,6 +1,6 @@
 # Studies
 
-Together the studies show what the package can do, and they are its validation. A study is listed here before it is run, with what it will be compared against and how good that reference is.
+Together the studies show what the package can do. They are studies and code-to-code comparisons: a model is run and compared with a published model, another code or numbers printed in a paper. They are not validation, because none of the references so far is a measurement on a plant. Where a reference is experimental data, the table says so. A study is listed here before it is run, with what it will be compared against and how good that reference is.
 
 ## Completed
 

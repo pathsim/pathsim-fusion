@@ -99,10 +99,8 @@ const max = Astro.props.max ?? Math.max(...rows.flatMap((r) => r.values));
   .s0 {
     background: var(--color-accent);
   }
-  /* the second series is the accent, edged so it holds against the paper */
   .s1 {
-    background: var(--color-signal);
-    box-shadow: inset 0 0 0 1px var(--color-accent);
+    background: var(--color-series-2);
   }
   .value {
     white-space: nowrap;
