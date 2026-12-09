@@ -62,7 +62,9 @@ class AirDetritiationRoom(DynamicalSystem):
     Amounts count tritium atoms, one per HT or HTO molecule. A TMAP8 rate
     constant :math:`K_0'` in m3/Ci/s converts as
     :math:`K_0 = K_0' a_T`, with the specific activity of tritium
-    :math:`a_T \\approx 2.9 \\times 10^4` Ci/mol.
+    :math:`a_T \\approx 2.9 \\times 10^4` Ci/mol. TMAP8 val-2c calibrates
+    :math:`K_0' = 2.833 \\times 10^{-11}` m3/Ci/s, which gives
+    :math:`K_0 \\approx 8.2 \\times 10^{-7}` m3/mol/s.
 
     Parameters
     ----------
@@ -161,14 +163,18 @@ class AirDetritiationRoom(DynamicalSystem):
         # rhs of the air and wall balances
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
             n_ht, n_hto, w_ht, w_hto = x
-            r = self._conversion(n_ht, n_hto)
-            j_ht, j_hto = self._wall_uptake(x)
-            exchange = (u[2] + self.leak_rate) / self.volume
+            source_ht, source_hto, cleanup_flow = u
+            k_ht, k_hto = self.wall_rates
+            e_ht, e_hto = self.air_wall_rates
+            r = self.conversion_rate_constant / self.volume * n_ht * (n_ht + n_hto)
+            j_ht = e_ht * n_ht - k_ht * w_ht
+            j_hto = e_hto * n_hto - k_hto * w_hto
+            exchange = (cleanup_flow + self.leak_rate) / self.volume
             lam = self.decay_constant
             return np.array(
                 [
-                    u[0] - r - exchange * n_ht - j_ht - lam * n_ht,
-                    u[1] + r - exchange * n_hto - j_hto - lam * n_hto,
+                    source_ht - r - exchange * n_ht - j_ht - lam * n_ht,
+                    source_hto + r - exchange * n_hto - j_hto - lam * n_hto,
                     j_ht - lam * w_ht,
                     j_hto - lam * w_hto,
                 ]
@@ -176,13 +182,14 @@ class AirDetritiationRoom(DynamicalSystem):
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            n_ht, n_hto = np.maximum(x[:2], 0.0)
+            n_ht, n_hto, _, _ = x
+            _, _, cleanup_flow = u
             a = self.conversion_rate_constant / self.volume
             dr_ht = a * (2 * n_ht + n_hto)
             dr_hto = a * n_ht
             k_ht, k_hto = self.wall_rates
             e_ht, e_hto = self.air_wall_rates
-            exchange = (u[2] + self.leak_rate) / self.volume
+            exchange = (cleanup_flow + self.leak_rate) / self.volume
             lam = self.decay_constant
             return np.array(
                 [
@@ -195,10 +202,11 @@ class AirDetritiationRoom(DynamicalSystem):
 
         # output function: inventory, outflow, releases, loss, concentration
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            n_ht, n_hto = x[0], x[1]
-            drawn = u[2] / self.volume
+            n_ht, n_hto, w_ht, w_hto = x
+            _, _, cleanup_flow = u
+            drawn = cleanup_flow / self.volume
             eta = self.cleanup_efficiency
-            inventory = np.sum(x)
+            inventory = n_ht + n_hto + w_ht + w_hto
             outflow = eta * drawn * (n_ht + n_hto)
             release_ht = (1 - eta) * drawn * n_ht
             release_hto = (1 - eta) * drawn * n_hto
@@ -237,11 +245,11 @@ class AirDetritiationRoom(DynamicalSystem):
         wall_volume = self.wall_area * self.wall_thickness
         return self.wall_rates * partition * wall_volume / self.volume
 
-    def _conversion(self, n_ht: float, n_hto: float) -> float:
-        """Rate of HT to HTO conversion in the air [mol/s]."""
-        n_ht, n_hto = max(n_ht, 0.0), max(n_hto, 0.0)
-        return self.conversion_rate_constant / self.volume * n_ht * (n_ht + n_hto)
+    def __len__(self) -> int:
+        """Passthrough from the clean-up flow to the outputs [-].
 
-    def _wall_uptake(self, x: np.ndarray) -> np.ndarray:
-        """Net uptake of HT and HTO by the walls [mol/s]."""
-        return self.air_wall_rates * x[:2] - self.wall_rates * x[2:]
+        The outputs are bilinear in the clean-up flow and the air contents.
+        The core check evaluates the input Jacobian at the initial state,
+        which is zero for a clean room, so the passthrough is declared here.
+        """
+        return 1

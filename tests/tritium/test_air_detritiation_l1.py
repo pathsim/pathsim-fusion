@@ -78,8 +78,9 @@ class TestAirDetritiationRoom(unittest.TestCase):
         )
 
     def test_passthrough(self):
-        """The clean-up flow acts on the outputs at once, so the block has passthrough."""
-        self.assertEqual(len(AirDetritiationRoom(**ROOM)), 1)
+        """The clean-up flow acts on the outputs at once, also from a clean room."""
+        clean = {**ROOM, "initial_ht": 0.0, "initial_hto": 0.0}
+        self.assertEqual(len(AirDetritiationRoom(**clean)), 1)
 
     def test_rates(self):
         """Wall rates are 3 D / l^2; the air-side rates scale with K A l / V."""
@@ -130,19 +131,23 @@ class TestAirDetritiationRoom(unittest.TestCase):
             self.assertAlmostEqual(rate, expected, places=15)
 
     def test_jacobian(self):
-        """The analytic Jacobian matches central differences."""
+        """The analytic Jacobian matches central differences, also at negative contents."""
         blk = AirDetritiationRoom(**ROOM)
-        x = np.array([1e-3, 2e-4, 3e-5, 4e-4])
         u = np.array([1e-6, 2e-6, 0.5])
         h = 1e-10
-        numeric = np.zeros((4, 4))
-        for k in range(4):
-            step = np.zeros(4)
-            step[k] = h
-            numeric[:, k] = (
-                blk.func_dyn(x + step, u, 0.0) - blk.func_dyn(x - step, u, 0.0)
-            ) / (2 * h)
-        np.testing.assert_allclose(blk.jac_dyn(x, u, 0.0), numeric, atol=1e-9)
+        for x in (np.array([1e-3, 2e-4, 3e-5, 4e-4]), np.array([-1e-4, 2e-4, 0, 0])):
+            with self.subTest(x=x):
+                numeric = np.column_stack(
+                    [
+                        (
+                            blk.func_dyn(x + h * e, u, 0.0)
+                            - blk.func_dyn(x - h * e, u, 0.0)
+                        )
+                        / (2 * h)
+                        for e in np.eye(4)
+                    ]
+                )
+                np.testing.assert_allclose(blk.jac_dyn(x, u, 0.0), numeric, atol=1e-9)
 
     def test_conversion(self):
         """Closed room, HT only: HT decays as exp(-K0 N0 t / V), HTO takes the rest."""
