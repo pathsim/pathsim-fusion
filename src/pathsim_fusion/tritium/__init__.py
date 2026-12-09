@@ -53,6 +53,10 @@ from .fc_09_secondary_pump import (
     SecondaryPump,
 )
 from .fc_10_breeding_blanket import BreedingBlanket
+from .fc_10_breeding_blanket import (
+    BreedingBlanket,
+    WellMixedBlanket,
+)
 from .fc_11_tritium_extraction_system import (
     GLC,
     BubbleColumnExtractor,
@@ -118,4 +122,5 @@ __all__ = [
     "TritiumExtractionSystem",
     "VacuumSieveTray",
     "WaterDetritiationSystem",
+    "WellMixedBlanket",
 ]

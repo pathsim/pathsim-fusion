@@ -33,6 +33,7 @@ PathSim block interface and can be connected into simulation diagrams.
 | `GasLiquidContactor` | Counter-current bubble-column gas–liquid contactor for tritium extraction from LiPb (Malara 1995, on `BVP1D`) | `P_in`, `L`, `D`, `T`, `BCs` |
 | `FuelCycleComponent` | Lumped fuel cycle component with a residence time (dI/dt = inflows + S − (1+ε)·I/τ − λ·I; outputs inventory, outflow, loss) | `tau`, `loss_fraction`, `decay_constant`, `source_term`, `initial_value` |
 | `BreedingBlanket` | Breeding blanket, residence time model (outputs inventory, outflow, loss) | `tau` |
+| `WellMixedBlanket` | L1 breeding blanket: well-mixed breeder losing tritium through the wall to the coolant, Henry (FLiBe) or Sieverts (PbLi) liquid; L0 blanket ports plus `permeated` | `volume`, `flow_rate`, `wall_area`, `permeability`, `solubility_law`, `solubility` |
 | `PlasmaFacingComponent` | First wall or divertor, residence time model | `tau` |
 | `TokamakExhaustProcessing` | Exhaust processing (fuel cleanup), residence time model | `tau` |
 | `ExhaustDecontaminationChain` | L1 exhaust processing: K decontamination steps in series, each with a residence time and a decontamination factor; L0 ports plus `waste` | `residence_times`, `decontamination_factors` |
