@@ -37,14 +37,22 @@ class CryogenicDistillationShortcut(DynamicalSystem):
     a quadratic in :math:`x_B` with a closed-form root. The column empties
     with the residence time :math:`\\tau`: the top takes :math:`w` and the
     bottom :math:`1 - w` of :math:`\\sum_i N_i / \\tau`. Inside each
-    pseudo-component the species leave in proportion to their hold-up:
+    pseudo-component the species leave in proportion to their hold-up, so
+    a light species leaves at
 
     .. math::
 
-        \\frac{dN_i}{dt} = u_i - \\frac{N_i}{\\tau} \\left( w
-        \\frac{x_D}{\\bar{x}} + (1 - w) \\frac{x_B}{\\bar{x}} \\right)
+        \\frac{N_i}{\\tau} \\left( w \\frac{x_D}{\\bar{x}}
+        + (1 - w) \\frac{x_B}{\\bar{x}} \\right) = \\frac{N_i}{\\tau}
 
-    for a light species, and the same with :math:`1 - x` for a heavy one.
+    by the hold-up average, and a heavy one likewise with :math:`1 - x`.
+    The split therefore only divides each outflow between the products and
+    drops out of the balance:
+
+    .. math::
+
+        \\frac{dN_i}{dt} = u_i - \\frac{N_i}{\\tau}
+
     At steady state :math:`\\bar{x}` equals the light fraction of the feed,
     so the products are the Fenske split of the feed. The weighting
     :math:`w` and the residence-time form are own construction (Fenske
@@ -118,16 +126,23 @@ class CryogenicDistillationShortcut(DynamicalSystem):
 
         # rhs of the species balances
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            top, bottom = self._outflows(x)
-            return u - top - bottom
+            holdup, feed = x, u
+            return feed - holdup / self.residence_time
+
+        # jacobian of rhs wrt x
+        def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            return -np.eye(3) / self.residence_time
 
         # output function: top and bottom per species, tritium inventory
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            top, bottom = self._outflows(x)
-            return np.concatenate((top, bottom, [x[2]]))
+            holdup = x
+            _, _, n_T = holdup
+            top, bottom = self._products(holdup)
+            return np.concatenate((top, bottom, [n_T]))
 
         super().__init__(
             func_dyn=_fn_d,
+            jac_dyn=_jc_d,
             func_alg=_fn_a,
             initial_value=np.asarray(initial_value, dtype=float),
         )
@@ -156,19 +171,19 @@ class CryogenicDistillationShortcut(DynamicalSystem):
         x_top = s * x_bottom / (1 + (s - 1) * x_bottom)
         return float(x_top), float(x_bottom)
 
-    def _outflows(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        """Top and bottom flows of each species for the hold-ups ``x`` [mol/s]."""
-        total = np.sum(x)
+    def _products(self, holdup: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Top and bottom flows of each species for the hold-ups [mol/s]."""
+        total = np.sum(holdup)
         light = np.arange(3) < self.n_light
         if total <= 0.0:
             return np.zeros(3), np.zeros(3)
 
-        n_light = np.sum(x[light])
+        n_light = np.sum(holdup[light])
         x_top, x_bottom = self.split(n_light / total)
 
         # share of each species within its pseudo-component
         n_group = np.where(light, n_light, total - n_light)
-        share = np.divide(x, n_group, out=np.zeros(3), where=n_group > 0)
+        share = np.divide(holdup, n_group, out=np.zeros(3), where=n_group > 0)
 
         # pseudo-component fractions of the two products, per species
         frac_top = np.where(light, x_top, 1 - x_top)

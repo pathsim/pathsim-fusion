@@ -129,22 +129,22 @@ class CryogenicDistillationColumn(DynamicalSystem):
         # rhs of the stage balances
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
             n = self.n_stages + 2
-            liquid = x.reshape(3, n)
+            liquid, feed = x.reshape(3, n), u
             vapour = self._vapour(liquid)
-            l_in, l_out, v_in, v_out = self._flows(np.sum(u))
+            l_in, l_out, v_in, v_out = self._flows(np.sum(feed))
 
             dx = -l_out * liquid - v_out * vapour
             dx[:, 1:] += l_in[1:] * liquid[:, :-1]
             dx[:, :-1] += v_in[:-1] * vapour[:, 1:]
-            dx[:, self.feed_stage] += u
+            dx[:, self.feed_stage] += feed
             return (dx / self.holdups).ravel()
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
             n = self.n_stages + 2
-            liquid = x.reshape(3, n)
+            liquid, feed = x.reshape(3, n), u
             dy = self._vapour_derivative(liquid)
-            l_in, l_out, v_in, v_out = self._flows(np.sum(u))
+            l_in, l_out, v_in, v_out = self._flows(np.sum(feed))
             m = self.holdups
             stages = np.arange(n)
 
@@ -161,10 +161,10 @@ class CryogenicDistillationColumn(DynamicalSystem):
 
         # output function: distillate and bottoms per species, tritium inventory
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            liquid = x.reshape(3, self.n_stages + 2)
-            feed = np.sum(u)
-            distillate = self.distillate_fraction * feed
-            bottoms = feed - distillate
+            liquid, feed = x.reshape(3, self.n_stages + 2), u
+            total_feed = np.sum(feed)
+            distillate = self.distillate_fraction * total_feed
+            bottoms = total_feed - distillate
             inventory = np.sum(self.holdups * liquid[2])
             return np.concatenate(
                 (distillate * liquid[:, 0], bottoms * liquid[:, -1], [inventory])

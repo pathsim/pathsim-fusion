@@ -153,7 +153,16 @@ class TestCryogenicDistillationShortcut(unittest.TestCase):
                 np.testing.assert_allclose(out[:3], expected_top, rtol=1e-12)
                 np.testing.assert_allclose(out[3:6], expected_bottom, rtol=1e-12)
                 self.assertAlmostEqual(out[6], 3.0)
-                self.assertAlmostEqual(np.sum(out[:6]), outflow)
+                # the split divides each species' outflow N_i / tau between the
+                # products, so the balance is the plain tank dN_i/dt = u_i - N_i / tau
+                np.testing.assert_allclose(
+                    out[:3] + out[3:6], np.array(hold_up) / 100.0, rtol=1e-12
+                )
+                np.testing.assert_allclose(
+                    blk.func_dyn(np.array(hold_up), np.array(FEED), 0.0),
+                    np.array(FEED) - out[:3] - out[3:6],
+                    rtol=1e-12,
+                )
 
     def test_empty_column(self):
         """An empty column releases nothing."""
