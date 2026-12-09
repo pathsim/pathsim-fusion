@@ -168,7 +168,7 @@ class WellMixedBlanket(DynamicalSystem):
 
     def _flux(self, concentration: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Flux to the coolant [mol/m2/s] and its derivative [m/s] at the concentration."""
-        return wall_flux(
+        flux, derivative, _ = wall_flux(
             concentration,
             self.mass_transfer_coefficient,
             self.permeability,
@@ -176,3 +176,4 @@ class WellMixedBlanket(DynamicalSystem):
             self.solubility_law,
             self.solubility,
         )
+        return flux, derivative

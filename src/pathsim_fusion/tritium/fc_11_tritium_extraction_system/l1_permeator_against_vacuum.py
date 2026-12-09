@@ -183,7 +183,7 @@ class PermeatorAgainstVacuum(DynamicalSystem):
 
     def _flux(self, concentration: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Flux into vacuum [mol/m2/s] and its derivative [m/s] at the concentrations."""
-        return wall_flux(
+        flux, derivative, _ = wall_flux(
             concentration,
             self.mass_transfer_coefficient,
             self.permeability,
@@ -191,3 +191,4 @@ class PermeatorAgainstVacuum(DynamicalSystem):
             self.solubility_law,
             self.solubility,
         )
+        return flux, derivative

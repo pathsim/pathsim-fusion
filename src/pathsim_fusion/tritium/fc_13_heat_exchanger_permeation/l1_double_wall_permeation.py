@@ -16,7 +16,7 @@ import numpy as np
 from pathsim.blocks import DynamicalSystem
 
 from ...constants import GAS_CONSTANT
-from .l1_steam_generator_permeation import surface_wall_flux
+from ...utils import surface_wall_flux, wall_flux
 
 # BLOCKS ================================================================================
 
@@ -278,27 +278,15 @@ class DoubleWallPermeation(DynamicalSystem):
         self, concentration: np.ndarray, p_gap: float
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Flux into the gap [mol/m2/s] and its derivatives wrt c [m/s] and p [mol/m2/s/Pa]."""
-        c = concentration
-        k = self.mass_transfer_coefficient
-        beta = self.permeability / self.wall_thickness
-        s_gap = np.sqrt(max(p_gap, 0.0))
-        # slope of sqrt(p), unbounded at an empty gap, where the jacobian leaves it out
-        ds_dp = 1 / (2 * s_gap) if s_gap > 0 else 0.0
-
-        if self.solubility_law == "sieverts":
-            conductance = k * beta / (k * self.solubility + beta)
-            flux = conductance * (c - self.solubility * s_gap)
-            d_dc = np.full_like(c, conductance)
-            d_dp = np.full_like(c, -conductance * self.solubility * ds_dp)
-            return flux, d_dc, d_dp
-
-        k_h = self.solubility
-        b = beta + 2 * k * k_h * s_gap
-        root = np.sqrt(beta**2 + 4 * k * k_h * (beta * s_gap + k * c))
-        flux = 2 * k * beta * (c - k_h * s_gap**2) / (b + root)
-        d_dc = k * beta / root
-        d_dp = -k * k_h / root * (beta + 2 * flux * ds_dp)
-        return flux, d_dc, d_dp
+        return wall_flux(
+            concentration,
+            self.mass_transfer_coefficient,
+            self.permeability,
+            self.wall_thickness,
+            self.solubility_law,
+            self.solubility,
+            back_pressure=p_gap,
+        )
 
     def _outer_flux(self, p_gap: float) -> tuple[float, float]:
         """Flux through the outer wall [mol/m2/s] and its derivative [mol/m2/s/Pa]."""
