@@ -67,7 +67,11 @@ from .fc_11_tritium_extraction_system import (
     TritiumExtractionSystem,
     VacuumSieveTray,
 )
-from .fc_12_coolant_purification import CoolantPurification
+from .fc_12_coolant_purification import (
+    BypassCoolantPurification,
+    CoolantPurification,
+    RegenerativeSorptionBed,
+)
 from .fc_13_heat_exchanger_permeation import HeatExchangerPermeation
 from .fc_14_plasma_facing_component import PlasmaFacingComponent
 from .fc_15_water_detritiation_system import WaterDetritiationSystem
@@ -86,6 +90,7 @@ __all__ = [
     "BubbleColumnStaged",
     "Bubbler4",
     "ChamberPumpingVolume",
+    "BypassCoolantPurification",
     "CoolantPurification",
     "CoreParticleBalance",
     "CryogenicDistillationColumn",
@@ -117,6 +122,7 @@ __all__ = [
     "Plasma",
     "PlasmaBurnRelations",
     "PlasmaFacingComponent",
+    "RegenerativeSorptionBed",
     "SecondaryPump",
     "Stack",
     "StorageAndManagement",
