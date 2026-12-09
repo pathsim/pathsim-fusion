@@ -212,7 +212,11 @@ class TestMetalFoilPump(unittest.TestCase):
         np.testing.assert_allclose(blk.jac_dyn(x, u, 0.0), numeric, rtol=1e-6)
 
     def test_peters_pressure_rise(self):
-        """Closed volume: Peters Fig. 4.8, about 6.2 Pa after 600 s."""
+        """Closed volume: Peters Fig. 4.8, about 6.2 Pa after 600 s.
+
+        Peters (Sec. 4.2) also states that the hydrogen dissolved in the foil
+        at t = 0 is equivalent to 3.13 Pa, which is Eq. 4.40 at p_d = 0.
+        """
         blk = MetalFoilPump(**MFP)
         out = run_with_inputs(blk, [*MFP_FEED, 5.0], 600.0)
 
@@ -221,6 +225,9 @@ class TestMetalFoilPump(unittest.TestCase):
         p_ss = 0.1 / (mu_rt * 2e-5)
         tau = 1 / (0.5 * mu_rt * 2e-5)
         self.assertAlmostEqual(p_ss, 6.26, places=2)
+        # with V / A = 1 m, j / k_abs is j / (R T mu sigma alpha) in Pa
+        p_c0 = blk.permeation_probability * 0.1 / blk.reabsorption_rate
+        self.assertAlmostEqual(p_c0, 3.13, places=2)
         np.testing.assert_allclose(out[8], p_ss * (1 - np.exp(-600 / tau)), rtol=1e-4)
         self.assertAlmostEqual(out[8], 6.2, places=1)
         np.testing.assert_allclose(out[0:3], 0.0, atol=1e-15)
