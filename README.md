@@ -81,6 +81,8 @@ PathSim block interface and can be connected into simulation diagrams.
 | `WaterDetritiationCECE` | L1 water detritiation: electrolyser plus quasi-steady exchange column (Kremser factor); L0 ports plus `release` to the stack | `n_stages`, `separation_factor`, `electrolysis_separation_factor`, `gas_flow`, `liquid_flow`, `iss_flow`, `electrolyser_holdup` |
 | `WaterDetritiationStagedColumn` | L1 water detritiation: electrolyser plus dynamic exchange column of N stages; L0 ports plus `release` to the stack | `n_stages`, `separation_factor`, `gas_flow`, `liquid_flow`, `iss_flow`, `stage_holdup`, `electrolyser_holdup` |
 | `GasDetritiationSystem` | Gas detritiation system, residence time model | `tau` |
+| `GasDetritiationOxidiserDryer` | L1 gas detritiation: catalyst converts HT to HTO, two dryer beds swap when full of water and the regenerating bed releases its tritium to WDS; HT and HTO ports | `conversion_factor`, `decontamination_factor`, `water_inflow`, `bed_capacity`, `regeneration_time` |
+| `GasDetritiationWetScrubber` | L1 gas detritiation: counter-current water scrubber with the Kremser decontamination factor (Perevezentsev 2009), HT passes through; HT and HTO ports | `n_stages`, `separation_factor`, `vapour_flow`, `water_flow`, `liquid_holdup` |
 | `AirDetritiationSystem` | Air detritiation system, residence time model | `tau` |
 | `Stack` | Stack: accumulates the tritium released to the environment | `decay_constant`, `initial_value` |
 | `PulsedPowerSource` | Pulse and dwell thermal power schedule with linear ramps and decay heat in the dwell; outputs power and plasma state (defaults: ARC-like cycle, Colliva 2025) | `P_pulse`, `f_dwell`, `t_burn`, `t_dwell`, `t_ramp_up`, `t_ramp_down`, `t_start` |
