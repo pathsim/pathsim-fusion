@@ -12,13 +12,13 @@ technologies:
     name: "Permeator against vacuum"
     anchor: a-permeator-against-vacuum
     how: "The breeder flows through metal tubes. Tritium crosses the tube wall into a vacuum."
-    reported: "3 % to 70 % for PbLi, depending on the solubility data used; 42 % for a FLiBe design. Models only."
+    reported: "3 % to 70 % for PbLi, depending on the solubility data, and 42 % for a FLiBe design in models; a niobium mock-up in flowing PbLi measured permeation but no efficiency."
     blocks: ["PermeatorAgainstVacuum"]
   - key: B
     name: "Gas-liquid contactor"
     anchor: b-gas-liquid-contactor
     how: "An inert gas bubbles up through the breeder, or the breeder runs down a packed column, and the gas carries the tritium away."
-    reported: "Up to 30 % measured in packed columns; 8 % to 27 % per column in models."
+    reported: "26 % on average and up to 44 % measured in a packed column with deuterium at TRIEX-II; 8 % to 27 % per column in models."
     blocks: ["BubbleColumnExtractor", "BubbleColumnStaged", "GasLiquidContactor"]
   - key: C
     name: "Vacuum sieve tray"
@@ -35,7 +35,7 @@ technologies:
 ---
 ## What it does
 
-The tritium extraction system (TES) sits in the breeder loop between the blanket outlet and the heat exchanger. Breeder carrying the bred tritium goes in. Two streams come out: the extracted tritium, which goes to the inner fuel cycle, and the breeder with whatever tritium is left, which goes on to the heat exchanger [Humrickhouse 2015].
+The tritium extraction system (TES) sits in the breeder loop between the blanket outlet and the heat exchanger. It splits the bred tritium into an extracted stream, sent to the inner fuel cycle, and a residual carried on with the breeder to the heat exchanger [Humrickhouse 2015].
 
 Its performance is one number, the extraction efficiency: the fraction of the tritium entering with the breeder that is removed in one pass,
 
@@ -51,9 +51,9 @@ $$
 - $c_\mathrm{out}$: tritium concentration in the breeder leaving it [mol/m³]
 :::
 
-The efficiency matters twice. The extracted stream is the fuel the plant breeds. The residual sets the tritium pressure in the heat exchanger, and so the permeation into the coolant [Humrickhouse 2015].
+The extracted stream is the fuel the plant breeds. The residual sets the tritium pressure in the heat exchanger, and so the permeation into the coolant [Humrickhouse 2015].
 
-Four technologies are proposed, in three families: a permeator against vacuum, a gas-liquid contactor, and two ways of exposing the liquid directly to vacuum, as droplets or as a film [Alberghi 2022; Diaz-Alvarez 2021]. None has been demonstrated at plant scale, and the published efficiencies for the same technology differ by more than an order of magnitude. The sections below say where each number comes from.
+Four technologies are proposed: a permeator against vacuum, a gas-liquid contactor, and liquid exposed directly to vacuum as droplets or as a film [Alberghi 2022; Diaz-Alvarez 2021]. None has been demonstrated at plant scale, and published efficiencies for the same technology differ by more than an order of magnitude.
 
 ## L0 model
 
@@ -478,6 +478,20 @@ print(f"{extracted[-1] / 1e-3:.3f}")  # 0.696 with 50 cells, 0.700 in the limit
 
 **What it adds to L0.** The efficiency responds to flow, temperature, tube size and wall material. The model shows which resistance limits extraction, and so which design change helps. For FLiBe the efficiency depends on the inlet concentration, so it changes during start-up and load following.
 
+#### Built or operated
+
+- TRIEX-II, ENEA Brasimone: the niobium mock-up PAV-ONE, 16 U-tubes in a vacuum chamber, ran in flowing PbLi at about 450 °C and 1.2 kg/s with 170 to 360 Pa of hydrogen. It permeated about 1e-8 mol/s, the first operation of a permeator against vacuum in flowing PbLi; no efficiency is reported [Papa 2023].
+- CIEMAT: a permeator prototype was designed and fabricated for small-scale tests at a lead-lithium facility [Garcinuno 2017] (record only).
+- INL: the TEX loop was designed in 2021 to measure the efficiency of vacuum permeator membranes in PbLi [Taylor 2021].
+- No permeator against vacuum operated with FLiBe was found.
+
+#### Further reading
+
+- [Papa 2023]: the TRIEX-II test campaign, with permeated fluxes and partial-pressure drops.
+- [Taylor 2021]: design of a PbLi loop for permeator tests, with a summary of the TRITEX and CLIPPER loops.
+- [Urgorri 2023]: analytical efficiency of a permeator and of a free surface against vacuum in a DEMO-like loop (abstract only).
+- [D'Auria 2017]: permeator against vacuum for the EU DEMO lithium-lead blanket (record only).
+
 ### B. Gas-liquid contactor
 
 An inert purge gas is brought into contact with the breeder, as bubbles rising through a column of liquid or as gas flowing up a packed column that the liquid runs down. Tritium leaves the liquid across its boundary layer and is carried out by the gas. The published model is a pair of ordinary differential equations along the column, with axial dispersion in both phases [Malara 1995], recently re-implemented as a fuel cycle block [Delaporte-Mathurin 2026].
@@ -690,6 +704,19 @@ print(f"{column.tau:.1f} s, {column.efficiency:.3f}")  # 9.5 s, 0.109
 
 **What it adds to L0.** Efficiency against column height, diameter and gas rate, including the optimum diameter of 0.4 m to 0.5 m that axial dispersion causes [Malara 1995, p. 697]. It also gives the tritium content of the purge gas, which sizes the gas clean-up downstream.
 
+#### Built or operated
+
+- TRIEX-II, ENEA Brasimone: a packed column with deuterium dissolved in PbLi and helium with 0.5 % hydrogen as stripping gas, at 450 °C. It extracted 26 % on average at 0.6 kg/s of PbLi and 100 Nl/h of gas, and up to 44 % at 0.2 kg/s [Utili 2022].
+- Earlier packed columns, including an 800 mm column, reached 30 % to 31 % [Diaz-Alvarez 2021, citing Alpy 2000 and Utili 2016].
+- No bubble column operated with a breeder was found.
+
+#### Further reading
+
+- [Utili 2022]: the TRIEX-II facility and its first gas-liquid contactor results.
+- [Alpy 2000]: hydrogen extraction from Pb-17Li in an 800 mm packed column (record only).
+- [Utili 2016]: efficiency of a gas-liquid contactor for the HCLL test blanket loop (record only).
+- [Ricapito 2011]: review of candidate extraction technologies for ITER and DEMO (record only).
+
 ### C. Vacuum sieve tray
 
 The breeder is pushed through a plate of small nozzles and falls through a vacuum chamber as droplets. During the fall, tritium diffuses to the surface of each droplet and leaves. The model treats a droplet as a rigid sphere with zero concentration at its surface [Mertens 2016].
@@ -844,6 +871,16 @@ print(f"{tray.fall_time:.3f} s, {tray.efficiency:.3f}")  # 0.238 s, 0.747
 
 **What it adds to L0.** The strong dependence on droplet size and fall height, and a way to carry the spread between optimistic and measured performance through a plant study by changing one parameter.
 
+#### Built or operated
+
+- Kyoto University: Pb-17Li droplets from nozzles of 0.4 mm to 1.0 mm at 400 °C to 500 °C and 3 m/s fell through vacuum. Droplet sizes matched the Plateau-Rayleigh theory, and deuterium release was measured during the fall [Okino 2012; Okino 2013].
+- KIT: a vacuum sieve tray experiment with 1.2 mm droplets and a fall of about 0.5 m extracted at most 1.2 % of the deuterium (from the abstract) [Diaz-Alvarez 2021].
+
+#### Further reading
+
+- [Okino 2013]: the deuterium release tests that gave the fitted diffusivity.
+- [Diaz-Alvarez 2021]: design, operation and results of the KIT experiment.
+
 ### D. Liquid-vacuum contactor
 
 The breeder runs down a surface as a thin film with its free side open to vacuum. Tritium crosses the film and then has to recombine into molecules at the free surface to leave. The model puts these two steps in series [Alberghi 2022].
@@ -964,6 +1001,15 @@ class LiquidVacuumContactor(DynamicalSystem):
         )
 ```
 
+#### Built or operated
+
+- No hardware found. TRIEX-II at ENEA Brasimone is designed to qualify liquid-vacuum contactors as well as gas-liquid contactors and permeators, but its first tests used a packed column [Utili 2022].
+
+#### Further reading
+
+- [Urgorri 2023]: analytical efficiency of extraction through a free PbLi surface, compared with a permeator (abstract only).
+- [Utili 2022]: the facility planned for contactor tests.
+
 ## Choosing a model
 
 | | States | Needs | Efficiency depends on inlet concentration | Standing of the numbers |
@@ -1005,3 +1051,7 @@ Start with the permeator against vacuum. It is closed-form, covers both PbLi and
 - [Ricapito 2011] I. Ricapito, A. Ciampichetti, R. Lasser, Y. Poitevin, M. Utili. Tritium extraction from liquid Pb-16Li: a critical review of candidate technologies for ITER and DEMO applications. Fusion Science and Technology 60, 1159-1162 (2011). https://doi.org/10.13182/FST11-A12621 (record only)
 - [Garcinuno 2017] B. Garcinuno, D. Rapisarda, I. Fernandez-Berceruelo, D. Jimenez-Rey, J. Sanz, C. Moreno, I. Palermo, A. Ibarra. Design and fabrication of a permeator against vacuum prototype for small scale testing at lead-lithium facility. Fusion Engineering and Design 124, 871-875 (2017). https://doi.org/10.1016/j.fusengdes.2017.02.060 (record only)
 - [D'Auria 2017] V. D'Auria, S. Dulla, P. Ravetto, L. Savoldi, M. Utili, R. Zanino. Tritium extraction from lithium-lead in the EU DEMO blanket using permeator against vacuum. Fusion Science and Technology 71, 537-543 (2017). https://doi.org/10.1080/15361055.2017.1291252 (record only)
+- [Papa 2023] F. Papa, A. Venturini, D. Martelli, M. Utili. Tritium extraction from lithium-lead eutectic alloy: experimental characterization of a permeator against vacuum mock-up at 450 °C. Energies 16, 3022 (2023). https://doi.org/10.3390/en16073022 (full text read)
+- [Utili 2022] M. Utili, C. Alberghi, L. Candido, F. Papa, M. Tarantino, A. Venturini. TRIEX-II: an experimental facility for the characterization of the tritium extraction unit of the WCLL blanket of ITER and DEMO fusion reactors. Nuclear Fusion 62, 066036 (2022). https://doi.org/10.1088/1741-4326/ac5c74 (full text read as accepted manuscript, https://iris.polito.it/handle/11583/2959685)
+- [Taylor 2021] C.N. Taylor, P.W. Humrickhouse, T.F. Fuerst, R.J. Pawelko, M. Shimada. Conceptual design for a blanket tritium extraction test stand. INL/CON-20-60486, Idaho National Laboratory (2021). https://inldigitallibrary.inl.gov/sites/sti/sti/Sort_40762.pdf (full text read)
+- [Urgorri 2023] F.R. Urgorri, B. Garcinuño, C. Moreno, D. Rapisarda. Theoretical evaluation of the tritium extraction from liquid metal flows through a free surface and through a permeable membrane. Nuclear Fusion 63, 046025 (2023). https://doi.org/10.1088/1741-4326/acbec7 (abstract only)

@@ -6,12 +6,29 @@ status: notes
 summary: "The first wall and divertor face the plasma. For the fuel cycle they are a sink and a leak."
 receives: "The implantation flux of tritium ions from the plasma"
 sends: "Most straight back to the plasma as recycled gas; the remainder held in the wall or permeating to the coolant after a delay"
+technologies:
+  - key: A
+    name: "Delay plus first-order lag"
+    anchor: candidate-a-delay-plus-first-order-lag-for-the-coolant-side-flux-two-parameter-residence-time
+    how: "The coolant-side flux stays at zero for a breakthrough delay, then rises to its steady value with one time constant."
+    reported: "Surrogate errors of 9.9 %, 23.9 % and 31.3 % for steady flux, delay and time constant against TMAP8 (model)."
+    blocks: ["PlasmaFacingDelayLag"]
+  - key: B
+    name: "Steady implantation-driven permeation"
+    anchor: candidate-b-steady-implantation-driven-permeation-with-regime-check-doyle-and-brice
+    how: "Implanted tritium splits between recombination at the plasma side and permeation to the coolant, set by the transport parameter W."
+    reported: "About 18 g/d through a bare steel DEMO first wall and below 0.1 g/d with 2 mm of tungsten (model)."
+    blocks: ["PlasmaFacingImplantation"]
+  - key: C
+    name: "Mobile and trapped inventories"
+    anchor: candidate-c-mobile-and-trapped-inventories-0-d-trapping
+    how: "The wall inventory is split into mobile tritium, which leaves after a residence time, and tritium held in traps."
+    reported: "16 % of the injected tritium retained long term in TFTR and 12 % in JET, both with carbon walls (measurement)."
+    blocks: ["PlasmaFacingTrapping"]
 ---
 ## What it is
 
-The first wall and divertor face the plasma. For the fuel cycle they are a sink and a leak. Tritium ions implant in the surface, some stays, and some reaches the coolant behind.
-
-An implantation flux of tritium goes in. Most comes straight back to the plasma as recycled gas. The remainder is held in the wall, or permeates to the coolant after a delay [Franza 2013; Yang 2026].
+The first wall and divertor face the plasma. For the fuel cycle they are a sink and a leak. An implantation flux of tritium goes in. Most comes straight back to the plasma as recycled gas. The remainder is held in the wall, or permeates to the coolant after a delay [Franza 2013; Yang 2026].
 
 Ions of keV energy stop about ten nanometres deep [FESTIM V&V]. From there tritium diffuses both ways. It recombines to gas at the plasma-side surface, or crosses the armour and structure to the coolant. Traps, including those made by neutron damage, hold tritium and slow the response [Meschini 2025]. Typical builds are tungsten armour on a steel or vanadium-alloy structure [Yang 2026; Franza 2013].
 
@@ -19,7 +36,7 @@ Ions of keV energy stop about ten nanometres deep [FESTIM V&V]. From there triti
 
 The L0 treatment gives each wall component a residence time (1000 s for first wall and divertor) and a fixed fraction of the plasma exhaust (1e-4) [Meschini 2023, Tables 4 and A.13].
 
-### Candidate A - Delay plus first-order lag for the coolant-side flux (two-parameter residence time)
+### Candidate A: Delay plus first-order lag for the coolant-side flux (two-parameter residence time)
 
 **Idea.** The coolant-side flux does not start at once. It stays at zero for a breakthrough delay, then rises exponentially to a steady value. Three numbers describe a component: steady flux, delay and time constant. They come from a detailed model or from candidate B.
 
@@ -41,7 +58,7 @@ $$
 
 ::source[Yang 2026, eq. 12 (arXiv preprint)]{status=verified}
 
-The paper gives the response curve only, not a modified inventory equation. An equivalent block form for arbitrary input (**my own construction**: a transport delay followed by a first-order lag, with u the normalised plasma flux):
+The paper gives the response curve only, not a modified inventory equation. An equivalent block form for arbitrary input (**own construction**: a transport delay followed by a first-order lag, with u the normalised plasma flux):
 
 $$
 \tau_1 \frac{dJ_{back}}{dt} = J_\infty \, u(t - \tau_0) - J_{back}
@@ -63,7 +80,7 @@ $$
 
 ::source[Delaporte-Mathurin 2026, eq. 7 (arXiv preprint)]{status=verified}
 
-Its slowest mode has time constant L^2 / (pi^2 D), which is a first estimate of tau_1 for a trap-free single layer (my reading of that equation).
+Its slowest mode has time constant L^2 / (pi^2 D), which is a first estimate of tau_1 for a trap-free single layer (own reading of that equation).
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -81,7 +98,71 @@ Its slowest mode has time constant L^2 / (pi^2 D), which is a first estimate of 
 
 **Main limitation.** The three numbers are fits to one operating point. They change with flux, temperature and trap filling, so they need a surrogate or candidate B to supply them. The published tau values for the three components are not printed in the paper.
 
-### Candidate B - Steady implantation-driven permeation with regime check (Doyle and Brice)
+#### The same relations in Python
+
+```python title="Delay plus lag as functions"
+import numpy as np
+
+def flux_two_parameter(t, j_inf, tau_0, tau_1):
+    """Coolant-side flux after a step, zero until tau_0, then a lag (Yang 2026, eq. 11)."""
+    return np.where(t > tau_0, j_inf * (1 - np.exp(-(t - tau_0) / tau_1)), 0.0)
+
+def flux_one_parameter(t, j_inf, tau):
+    """One-parameter form it replaces (Yang 2026, eq. 12)."""
+    return j_inf * (1 - np.exp(-t / tau))
+
+def slab_flux(t, diffusivity, length, n_modes=200):
+    """Normalised downstream flux of a slab after a step (Delaporte-Mathurin 2026, eq. 7)."""
+    n = np.arange(1, n_modes + 1)[:, None]
+    modes = (-1.0) ** n * np.exp(-np.pi**2 * diffusivity * n**2 * t / length**2)
+    return 1 + 2 * np.sum(modes, axis=0)
+
+# illustrative trap-free layer: 6 mm, D = 1e-10 m2/s
+length, diffusivity = 6e-3, 1e-10
+tau_1 = length**2 / (np.pi**2 * diffusivity)  # slowest mode [s]
+t = np.linspace(0.01, 4, 4000) * tau_1
+tau_0 = t[np.argmax(slab_flux(t, diffusivity, length) > 0.01)]  # 1 % breakthrough
+print(f"tau_1 = {tau_1 / 3600:.1f} h, tau_0 = {tau_0 / 3600:.1f} h")
+```
+
+For an illustrative trap-free layer of 6 mm with D = 1e-10 m²/s, the slowest mode gives tau_1 = 10.1 h, and the slab flux reaches 1 % of its steady value after 3.9 h, a first estimate of tau_0. Traps lengthen both.
+
+#### As a PathSim block
+
+`PlasmaFacingDelayLag` is not a pure transport delay. The delay is a chain of `n_stages` tanks (an Erlang delay, own construction), which smooths the onset: some flux leaves before tau_0, and the chain tends to a pure delay as the number of tanks grows. A share f of the delayed flow enters the lag tank and leaves as $J = m_J / \tau_1$; the rest stays in a retained pool that is never released. The inflow is the tritium that enters the wall, so the recycled flux and the area of the inventory equation are outside the block. The states are the chain tanks, the lag tank and the retained pool.
+
+```python title="Run the block"
+from pathsim import Connection, Simulation
+from pathsim.blocks import Constant, Scope
+from pathsim_fusion import PlasmaFacingDelayLag
+
+wall = PlasmaFacingDelayLag(dead_time=tau_0, lag_time=tau_1, n_stages=20,
+                            steady_fraction=1.0, decay_constant=0.0, initial_value=0.0)
+step = Constant(1e-6)  # implanted tritium [mol/s]
+scope = Scope(labels=["outflow"])
+links = [Connection(step, wall), Connection(wall["outflow"], scope[0])]
+Simulation([step, wall, scope], links, dt=60.0, log=False).run(tau_0 + tau_1)
+
+time, (outflow,) = scope.read()
+print(f"{outflow[-1] / 1e-6:.3f} against {1 - np.exp(-1):.3f} from eq. 11")
+```
+
+At t = tau_0 + tau_1 the block with 20 tanks gives 0.631 of the steady flux, against 0.632 from [Yang 2026, eq. 11].
+
+::block{name=PlasmaFacingDelayLag}
+
+#### Built or operated
+
+- INEL, 1985: an ion beam implanted deuterium into a 0.5 mm disc of PCA steel. The permeation flux behind it rose over about 25 000 s, and TMAP7 reproduces the curve except at the very start [Ambrosek 2008, Val-2a].
+- IPP Garching: low-energy plasma-driven deuterium permeation through tungsten was measured at 300 K and 450 K [Kapser 2018] (abstract only). No measured coolant-side tritium flux from a tokamak wall was found.
+
+#### Further reading
+
+- [Schmid 2025]: a residence time model of the whole fuel cycle fed with time-dependent wall losses from diffusion-trapping calculations.
+- [Arredondo 2021]: permeation flux densities and retained amounts for the WCLL and HCPB first walls of DEMO, computed with TESSIM-X.
+- [Simon 2025]: TMAP8, the code behind the surrogate of [Yang 2026], with its verification and validation cases.
+
+### Candidate B: Steady implantation-driven permeation with regime check (Doyle and Brice)
 
 **Idea.** In steady state the implanted flux splits between the two surfaces. A single transport parameter W tells whether each surface is limited by diffusion or by recombination. Each regime has a simple closed form for the permeating fraction.
 
@@ -115,7 +196,7 @@ $$
 
 Here alpha is the effective ratio of implant depth to wall thickness, and gamma the square root of the ratio of inner to outer surface recombination coefficients, (k_r1 / k_r2)^(1/2) without a thermal gradient [Brice 1984, eqs. 20c and 21b]. DD is diffusion-limited throughout. RD is recombination-limited at the front and diffusion-limited at the back. RR is recombination-limited at both surfaces [Dolan 1994]. The general form for release kinetics of order r is given in the abstract of [Doyle 1985].
 
-Per-regime flux formulas were not found in [Brice 1984], which prints a general approximate solution for the permeating fraction (eqs. 22-23). The flux balance is [Brice 1984, eq. 8] in the site's symbols. The expressions after it are **my own construction** from the steady balance for a slab of thickness L with front and back recombination coefficients k_f, k_b:
+Per-regime flux formulas were not found in [Brice 1984], which prints a general approximate solution for the permeating fraction (eqs. 22-23). The flux balance is [Brice 1984, eq. 8] in the site's symbols. The expressions after it are **own construction** from the steady balance for a slab of thickness L with front and back recombination coefficients k_f, k_b:
 
 $$
 \phi = J_{rec} + J_{perm}
@@ -195,7 +276,65 @@ $$
 
 **Main limitation.** Steady state, single effective material, no traps, no temperature gradient. Recombination coefficients are uncertain by orders of magnitude [Dolan 1994]. The regime formulas above are limits of Brice 1984, eqs. 19 to 21, and are not printed there.
 
-### Candidate C - Mobile and trapped inventories (0-D trapping)
+#### The same relations in Python
+
+```python title="Regime check and permeated flux as functions"
+def transport_parameter(phi, k_r1, depth, d_1):
+    """W = (phi k_r1)^(1/2) R / D_1 (Brice 1984, eqs. 20a and 21a)."""
+    return np.sqrt(phi * k_r1) * depth / d_1
+
+def regime(w, alpha, gamma):
+    """DD, RD or RR from W and the boundaries of Brice 1984, section 4."""
+    return "DD" if w > 1 else ("RD" if w > gamma**2 * alpha else "RR")
+
+def permeated_flux(phi, w, alpha, gamma, d, length, k_f, k_b):
+    """J_perm in the limit of each regime (own construction)."""
+    limits = {"DD": phi * alpha, "RD": d / length * np.sqrt(phi / k_f),
+              "RR": phi * k_b / (k_f + k_b)}  # alpha = R / L
+    return limits[regime(w, alpha, gamma)]
+
+# 3 keV D in steel: R = 11 nm, phi = 4.9e19 /m2/s; illustrative D, k_r and L
+phi, depth, d, k_r, wall = 4.9e19, 11e-9, 1e-10, 1e-27, 0.5e-3
+w = transport_parameter(phi, k_r, depth, d)
+j_perm = permeated_flux(phi, w, depth / wall, 1.0, d, wall, k_r, k_r)
+print(f"W = {w:.3f}, {regime(w, depth / wall, 1.0)}, J_perm/phi = {j_perm / phi:.2e}")
+```
+
+With the implantation of the validation case, an illustrative D = 1e-10 m²/s, k_r = 1e-27 m⁴/s and a 0.5 mm wall with equal surfaces, W = 0.024 and the wall is in the RD regime. It passes 9.0e-4 of the implanted flux to the back, so the recycled fraction is 0.999.
+
+#### As a PathSim block
+
+`PlasmaFacingImplantation` has no states: it is algebraic, so recycling, permeation and inventory follow the inflow at once. It does not switch between the three regime limits above. It evaluates the general expression it attributes to [Doyle 1985, eq. 31], $v^2 = \alpha (1 + W) / (W + \alpha (\gamma^2 + 1))$, which tends to $\alpha$ (DD), $\alpha / W$ (RD) and $1 / (1 + \gamma^2)$ (RR), the same limits as the page. It adds a temperature drop across the wall, which changes $\alpha$ and $\gamma$, and Baskes recombination coefficients $k(T)$. Its mobile inventory is the mean of the Doyle and Brice concentration profile, not $\tfrac{1}{2} c_R L A$. The inflow is tritium; the hydrogen flux is that divided by the tritium fraction and the area.
+
+```python title="Run the block"
+from pathsim_fusion import PlasmaFacingImplantation
+
+N_A = 6.022e23  # [1/mol]
+pfc = PlasmaFacingImplantation(
+    area=1.0, thickness=wall, implantation_depth=depth, tritium_fraction=0.5,
+    plasma_side_temperature=500.0, coolant_side_temperature=500.0,  # no gradient
+    diffusivity_prefactor=d, diffusion_energy=0.0, heat_of_transport=0.0,
+    recombination_prefactor=k_r * N_A, recombination_energy=0.0,  # [m4/mol/s]
+)
+print(f"{pfc.permeated_fraction(0.5 * phi / N_A):.2e}")  # same phi as above
+```
+
+With the same parameters the block passes 9.2e-4 of the implanted tritium to the coolant, 2 % above the RD limit because the general form keeps W in the numerator.
+
+::block{name=PlasmaFacingImplantation}
+
+#### Built or operated
+
+- INEL, 1985: the plasma-driven permeation experiment above, on PCA steel. TRIM gave an implantation depth of 11 ± 5.4 nm, and 25 % of the incident ions were re-emitted at once [Ambrosek 2008, Val-2a].
+- IPP Garching: the permeation flux through tungsten was the same at 300 K and 450 K within the uncertainty, although sub-surface damage formed only at 300 K [Kapser 2018] (abstract only).
+
+#### Further reading
+
+- [Doyle 1985]: the full steady theory, with the transport parameter, temperature gradients and data for many wall materials.
+- [Pick 1985]: a model of atomic hydrogen at metal surfaces and a theoretical recombination rate constant.
+- [Dolan 1994]: the database of tritium transport properties for ITER plasma-facing materials.
+
+### Candidate C: Mobile and trapped inventories (0-D trapping)
 
 **Idea.** Split the wall inventory into mobile and trapped parts that exchange through trapping and detrapping rates. Trap density can grow with irradiation. This is a published extension of the residence-time model.
 
@@ -238,12 +377,76 @@ $$
 
 **Main limitation.** The mobile inventory still leaves with a residence time, so the permeation path is not physical. Uniform traps and temperature across the component are assumed [Meschini 2025].
 
+#### The same relations in Python
+
+```python title="Mobile and trapped balances as functions"
+K_B = 8.617e-5  # Boltzmann constant [eV/K]
+
+def arrhenius(prefactor, energy, temperature):
+    """Trapping rate k or detrapping rate p (Meschini 2025, eqs. 6 and 7)."""
+    return prefactor * np.exp(-energy / (K_B * temperature))
+
+def wall_rhs(i_m, i_t, s_m, tau, k, p, n_t, alpha=1.0, eps=0.0, lam=1.78e-9):
+    """Mobile and trapped balances of one component (Meschini 2025, eqs. 4, 5)."""
+    trapping = k * i_m * (n_t - alpha * i_t) - p * i_t
+    d_mobile = s_m - (1 + eps) * i_m / tau - lam * i_m - trapping
+    return d_mobile, trapping - lam * i_t
+
+# illustrative: 1e-6 mol/s in, tau = 1000 s, one trap of 1 mol, 1.5 eV, 500 K
+k, p = arrhenius(1e-2, 0.0, 500.0), arrhenius(1e13, 1.5, 500.0)
+i_m, i_t, dt = 0.0, 0.0, 10.0
+for _ in range(20_000):  # 2.3 days
+    d_m, d_t = wall_rhs(i_m, i_t, 1e-6, 1000.0, k, p, 1.0)
+    i_m, i_t = i_m + dt * d_m, i_t + dt * d_t
+print(f"mobile {i_m:.1e} mol, trapped {i_t:.1e} mol, p = {p:.1e} 1/s")
+```
+
+With these illustrative values the mobile inventory settles at the L0 value u tau = 1.0e-3 mol and the trap holds a further 1.3e-3 mol, $n k I_m / (k I_m + p)$ with p = 7.6e-3 1/s. A deeper trap or a colder wall raises the trapped share.
+
+#### As a PathSim block
+
+`PlasmaFacingTrapping` implements [Meschini 2025, eqs. 4-7] for one component, with one state for the mobile inventory and one per trap type. The inflows take the place of the transfers from other components and the source $S_{i,m}$; there is no direct source into the traps ($S_{i,t} = 0$), and $\alpha = 1$ with the trap capacity given in mol.
+
+```python title="Run the block"
+from pathsim_fusion import PlasmaFacingTrapping
+
+traps = PlasmaFacingTrapping(
+    tau=1000.0, loss_fraction=0.0, decay_constant=1.78e-9, temperature=500.0,
+    trap_capacity=[1.0], trapping_prefactor=[1e-2], trapping_energy=[0.0],
+    detrapping_prefactor=[1e13], detrapping_energy=[1.5], initial_value=0.0,
+)
+step = Constant(1e-6)
+scope = Scope(labels=["mobile", "trapped"])
+links = [Connection(step, traps), Connection(traps["mobile_inventory"], scope[0]),
+         Connection(traps["trapped_inventory"], scope[1])]
+Simulation([step, traps, scope], links, dt=10.0, log=False).run(2e5)
+
+time, (mobile, trapped) = scope.read()
+print(f"mobile {mobile[-1]:.1e} mol, trapped {trapped[-1]:.1e} mol")
+```
+
+The block reaches the same 1.0e-3 mol mobile and 1.3e-3 mol trapped.
+
+::block{name=PlasmaFacingTrapping}
+
+#### Built or operated
+
+- TFTR and JET (DTE1), carbon walls: 51 % and 17 % of the injected tritium were retained over the campaigns including deuterium fuelling, and 16 % and 12 % remained long term. Most of it was co-deposited with carbon; in JET more than 95 % sat in loose flakes and dust, more on the inner divertor wall than the outer [Skinner 2001].
+- JET with the ITER-like wall (beryllium main chamber, tungsten divertor): the long-term retention rate fell by about a factor of ten from the carbon wall, in global gas balance. Co-deposition with beryllium is the likely main mechanism; implantation dominates in tungsten [Brezinsek 2013].
+- Co-deposition in growing layers is not a fixed trap population, so the measured tokamak retention is not the process this candidate describes; it tests the inventory scale only.
+
+#### Further reading
+
+- [Schmid 2025]: shows that wall retention matters for self-sufficiency only when the breeding ratio is marginal.
+- [Skinner 2001]: tritium retention budgets of TFTR and JET and where the tritium was found.
+- [Brezinsek 2013]: retention with the beryllium and tungsten wall of JET.
+
 **Recommendation.** Start with candidate A fed by candidate B for the steady flux, because that needs only three numbers per component and gives the correct transient shape.
 
 ## Unverified leads
 
-- The DD, RD and RR flux formulas above are my own derivation, not transcriptions: Brice 1984 gives the general solution (eqs. 22-23), and its inventory and recycle-time expressions were not extracted. Doyle 1985 (p. 30) prints the RD/RR boundary as alpha (1 + gamma^r) instead of the gamma^2 alpha of Brice 1984; its general transport parameter was read from the text layer only.
-- Equation 7 of Delaporte-Mathurin 2026 is printed with prefactor c_0/L, without D. I used only its normalised time dependence.
+- The DD, RD and RR flux formulas above are own derivation, not transcriptions: Brice 1984 gives the general solution (eqs. 22-23), and its inventory and recycle-time expressions were not extracted. Doyle 1985 (p. 30) prints the RD/RR boundary as alpha (1 + gamma^r) instead of the gamma^2 alpha of Brice 1984; its general transport parameter was read from the text layer only.
+- Equation 7 of Delaporte-Mathurin 2026 is printed with prefactor c_0/L, without D. Only its normalised time dependence is used on this page.
 - The Daynes time-lag L^2 / (6 D) as an estimate of the breakthrough delay tau_0: standard, but not confirmed against a source in this session.
 - Arredondo 2021 gives tritium permeation flux densities and retained amounts for the WCLL and HCPB first wall of DEMO, computed with TESSIM-X; its numbers are not used on this page yet.
 - Recycling coefficient values, and measured recombination coefficients for tungsten and steels (Anderl, Causey, Pick and Sonnenberg, Baskes): only named in Dolan 1994; no numbers were taken. One pre-exponential in that scanned report was unreadable.
@@ -262,5 +465,12 @@ $$
 - [Dolan 1994] T.J. Dolan, R.A. Anderl. Assessment of database for interaction of tritium with ITER plasma facing materials. EGG-FSP-11348, Idaho National Engineering Laboratory (1994). https://www.osti.gov/servlets/purl/10191406
 - [Franza 2013] F. Franza. Tritium transport analysis in HCPB DEMO blanket with the FUS-TPC code. KIT Scientific Reports 7642 (2013). https://publikationen.bibliothek.kit.edu/1000034375
 - [Delaporte-Mathurin 2026] R. Delaporte-Mathurin, R. MacDonald, J. Dark, M. Rother, T. Zulfiqar, K.B. Woller. Physics-informed tritium fuel cycle modelling workflow for fusion reactors. arXiv:2603.25751 (2026). https://arxiv.org/abs/2603.25751 (full text read)
-- [FESTIM V&V report] FESTIM V&V report, "Plasma-driven permeation" validation case. https://festim-vv-report.readthedocs.io/en/latest/validation/plasma-driven-permeation/plasma-driven-permeation.html (page source read)
+- [FESTIM V&V] FESTIM V&V report, "Plasma-driven permeation" validation case. https://festim-vv-report.readthedocs.io/en/latest/validation/plasma-driven-permeation/plasma-driven-permeation.html (page source read)
 - [Arredondo 2021] R. Arredondo, K. Schmid, F. Subba, G. Spagnuolo. Preliminary estimates of tritium permeation and retention in the first wall of DEMO due to ion bombardment. Nuclear Materials and Energy 28, 101039 (2021). https://doi.org/10.1016/j.nme.2021.101039 (full text read)
+- [Ambrosek 2008] J. Ambrosek, G.R. Longhurst. Verification and validation of TMAP7. INEEL/EXT-04-01657 Rev. 2, Idaho National Engineering and Environmental Laboratory (2008). (full text read; problem Val-2a)
+- [Kapser 2018] S. Kapser, M. Balden, T. Fiorini da Silva, S. Elgeti, A. Manhard, K. Schmid, T. Schwarz-Selinger, U. von Toussaint. Influence of sub-surface damage evolution on low-energy-plasma-driven deuterium permeation through tungsten. Nuclear Fusion 58, 056027 (2018). https://doi.org/10.1088/1741-4326/aab571 (abstract only)
+- [Skinner 2001] C.H. Skinner, C.A. Gentile, K.M. Young, J.P. Coad, J.T. Hogan, R.-D. Penzhorn, N. Bekris. Long term tritium trapping in TFTR and JET. 28th EPS Conference on Controlled Fusion and Plasma Physics, ECA 25A, 1621-1624 (2001). https://www.ipfn.tecnico.ulisboa.pt/cfn/EPS2001/fin/pdf/P4.080.pdf (full text read)
+- [Brezinsek 2013] S. Brezinsek, T. Loarer, V. Phillips, H.G. Esser, S. Grünhagen, R. Smith et al. Fuel retention studies with the ITER-Like Wall in JET. Nuclear Fusion 53, 083023 (2013). https://doi.org/10.1088/0029-5515/53/8/083023 (full text read as preprint EFDA-JET-PR(12)26, https://scipub.euro-fusion.org/wp-content/uploads/2014/11/EFDP12026.pdf)
+- [Schmid 2025] K. Schmid. Re-evaluation of the impact of wall retention on tritium self-sufficiency in fusion reactors. Nuclear Fusion 65, 026039 (2025). https://doi.org/10.1088/1741-4326/ada458 (abstract read; full text held)
+- [Simon 2025] P.-C.A. Simon, C.T. Icenhour, G. Singh, A.D. Lindsay, C.V. Bhave, L. Yang, A.A. Riet, Y. Che, P. Humrickhouse, M. Shimada, P. Calderoni. MOOSE-based Tritium Migration Analysis Program, Version 8 (TMAP8) for advanced open-source tritium transport and fuel cycle modeling. Fusion Engineering and Design 214, 114874 (2025). https://doi.org/10.1016/j.fusengdes.2025.114874 (open copy https://www.osti.gov/servlets/purl/2567520, introduction read)
+- [Pick 1985] M.A. Pick, K. Sonnenberg. A model for atomic hydrogen-metal interactions: application to recycling, recombination and permeation. Journal of Nuclear Materials 131, 208-220 (1985). https://doi.org/10.1016/0022-3115(85)90459-3 (abstract read; full text held)
