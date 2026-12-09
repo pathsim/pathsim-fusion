@@ -3,6 +3,10 @@ import Base from '../layouts/Base.astro';
 import { url, PATHVIEW, API_DOCS, pathviewModel } from '../lib/url';
 import { collection, allBlocks, blocksOf } from '../lib/content';
 import { renderMarkdown } from '../lib/markdown.mjs';
+import BlockIcon from '../components/BlockIcon.astro';
+
+const iconOf = (p: (typeof fuelCycle)[number]) =>
+  p.data.icon ?? blocksOf(p.slug, 'L0')[0]?.name ?? blocksOf(p.slug)[0]?.name ?? '';
 
 const fuelCycle = collection('fuel-cycle');
 const inner = fuelCycle.filter((p) => p.data.order <= 90);
@@ -136,13 +140,14 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
       {[['Inner fuel cycle', inner], ['Outer fuel cycle', outer]].map(([name, pages]) => (
         <div>
           <h3>{name as string}</h3>
-          <ol class="ledger">
+          <ol class="icons">
             {(pages as typeof fuelCycle).map((p) => (
               <li>
                 <a href={url(`fuel-cycle/${p.slug}/`)}>
+                  <BlockIcon name={iconOf(p)} size={72} />
                   <span class="num">{p.data.id}</span>
                   <span class="name">{p.data.title}</span>
-                  <span class="count">{blocksOf(p.slug).length > 1 ? `${blocksOf(p.slug).length} blocks` : 'L0 block'}</span>
+                  {blocksOf(p.slug).length > 1 && <span class="count">{blocksOf(p.slug).length} blocks</span>}
                 </a>
               </li>
             ))}
@@ -279,15 +284,22 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
     font-size: var(--text-title);
     margin-bottom: var(--space-xs);
   }
+  .icons {
+    display: grid;
+    gap: var(--space-lg) var(--space-md);
+    grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+    list-style: none;
+    margin: var(--space-md) 0 0;
+    padding: 0;
+  }
   .cycle a {
     display: grid;
-    gap: var(--space-md);
-    grid-template-columns: 3.2rem 1fr auto;
-    padding: 9px 0;
+    gap: var(--space-3xs);
+    justify-items: start;
     text-decoration: none;
   }
-  .cycle a:hover {
-    background: var(--color-paper-2);
+  .cycle a :global(.block-icon) {
+    margin-bottom: var(--space-xs);
   }
   .cycle .num,
   .cycle .count {

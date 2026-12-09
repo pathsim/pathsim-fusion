@@ -26,6 +26,7 @@
 //   Code         Fenced blocks are highlighted; title="..." adds a caption.
 
 import { unified } from 'unified';
+import { iconHtml } from './icon.mjs';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -126,8 +127,8 @@ function blockPanel(name) {
     ...block.inputs.map((p) => ({ ...p, name: `in: ${p.name}` })),
     ...block.outputs.map((p) => ({ ...p, name: `out: ${p.name}` })),
   ];
-  return `<section class="block-panel">
-<p class="block-panel-head"><code>${block.name}</code> <span>${block.level ?? ''} block</span>
+  return `<section class="block-panel icon-host">
+<p class="block-panel-head">${iconHtml(block.name, 56)}<code>${block.name}</code> <span>${block.level ?? ''} block</span>
 <a href="${REPO}/blob/master/${block.source}">Source</a></p>
 <p>${inlineMath(block.summary)}</p>
 <details><summary>Ports and parameters</summary>

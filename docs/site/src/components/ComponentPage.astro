@@ -4,6 +4,7 @@
 import Doc from '../layouts/Doc.astro';
 import { url, REPO } from '../lib/url';
 import { collection, render, technologies, blocksOf, type Page } from '../lib/content';
+import BlockIcon from './BlockIcon.astro';
 
 interface Props {
   page: Page;
@@ -20,6 +21,7 @@ const techs: { key: string; id: string; name: string; idea: string; reported?: s
   : await technologies(page);
 const detailed = techs.some((t) => t.reported);
 const released = blocksOf(page.slug);
+const pageIcon = d.icon ?? released.find((b) => b.level === 'L0')?.name ?? released[0]?.name ?? '';
 const siblings = collection(page.collection).map((p) => ({
   href: url(`${page.collection}/${p.slug}/`),
   label: p.data.title,
@@ -36,8 +38,13 @@ const siblings = collection(page.collection).map((p) => ({
   headings={headings}
 >
   <header class="head">
-    <h1><span class="num">{d.id}</span> {d.title}</h1>
-    {d.aka && <p class="aka">{d.aka}</p>}
+    <div class="title icon-host">
+      <BlockIcon name={pageIcon} size={96} />
+      <div>
+        <h1><span class="num">{d.id}</span> {d.title}</h1>
+        {d.aka && <p class="aka">{d.aka}</p>}
+      </div>
+    </div>
     {d.summary && <p class="lead">{d.summary}</p>}
 
     {(d.receives || d.sends || released.length > 0) && (
@@ -73,7 +80,7 @@ const siblings = collection(page.collection).map((p) => ({
                 <span class="name">{t.name}</span>
                 <span class="idea">{t.idea}</span>
                 {detailed && <span class="idea">{t.reported}</span>}
-                {detailed && <span class="blocks">{(t.blocks ?? []).map((b) => <code>{b}</code>)}</span>}
+                {detailed && <span class="blocks">{(t.blocks ?? []).map((b) => <span class="blk"><BlockIcon name={b} size={40} /><code>{b}</code></span>)}</span>}
               </a>
             </li>
           ))}
@@ -96,6 +103,21 @@ const siblings = collection(page.collection).map((p) => ({
 </Doc>
 
 <style>
+  .title {
+    align-items: center;
+    display: flex;
+    gap: var(--space-lg);
+  }
+  .blk {
+    align-items: center;
+    display: flex;
+    gap: var(--space-xs);
+  }
+  @media (max-width: 560px) {
+    .title :global(.block-icon) {
+      display: none;
+    }
+  }
   .provenance-summary {
     border-block: var(--rule-hair) solid var(--color-rule);
     font-size: var(--text-sm);
@@ -189,7 +211,7 @@ const siblings = collection(page.collection).map((p) => ({
   .techs .cols {
     display: grid;
     gap: var(--space-2xs) var(--space-md);
-    grid-template-columns: 1.5rem 9rem minmax(0, 1fr) minmax(0, 1fr) max-content;
+    grid-template-columns: 1.5rem 9rem minmax(0, 1.4fr) minmax(0, 1fr) 13rem;
   }
   .techs .cols {
     color: var(--color-muted);
@@ -200,7 +222,7 @@ const siblings = collection(page.collection).map((p) => ({
     display: flex;
     flex-direction: column;
     font-size: var(--text-sm);
-    gap: 2px;
+    gap: var(--space-3xs);
     overflow-wrap: anywhere;
   }
   .callout {
