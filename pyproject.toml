@@ -54,14 +54,6 @@ test = [
     "pytest-cov>=4.0",
     "chemicals>=1.1",
 ]
-# Model documentation site in docs/site (GitHub Pages)
-docs = [
-    "sphinx>=8.0",
-    "myst-parser>=4.0",
-    "pydata-sphinx-theme>=0.16",
-    "sphinx-copybutton>=0.5",
-    "linkify-it-py>=2.0",
-]
 # Pinned so local runs and CI apply the same default rule set
 lint = [
     "ruff==0.17.3",

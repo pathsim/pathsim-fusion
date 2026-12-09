@@ -1,0 +1,135 @@
+---
+import { url, REPO, PATHVIEW } from '../lib/url';
+
+const sections = [
+  { href: 'fuel-cycle/', label: 'Fuel cycle' },
+  { href: 'balance-of-plant/', label: 'Balance of plant' },
+  { href: 'state-of-the-art/', label: 'State of the art' },
+  { href: 'studies/', label: 'Studies' },
+  { href: 'references/', label: 'References' },
+];
+const path = Astro.url.pathname;
+const current = (href: string) => path.startsWith(url(href));
+---
+<header class="nav">
+  <div class="wrap nav-row">
+    <a class="brand" href={url('')} aria-label="PathSim-Fusion home">
+      <img src={url('logo.png')} alt="PathSim-Fusion" width="124" height="60" />
+    </a>
+    <nav aria-label="Sections">
+      <ul>
+        {sections.map((s) => (
+          <li><a href={url(s.href)} aria-current={current(s.href) ? 'page' : undefined}>{s.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="nav-end">
+      <a href={PATHVIEW}>PathView</a>
+      <a href={REPO}>GitHub</a>
+      <button type="button" id="theme-toggle" aria-label="Switch between light and dark">Dark</button>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const button = document.getElementById('theme-toggle');
+    const label = () => (button.textContent = document.documentElement.dataset.theme === 'dark' ? 'Light' : 'Dark');
+    label();
+    button.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch {}
+      label();
+    });
+  })();
+</script>
+
+<style>
+  .nav {
+    background: var(--color-paper);
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+    position: sticky;
+    top: 0;
+    z-index: 200;
+  }
+  .nav-row {
+    align-items: center;
+    display: flex;
+    gap: var(--space-xl);
+    min-height: var(--nav-height);
+  }
+  .brand img {
+    display: block;
+    height: 44px;
+    width: auto;
+  }
+  :global([data-theme='dark']) .brand img {
+    background: #fff;
+    padding: 2px 6px;
+  }
+  nav {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+  }
+  ul {
+    display: flex;
+    gap: var(--space-lg);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  a,
+  button {
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  nav a {
+    border-bottom: 3px solid transparent;
+    display: block;
+    line-height: calc(var(--nav-height) - 6px);
+    padding-top: 3px;
+  }
+  nav a:hover,
+  .nav-end a:hover,
+  button:hover {
+    color: var(--color-accent);
+  }
+  /* the current section carries the one accent */
+  nav a[aria-current='page'] {
+    border-bottom-color: var(--color-signal);
+    color: var(--color-accent);
+  }
+  .nav-end {
+    align-items: center;
+    display: flex;
+    gap: var(--space-lg);
+  }
+  .nav-end a,
+  .nav-end button {
+    color: var(--color-muted);
+    cursor: pointer;
+    font-size: var(--text-sm);
+  }
+  @media (max-width: 900px) {
+    .nav-row {
+      flex-wrap: wrap;
+      gap: 0 var(--space-lg);
+      padding-top: var(--space-xs);
+    }
+    nav {
+      flex-basis: 100%;
+      order: 3;
+    }
+    nav a {
+      line-height: 40px;
+    }
+    .nav-end {
+      margin-left: auto;
+    }
+  }
+</style>

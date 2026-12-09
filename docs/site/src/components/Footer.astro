@@ -1,0 +1,42 @@
+---
+import { url, REPO, PATHVIEW, API_DOCS } from '../lib/url';
+---
+<footer>
+  <div class="wrap">
+    <p>
+      PathSim-Fusion is an open-source toolbox for <a class="link" href="https://pathsim.org">PathSim</a>, developed at
+      the MIT Plasma Science and Fusion Center. The code is under the MIT licence. Every number on this site names its
+      source; where a source could not be checked, the page says so.
+    </p>
+    <p class="links">
+      <a class="link" href={url('fuel-cycle/')}>Fuel cycle</a>
+      <a class="link" href={url('balance-of-plant/')}>Balance of plant</a>
+      <a class="link" href={url('state-of-the-art/')}>State of the art</a>
+      <a class="link" href={url('studies/')}>Studies</a>
+      <a class="link" href={url('references/')}>References</a>
+      <a class="link" href={API_DOCS}>API reference</a>
+      <a class="link" href={PATHVIEW}>PathView</a>
+      <a class="link" href={REPO}>GitHub</a>
+    </p>
+  </div>
+</footer>
+
+<style>
+  footer {
+    border-top: var(--rule-bar) solid var(--color-rule-2);
+    color: var(--color-ink-2);
+    font-size: var(--text-sm);
+    margin-top: var(--space-3xl);
+    padding-block: var(--space-xl);
+  }
+  p {
+    max-width: 78ch;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-lg);
+    margin-top: var(--space-md);
+    max-width: none;
+  }
+</style>
