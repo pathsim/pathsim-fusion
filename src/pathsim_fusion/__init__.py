@@ -15,6 +15,7 @@ except ImportError:
 from .power import PulsedPowerSource, ShaftGenerator, TurbineGovernor
 from .tritium import (
     GLC,
+    AirDetritiationRoom,
     AirDetritiationSystem,
     BatchCryopump,
     BreedingBlanket,
@@ -76,6 +77,7 @@ from .tritium import (
 
 __all__ = [
     "GLC",
+    "AirDetritiationRoom",
     "AirDetritiationSystem",
     "BatchCryopump",
     "BreedingBlanket",

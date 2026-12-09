@@ -99,12 +99,14 @@ from .fc_16_gas_detritiation_system import (
     GasDetritiationWetScrubber,
 )
 from .fc_17_air_detritiation_system import AirDetritiationSystem
+from .fc_17_air_detritiation_system import AirDetritiationRoom, AirDetritiationSystem
 from .fc_18_stack import Stack
 from .fuel_cycle import FuelCycleComponent
 from .measurement import Bubbler4, IonisationChamber
 
 __all__ = [
     "GLC",
+    "AirDetritiationRoom",
     "AirDetritiationSystem",
     "BatchCryopump",
     "BreedingBlanket",
