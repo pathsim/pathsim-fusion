@@ -15,9 +15,8 @@ from typing import ClassVar
 import numpy as np
 from pathsim.blocks import DynamicalSystem
 
-# CONSTANTS =============================================================================
-
-R_GAS = 8.314  # universal gas constant [J/(mol K)]
+from ...constants import GAS_CONSTANT
+from .l1_steam_generator_permeation import surface_wall_flux
 
 # BLOCKS ================================================================================
 
@@ -26,28 +25,53 @@ class DoubleWallPermeation(DynamicalSystem):
     """Double-wall heat exchanger: tritium permeating into a swept gas gap.
 
     The primary liquid flows through ``n_tubes`` parallel tubes, split along
-    their length into ``n_cells`` well-mixed cells. Tritium crosses the liquid
-    film and the inner wall into a gas gap, assumed at zero back-pressure on
-    the inner wall, so the inner flux :math:`J_1(c)` is that of the
-    permeator against vacuum (Sieverts or Henry liquid). The gap is one
-    well-mixed volume, swept by a gas flow :math:`\\dot n_s` at total pressure
-    :math:`p_{tot}`. Tritium leaves the gap with the sweep gas or permeates
-    the outer wall into the water or steam, diffusion-limited:
+    their length into ``n_cells`` well-mixed cells with the tritium
+    concentration :math:`c_k` [mol T/m3]. Tritium crosses the liquid film and
+    the diffusion-limited inner wall into a gas gap, which holds
+    :math:`n` [mol T2] at the partial pressure :math:`p = n R T / V_{gap}`.
+    The gap is swept by a gas flow :math:`\\dot n_s` at total pressure
+    :math:`p_{tot}`, and tritium permeates its outer wall into the water or
+    steam:
 
     .. math::
 
-        \\frac{dc_k}{dt} = \\frac{N}{\\tau} (c_{k-1} - c_k) - \\frac{4}{d_i} J_1(c_k)
+        \\frac{dc_k}{dt} = \\frac{N}{\\tau} (c_{k-1} - c_k) - \\frac{4}{d_i} J_1(c_k, p)
 
     .. math::
 
-        \\frac{dn}{dt} = A_1 \\bar J_1
-        - \\frac{P_2 A_2}{\\mathrm{PRF}_2 \\, \\Delta x_2} \\sqrt{p}
-        - \\dot n_s \\frac{p}{p_{tot}}, \\qquad p = \\frac{n R T}{V_{gap}}
+        \\frac{dn}{dt} = \\frac{1}{2} \\left( A_1 \\bar J_1 - A_2 J_2(p) \\right)
+        - \\dot n_s \\frac{p}{p_{tot}}
 
-    with :math:`\\tau = L / v` and the inlet concentration
-    :math:`c_0 = \\sum_i u_i / Q`. The tritium in the gap is counted as gas
-    molecules. The gap balance is an own construction (FC-13 candidate C,
-    after Colliva 2024).
+    with :math:`\\tau = L / v`, the inlet concentration
+    :math:`c_0 = \\sum_i u_i / Q` and the factor 1/2 from atoms to molecules.
+    The inner flux :math:`J_1` [mol T/m2/s] includes the back-pressure of the
+    gap. With :math:`\\beta = P_m / \\delta`, for a Sieverts liquid such as
+    PbLi:
+
+    .. math::
+
+        J_1 = k_l \\frac{\\zeta}{1 + \\zeta} \\left( c - K_S \\sqrt{p} \\right), \\qquad
+        \\zeta = \\frac{\\beta}{k_l K_S}
+
+    and for a Henry liquid such as FLiBe, from the positive root of the
+    quadratic :math:`k_l (c - K_H p_i) = \\beta (\\sqrt{p_i} - \\sqrt{p})` in
+    :math:`\\sqrt{p_i} - \\sqrt{p}`:
+
+    .. math::
+
+        J_1 = \\frac{2 k_l \\beta (c - K_H p)}{B + \\sqrt{\\beta^2
+        + 4 k_l K_H (\\beta \\sqrt{p} + k_l c)}}, \\qquad
+        B = \\beta + 2 k_l K_H \\sqrt{p}
+
+    At :math:`p = 0` both are the flux of the PermeatorAgainstVacuum. The
+    effective inner wall thickness is
+    :math:`\\delta = (d_i / 2) \\ln(d_o / d_i)`. The outer flux :math:`J_2` is
+    that of the steam generator wall, with dissociation and recombination at
+    both surfaces, so it is linear in :math:`p` at low pressure. The gap
+    balance is an own construction (FC-13 candidate C, after Colliva 2024).
+    A single-wall tube bank with a barrier into a coolant at zero partial
+    pressure is the PermeatorAgainstVacuum with the permeability divided by
+    the permeation reduction factor.
 
     Parameters
     ----------
@@ -84,6 +108,10 @@ class DoubleWallPermeation(DynamicalSystem):
         Thickness of the outer wall [m].
     outer_wall_permeability : float
         Permeability of the outer wall [mol/m/s/Pa^0.5].
+    outer_wall_solubility : float
+        Sieverts constant of the outer wall [mol/m3/Pa^0.5].
+    outer_wall_recombination_coefficient : float
+        Surface recombination coefficient of the outer wall [m4/mol/s].
     outer_permeation_reduction_factor : float
         Permeation reduction factor of a barrier on the outer wall, 1 for a
         bare wall [-].
@@ -132,6 +160,8 @@ class DoubleWallPermeation(DynamicalSystem):
         outer_wall_area: float,
         outer_wall_thickness: float,
         outer_wall_permeability: float,
+        outer_wall_solubility: float,
+        outer_wall_recombination_coefficient: float,
         outer_permeation_reduction_factor: float,
         n_cells: int,
         initial_value: float,
@@ -154,6 +184,8 @@ class DoubleWallPermeation(DynamicalSystem):
         self.outer_wall_area = outer_wall_area
         self.outer_wall_thickness = outer_wall_thickness
         self.outer_wall_permeability = outer_wall_permeability
+        self.outer_wall_solubility = outer_wall_solubility
+        self.outer_wall_recombination_coefficient = outer_wall_recombination_coefficient
         self.outer_permeation_reduction_factor = outer_permeation_reduction_factor
         self.n_cells = n_cells
 
@@ -168,37 +200,49 @@ class DoubleWallPermeation(DynamicalSystem):
 
         # rhs of the cell and gap balances
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            c, n_gap = x[:-1], x[-1]
-            c_in = np.sum(u) / self.flow_rate
-            c_upstream = np.concatenate(([c_in], c[:-1]))
-            rate = self.n_cells * self.flow_rate / self.volume
-            flux = self._flux(c)
-            dc = rate * (c_upstream - c) - self.specific_area * flux
-            into_gap = self.volume / self.n_cells * self.specific_area * np.sum(flux)
-            dn = into_gap - self._outer_leak(n_gap) - self._sweep(n_gap)
-            return np.append(dc, dn)
+            concentration, n_gap, inflows = x[:-1], x[-1], u
+            p_gap = self.pressure_per_mol * n_gap
+            c_in = np.sum(inflows) / self.flow_rate
+            c_upstream = np.concatenate(([c_in], concentration[:-1]))
+            transport = self.transport_rate * (c_upstream - concentration)
+            inner_flux, _, _ = self._inner_flux(concentration, p_gap)
+            outer_flux, _ = self._outer_flux(p_gap)
+            into_gap = (
+                self.volume / self.n_cells * self.specific_area * np.sum(inner_flux)
+            )
+            out_of_gap = self.outer_wall_area * outer_flux
+            d_concentration = transport - self.specific_area * inner_flux
+            d_gap = (into_gap - out_of_gap) / 2 - self.sweep_rate * n_gap
+            return np.append(d_concentration, d_gap)
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            c, n_gap = x[:-1], x[-1]
+            concentration, n_gap = x[:-1], x[-1]
+            p_gap = self.pressure_per_mol * n_gap
+            _, d_inner_dc, d_inner_dp = self._inner_flux(concentration, p_gap)
+            _, d_outer_dp = self._outer_flux(p_gap)
             n = self.n_cells
-            rate = n * self.flow_rate / self.volume
-            dflux = self._flux_derivative(c)
+            area_cell = self.volume / n * self.specific_area
             jac = np.zeros((n + 1, n + 1))
-            jac[:n, :n] = np.diag(-rate - self.specific_area * dflux) + np.diag(
-                np.full(n - 1, rate), k=-1
-            )
-            jac[n, :n] = self.volume / n * self.specific_area * dflux
-            jac[n, n] = -self._outer_leak_derivative(n_gap) - self.sweep_rate
+            jac[:n, :n] = np.diag(
+                -self.transport_rate - self.specific_area * d_inner_dc
+            ) + np.diag(np.full(n - 1, self.transport_rate), k=-1)
+            jac[:n, n] = -self.specific_area * d_inner_dp * self.pressure_per_mol
+            jac[n, :n] = area_cell * d_inner_dc / 2
+            jac[n, n] = (
+                area_cell * np.sum(d_inner_dp) - self.outer_wall_area * d_outer_dp
+            ) / 2 * self.pressure_per_mol - self.sweep_rate
             return jac
 
-        # output function: inventory, permeated, returned and loss
+        # output function: inventory, permeated, returned and loss, in mol T
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            c, n_gap = x[:-1], x[-1]
-            inventory = self.volume / self.n_cells * np.sum(c) + n_gap
-            permeated = self._sweep(n_gap)
-            returned = self.flow_rate * c[-1]
-            loss = self._outer_leak(n_gap)
+            concentration, n_gap = x[:-1], x[-1]
+            p_gap = self.pressure_per_mol * n_gap
+            outer_flux, _ = self._outer_flux(p_gap)
+            inventory = self.volume / self.n_cells * np.sum(concentration) + 2 * n_gap
+            permeated = 2 * self.sweep_rate * n_gap
+            returned = self.flow_rate * concentration[-1]
+            loss = self.outer_wall_area * outer_flux
             return np.array([inventory, permeated, returned, loss])
 
         super().__init__(
@@ -211,61 +255,53 @@ class DoubleWallPermeation(DynamicalSystem):
         )
 
     @property
-    def sweep_rate(self) -> float:
-        """Rate at which the sweep gas renews the gap [1/s]."""
-        return (
-            self.sweep_flow
-            * R_GAS
-            * self.gap_temperature
-            / (self.gap_volume * self.gap_pressure)
-        )
+    def transport_rate(self) -> float:
+        """Rate at which the liquid moves from one cell to the next [1/s]."""
+        return self.n_cells * self.flow_rate / self.volume
 
     @property
-    def outer_conductance(self) -> float:
-        """Outer wall leak per square root of gap pressure [mol/s/Pa^0.5]."""
-        return (
-            self.outer_wall_permeability
-            * self.outer_wall_area
-            / (self.outer_permeation_reduction_factor * self.outer_wall_thickness)
+    def pressure_per_mol(self) -> float:
+        """Partial pressure in the gap per mol of T2, R T / V_gap [Pa/mol]."""
+        return GAS_CONSTANT * self.gap_temperature / self.gap_volume
+
+    @property
+    def sweep_rate(self) -> float:
+        """Rate at which the sweep gas renews the gap [1/s]."""
+        return self.sweep_flow * self.pressure_per_mol / self.gap_pressure
+
+    def _inner_flux(
+        self, concentration: np.ndarray, p_gap: float
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Flux into the gap [mol/m2/s] and its derivatives wrt c [m/s] and p [mol/m2/s/Pa]."""
+        c = concentration
+        k = self.mass_transfer_coefficient
+        beta = self.permeability / self.wall_thickness
+        s_gap = np.sqrt(max(p_gap, 0.0))
+        # slope of sqrt(p), unbounded at an empty gap, where the jacobian leaves it out
+        ds_dp = 1 / (2 * s_gap) if s_gap > 0 else 0.0
+
+        if self.solubility_law == "sieverts":
+            conductance = k * beta / (k * self.solubility + beta)
+            flux = conductance * (c - self.solubility * s_gap)
+            d_dc = np.full_like(c, conductance)
+            d_dp = np.full_like(c, -conductance * self.solubility * ds_dp)
+            return flux, d_dc, d_dp
+
+        k_h = self.solubility
+        b = beta + 2 * k * k_h * s_gap
+        root = np.sqrt(beta**2 + 4 * k * k_h * (beta * s_gap + k * c))
+        flux = 2 * k * beta * (c - k_h * s_gap**2) / (b + root)
+        d_dc = k * beta / root
+        d_dp = -k * k_h / root * (beta + 2 * flux * ds_dp)
+        return flux, d_dc, d_dp
+
+    def _outer_flux(self, p_gap: float) -> tuple[float, float]:
+        """Flux through the outer wall [mol/m2/s] and its derivative [mol/m2/s/Pa]."""
+        return surface_wall_flux(
+            p_gap,
+            self.outer_wall_permeability,
+            self.outer_wall_thickness,
+            self.outer_wall_solubility,
+            self.outer_wall_recombination_coefficient,
+            self.outer_permeation_reduction_factor,
         )
-
-    def gap_partial_pressure(self, n_gap: float) -> float:
-        """Tritium partial pressure in the gap for the content ``n_gap`` [Pa]."""
-        return max(n_gap, 0.0) * R_GAS * self.gap_temperature / self.gap_volume
-
-    def _sweep(self, n_gap: float) -> float:
-        """Tritium carried away by the sweep gas [mol/s]."""
-        return self.sweep_rate * n_gap
-
-    def _outer_leak(self, n_gap: float) -> float:
-        """Tritium permeating the outer wall [mol/s]."""
-        return self.outer_conductance * np.sqrt(self.gap_partial_pressure(n_gap))
-
-    def _outer_leak_derivative(self, n_gap: float) -> float:
-        """Derivative of the outer leak wrt the gap content, finite at zero [1/s]."""
-        # floor the content so that the slope of sqrt stays finite at an empty gap
-        n_floor = max(n_gap, 1e-12 * self.gap_volume)
-        p_per_mol = R_GAS * self.gap_temperature / self.gap_volume
-        return self.outer_conductance * np.sqrt(p_per_mol) / (2 * np.sqrt(n_floor))
-
-    def _flux(self, c: np.ndarray) -> np.ndarray:
-        """Flux from the liquid through the inner wall at ``c`` [mol/m2/s]."""
-        k = self.mass_transfer_coefficient
-        if self.solubility_law == "sieverts":
-            zeta = self.permeability / (k * self.solubility * self.wall_thickness)
-            return k * c * zeta / (1 + zeta)
-        c_star = (
-            self.permeability / (2 * k * self.wall_thickness)
-        ) ** 2 / self.solubility
-        return 2 * k * c_star * (np.sqrt(1 + np.maximum(c, 0.0) / c_star) - 1)
-
-    def _flux_derivative(self, c: np.ndarray) -> np.ndarray:
-        """Derivative of the inner flux with respect to ``c`` [m/s]."""
-        k = self.mass_transfer_coefficient
-        if self.solubility_law == "sieverts":
-            zeta = self.permeability / (k * self.solubility * self.wall_thickness)
-            return np.full_like(c, k * zeta / (1 + zeta))
-        c_star = (
-            self.permeability / (2 * k * self.wall_thickness)
-        ) ** 2 / self.solubility
-        return k / np.sqrt(1 + np.maximum(c, 0.0) / c_star)

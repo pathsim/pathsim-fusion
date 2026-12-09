@@ -23,7 +23,6 @@ from .fc_13_heat_exchanger_permeation import (
     DoubleWallPermeation,
     HeatExchangerPermeation,
     SteamGeneratorPermeation,
-    TubeBankPermeation,
 )
 from .fc_14_plasma_facing_component import PlasmaFacingComponent
 from .fc_15_water_detritiation_system import WaterDetritiationSystem
@@ -62,7 +61,6 @@ __all__ = [
     "StorageAndManagement",
     "TokamakExhaustProcessing",
     "TritiumExtractionSystem",
-    "TubeBankPermeation",
     "VacuumSieveTray",
     "WaterDetritiationSystem",
 ]

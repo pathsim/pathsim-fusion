@@ -42,7 +42,6 @@ from .tritium import (
     StorageAndManagement,
     TokamakExhaustProcessing,
     TritiumExtractionSystem,
-    TubeBankPermeation,
     VacuumSieveTray,
     WaterDetritiationSystem,
 )
@@ -78,7 +77,6 @@ __all__ = [
     "StorageAndManagement",
     "TokamakExhaustProcessing",
     "TritiumExtractionSystem",
-    "TubeBankPermeation",
     "TurbineGovernor",
     "VacuumSieveTray",
     "WaterDetritiationSystem",
