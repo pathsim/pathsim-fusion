@@ -114,4 +114,4 @@ Start with L1-A: it is algebraic, makes feed flow a result of speed and system p
 
 - [ThermoPower Water.mo] F. Casella et al., ThermoPower library, models `PumpBase`, `Pump`, `PumpMech`, `PumpNPSH`. https://raw.githubusercontent.com/casella/ThermoPower/master/ThermoPower/Water.mo
 - [ThermoSysPro StaticCentrifugalPump] B. El Hefni, D. Bouskela, ThermoSysPro 4.2 documentation, `WaterSteam.Machines.StaticCentrifugalPump`. https://build.openmodelica.org/Documentation/ThermoSysPro.WaterSteam.Machines.StaticCentrifugalPump.html
-- [Colliva 2024] F. Colliva et al., Sustainability 16(17), 7480, 2024. https://doi.org/10.3390/su16177480 (not opened)
+- [Colliva 2024] F. Colliva, C. Ciurluini, A. Iaboni, G.V. Centomani, A. Trotta, F. Giannetti. Analysis of Power Conversion System Options for ARC-like Tokamak Fusion Reactor Balance of Plant. Sustainability 16, 7480 (2024). https://doi.org/10.3390/su16177480
