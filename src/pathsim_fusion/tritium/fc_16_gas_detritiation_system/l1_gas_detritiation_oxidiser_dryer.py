@@ -162,15 +162,17 @@ class GasDetritiationOxidiserDryer(DynamicalSystem):
             initial_value=np.array([initial_value, 0.0]),
         )
 
-        # swap the beds each time the active one is full of water
+        # swap the beds each time the active one is full of water,
+        # without water inflow the active bed never fills
         def _act(t: float) -> None:
             active, regenerating = self.engine.get()
             self.engine.set(np.array([regenerating, active]))
 
-        swap_period = bed_capacity / water_inflow
-        self.events = [
-            Schedule(t_start=swap_period, t_period=swap_period, func_act=_act)
-        ]
+        if water_inflow > 0:
+            swap_period = bed_capacity / water_inflow
+            self.events = [
+                Schedule(t_start=swap_period, t_period=swap_period, func_act=_act)
+            ]
 
     def _hto_to_dryer(self, inflow_ht: float, inflow_hto: float) -> float:
         """Tritium reaching the dryer as HTO, after the catalyst [mol/s]."""
