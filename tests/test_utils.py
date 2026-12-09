@@ -11,7 +11,7 @@ import unittest
 
 import numpy as np
 
-from pathsim_fusion.utils import kremser_factor, wall_flux
+from pathsim_fusion.utils import kremser_factor, surface_wall_flux, wall_flux
 
 # TESTS ================================================================================
 
@@ -25,7 +25,7 @@ class TestWallFlux(unittest.TestCase):
         """The film flux equals the wall flux at the interface, k (c - c_i) = P / delta sqrt(c_i / K_H)."""
         k_h = 5e-4
         c = np.array([1e-6, 1e-3, 0.5, 10.0])
-        flux, _ = wall_flux(c, K, P, DELTA, "henry", k_h)
+        flux, _, _ = wall_flux(c, K, P, DELTA, "henry", k_h)
         c_i = c - flux / K
         np.testing.assert_allclose(flux, P / DELTA * np.sqrt(c_i / k_h), rtol=1e-9)
 
@@ -33,14 +33,14 @@ class TestWallFlux(unittest.TestCase):
         """The film flux equals the wall flux at the interface, k (c - c_i) = P / delta c_i / K_S."""
         k_s = 5e-4
         c = np.array([1e-6, 1e-3, 0.5, 10.0])
-        flux, _ = wall_flux(c, K, P, DELTA, "sieverts", k_s)
+        flux, _, _ = wall_flux(c, K, P, DELTA, "sieverts", k_s)
         c_i = c - flux / K
         np.testing.assert_allclose(flux, P / DELTA * c_i / k_s, rtol=1e-12)
 
     def test_henry_dilute_limit(self):
         """Far below the crossover the film limits, J -> k c, without cancellation."""
         c = np.array([1e-30, 1e-20])
-        flux, derivative = wall_flux(c, K, P, DELTA, "henry", 5e-4)
+        flux, derivative, _ = wall_flux(c, K, P, DELTA, "henry", 5e-4)
         np.testing.assert_allclose(flux, K * c, rtol=1e-12)
         np.testing.assert_allclose(derivative, K, rtol=1e-12)
 
@@ -50,9 +50,9 @@ class TestWallFlux(unittest.TestCase):
         h = 1e-6 * c
         for law in ("henry", "sieverts"):
             with self.subTest(law=law):
-                _, derivative = wall_flux(c, K, P, DELTA, law, 5e-4)
-                upper, _ = wall_flux(c + h, K, P, DELTA, law, 5e-4)
-                lower, _ = wall_flux(c - h, K, P, DELTA, law, 5e-4)
+                _, derivative, _ = wall_flux(c, K, P, DELTA, law, 5e-4)
+                upper, _, _ = wall_flux(c + h, K, P, DELTA, law, 5e-4)
+                lower, _, _ = wall_flux(c - h, K, P, DELTA, law, 5e-4)
                 np.testing.assert_allclose(
                     derivative, (upper - lower) / (2 * h), rtol=1e-7
                 )
@@ -62,9 +62,77 @@ class TestWallFlux(unittest.TestCase):
         c = np.array([0.0, 1.0])
         for law in ("henry", "sieverts"):
             with self.subTest(law=law):
-                flux, derivative = wall_flux(c, K, 0.0, DELTA, law, 5e-4)
+                flux, derivative, _ = wall_flux(c, K, 0.0, DELTA, law, 5e-4)
                 np.testing.assert_array_equal(flux, 0.0)
                 np.testing.assert_array_equal(derivative, 0.0)
+
+    def test_back_pressure_series_resistance(self):
+        """Against a gas at p, film and wall carry the same flux, k (c - c_i) = beta (sqrt(p_i) - sqrt(p))."""
+        beta = P / DELTA
+        c = np.array([1e-3, 0.5, 10.0])
+        for law, solubility, exponent in (("henry", 5e-4, 2), ("sieverts", 5e-4, 1)):
+            for p in (1e-2, 3.0, 1e3):
+                with self.subTest(law=law, p=p):
+                    flux, _, _ = wall_flux(c, K, P, DELTA, law, solubility, p)
+                    s_i = flux / beta + np.sqrt(p)
+                    c_i = solubility * s_i**exponent
+                    np.testing.assert_allclose(
+                        K * (c - c_i), flux, rtol=1e-9, atol=1e-18
+                    )
+
+    def test_back_pressure_equilibrium(self):
+        """No flux when the liquid is in equilibrium with the gas behind the wall."""
+        p = 40.0
+        for law, solubility, c_eq in (
+            ("henry", 5e-4, 5e-4 * 40.0),
+            ("sieverts", 5e-4, 5e-4 * np.sqrt(40.0)),
+        ):
+            with self.subTest(law=law):
+                flux, _, _ = wall_flux(
+                    np.array([c_eq]), K, P, DELTA, law, solubility, p
+                )
+                self.assertAlmostEqual(flux[0] / (K * c_eq), 0.0, places=12)
+
+    def test_pressure_derivative(self):
+        """The derivative wrt the back pressure matches central differences."""
+        c = np.array([1e-3, 0.5, 10.0])
+        p, h = 3.0, 1e-4
+        for law in ("henry", "sieverts"):
+            with self.subTest(law=law):
+                _, _, derivative = wall_flux(c, K, P, DELTA, law, 5e-4, p)
+                upper, _, _ = wall_flux(c, K, P, DELTA, law, 5e-4, p + h)
+                lower, _, _ = wall_flux(c, K, P, DELTA, law, 5e-4, p - h)
+                np.testing.assert_allclose(
+                    derivative, (upper - lower) / (2 * h), rtol=1e-6
+                )
+
+
+class TestSurfaceWallFlux(unittest.TestCase):
+    """Flux from a gas through a wall with surface dissociation and recombination."""
+
+    ARGS = (1e-10, 2e-3, 0.5, 1e-9, 1.0)  # permeability, thickness, K_S, k_r, PRF
+
+    def test_limits(self):
+        """Surface-limited k_r K_S^2 p / 2 at low and diffusion-limited P sqrt(p) / dx at high pressure."""
+        permeability, thickness, k_s, k_r, _ = self.ARGS
+        low, _ = surface_wall_flux(1e-12, *self.ARGS)
+        high, _ = surface_wall_flux(1e20, *self.ARGS)
+        self.assertAlmostEqual(low / (k_r * k_s**2 * 1e-12 / 2), 1.0, places=4)
+        self.assertAlmostEqual(
+            high / (permeability * np.sqrt(1e20) / thickness), 1.0, places=3
+        )
+
+    def test_derivative(self):
+        """The derivative matches central differences."""
+        for p in (1e-3, 1.0, 1e4):
+            with self.subTest(p=p):
+                _, derivative = surface_wall_flux(p, *self.ARGS)
+                h = 1e-6 * p
+                upper, _ = surface_wall_flux(p + h, *self.ARGS)
+                lower, _ = surface_wall_flux(p - h, *self.ARGS)
+                self.assertAlmostEqual(
+                    derivative / ((upper - lower) / (2 * h)), 1.0, places=6
+                )
 
 
 class TestKremserFactor(unittest.TestCase):
