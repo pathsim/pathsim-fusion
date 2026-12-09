@@ -78,15 +78,21 @@ class PlasmaFacingTrapping(DynamicalSystem):
 
     Inputs
     ------
-    inflows (0, 1, ...) : any number of inflows, summed [mol/s]
+    inflows
+        Any number of inflows, summed [mol/s].
 
     Outputs
     -------
-    inventory (0) : mobile plus trapped tritium [mol]
-    outflow (1) : flow leaving the component, ``mobile_inventory / tau`` [mol/s]
-    loss (2) : non-radioactive loss plus decay [mol/s]
-    mobile_inventory (3) : mobile tritium [mol]
-    trapped_inventory (4) : tritium in all the traps [mol]
+    inventory
+        Mobile plus trapped tritium [mol].
+    outflow
+        Flow leaving the component, ``mobile_inventory / tau`` [mol/s].
+    loss
+        Non-radioactive loss plus decay [mol/s].
+    mobile_inventory
+        Mobile tritium [mol].
+    trapped_inventory
+        Tritium in all the traps [mol].
     """
 
     input_port_labels = None

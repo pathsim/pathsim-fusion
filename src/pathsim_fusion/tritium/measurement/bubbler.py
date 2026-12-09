@@ -87,16 +87,23 @@ class Bubbler4(DynamicalSystem):
 
     Inputs
     ------
-    sample_in_soluble (0) : soluble tritium flow rate into the bubbler
-    sample_in_insoluble (1) : insoluble tritium flow rate into the bubbler
+    sample_in_soluble
+        Soluble tritium flow rate into the bubbler.
+    sample_in_insoluble
+        Insoluble tritium flow rate into the bubbler.
 
     Outputs
     -------
-    vial1 (0) : tritium inventory in vial 1
-    vial2 (1) : tritium inventory in vial 2
-    vial3 (2) : tritium inventory in vial 3
-    vial4 (3) : tritium inventory in vial 4
-    sample_out (4) : uncaptured tritium flow rate leaving the bubbler
+    vial1
+        Tritium inventory in vial 1.
+    vial2
+        Tritium inventory in vial 2.
+    vial3
+        Tritium inventory in vial 3.
+    vial4
+        Tritium inventory in vial 4.
+    sample_out
+        Uncaptured tritium flow rate leaving the bubbler.
 
     Note
     ----

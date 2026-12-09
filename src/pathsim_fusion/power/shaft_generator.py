@@ -69,13 +69,17 @@ class ShaftGenerator(DynamicalSystem):
 
     Inputs
     ------
-    P_m (0) : mechanical power from the turbine [W]
-    P_e (1) : electrical power drawn by the grid and house load [W]
+    P_m
+        Mechanical power from the turbine [W].
+    P_e
+        Electrical power drawn by the grid and house load [W].
 
     Outputs
     -------
-    omega (0) : shaft speed in per unit of the synchronous speed [-]
-    f (1) : electrical frequency [Hz]
+    omega
+        Shaft speed in per unit of the synchronous speed [-].
+    f
+        Electrical frequency [Hz].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

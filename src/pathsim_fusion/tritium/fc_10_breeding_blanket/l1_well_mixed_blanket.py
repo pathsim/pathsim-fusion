@@ -82,14 +82,19 @@ class WellMixedBlanket(DynamicalSystem):
 
     Inputs
     ------
-    inflows (0, 1, ...) : tritium bred in or returned to the blanket, summed [mol/s]
+    inflows
+        Tritium bred in or returned to the blanket, summed [mol/s].
 
     Outputs
     -------
-    inventory (0) : tritium in the breeder [mol]
-    outflow (1) : tritium that leaves with the breeder to the extraction [mol/s]
-    loss (2) : radioactive decay [mol/s]
-    permeated (3) : tritium that permeates through the wall to the coolant [mol/s]
+    inventory
+        Tritium in the breeder [mol].
+    outflow
+        Tritium that leaves with the breeder to the extraction [mol/s].
+    loss
+        Radioactive decay [mol/s].
+    permeated
+        Tritium that permeates through the wall to the coolant [mol/s].
     """
 
     input_port_labels = None
@@ -163,7 +168,7 @@ class WellMixedBlanket(DynamicalSystem):
 
     def _flux(self, concentration: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Flux to the coolant [mol/m2/s] and its derivative [m/s] at the concentration."""
-        return wall_flux(
+        flux, derivative, _ = wall_flux(
             concentration,
             self.mass_transfer_coefficient,
             self.permeability,
@@ -171,3 +176,4 @@ class WellMixedBlanket(DynamicalSystem):
             self.solubility_law,
             self.solubility,
         )
+        return flux, derivative

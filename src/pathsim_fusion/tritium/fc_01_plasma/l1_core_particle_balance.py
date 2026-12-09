@@ -82,23 +82,37 @@ class CoreParticleBalance(DynamicalSystem):
 
     Inputs
     ------
-    n_H_in (0) : protium reaching the core [mol/s]
-    n_D_in (1) : deuterium reaching the core [mol/s]
-    n_T_in (2) : tritium reaching the core [mol/s]
-    n_He_in (3) : helium reaching the core [mol/s]
-    n_Z_in (4) : impurities reaching the core [mol/s]
+    n_H_in
+        Protium reaching the core [mol/s].
+    n_D_in
+        Deuterium reaching the core [mol/s].
+    n_T_in
+        Tritium reaching the core [mol/s].
+    n_He_in
+        Helium reaching the core [mol/s].
+    n_Z_in
+        Impurities reaching the core [mol/s].
 
     Outputs
     -------
-    n_H_out (0) : protium leaving the core [mol/s]
-    n_D_out (1) : deuterium leaving the core [mol/s]
-    n_T_out (2) : tritium leaving the core [mol/s]
-    n_He_out (3) : helium leaving the core [mol/s]
-    n_Z_out (4) : impurities leaving the core [mol/s]
-    burn_rate (5) : fusion reactions per second [mol/s]
-    p_fus (6) : fusion power [W]
-    f_dil (7) : helium ash dilution, n_He / n_e [-]
-    inventory (8) : tritium in the core plasma [mol]
+    n_H_out
+        Protium leaving the core [mol/s].
+    n_D_out
+        Deuterium leaving the core [mol/s].
+    n_T_out
+        Tritium leaving the core [mol/s].
+    n_He_out
+        Helium leaving the core [mol/s].
+    n_Z_out
+        Impurities leaving the core [mol/s].
+    burn_rate
+        Fusion reactions per second [mol/s].
+    p_fus
+        Fusion power [W].
+    f_dil
+        Helium ash dilution, n_He / n_e [-].
+    inventory
+        Tritium in the core plasma [mol].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

@@ -17,10 +17,7 @@ from scipy.constants import R
 from scipy.optimize import brentq
 
 from pathsim_fusion.tritium import DoubleWallPermeation, SteamGeneratorPermeation
-from pathsim_fusion.tritium.fc_13_heat_exchanger_permeation.l1_steam_generator_permeation import (
-    surface_wall_flux,
-)
-from pathsim_fusion.utils import wall_flux
+from pathsim_fusion.utils import surface_wall_flux
 
 # HELPERS ==============================================================================
 
@@ -212,7 +209,7 @@ class TestDoubleWallPermeation(unittest.TestCase):
 
         Film k (c - c_i) and wall (P_m / delta) (sqrt(p_i) - sqrt(p)) carry the
         same flux, with c_i = K_S sqrt(p_i) or K_H p_i, solved here numerically
-        for sqrt(p_i). At p = 0 the flux is utils.wall_flux.
+        for sqrt(p_i).
         """
 
         def residual(s, c, p, k, beta, solubility, exponent):
@@ -235,11 +232,6 @@ class TestDoubleWallPermeation(unittest.TestCase):
                     np.testing.assert_allclose(
                         flux, beta * (s_i - np.sqrt(p)), rtol=1e-6
                     )
-            flux, _, _ = blk._inner_flux(c, 0.0)
-            reference, _ = wall_flux(
-                c, k, blk.permeability, blk.wall_thickness, law, solubility
-            )
-            np.testing.assert_allclose(flux, reference, rtol=1e-12)
 
     def test_steady_state_sieverts(self):
         """Steady state against a hand solution of the cells and the gap.

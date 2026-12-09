@@ -69,16 +69,23 @@ class GasDetritiationOxidiserDryer(DynamicalSystem):
 
     Inputs
     ------
-    inflow_ht (0) : tritium entering as HT [mol/s]
-    inflow_hto (1) : tritium entering as HTO [mol/s]
+    inflow_ht
+        Tritium entering as HT [mol/s].
+    inflow_hto
+        Tritium entering as HTO [mol/s].
 
     Outputs
     -------
-    inventory (0) : tritium held on both dryer beds [mol]
-    outflow (1) : tritium released by the regenerating bed, to WDS [mol/s]
-    release_ht (2) : tritium leaving as HT, to the stack [mol/s]
-    release_hto (3) : tritium leaving as HTO, to the stack [mol/s]
-    loss (4) : radioactive decay [mol/s]
+    inventory
+        Tritium held on both dryer beds [mol].
+    outflow
+        Tritium released by the regenerating bed, to WDS [mol/s].
+    release_ht
+        Tritium leaving as HT, to the stack [mol/s].
+    release_hto
+        Tritium leaving as HTO, to the stack [mol/s].
+    loss
+        Radioactive decay [mol/s].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

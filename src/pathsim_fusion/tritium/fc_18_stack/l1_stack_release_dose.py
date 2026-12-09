@@ -63,16 +63,23 @@ class StackReleaseDose(DynamicalSystem):
 
     Inputs
     ------
-    release_ht (0) : tritium released as HT [mol/s]
-    release_hto (1) : tritium released as HTO [mol/s]
+    release_ht
+        Tritium released as HT [mol/s].
+    release_hto
+        Tritium released as HTO [mol/s].
 
     Outputs
     -------
-    inventory (0) : cumulative release since the start, with decay [mol]
-    loss (1) : decay of the released tritium [mol/s]
-    cumulative_ht (2) : HT released since the start of the current period [mol]
-    cumulative_hto (3) : HTO released since the start of the current period [mol]
-    dose (4) : dose from the release in the current period [Sv]
+    inventory
+        Cumulative release since the start, with decay [mol].
+    loss
+        Decay of the released tritium [mol/s].
+    cumulative_ht
+        HT released since the start of the current period [mol].
+    cumulative_hto
+        HTO released since the start of the current period [mol].
+    dose
+        Dose from the release in the current period [Sv].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

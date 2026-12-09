@@ -54,14 +54,19 @@ class ExhaustDecontaminationChain(DynamicalSystem):
 
     Inputs
     ------
-    inflows (0, 1, ...) : tritium in the exhaust, summed [mol/s]
+    inflows
+        Tritium in the exhaust, summed [mol/s].
 
     Outputs
     -------
-    inventory (0) : tritium held in all steps [mol]
-    outflow (1) : tritium recovered as product, to the isotope separation [mol/s]
-    loss (2) : tritium lost by decay [mol/s]
-    waste (3) : tritium left in the waste after the last step [mol/s]
+    inventory
+        Tritium held in all steps [mol].
+    outflow
+        Tritium recovered as product, to the isotope separation [mol/s].
+    loss
+        Tritium lost by decay [mol/s].
+    waste
+        Tritium left in the waste after the last step [mol/s].
     """
 
     input_port_labels = None

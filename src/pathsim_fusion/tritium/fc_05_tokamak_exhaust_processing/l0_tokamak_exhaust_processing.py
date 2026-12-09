@@ -41,13 +41,17 @@ class TokamakExhaustProcessing(FuelCycleComponent):
 
     Inputs
     ------
-    inflows (0, 1, ...) : any number of inflows, summed [unit/s]
+    inflows
+        Any number of inflows, summed [unit/s].
 
     Outputs
     -------
-    inventory (0) : inventory of the exhaust processing [unit]
-    outflow (1) : flow to the isotope separation, ``inventory / tau`` [unit/s]
-    loss (2) : non-radioactive loss plus decay [unit/s]
+    inventory
+        Inventory of the exhaust processing [unit].
+    outflow
+        Flow to the isotope separation, ``inventory / tau`` [unit/s].
+    loss
+        Non-radioactive loss plus decay [unit/s].
     """
 
     def __init__(

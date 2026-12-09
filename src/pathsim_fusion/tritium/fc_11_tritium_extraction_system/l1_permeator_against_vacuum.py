@@ -82,14 +82,19 @@ class PermeatorAgainstVacuum(DynamicalSystem):
 
     Inputs
     ------
-    inflows (0, 1, ...) : tritium entering with the breeder, summed [mol/s]
+    inflows
+        Tritium entering with the breeder, summed [mol/s].
 
     Outputs
     -------
-    inventory (0) : tritium held in the liquid [mol]
-    extracted (1) : tritium permeated into vacuum [mol/s]
-    residual (2) : tritium that leaves with the breeder [mol/s]
-    loss (3) : tritium lost, zero in this model [mol/s]
+    inventory
+        Tritium held in the liquid [mol].
+    extracted
+        Tritium permeated into vacuum [mol/s].
+    residual
+        Tritium that leaves with the breeder [mol/s].
+    loss
+        Tritium lost, zero in this model [mol/s].
     """
 
     input_port_labels = None
@@ -178,7 +183,7 @@ class PermeatorAgainstVacuum(DynamicalSystem):
 
     def _flux(self, concentration: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Flux into vacuum [mol/m2/s] and its derivative [m/s] at the concentrations."""
-        return wall_flux(
+        flux, derivative, _ = wall_flux(
             concentration,
             self.mass_transfer_coefficient,
             self.permeability,
@@ -186,3 +191,4 @@ class PermeatorAgainstVacuum(DynamicalSystem):
             self.solubility_law,
             self.solubility,
         )
+        return flux, derivative

@@ -83,13 +83,17 @@ class TurbineGovernor(DynamicalSystem):
 
     Inputs
     ------
-    omega (0) : shaft speed in per unit of the synchronous speed [-]
-    P_ref (1) : load reference, the power at synchronous speed [W]
+    omega
+        Shaft speed in per unit of the synchronous speed [-].
+    P_ref
+        Load reference, the power at synchronous speed [W].
 
     Outputs
     -------
-    P_m (0) : mechanical power to the shaft [W]
-    valve (1) : valve position [pu of ``P_base``]
+    P_m
+        Mechanical power to the shaft [W].
+    valve
+        Valve position [pu of ``P_base``].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

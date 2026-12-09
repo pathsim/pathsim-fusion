@@ -75,8 +75,10 @@ class PulsedPowerSource(Block):
 
     Outputs
     -------
-    P (0) : thermal power [W]
-    burn (1) : plasma state, 1 in the burn, 0 in the dwell, linear in the ramps [-]
+    P
+        Thermal power [W].
+    burn
+        Plasma state, 1 in the burn, 0 in the dwell, linear in the ramps [-].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {}

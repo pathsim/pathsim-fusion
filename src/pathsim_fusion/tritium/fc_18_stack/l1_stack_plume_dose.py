@@ -72,14 +72,19 @@ class StackPlumeDose(Function):
 
     Inputs
     ------
-    release_ht (0) : tritium released as HT [mol/s]
-    release_hto (1) : tritium released as HTO [mol/s]
+    release_ht
+        Tritium released as HT [mol/s].
+    release_hto
+        Tritium released as HTO [mol/s].
 
     Outputs
     -------
-    dose_rate_ht (0) : dose rate at the receptor from the HT [Sv/s]
-    dose_rate_hto (1) : dose rate at the receptor from the HTO [Sv/s]
-    air_concentration (2) : tritium activity in the air at the receptor [Bq/m3]
+    dose_rate_ht
+        Dose rate at the receptor from the HT [Sv/s].
+    dose_rate_hto
+        Dose rate at the receptor from the HTO [Sv/s].
+    air_concentration
+        Tritium activity in the air at the receptor [Bq/m3].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

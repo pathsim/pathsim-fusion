@@ -101,18 +101,27 @@ class AirDetritiationRoom(DynamicalSystem):
 
     Inputs
     ------
-    source_ht (0) : HT released into the room [mol/s]
-    source_hto (1) : HTO released into the room [mol/s]
-    cleanup_flow (2) : air flow drawn by the clean-up unit [m3/s]
+    source_ht
+        HT released into the room [mol/s].
+    source_hto
+        HTO released into the room [mol/s].
+    cleanup_flow
+        Air flow drawn by the clean-up unit [m3/s].
 
     Outputs
     -------
-    inventory (0) : tritium in the air and the walls [mol]
-    outflow (1) : tritium recovered by the clean-up unit [mol/s]
-    release_ht (2) : HT exhausted to the stack [mol/s]
-    release_hto (3) : HTO exhausted to the stack [mol/s]
-    loss (4) : leak plus decay [mol/s]
-    concentration_hto (5) : HTO concentration in the air [mol/m3]
+    inventory
+        Tritium in the air and the walls [mol].
+    outflow
+        Tritium recovered by the clean-up unit [mol/s].
+    release_ht
+        HT exhausted to the stack [mol/s].
+    release_hto
+        HTO exhausted to the stack [mol/s].
+    loss
+        Leak plus decay [mol/s].
+    concentration_hto
+        HTO concentration in the air [mol/m3].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

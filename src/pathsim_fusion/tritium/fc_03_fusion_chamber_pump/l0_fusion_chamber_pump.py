@@ -51,14 +51,19 @@ class FusionChamberPump(FuelCycleComponent):
 
     Inputs
     ------
-    inflows (0, 1, ...) : any number of inflows, summed [unit/s]
+    inflows
+        Any number of inflows, summed [unit/s].
 
     Outputs
     -------
-    inventory (0) : inventory of the pump [unit]
-    recycled (1) : directly recycled fuel, ``dir_fraction * inventory / tau`` [unit/s]
-    exhaust (2) : flow to the exhaust processing [unit/s]
-    loss (3) : non-radioactive loss plus decay [unit/s]
+    inventory
+        Inventory of the pump [unit].
+    recycled
+        Directly recycled fuel, ``dir_fraction * inventory / tau`` [unit/s].
+    exhaust
+        Flow to the exhaust processing [unit/s].
+    loss
+        Non-radioactive loss plus decay [unit/s].
     """
 
     output_port_labels: ClassVar[dict[str, int]] = {

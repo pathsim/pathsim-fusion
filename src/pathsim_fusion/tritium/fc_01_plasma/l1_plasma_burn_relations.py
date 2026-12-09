@@ -52,15 +52,21 @@ class PlasmaBurnRelations(Function):
 
     Inputs
     ------
-    t_injected (0) : tritium injected into the vacuum chamber [mol/s]
+    t_injected
+        Tritium injected into the vacuum chamber [mol/s].
 
     Outputs
     -------
-    burn_rate (0) : tritium burned, equal to the fusion reaction rate [mol/s]
-    exhaust_t (1) : unburned tritium leaving with the divertor exhaust [mol/s]
-    exhaust_he (2) : helium ash leaving with the divertor exhaust [mol/s]
-    first_wall (3) : tritium implanted in the first wall [mol/s]
-    divertor (4) : tritium implanted in the divertor [mol/s]
+    burn_rate
+        Tritium burned, equal to the fusion reaction rate [mol/s].
+    exhaust_t
+        Unburned tritium leaving with the divertor exhaust [mol/s].
+    exhaust_he
+        Helium ash leaving with the divertor exhaust [mol/s].
+    first_wall
+        Tritium implanted in the first wall [mol/s].
+    divertor
+        Tritium implanted in the divertor [mol/s].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {
