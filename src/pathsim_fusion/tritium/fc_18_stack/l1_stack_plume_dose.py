@@ -15,11 +15,7 @@ from typing import ClassVar
 import numpy as np
 from pathsim.blocks import Function
 
-# CONSTANTS =============================================================================
-
-AVOGADRO = 6.02214076e23  # avogadro constant [1/mol]
-HALF_LIFE_T = 12.32 * 365.25 * 86400  # half-life of tritium [s]
-SPECIFIC_ACTIVITY_T = np.log(2) / HALF_LIFE_T * AVOGADRO  # activity of tritium [Bq/mol]
+from ...constants import AVOGADRO, TRITIUM_DECAY_CONSTANT
 
 # BLOCKS ================================================================================
 
@@ -28,7 +24,8 @@ class StackPlumeDose(Function):
     """Dose rate downwind of the stack from a sector-averaged Gaussian plume.
 
     The release of each chemical form is turned into an activity rate
-    :math:`Q = a_T u` with the specific activity of tritium :math:`a_T`, then
+    :math:`Q = a_T u` with the specific activity of tritium
+    :math:`a_T = \\lambda_T N_A`, then
     into an air concentration at the distance :math:`x` downwind, as in IAEA
     Safety Reports Series No. 19 (2001):
 
@@ -62,7 +59,8 @@ class StackPlumeDose(Function):
     wind_fraction : float
         Fraction of the time the wind blows towards the receptor's sector [-].
     sigma_coefficient : float
-        Coefficient E of the vertical dispersion :math:`\\sigma_z = E x^G` [-].
+        Coefficient E of the vertical dispersion :math:`\\sigma_z = E x^G`
+        [m^(1-G)].
     sigma_exponent : float
         Exponent G of the vertical dispersion [-].
     breathing_rate : float
@@ -121,7 +119,7 @@ class StackPlumeDose(Function):
 
         # dose rates and air concentration from the two releases
         def _fn(release_ht: float, release_hto: float) -> tuple[float, float, float]:
-            factor = SPECIFIC_ACTIVITY_T * self.dilution_factor
+            factor = TRITIUM_DECAY_CONSTANT * AVOGADRO * self.dilution_factor
             c_ht = factor * release_ht
             c_hto = factor * release_hto
             return (

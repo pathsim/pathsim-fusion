@@ -14,8 +14,8 @@ from pathsim import Connection, Simulation
 from pathsim.blocks import Constant
 from pathsim.solvers import ESDIRK43, EUF
 
+from pathsim_fusion.constants import AVOGADRO, TRITIUM_DECAY_CONSTANT
 from pathsim_fusion.tritium import StackPlumeDose, StackReleaseDose
-from pathsim_fusion.tritium.fc_18_stack.l1_stack_plume_dose import SPECIFIC_ACTIVITY_T
 
 # HELPERS ==============================================================================
 
@@ -34,10 +34,20 @@ def run_releases(blk, release_ht, release_hto, duration, dt=0.1):
     return np.array([blk.outputs[i] for i in range(len(blk.output_port_labels))])
 
 
-# distinct values so that a swapped form or port fails
+# specific activity of tritium [Bq/mol]
+SPECIFIC_ACTIVITY = TRITIUM_DECAY_CONSTANT * AVOGADRO
+
+# molar mass of tritium, atomic mass of 3H 3.01605 u (AME2020) [g/mol]
+TRITIUM_MOLAR_MASS = 3.016
+
+# Raskob et al., Fusion Eng. Des. 230, 115889 (2026), Table 10: effective dose with
+# ingestion at 1 km for 1 g released over one year at 10 m with building wake [mSv/g]
+DOSE_PER_GRAM_HT = 6.18e-4
+DOSE_PER_GRAM_HTO = 1.49e-2
+
 SRD = {
-    "dose_factor_ht": 4.49e-5,
-    "dose_factor_hto": 1.86e-6,
+    "dose_factor_ht": 1e-3 * DOSE_PER_GRAM_HT * TRITIUM_MOLAR_MASS,
+    "dose_factor_hto": 1e-3 * DOSE_PER_GRAM_HTO * TRITIUM_MOLAR_MASS,
     "accounting_period": 10.0,
     "decay_constant": 0.0,
     "initial_value": 0.0,
@@ -116,7 +126,8 @@ class TestStackReleaseDose(unittest.TestCase):
         np.testing.assert_allclose(out[1], 0.0)
         np.testing.assert_allclose(out[2], 5.0, rtol=1e-8)
         np.testing.assert_allclose(out[3], 15.0, rtol=1e-8)
-        np.testing.assert_allclose(out[4], 4.49e-5 * 5.0 + 1.86e-6 * 15.0, rtol=1e-8)
+        dose = SRD["dose_factor_ht"] * 5.0 + SRD["dose_factor_hto"] * 15.0
+        np.testing.assert_allclose(out[4], dose, rtol=1e-8)
 
     def test_period_reset(self):
         """The period release restarts each period; the cumulative one does not."""
@@ -124,7 +135,8 @@ class TestStackReleaseDose(unittest.TestCase):
         np.testing.assert_allclose(out[0], 100.0, rtol=1e-8)
         np.testing.assert_allclose(out[2], 5.0, rtol=1e-6)
         np.testing.assert_allclose(out[3], 15.0, rtol=1e-6)
-        np.testing.assert_allclose(out[4], 4.49e-5 * 5.0 + 1.86e-6 * 15.0, rtol=1e-6)
+        dose = SRD["dose_factor_ht"] * 5.0 + SRD["dose_factor_hto"] * 15.0
+        np.testing.assert_allclose(out[4], dose, rtol=1e-6)
 
     def test_decay(self):
         """Cumulative release with decay follows (u/lambda)(1 - exp(-lambda t))."""
@@ -169,8 +181,13 @@ class TestStackPlumeDose(unittest.TestCase):
         self.assertEqual(len(StackPlumeDose(**SPD)), 1)
 
     def test_specific_activity(self):
-        """About 3.57e14 Bq per gram of tritium, at 3.016 g/mol."""
-        np.testing.assert_allclose(SPECIFIC_ACTIVITY_T, 3.57e14 * 3.016, rtol=1e-2)
+        """Activity per release rate is about 3.57e14 Bq per gram (Raskob, Table 13)."""
+        blk = StackPlumeDose(**SPD)
+        out = self.evaluate(blk, 0.0, 1.0)
+        activity_rate = out[2] / blk.dilution_factor
+        np.testing.assert_allclose(
+            activity_rate, 3.57e14 * TRITIUM_MOLAR_MASS, rtol=1e-2
+        )
 
     def test_dilution_factor(self):
         """Matches the sector-averaged plume, also at ground level."""
@@ -186,8 +203,8 @@ class TestStackPlumeDose(unittest.TestCase):
         """Each form gives its own dose rate; the concentration sums both."""
         blk = StackPlumeDose(**SPD)
         out = self.evaluate(blk, 2e-9, 5e-9)
-        c_ht = plume_concentration(SPECIFIC_ACTIVITY_T * 2e-9, SPD)
-        c_hto = plume_concentration(SPECIFIC_ACTIVITY_T * 5e-9, SPD)
+        c_ht = plume_concentration(SPECIFIC_ACTIVITY * 2e-9, SPD)
+        c_hto = plume_concentration(SPECIFIC_ACTIVITY * 5e-9, SPD)
         np.testing.assert_allclose(out[0], 2.66e-4 * 1.8e-15 * c_ht, rtol=1e-12)
         np.testing.assert_allclose(out[1], 2.66e-4 * 1.8e-11 * c_hto, rtol=1e-12)
         np.testing.assert_allclose(out[2], c_ht + c_hto, rtol=1e-12)

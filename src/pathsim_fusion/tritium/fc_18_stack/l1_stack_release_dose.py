@@ -23,7 +23,7 @@ class StackReleaseDose(DynamicalSystem):
     """Stack that counts the tritium released as HT and HTO and the dose it gives.
 
     The release is tracked in two chemical forms, because HTO gives about
-    25 times the dose of HT per gram (Raskob et al., Fusion Eng. Des. 230,
+    24 times the dose of HT per gram (Raskob et al., Fusion Eng. Des. 230,
     115889 (2026), Table 10). One state holds the release since the start,
     with radioactive decay, as the L0 ``Stack`` does:
 
@@ -42,8 +42,10 @@ class StackReleaseDose(DynamicalSystem):
         D = d_{HT} W_{HT} + d_{HTO} W_{HTO}
 
     With the ports in mol of tritium, the dose factors are in Sv/mol. For
-    example, Raskob's 1.49e-2 mSv/g (HT) and 6.18e-4 mSv/g (HTO), at 10 m,
-    are 4.49e-5 and 1.86e-6 Sv/mol with 3.016 g/mol of tritium.
+    example, Raskob's effective doses with ingestion at 1 km, for 1 g
+    released over one year at 10 m height with building wake, of
+    1.49e-2 mSv/g (HTO) and 6.18e-4 mSv/g (HT) are 4.49e-5 and
+    1.86e-6 Sv/mol with 3.016 g/mol of tritium.
 
     Parameters
     ----------
@@ -68,8 +70,8 @@ class StackReleaseDose(DynamicalSystem):
     -------
     inventory (0) : cumulative release since the start, with decay [mol]
     loss (1) : decay of the released tritium [mol/s]
-    cumulative_ht (2) : HT released in the current period [mol]
-    cumulative_hto (3) : HTO released in the current period [mol]
+    cumulative_ht (2) : HT released since the start of the current period [mol]
+    cumulative_hto (3) : HTO released since the start of the current period [mol]
     dose (4) : dose from the release in the current period [Sv]
     """
 
@@ -101,9 +103,17 @@ class StackReleaseDose(DynamicalSystem):
         self.accounting_period = accounting_period
         self.decay_constant = decay_constant
 
-        # rhs of the release odes, state [R, W_HT, W_HTO]
+        # rhs of the release odes
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            return np.array([u[0] + u[1] - self.decay_constant * x[0], u[0], u[1]])
+            released, _, _ = x
+            release_ht, release_hto = u
+            return np.array(
+                [
+                    release_ht + release_hto - self.decay_constant * released,
+                    release_ht,
+                    release_hto,
+                ]
+            )
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
@@ -111,8 +121,10 @@ class StackReleaseDose(DynamicalSystem):
 
         # output function: inventory, loss, period releases and dose
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            dose = self.dose_factor_ht * x[1] + self.dose_factor_hto * x[2]
-            return np.array([x[0], self.decay_constant * x[0], x[1], x[2], dose])
+            released, period_ht, period_hto = x
+            dose = self.dose_factor_ht * period_ht + self.dose_factor_hto * period_hto
+            loss = self.decay_constant * released
+            return np.array([released, loss, period_ht, period_hto, dose])
 
         super().__init__(
             func_dyn=_fn_d,
@@ -132,6 +144,5 @@ class StackReleaseDose(DynamicalSystem):
 
     def _reset_period(self, t: float) -> None:
         """Set the release of the current accounting period to zero."""
-        x = self.engine.get()
-        x[1:] = 0.0
-        self.engine.set(x)
+        released, _, _ = self.engine.get()
+        self.engine.set(np.array([released, 0.0, 0.0]))
