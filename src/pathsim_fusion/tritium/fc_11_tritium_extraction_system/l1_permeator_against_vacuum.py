@@ -15,6 +15,8 @@ from typing import ClassVar
 import numpy as np
 from pathsim.blocks import DynamicalSystem
 
+from ...utils import wall_flux
+
 # BLOCKS ================================================================================
 
 
@@ -45,8 +47,8 @@ class PermeatorAgainstVacuum(DynamicalSystem):
 
     .. math::
 
-        J = 2 k_l c^* \\left( \\sqrt{1 + \\frac{c}{c^*}} - 1 \\right), \\qquad
-        c^* = \\frac{1}{K_H} \\left( \\frac{P_m}{2 k_l \\delta} \\right)^2
+        J = \\frac{2 k_l b c}{b + \\sqrt{b^2 + 4 k_l^2 c}}, \\qquad
+        b = \\frac{P_m}{\\delta \\sqrt{K_H}}
 
     with the effective wall thickness
     :math:`\\delta = (d_i / 2) \\ln(d_o / d_i)`. As ``n_cells`` grows, the
@@ -137,23 +139,29 @@ class PermeatorAgainstVacuum(DynamicalSystem):
 
         # rhs of the cell balances
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            c_in = np.sum(u) / self.flow_rate
-            c_upstream = np.concatenate(([c_in], x[:-1]))
-            transport = self.n_cells * self.flow_rate / self.volume * (c_upstream - x)
-            return transport - self.specific_area * self._flux(x)
+            concentration, inflows = x, u
+            c_in = np.sum(inflows) / self.flow_rate
+            c_upstream = np.concatenate(([c_in], concentration[:-1]))
+            transport = self.transport_rate * (c_upstream - concentration)
+            flux, _ = self._flux(concentration)
+            return transport - self.specific_area * flux
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            rate = self.n_cells * self.flow_rate / self.volume
-            diagonal = -rate - self.specific_area * self._flux_derivative(x)
-            return np.diag(diagonal) + np.diag(np.full(self.n_cells - 1, rate), k=-1)
+            concentration = x
+            _, flux_derivative = self._flux(concentration)
+            diagonal = -self.transport_rate - self.specific_area * flux_derivative
+            upstream = np.full(self.n_cells - 1, self.transport_rate)
+            return np.diag(diagonal) + np.diag(upstream, k=-1)
 
         # output function: inventory, extracted, residual and loss
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            concentration = x
             volume_cell = self.volume / self.n_cells
-            inventory = volume_cell * np.sum(x)
-            extracted = volume_cell * self.specific_area * np.sum(self._flux(x))
-            residual = self.flow_rate * x[-1]
+            flux, _ = self._flux(concentration)
+            inventory = volume_cell * np.sum(concentration)
+            extracted = volume_cell * self.specific_area * np.sum(flux)
+            residual = self.flow_rate * concentration[-1]
             return np.array([inventory, extracted, residual, 0.0])
 
         super().__init__(
@@ -163,24 +171,18 @@ class PermeatorAgainstVacuum(DynamicalSystem):
             initial_value=np.full(self.n_cells, initial_value / self.volume),
         )
 
-    def _flux(self, c: np.ndarray) -> np.ndarray:
-        """Flux from the liquid into vacuum at the concentrations ``c`` [mol/m2/s]."""
-        k = self.mass_transfer_coefficient
-        if self.solubility_law == "sieverts":
-            zeta = self.permeability / (k * self.solubility * self.wall_thickness)
-            return k * c * zeta / (1 + zeta)
-        c_star = (
-            self.permeability / (2 * k * self.wall_thickness)
-        ) ** 2 / self.solubility
-        return 2 * k * c_star * (np.sqrt(1 + np.maximum(c, 0.0) / c_star) - 1)
+    @property
+    def transport_rate(self) -> float:
+        """Rate at which the liquid moves from one cell to the next [1/s]."""
+        return self.n_cells * self.flow_rate / self.volume
 
-    def _flux_derivative(self, c: np.ndarray) -> np.ndarray:
-        """Derivative of the flux with respect to the concentrations ``c`` [m/s]."""
-        k = self.mass_transfer_coefficient
-        if self.solubility_law == "sieverts":
-            zeta = self.permeability / (k * self.solubility * self.wall_thickness)
-            return np.full_like(c, k * zeta / (1 + zeta))
-        c_star = (
-            self.permeability / (2 * k * self.wall_thickness)
-        ) ** 2 / self.solubility
-        return k / np.sqrt(1 + np.maximum(c, 0.0) / c_star)
+    def _flux(self, concentration: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Flux into vacuum [mol/m2/s] and its derivative [m/s] at the concentrations."""
+        return wall_flux(
+            concentration,
+            self.mass_transfer_coefficient,
+            self.permeability,
+            self.wall_thickness,
+            self.solubility_law,
+            self.solubility,
+        )
