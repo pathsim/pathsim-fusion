@@ -29,12 +29,11 @@ class StorageAndManagement(FuelCycleComponent):
     Parameters
     ----------
     decay_constant : float
-        Radioactive decay constant [1/s]. Must be non-negative. Default 0.0.
+        Radioactive decay constant [1/s]. Default 0.0.
     source_term : float
         Constant generation rate inside the component [unit/s]. Default 0.0.
     initial_value : float
-        Initial inventory, for example the startup inventory [unit]. Must be
-        non-negative. Default 0.0.
+        Initial inventory, for example the startup inventory [unit]. Default 0.0.
 
     Inputs
     ------

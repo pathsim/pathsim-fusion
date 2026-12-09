@@ -15,9 +15,7 @@ from typing import ClassVar
 import numpy as np
 from pathsim.blocks import DynamicalSystem
 
-# CONSTANTS =============================================================================
-
-GRAVITY = 9.81  # acceleration of gravity [m/s2]
+from ...constants import GRAVITY
 
 # BLOCKS ================================================================================
 
@@ -101,7 +99,8 @@ class VacuumSieveTray(DynamicalSystem):
 
         # rhs of the inventory ode
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            return np.sum(u) - x / self.fall_time
+            (inventory,), inflows = x, u
+            return np.array([np.sum(inflows) - inventory / self.fall_time])
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
@@ -109,9 +108,10 @@ class VacuumSieveTray(DynamicalSystem):
 
         # output function: inventory, extracted, residual and loss
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            outflow = x[0] / self.fall_time
+            (inventory,) = x
+            outflow = inventory / self.fall_time
             eta = self.efficiency
-            return np.array([x[0], eta * outflow, (1 - eta) * outflow, 0.0])
+            return np.array([inventory, eta * outflow, (1 - eta) * outflow, 0.0])
 
         super().__init__(
             func_dyn=_fn_d,
