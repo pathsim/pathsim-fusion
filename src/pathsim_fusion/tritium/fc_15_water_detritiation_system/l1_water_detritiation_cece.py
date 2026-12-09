@@ -15,6 +15,8 @@ from typing import ClassVar
 import numpy as np
 from pathsim.blocks import DynamicalSystem
 
+from ...utils import kremser_factor
+
 # BLOCKS ================================================================================
 
 
@@ -28,8 +30,7 @@ class WaterDetritiationCECE(DynamicalSystem):
     hydrogen goes to the isotope separation system (ISS). The column is
     quasi-steady and the state is the tritium inventory :math:`I` of the
     electrolyser water, of holdup :math:`M` (Iwai et al., Fusion Sci.
-    Technol. 41, 1126 (2002); Perevezentsev et al., Fusion Sci. Technol. 56,
-    1455 (2009)):
+    Technol. 41, 1126 (2002)):
 
     .. math::
 
@@ -117,7 +118,8 @@ class WaterDetritiationCECE(DynamicalSystem):
 
         # rhs of the inventory ode
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            return np.sum(u) - self.removal_rate * x
+            inventory, inflows = x, u
+            return np.sum(inflows) - self.removal_rate * inventory
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
@@ -125,13 +127,14 @@ class WaterDetritiationCECE(DynamicalSystem):
 
         # output function: inventory, outflow, loss and release
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            y_bottom = x[0] / (
+            (inventory,) = x
+            y_bottom = inventory / (
                 self.electrolyser_holdup * self.electrolysis_separation_factor
             )
             outflow = self.iss_flow * y_bottom
             release = self.gas_flow * y_bottom / self.detritiation_factor
-            loss = self.decay_constant * x[0]
-            return np.array([x[0], outflow, loss, release])
+            loss = self.decay_constant * inventory
+            return np.array([inventory, outflow, loss, release])
 
         super().__init__(
             func_dyn=_fn_d,
@@ -143,10 +146,8 @@ class WaterDetritiationCECE(DynamicalSystem):
     @property
     def detritiation_factor(self) -> float:
         """Kremser detritiation factor of the column, bottom over top [-]."""
-        a = self.separation_factor * self.liquid_flow / self.gas_flow
-        if np.isclose(a, 1.0):
-            return self.n_stages + 1.0
-        return (a ** (self.n_stages + 1) - 1) / (a - 1)
+        absorption_factor = self.separation_factor * self.liquid_flow / self.gas_flow
+        return kremser_factor(absorption_factor, self.n_stages)
 
     @property
     def removal_rate(self) -> float:

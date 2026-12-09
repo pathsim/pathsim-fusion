@@ -120,9 +120,10 @@ class WaterDetritiationStagedColumn(DynamicalSystem):
 
         # rhs of the stage and electrolyser balances
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            return self._matrix() @ x + np.concatenate(
-                (np.zeros(self.n_stages), [np.sum(u) / self.electrolyser_holdup])
-            )
+            fractions, inflows = x, u
+            feed = np.zeros(self.n_stages + 1)
+            feed[-1] = np.sum(inflows) / self.electrolyser_holdup
+            return self._matrix() @ fractions + feed
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
@@ -130,12 +131,13 @@ class WaterDetritiationStagedColumn(DynamicalSystem):
 
         # output function: inventory, outflow, loss and release
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            x_stages, x_el = x[:-1], x[-1]
             inventory = (
-                self.stage_holdup * np.sum(x[:-1]) + self.electrolyser_holdup * x[-1]
+                self.stage_holdup * np.sum(x_stages) + self.electrolyser_holdup * x_el
             )
-            outflow = self.iss_flow * x[-1] / self.electrolysis_separation_factor
+            outflow = self.iss_flow * x_el / self.electrolysis_separation_factor
             loss = self.decay_constant * inventory
-            release = self.gas_flow * x[0] / self.separation_factor
+            release = self.gas_flow * x_stages[0] / self.separation_factor
             return np.array([inventory, outflow, loss, release])
 
         holdup = n_stages * stage_holdup + electrolyser_holdup
@@ -155,14 +157,9 @@ class WaterDetritiationStagedColumn(DynamicalSystem):
         gas_el = self.gas_flow / self.electrolysis_separation_factor
         iss_el = self.iss_flow / self.electrolysis_separation_factor
 
-        a = np.zeros((n + 1, n + 1))
-        for k in range(n):
-            a[k, k] = -(liquid + gas) / h
-            if k > 0:
-                a[k, k - 1] = liquid / h
-            if k < n - 1:
-                a[k, k + 1] = gas / h
-        a[n - 1, n] = gas_el / h
-        a[n, n - 1] = liquid / m
-        a[n, n] = -(gas_el + iss_el) / m
+        # tridiagonal stage block; the last column and row couple the electrolyser
+        diagonal = np.append(np.full(n, -(liquid + gas) / h), -(gas_el + iss_el) / m)
+        below = np.append(np.full(n - 1, liquid / h), liquid / m)
+        above = np.append(np.full(n - 1, gas / h), gas_el / h)
+        a = np.diag(diagonal) + np.diag(below, k=-1) + np.diag(above, k=1)
         return a - self.decay_constant * np.eye(n + 1)
