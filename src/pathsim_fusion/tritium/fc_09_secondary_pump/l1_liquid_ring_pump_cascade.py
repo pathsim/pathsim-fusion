@@ -15,15 +15,7 @@ from typing import ClassVar
 import numpy as np
 from pathsim.blocks import DynamicalSystem
 
-# CONSTANTS =============================================================================
-
-GAS_CONSTANT = 8.314462618  # molar gas constant [J/mol/K]
-
-SPECIES = ("H", "D", "T", "He", "Z")
-
-# gas molecules per atom of each species: hydrogen isotopes form diatomic
-# molecules, helium and the impurities are counted as monatomic
-MOLECULES_PER_ATOM = np.array([0.5, 0.5, 0.5, 1.0, 1.0])
+from ...constants import GAS_CONSTANT, MOLECULES_PER_ATOM, SPECIES
 
 # BLOCKS ================================================================================
 
@@ -148,14 +140,16 @@ class LiquidRingPumpCascade(DynamicalSystem):
 
         # rhs of the species balances in both lines
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            ring, transfer = x[:n], x[n:]
+            ring, transfer = np.split(x, 2)
+            inflows = u
             pumped = self._ring_flow(ring)
             delivered = self.transfer_pumping_speed / self.transfer_volume * transfer
-            return np.concatenate((u - pumped, pumped - delivered))
+            return np.concatenate((inflows - pumped, pumped - delivered))
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            d_pumped = self._ring_flow_jacobian(x[:n])
+            ring, _ = np.split(x, 2)
+            d_pumped = self._ring_flow_jacobian(ring)
             rate_t = self.transfer_pumping_speed / self.transfer_volume
             jac = np.zeros((2 * n, 2 * n))
             jac[:n, :n] = -d_pumped
@@ -165,11 +159,13 @@ class LiquidRingPumpCascade(DynamicalSystem):
 
         # output function: delivered flows, pressures and tritium inventory
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            ring, transfer = x[:n], x[n:]
+            ring, transfer = np.split(x, 2)
+            _, _, ring_T, _, _ = ring
+            _, _, transfer_T, _, _ = transfer
             delivered = self.transfer_pumping_speed / self.transfer_volume * transfer
             p_ring = self._pressure(ring, self.ring_volume)
             p_transfer = self._pressure(transfer, self.transfer_volume)
-            inventory = ring[2] + transfer[2]
+            inventory = ring_T + transfer_T
             return np.concatenate((delivered, [p_ring, p_transfer, inventory]))
 
         super().__init__(
