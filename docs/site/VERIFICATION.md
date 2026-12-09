@@ -37,9 +37,24 @@ change of units is said in the text.
 - The site counts the states at build time on the [Verification page](src/pages/verification/index.astro),
   per component, so the count cannot drift from the content.
 
+## Reading a paper
+
+Papers are read from PDFs held locally (they are copyrighted, so neither the PDFs nor the
+text taken from them are in the repository). Text is extracted once per paper and searched
+from there; an equation is read from a small image crop of the page, because the text layer
+of a PDF garbles subscripts, fractions and signs. Every equation read is recorded, as
+printed, with its page, so that it is not read twice.
+
+An accepted manuscript or preprint counts as the source when it is the same work. The label
+then says so, because its equation numbers can differ from the journal version.
+
+Web pages, library source code, lecture slides and encyclopaedia articles are not published
+papers. An equation taken from one stays `unverified` until it is found in a paper, report
+or book.
+
 ## Papers to obtain
 
 The same page lists every cited source whose reference entry carries a note such as
-"(abstract only)" or "(not opened)". That list is the list of papers to obtain. When a paper
+"(abstract only)", "(not opened)" or "(not held)". That list is the list of papers to obtain. When a paper
 is in hand: read it, mark its equations `verified` or correct them, and remove the note from
 the reference entry.

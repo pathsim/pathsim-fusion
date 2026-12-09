@@ -4,6 +4,10 @@
 // the counts of the literature synthesis.
 import Bars from './Bars.astro';
 import PaperExplorer from './PaperExplorer.astro';
+import CodeAtlas from './CodeAtlas.astro';
+import CapabilityMatrix from './CapabilityMatrix.astro';
+import { allBlocks } from '../lib/content';
+import { REPO } from '../lib/url';
 import papers from '../data/papers.json';
 import { url } from '../lib/url';
 
@@ -102,6 +106,63 @@ const spreads = [
 ];
 
 
+const blockList = Object.values(allBlocks);
+const nL0 = blockList.filter((b) => b.level === 'L0').length;
+const nL1 = blockList.filter((b) => b.level === 'L1').length;
+const SCOPE = `${REPO}/issues/25`;
+
+// Where PathSim-Fusion stands against the system-level codes, from the matrix.
+const ahead = [
+  ['Open, graphical, in the browser and in Python at once', 'No other code in the comparison is all four. Simulink and Aspen offer browser access only as hosted, licensed services; the open fusion codes have no graphical editor.'],
+  ['Solvers, events and control', 'Implicit and stiff solvers, algebraic loops, zero-crossing and scheduled events and control blocks come from PathSim, on a par with the commercial platforms.'],
+  ['One component, several levels of detail', 'A residence time block and its lumped-physics replacement have the same ports, so a plant model keeps running when one is swapped for the other.'],
+  ['Cases anyone can rerun', 'The fuel cycle studies are notebooks and PathView models in the repository. Of the other codes only TMAP8 and bluemira publish theirs; the commercial and in-house fusion models cannot be obtained.'],
+];
+const behind = [
+  ['Thermal-hydraulic networks', 'Nothing is released. Apros, RELAP5-3D, the Modelica libraries and Simscape solve coupled pressure and flow today. This is the largest gap.'],
+  ['Fluid properties and power cycle', 'Water and steam properties exist in a provisional module; there are no molten-salt properties and no turbine, condenser or feedwater heater blocks. Aspen has a property databank of tens of thousands of components; Apros and Modelica have complete cycles.'],
+  ['Optimisation, parameter estimation, uncertainty', 'Not in the package and not in its scope today. Simulink, Dymola, TMAP8 (through MOOSE) and bluemira have them.'],
+  ['Isotope separation columns', 'A constant-volatility column without an energy balance. The KIT simulator and FFCSim have fuller column models, though neither can be obtained.'],
+  ['Multi-species streams', 'The L1 blocks carry protium, deuterium and tritium on separate ports; the L0 blocks follow tritium only, and the stream conventions are still open.'],
+  ['Pedigree', 'RELAP5-3D, MELCOR and Apros have decades of validation and use in licensing. PathSim-Fusion has code-to-code comparisons and no comparison with plant data.'],
+];
+
+const roadmap: [string, string, [string, string][]][] = [
+  ['Released', 'In the package today', [
+    ['Fuel cycle, L0', `A residence time block for each of the eighteen components (${nL0} L0 blocks in all).`],
+    ['Fuel cycle, L1', `${nL1} lumped-physics blocks across the fuel cycle components, each with the same ports as the block it replaces.`],
+    ['Balance of plant', 'A pulsed power source, a shaft and generator, and a turbine governor.'],
+    ['PathView', 'The package is preloaded in the browser editor; every study has a saved model.'],
+    ['Studies', 'The ARC fuel cycle against the original model, against TMAP8 and with a bubble column; the fuel cycle of Abdou 2021.'],
+  ]],
+  ['In progress', 'Being worked on', [
+    ['Equation verification', 'Reading every equation on this site in its published source; the count is on the verification page.'],
+    ['Stream conventions', 'One convention for species, thermal-fluid and electrical streams, so that blocks connect with one wire.'],
+    ['Balance of plant, first cycle', 'Heat source, heat exchanger, steam generator, turbine stages and condenser for an ARC-class FLiBe to supercritical Rankine plant.'],
+  ]],
+  ['Planned', 'On the public scope list', [
+    ['Thermal-hydraulic network', 'Pipe, pump, valve and a flow network that solves pressure and flow together.'],
+    ['Properties', 'Water and steam (IAPWS-IF97) and molten salt property blocks.'],
+    ['Coupling to spatial codes', 'An L2 tier that runs FESTIM for the blanket, the extraction system and the plasma-facing components.'],
+    ['Conservation checks', 'A conservation report on every block and a test harness over all of them.'],
+    ['Demonstration cases', 'Cold start to steady state, an extraction outage, an unplanned shutdown, and load following through pulse and dwell.'],
+    ['Thermal storage', 'A storage tank and its charge and discharge controller, as a stretch goal.'],
+  ]],
+];
+
+const beyond: [string, string, string][] = [
+  ['Barucca et al. 2021', 'Pre-conceptual design of the EU-DEMO balance of plant systems', 'https://doi.org/10.1016/j.fusengdes.2021.112504'],
+  ['Szogradi and Norrman 2021', 'Transient analysis of the EU-DEMO helium-cooled balance of plant in Apros', 'https://doi.org/10.3390/en14217214'],
+  ['Harrington 2015', 'Dynamic modelling of balance of plant systems for a pulsed DEMO', 'https://doi.org/10.1016/j.fusengdes.2015.03.029'],
+  ['Ward et al. 2025', 'A dynamic power conversion model with thermal storage for a pulsed tokamak', 'https://doi.org/10.1016/j.fusengdes.2025.115289'],
+  ['Colliva et al. 2024', 'Power conversion options for an ARC-like reactor', 'https://doi.org/10.3390/su16177480'],
+  ['Kovari et al. 2014', 'PROCESS, a systems code for fusion power plants', 'https://doi.org/10.1016/j.fusengdes.2014.09.018'],
+  ['Franza et al. 2022', 'MIRA, a multi-physics approach to designing a fusion power plant', 'https://doi.org/10.1088/1741-4326/ac6433'],
+  ['Merrill et al. 2019', 'MELCOR-TMAP with several fusion coolants at once', 'https://doi.org/10.1016/j.fusengdes.2018.12.048'],
+  ['Meehan et al. 2022', 'RELAP5-3D for a transient of a dual-coolant lead-lithium blanket', 'https://doi.org/10.1016/j.fusengdes.2022.113192'],
+  ['Iraola et al. 2024', 'The tokamak exhaust processing system in Aspen HYSYS', 'https://doi.org/10.1080/15361055.2023.2260238'],
+];
+
 interface Props {
   // on paper the paper explorer becomes a plain list
   print?: boolean;
@@ -180,7 +241,7 @@ const { print = false } = Astro.props;
       </table>
     </div>
 
-    <h2 id="tools"><a class="heading-link" href="#tools">Codes and tools: eighteen found, three open</a></h2>
+    <h2 id="tools"><a class="heading-link" href="#tools">Codes named in the eighty abstracts</a></h2>
     <p>
       Availability is as stated in an abstract or title. What can actually be downloaded and run, with licences and
       the data sets behind published figures, is on the <a href={url('state-of-the-art/code-availability/')}>code availability</a> page.
@@ -194,6 +255,37 @@ const { print = false } = Astro.props;
           ))}
         </tbody>
       </table>
+    </div>
+
+    <h2 id="scales"><a class="heading-link" href="#scales">Codes work at different scales</a></h2>
+    <p>
+      A code that follows tritium through a millimetre of tungsten and a code that sizes a whole plant are not
+      alternatives. They answer different questions and feed each other. PathSim-Fusion works at the level of the
+      lumped component and the plant: it is compared with the other system-level codes, takes its parameters from
+      the material and component codes, and its design point from the plant systems codes.
+    </p>
+    <CodeAtlas print={print} />
+
+    <h2 id="comparison"><a class="heading-link" href="#comparison">Against the system-level codes</a></h2>
+    <p>
+      The comparison a reader with a commercial process simulator will want: the same capabilities, code by code.
+      PathSim-Fusion is judged on what is in the repository today. Many cells for the commercial and in-house codes
+      are "not known", because their documentation could not be opened or their fusion models are not published.
+    </p>
+    <CapabilityMatrix print={print} />
+    <div class="two even">
+      <div>
+        <h3>Where PathSim-Fusion is ahead or level</h3>
+        <ul class="ledger">
+          {ahead.map(([what, why]) => (<li><strong>{what}.</strong> {why}</li>))}
+        </ul>
+      </div>
+      <div>
+        <h3>Where it is behind</h3>
+        <ul class="ledger">
+          {behind.map(([what, why]) => (<li><strong>{what}.</strong> {why}</li>))}
+        </ul>
+      </div>
     </div>
 
     <h2 id="gaps"><a class="heading-link" href="#gaps">Where the field has nothing</a></h2>
@@ -213,6 +305,33 @@ const { print = false } = Astro.props;
         <li><strong>{number}</strong> {what} <a href={href}>{id}</a></li>
       ))}
     </ul>
+
+    <h2 id="beyond"><a class="heading-link" href="#beyond">What this survey does not cover yet</a></h2>
+    <p>
+      The eighty papers are a survey of the tritium fuel cycle. Balance of plant studies, plant systems codes, safety
+      and thermal-hydraulic system codes and the commercial simulators as used in fusion are in the code table above
+      but not in the paper counts. These ten papers are the start of that extension.
+    </p>
+    <ul class="ledger beyond">
+      {beyond.map(([who, what, href]) => (<li><a href={href}>{who}</a> {what}.</li>))}
+    </ul>
+
+    <h2 id="roadmap"><a class="heading-link" href="#roadmap">Roadmap</a></h2>
+    <p>
+      What closes the gaps of the comparison, in the order it is being built. The planned items are those of the
+      public <a href={SCOPE}>scope list</a>; nothing here carries a date.
+    </p>
+    <div class="roadmap">
+      {roadmap.map(([stage, sub, items]) => (
+        <section>
+          <h3>{stage}</h3>
+          <p class="sub">{sub}</p>
+          <ul class="ledger">
+            {items.map(([what, why]) => (<li><strong>{what}.</strong> {why}</li>))}
+          </ul>
+        </section>
+      ))}
+    </div>
 
     <h2 id="papers"><a class="heading-link" href="#papers">The 80 papers</a></h2>
     <p>
@@ -246,6 +365,41 @@ const { print = false } = Astro.props;
   }
   .lead {
     margin-top: var(--space-md);
+  }
+  .two.even {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: var(--space-lg);
+  }
+  .two.even .ledger,
+  .roadmap .ledger {
+    font-size: var(--text-sm);
+  }
+  .roadmap {
+    align-items: start;
+    display: grid;
+    gap: var(--space-xl);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: var(--space-lg);
+  }
+  .roadmap h3 {
+    margin-top: 0;
+  }
+  .roadmap .sub {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    margin: 0;
+  }
+  .roadmap section:first-child h3 {
+    color: var(--color-verified);
+  }
+  .roadmap section:nth-child(2) h3 {
+    color: var(--color-accent);
+  }
+  @media (max-width: 900px) {
+    .roadmap,
+    .two.even {
+      grid-template-columns: 1fr;
+    }
   }
   .two {
     align-items: start;

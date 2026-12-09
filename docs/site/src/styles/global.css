@@ -362,6 +362,13 @@
   padding: var(--space-xs) var(--space-md) var(--space-xs) 0;
   vertical-align: top;
 }
+.prose tbody th[scope='row'] {
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  font-family: inherit;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
 .prose td.num {
   white-space: nowrap;
 }
