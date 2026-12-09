@@ -3,7 +3,6 @@ from .fc_01_plasma import (
     CoreParticleBalance,
     Plasma,
     PlasmaBurnRelations,
-    TorusGasVolume,
 )
 from .fc_02_fuelling_system import FuellingSystem
 from .fc_03_fusion_chamber_pump import FusionChamberPump
@@ -61,7 +60,6 @@ __all__ = [
     "Stack",
     "StorageAndManagement",
     "TokamakExhaustProcessing",
-    "TorusGasVolume",
     "TritiumExtractionSystem",
     "VacuumSieveTray",
     "WaterDetritiationSystem",

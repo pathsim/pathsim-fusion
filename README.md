@@ -46,7 +46,6 @@ PathSim block interface and can be connected into simulation diagrams.
 | `IsotopeSeparationSystem` | Isotope separation, residence time model with a waste fraction (outlets `product`, `waste`) | `tau`, `waste_fraction` |
 | `StorageAndManagement` | Fuel storage: accumulates its inflows, withdrawals are negative inflows, decays | `decay_constant`, `initial_value` |
 | `Plasma` | Plasma fuel holdup, residence time model | `tau` |
-| `TorusGasVolume` | L1 plasma chamber: torus gas per species (H, D, T, He, Z), burn rate as an input, ideal-gas divertor pressure, pumped exhaust per species (Schwenzer 2024) | `volume`, `temperature`, `pumping_speed`, `burn_floor` |
 | `PlasmaBurnRelations` | L1 plasma: steady split of the injected tritium into burn, exhaust and implantation in the first wall and divertor through the tritium burn efficiency (Meschini 2023) | `burn_efficiency`, `first_wall_fraction`, `divertor_fraction` |
 | `CoreParticleBalance` | L1 plasma: core particle balance per species with the D-T burn from the Bosch-Hale reactivity; outputs exhaust, burn rate, fusion power and ash dilution | `plasma_volume`, `ion_temperature`, `particle_confinement_time`, `helium_confinement_time` |
 | `FuellingSystem` | Fuelling system, residence time model | `tau` |
