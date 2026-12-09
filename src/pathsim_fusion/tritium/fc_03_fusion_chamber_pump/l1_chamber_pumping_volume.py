@@ -15,9 +15,7 @@ from typing import ClassVar
 import numpy as np
 from pathsim.blocks import DynamicalSystem
 
-# CONSTANTS =============================================================================
-
-R_GAS = 8.314462618  # universal gas constant [J/(mol K)]
+from ...constants import GAS_CONSTANT, MOLECULES_PER_ATOM, SPECIES
 
 # BLOCKS ================================================================================
 
@@ -52,6 +50,11 @@ class ChamberPumpingVolume(DynamicalSystem):
 
     The outgassing :math:`Q_{outgas}` [Pa m3/s] enters as protium, as in the
     estimate of Day et al. quoted by Teichmann.
+
+    This block is the one torus and chamber gas volume of the toolbox. The
+    burn of a plasma enters through the species inputs, as the flows
+    :math:`-R` on D and T and :math:`+R` on He from CoreParticleBalance or
+    PlasmaBurnRelations.
 
     Parameters
     ----------
@@ -120,28 +123,27 @@ class ChamberPumpingVolume(DynamicalSystem):
         self.n_ports = n_ports
         self.pumping_speed = pumping_speed
 
-        # particles per atom: hydrogen isotopes are diatomic
-        self.molecules_per_atom = np.array([0.5, 0.5, 0.5, 1.0, 1.0])
-
         # rhs of the species balances
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            inflow = u[:5].copy()
-            inflow[0] += 2 * u[5] / (R_GAS * self.temperature)
-            return inflow - self.pumping_rate * x
+            content = x
+            n_H_in, n_D_in, n_T_in, n_He_in, n_Z_in, q_outgas = u
+            outgas = q_outgas / (
+                GAS_CONSTANT * self.temperature * MOLECULES_PER_ATOM[0]
+            )
+            inflow = np.array([n_H_in + outgas, n_D_in, n_T_in, n_He_in, n_Z_in])
+            return inflow - self.pumping_rate * content
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            return -self.pumping_rate * np.eye(5)
+            return -self.pumping_rate * np.eye(len(SPECIES))
 
         # output function: pumped flows, pressure and tritium inventory
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            pressure = (
-                R_GAS
-                * self.temperature
-                / self.volume
-                * np.dot(self.molecules_per_atom, x)
-            )
-            return np.concatenate((self.pumping_rate * x, [pressure, x[2]]))
+            content = x
+            _, _, n_T, _, _ = content
+            molecules = np.dot(MOLECULES_PER_ATOM, content)
+            pressure = GAS_CONSTANT * self.temperature / self.volume * molecules
+            return np.concatenate((self.pumping_rate * content, [pressure, n_T]))
 
         super().__init__(
             func_dyn=_fn_d,

@@ -12,8 +12,9 @@ import unittest
 import numpy as np
 from pathsim import Connection, Simulation
 from pathsim.blocks import Adder, Constant, Integrator
-from pathsim.solvers import ESDIRK43, EUF
+from pathsim.solvers import ESDIRK43, EUF, RK4
 
+from pathsim_fusion.constants import GAS_CONSTANT
 from pathsim_fusion.tritium import BatchCryopump, ChamberPumpingVolume
 
 # HELPERS ==============================================================================
@@ -54,12 +55,10 @@ CPV = {
     "initial_value": [0.0, 0.0, 0.0, 0.0, 0.0],
 }
 
-R_GAS = 8.314462618
-
 
 def d2_content(pressure, params):
     """Deuterium atoms in the volume when it holds pure D2 at ``pressure``."""
-    return 2 * pressure * params["volume"] / (R_GAS * params["temperature"])
+    return 2 * pressure * params["volume"] / (GAS_CONSTANT * params["temperature"])
 
 
 # TESTS ================================================================================
@@ -82,27 +81,6 @@ class TestBatchCryopump(unittest.TestCase):
             },
         )
         self.assertEqual(len(BatchCryopump(**BCP)), 0)
-
-    def test_phases(self):
-        """Half the pumps pump at any time; each switches when its phase starts."""
-        blk = BatchCryopump(**BCP)
-        for t in (0.0, 75.0, 150.0, 599.0, 1234.5, 1e5 + 17.0):
-            with self.subTest(t=t):
-                self.assertEqual(np.count_nonzero(blk.pumping(t)), 4)
-        # pump 1 starts pumping at 150 s, pump 0 stops at 600 s
-        self.assertFalse(blk.pumping(149.9)[1])
-        self.assertTrue(blk.pumping(150.0)[1])
-        self.assertTrue(blk.pumping(599.9)[0])
-        self.assertFalse(blk.pumping(600.0)[0])
-        self.assertTrue(blk.pumping(1200.0)[0])
-
-    def test_events(self):
-        """One scheduled event per distinct switch time in the cycle."""
-        blk = BatchCryopump(**BCP)
-        starts = sorted(evt.t_start for evt in blk.events)
-        self.assertTrue(np.allclose(starts, np.arange(8) * 150.0))
-        for evt in blk.events:
-            self.assertEqual(evt.t_period, 1200.0)
 
     def test_initial_outputs(self):
         """Regenerating pumps release their share of the initial inventory."""
@@ -146,6 +124,32 @@ class TestBatchCryopump(unittest.TestCase):
         self.assertAlmostEqual(
             blk.outputs[4], np.max(expected), delta=1e-4 * np.max(expected)
         )
+
+    def test_fixed_step_cycle(self):
+        """With RK4 at dt = 10 s every pump follows the analytic cycle.
+
+        The switches fall on step ends. RK4 approximates exp(-dt/tau) with a
+        relative error of 9e-8 per step at dt/tau = 0.1, so the 60 release
+        steps of a regeneration stay below 1e-5. A step computed in the wrong
+        phase would give an error of order dt/t_pump ~ 1e-2.
+        """
+        blk = BatchCryopump(**BCP)
+        src = Constant(1.0)
+        sim = Simulation(
+            [src, blk], [Connection(src, blk)], Solver=RK4, dt=10.0, log=False
+        )
+        sim.run(12000.0)
+
+        phases = np.mod(-np.arange(8) * 150.0, 1200.0)
+        expected = periodic_inventories(BCP, 1.0, phases)
+        error = np.max(np.abs(blk.engine.state - expected)) / np.max(expected)
+        self.assertLess(error, 1e-5)
+
+        # a reset returns the pumps to their initial phases
+        result = blk.engine.state.copy()
+        sim.reset()
+        sim.run(12000.0)
+        self.assertTrue(np.allclose(blk.engine.state, result, rtol=1e-12))
 
     def test_mass_balance(self):
         """Inflow equals the change of inventory plus everything released or lost."""
@@ -211,7 +215,9 @@ class TestChamberPumpingVolume(unittest.TestCase):
         molecules = (1.0 + 2.0 + 3.0) / 2 + 4.0 + 5.0
         for i in range(5):
             self.assertAlmostEqual(blk.outputs[i], rate * content[i])
-        self.assertAlmostEqual(blk.outputs[5], molecules * R_GAS * 570.0 / 6400.0)
+        self.assertAlmostEqual(
+            blk.outputs[5], molecules * GAS_CONSTANT * 570.0 / 6400.0
+        )
         self.assertAlmostEqual(blk.outputs[6], 3.0)
 
     def test_inputs(self):
@@ -219,7 +225,7 @@ class TestChamberPumpingVolume(unittest.TestCase):
         blk = ChamberPumpingVolume(**CPV)
         u = np.array([1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
         dx = blk.func_dyn(np.zeros(5), u, 0.0)
-        expected = [1.0 + 2 * 6.0 / (R_GAS * 570.0), 2.0, 3.0, 4.0, 5.0]
+        expected = [1.0 + 2 * 6.0 / (GAS_CONSTANT * 570.0), 2.0, 3.0, 4.0, 5.0]
         self.assertTrue(np.allclose(dx, expected))
 
     def test_pump_down_time(self):
