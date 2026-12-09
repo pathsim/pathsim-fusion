@@ -112,7 +112,7 @@ $$
 F = \frac{\delta}{X+\delta}\left(2X + \delta + \alpha\right)
 $$
 
-::source[Shaw 2017, not read]{status=unverified}
+::source[Shaw 2017, p. 6 of the preprint, unnumbered]{status=verified}
 
 Protium removal condition, beta being the protium ingress rate [Shaw 2017]:
 
@@ -120,7 +120,7 @@ $$
 x_H\,F = \frac{\alpha\,\delta}{X+\delta} \ge \beta
 $$
 
-::source[Shaw 2017, not read]{status=unverified}
+::source[Shaw 2017, p. 6 of the preprint, unnumbered]{status=verified}
 
 Column inventory of the semi-continuous process from a global material balance; [Schwenzer 2022, p. 668] gives the steps and numbers in words, the formula is own construction:
 
@@ -187,11 +187,11 @@ Start with Candidate A, because the delivered D:T ratio is the commanded output 
 
 ## Unverified leads
 
-- The journal version of [Shaw 2017]: a library record lists the same title in Fusion Engineering and Design, but I did not confirm volume, pages or DOI.
+- The journal version of [Shaw 2017]: Crossref lists the same title in Fusion Engineering and Design 141 (2019), https://doi.org/10.1016/j.fusengdes.2019.02.083. It was not opened; the equations were read in the preprint.
 - [Day 2022] cites a dedicated paper on the membrane-coupled temperature swing absorption process and its materials (its reference 66). I did not identify or open it.
 - The time constant and gain of the hydride-bed lag in [Gómez-Pérez 2026] are said to be identified from [Schwenzer 2024]. I did not find the numbers.
 - The TiMn isotherm data are unpublished measurements reprinted in [Schwenzer 2024, Figure B.1]. Day 2022 instead names a Ti40Cr60 alloy; the final sorbent pair is open.
-- I recall that Abdou 2021 and Coleman 2019 discuss the fuelling D:T ratio and plasma isotope mix. Not checked in this session.
+- Abdou 2021 discusses 50-50 DT fuelling by gas and pellets (found by text search, not used here). Coleman 2019 was searched and does not discuss the fuelling D:T ratio or the plasma isotope mix.
 
 ## References
 
@@ -199,7 +199,7 @@ Start with Candidate A, because the delivered D:T ratio is the commanded output 
 - [Schwenzer 2022] J. C. Schwenzer, C. Day, T. Giegerich, A. Santucci, "Operational Tritium Inventories in the EU-DEMO Fuel Cycle", Fusion Science and Technology 78(8), 664-675 (2022). https://doi.org/10.1080/15361055.2022.2101834 (full text read)
 - [Schwenzer 2024] J. C. Schwenzer, "A Process Simulator for the Prediction and Optimization of the Operation of the Fuel Cycle of a Fusion Power Plant", Dissertation, Karlsruhe Institute of Technology (2024). https://doi.org/10.5445/IR/1000175224 (full text read)
 - [Day 2022] C. Day et al., "The pre-concept design of the DEMO tritium, matter injection and vacuum systems", Fusion Engineering and Design 179, 113139 (2022). https://doi.org/10.1016/j.fusengdes.2022.113139 (full text read)
-- [Shaw 2017] R. C. R. Shaw, B. Butler, "Applicability of a Cryogenic Distillation System for D-T Isotope Rebalancing and Protium Removal in a DEMO Power Plant", EUROfusion preprint WPTFV-PR(17) 18065 (2017), submitted to Fusion Engineering and Design. https://scipub.euro-fusion.org/wp-content/uploads/eurofusion/WPTFVPR17_18065_submitted.pdf (preprint read; the first equation for x_B is garbled in the preprint text, the flow formula above is taken from the line that follows it)
+- [Shaw 2017] R. C. R. Shaw, B. Butler, "Applicability of a Cryogenic Distillation System for D-T Isotope Rebalancing and Protium Removal in a DEMO Power Plant", EUROfusion preprint WPTFV-PR(17) 18065 (2017), submitted to Fusion Engineering and Design. https://scipub.euro-fusion.org/wp-content/uploads/eurofusion/WPTFVPR17_18065_submitted.pdf (full text of the preprint read; the intermediate equation for x_B is printed there with a missing plus sign, the flow formula above is the line that follows it)
 - [ITER PDD 2001] ITER Final Design Report, Plant Description Document, Chapter 3.1 "Tritium Plant and Detritiation", G A0 FDR 1 01-07-13 R1.0 (2001). https://www.fusion.qst.go.jp/ITER/FDR/PDD/PDD_3_1_Tritium.pdf (full text read)
 - [Day 2019] C. Day, B. Butler, T. Giegerich, B. Ploeckl, S. Varoutis, "A smart three-loop fuel cycle architecture for DEMO", Fusion Engineering and Design 146, 2462-2468 (2019). https://doi.org/10.1016/j.fusengdes.2019.04.019 (not opened; background, cited through Schwenzer 2022 and Gómez-Pérez 2026)
-- [Coleman 2019] M. Coleman, Y. Hörstensmeyer, F. Cismondi, "DEMO tritium fuel cycle: performance, parameter explorations, and design space constraints", Fusion Engineering and Design 141, 79-90 (2019). https://doi.org/10.1016/j.fusengdes.2019.01.150 (not opened; background)
+- [Coleman 2019] M. Coleman, Y. Hörstensmeyer, F. Cismondi, "DEMO tritium fuel cycle: performance, parameter explorations, and design space constraints", Fusion Engineering and Design 141, 79-90 (2019). https://doi.org/10.1016/j.fusengdes.2019.01.150 (full text read; background)

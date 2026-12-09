@@ -116,14 +116,14 @@ J = K_T \, c \, \frac{\zeta}{1 + \zeta}
 \label{pav-flux}
 $$
 
-::source[Humrickhouse 2015, not read]{status=unverified}
+::source[Humrickhouse 2015, eq. 8 (INL preprint)]{status=verified}
 
 $$
 \zeta = \frac{2 \, \Phi_s}{K_T \, K_{S,l} \, d \, \ln(d_o / d)}
 \label{pav-zeta}
 $$
 
-::source[Humrickhouse 2015, not read]{status=unverified}
+::source[Humrickhouse 2015, eq. 9 (INL preprint)]{status=verified}
 
 :::where
 - $J$: tritium flux through the wall, per unit of inner wall area [mol/m²/s]
@@ -143,7 +143,7 @@ $$
 \label{pav-profile}
 $$
 
-::source[Humrickhouse 2015, not read]{status=unverified}
+::source[Humrickhouse 2015, eq. 16 (INL preprint)]{status=verified}
 
 and integrating over the tube length gives the efficiency in closed form [Humrickhouse 2015, eqs. 19, 20]:
 
@@ -152,14 +152,14 @@ $$
 \label{pav-eta}
 $$
 
-::source[Humrickhouse 2015, not read]{status=unverified}
+::source[Humrickhouse 2015, eq. 19 (INL preprint)]{status=verified}
 
 $$
 \tau^* = \frac{4 K_T L}{v \, d}
 \label{pav-tau}
 $$
 
-::source[Humrickhouse 2015, not read]{status=unverified}
+::source[Humrickhouse 2015, eq. 20 (INL preprint)]{status=verified}
 
 :::where
 - $z$: distance along the tube [m]
@@ -168,14 +168,14 @@ $$
 - $\tau^*$: number of transfer units of the liquid side, written $\tau$ in the source [-]
 :::
 
-The mass-transfer coefficient comes from a Sherwood correlation [Humrickhouse 2015, eqs. 22, 25]:
+The mass-transfer coefficient comes from a Sherwood correlation [Humrickhouse 2015, eqs. 22, 23]:
 
 $$
 \mathrm{Sh} = \frac{K_T \, d}{D_l} = \alpha \, \mathrm{Re}^{\beta} \, \mathrm{Sc}^{\gamma}
 \label{pav-sherwood}
 $$
 
-::source[Humrickhouse 2015, not read]{status=unverified}
+::source[Humrickhouse 2015, eqs. 22, 23 (INL preprint)]{status=verified}
 
 :::where
 - $D_l$: diffusivity of tritium in the liquid [m²/s]
@@ -186,21 +186,21 @@ $$
 
 #### Liquid that follows Henry's law (FLiBe)
 
-In FLiBe the dissolved concentration goes with the pressure itself, while the wall still follows Sieverts' law. The flux is then not linear in the concentration, and the efficiency depends on how much tritium comes in. The balance along the tube becomes [Rader 2018, eq. 12]:
+In FLiBe the dissolved concentration goes with the pressure itself, while the wall still follows Sieverts' law. The flux is then not linear in the concentration, and the efficiency depends on how much tritium comes in. The balance along the tube becomes [Rader 2018, eqs. 11, 12, 15]:
 
 $$
 \frac{dc}{dz} = \frac{8 K_T \, c^*}{v \, d} \left( 1 - \sqrt{\frac{c}{c^*} + 1} \right)
 \label{pav-henry-profile}
 $$
 
-::source[Rader 2018, not read]{status=unverified}
+::source[Rader 2018, eq. 12 (OSTI accepted manuscript)]{status=verified}
 
 $$
 c^* = \frac{1}{K_H} \left( \frac{\Phi_s}{K_T \, d \, \ln(d_o / d)} \right)^2 , \qquad \xi = \frac{c^*}{c_\mathrm{in}}
 \label{pav-xi}
 $$
 
-::source[Rader 2018, not read]{status=unverified}
+::source[Rader 2018, eqs. 11, 15 (OSTI accepted manuscript)]{status=verified}
 
 :::where
 - $K_H$: Henry constant of the liquid [mol/m³/Pa]
@@ -208,48 +208,48 @@ $$
 - $\xi$: that concentration relative to the inlet concentration [-]
 :::
 
-Its solution uses the Lambert function $\mathcal{W}$ [Rader 2018, eqs. 14, 15]:
+Its solution uses the Lambert function $\mathcal{W}$ [Rader 2018, eqs. 17, 14]:
 
 $$
 \eta = 1 - \xi \left\{ \mathcal{W}\!\left[ e^{\, b - \tau^* - 1} \right]^2 + 2 \, \mathcal{W}\!\left[ e^{\, b - \tau^* - 1} \right] \right\}
 \label{pav-henry-eta}
 $$
 
-::source[Rader 2018, not read]{status=unverified}
+::source[Rader 2018, eq. 17 (OSTI accepted manuscript)]{status=verified}
 
 $$
 b = \sqrt{\frac{1}{\xi} + 1} + \ln\left( \sqrt{\frac{1}{\xi} + 1} - 1 \right)
 \label{pav-henry-b}
 $$
 
-::source[Rader 2018, not read]{status=unverified}
+::source[Rader 2018, eq. 14 (OSTI accepted manuscript)]{status=verified}
 
-It has two limits [Rader 2018, eqs. 17-19]. When the liquid limits ($\xi \gg 1$) the Sieverts result with $\zeta \to \infty$ comes back, $\eta = 1 - e^{-\tau^*}$. When the wall limits ($\sqrt{\xi} \ll 1$ and $\tau^* < 1 / \sqrt{\xi}$):
+It has two limits [Rader 2018, eqs. 18, 19]. When the liquid limits ($\xi \gg 1$) the Sieverts result with $\zeta \to \infty$ comes back, $\eta = 1 - e^{-\tau^*}$. When the wall limits ($\sqrt{\xi} \ll 1$ and $\tau^* < 1 / \sqrt{\xi}$):
 
 $$
 \eta = 1 - \left( 1 - \tau^* \sqrt{\xi} \right)^2
 \label{pav-henry-limit}
 $$
 
-::source[Rader 2018, not read]{status=unverified}
+::source[Rader 2018, eq. 19 (OSTI accepted manuscript)]{status=verified}
 
 #### Wall limited by its surface
 
-The relations above take diffusion through the wall as the slow step in the metal. If recombination at the vacuum-side surface is slow instead, the local flux falls below [](#eq:pav-flux). For a plane wall of thickness $t$, with $J^* = J / (K_T c)$ the flux relative to the liquid-limited one [Alberghi 2022, eqs. 32, 66]:
+The relations above take diffusion through the wall as the slow step in the metal. If recombination at the vacuum-side surface is slow instead, the local flux falls below [](#eq:pav-flux). For a plane wall of thickness $t$, with $J^* = J / (\zeta K_T c)$, the flux divided by $D_s K_{S,s} \sqrt{p_l} / t$ as in the source [Alberghi 2022, eqs. 32, 66]:
 
 $$
 J^* = \frac{\left( \sqrt{1 + 4 W (\zeta + 1)} - 1 \right)^2}{4 W (\zeta + 1)^2} , \qquad W = \frac{K_r \, K_{S,s} \, t \, \sqrt{p_l}}{D_s}
 \label{pav-surface}
 $$
 
-::source[Alberghi 2022, not read]{status=unverified}
+::source[Alberghi 2022, eq. 32; W as defined on p. 2, with p_l for p_g (PoliTO postprint)]{status=verified}
 
 $$
 \eta_\mathrm{SLR} = 1 - \frac{1}{\tau^* \zeta \, W_\mathrm{in} + 1}
 \label{pav-surface-eta}
 $$
 
-::source[Alberghi 2022, not read]{status=unverified}
+::source[Alberghi 2022, eq. 66 (PoliTO postprint)]{status=verified}
 
 :::where
 - $W$: permeation parameter, large when the surface is fast [-]
@@ -260,7 +260,7 @@ $$
 - $\eta_\mathrm{SLR}$: efficiency in the surface-limited regime, with $W_\mathrm{in}$ the value of $W$ at the inlet [-]
 :::
 
-The wall is diffusion-limited for $W$ above about 400 and surface-limited below about 0.04. Because $W$ falls with the local tritium pressure, the outlet end of a tube can turn surface-limited while the inlet is not [Alberghi 2022].
+The wall is diffusion-limited for $W$ above about 400 and surface-limited below about 0.07. Because $W$ falls with the local tritium pressure, the outlet end of a tube can turn surface-limited while the inlet is not [Alberghi 2022].
 
 #### The same relations in Python
 
@@ -316,7 +316,7 @@ def efficiency_henry(tau, xi):
 
 # wall limited by its surface
 def flux_surface_limited(w, zeta):
-    """Local flux relative to the liquid-limited flux, J* [-]."""
+    """Local flux divided by zeta * K_T * c, J* [-]."""
     return (np.sqrt(1 + 4 * w * (zeta + 1)) - 1) ** 2 / (4 * w * (zeta + 1) ** 2)
 
 
@@ -857,7 +857,7 @@ J^* = \frac{\left( \sqrt{1 + 4 / C} - 1 \right)^2}{4 / C} , \qquad C = \frac{K_t
 \label{lvc-flux}
 $$
 
-::source[Alberghi 2022, not read]{status=unverified}
+::source[Alberghi 2022, eqs. 18, 15 (PoliTO postprint)]{status=verified}
 
 :::where
 - $K_t$: mass-transfer coefficient of the liquid film [m/s]
@@ -873,7 +873,7 @@ $$
 \label{lvc-eta}
 $$
 
-::source[Alberghi 2022, not read]{status=unverified}
+::source[Alberghi 2022, eqs. 51, 52 and p. 7 for tau (PoliTO postprint)]{status=verified}
 
 :::where
 - $\eta_\mathrm{LLR}$: efficiency when the liquid limits, $C$ below about 2 × 10⁻³ [-]
@@ -990,9 +990,9 @@ Start with the permeator against vacuum. It is closed-form, covers both PbLi and
 
 ## References
 
-- [Humrickhouse 2015] P.W. Humrickhouse, B.J. Merrill. Vacuum permeator analysis for extraction of tritium from DCLL blankets. Fusion Science and Technology 68, 295-302 (2015). https://doi.org/10.13182/FST14-941 (read as preprint, https://www.osti.gov/servlets/purl/1236843)
-- [Rader 2018] J.D. Rader, M.S. Greenwood, P.W. Humrickhouse. Verification of Modelica-based models with analytical solutions for tritium diffusion. Nuclear Technology 203, 58-65 (2018). https://doi.org/10.1080/00295450.2018.1431505 (read at https://www.osti.gov/servlets/purl/1454407)
-- [Alberghi 2022] C. Alberghi, L. Candido, M. Utili, M. Zucchetti. Development of new analytical tools for tritium transport modelling. Fusion Engineering and Design 177, 113083 (2022). https://doi.org/10.1016/j.fusengdes.2022.113083
+- [Humrickhouse 2015] P.W. Humrickhouse, B.J. Merrill. Vacuum permeator analysis for extraction of tritium from DCLL blankets. Fusion Science and Technology 68, 295-302 (2015). https://doi.org/10.13182/FST14-941 (full text read as preprint INL/CON-14-32207, https://www.osti.gov/servlets/purl/1236843; equation numbers may differ from the journal version)
+- [Rader 2018] J.D. Rader, M.S. Greenwood, P.W. Humrickhouse. Verification of Modelica-based models with analytical solutions for tritium diffusion. Nuclear Technology 203, 58-65 (2018). https://doi.org/10.1080/00295450.2018.1431505 (full text read as accepted manuscript, https://www.osti.gov/servlets/purl/1454407; equation numbers may differ from the journal version)
+- [Alberghi 2022] C. Alberghi, L. Candido, M. Utili, M. Zucchetti. Development of new analytical tools for tritium transport modelling. Fusion Engineering and Design 177, 113083 (2022). https://doi.org/10.1016/j.fusengdes.2022.113083 (full text read as postprint, https://iris.polito.it/handle/11583/2957914; equation numbers may differ from the journal version)
 - [Delaporte-Mathurin 2026] R. Delaporte-Mathurin, R. MacDonald, J. Dark, M. Rother, T. Zulfiqar, K.B. Woller. Physics-informed tritium fuel cycle modelling workflow for fusion reactors. arXiv:2603.25751 (2026). https://arxiv.org/abs/2603.25751
 - [Malara 1995] C. Malara. Tritium extraction from Pb-17Li by bubble columns. Fusion Technology 28 (3P1), 693-699 (1995). https://doi.org/10.13182/FST95-A30485 (read from a scan)
 - [Diaz-Alvarez 2021] E. Diaz-Alvarez. Experimental study on deuterium extraction from liquid Pb-Li with the vacuum sieve tray technique for the European DEMO fusion reactor. Doctoral thesis, KIT (2021). https://publikationen.bibliothek.kit.edu/1000142627

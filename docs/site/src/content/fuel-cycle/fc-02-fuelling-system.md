@@ -176,13 +176,13 @@ $$
 
 ::source[own construction]{status=own}
 
-Overall delivery efficiency as the product of interface efficiencies, as stated in words in [Ploeckl 2021, Sec. II.A]:
+Overall delivery efficiency as the product of interface efficiencies. [Ploeckl 2021, Sec. II.A] states this in words and prints no equation:
 
 $$
 \eta_{\mathrm{overall}} = \prod_k \eta_k
 $$
 
-::source[Ploeckl 2021, not read]{status=unverified}
+::source[own construction, built on Ploeckl 2021 Sec. II.A]{status=own}
 
 Penetration depth scaling from the international pellet ablation database, valid for low-field-side injection only [Baylor 1997, as reproduced in Ploeckl 2021, Sec. III.A]:
 
@@ -190,9 +190,9 @@ $$
 \frac{\lambda}{a} = 0.079\; T_e[\mathrm{keV}]^{-0.51}\; n_e[10^{20}\,\mathrm{m^{-3}}]^{-0.03}\; m_p[10^{20}\,\mathrm{atoms}]^{0.12}\; v_p[\mathrm{m/s}]^{0.32}
 $$
 
-::source[Baylor 1997, not read]{status=unverified}
+::source[Baylor 1997, scaling form on p. 449 with Table II, row "All databases"]{status=verified}
 
-(The minus signs on the temperature and density exponents were dropped by my PDF text extraction and are restored here from the layout; check them against the paper.)
+(The exponents, including the minus signs on temperature and density, were read in Table II of Baylor 1997; T_e and n_e are central values.)
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -223,11 +223,11 @@ Main limitation: the scaling is for low-field-side launch and present-day plasma
 
 - [Schwenzer 2024] J. C. Schwenzer, "A Process Simulator for the Prediction and Optimization of the Operation of the Fuel Cycle of a Fusion Power Plant", dissertation, Karlsruhe Institute of Technology, 2024. https://doi.org/10.5445/IR/1000175224
 - [Schwenzer 2022] J. C. Schwenzer, C. Day, T. Giegerich, A. Santucci, "Operational Tritium Inventories in the EU-DEMO Fuel Cycle", Fusion Science and Technology 78 (2022) 664-675. https://doi.org/10.1080/15361055.2022.2101834
-- [Ploeckl 2021] B. Ploeckl, P. T. Lang, A. Frattolillo, Y. Igitkhanov, B. Pégourié, E. Fable, C. Day, C. Gliss, "Matter Injection in EU-DEMO: The Preconceptual Design", Fusion Science and Technology 77 (2021) 266-278. https://doi.org/10.1080/15361055.2021.1903784
+- [Ploeckl 2021] B. Ploeckl, P. T. Lang, A. Frattolillo, Y. Igitkhanov, B. Pégourié, E. Fable, C. Day, C. Gliss, "Matter Injection in EU-DEMO: The Preconceptual Design", Fusion Science and Technology 77 (2021) 266-278. https://doi.org/10.1080/15361055.2021.1903784 (full text read)
 - [Coleman 2019] M. Coleman, Y. Hörstensmeyer, F. Cismondi, "DEMO tritium fuel cycle: performance, parameter explorations, and design space constraints", Fusion Engineering and Design 141 (2019) 79-90. https://doi.org/10.1016/j.fusengdes.2019.01.150 (full text read)
 - [Abdou 2021] M. Abdou et al., "Physics and technology considerations for the deuterium-tritium fuel cycle and conditions for tritium fuel self sufficiency", Nuclear Fusion 61 (2021) 013001. https://doi.org/10.1088/1741-4326/abbf35
 - [Day 2022] C. Day et al., "The pre-concept design of the DEMO tritium, matter injection and vacuum systems", Fusion Engineering and Design 179 (2022) 113139. https://doi.org/10.1016/j.fusengdes.2022.113139
-- [Baylor 1997] L. R. Baylor et al., "An International Pellet Ablation Database", Nuclear Fusion 37 (1997) 445. https://doi.org/10.1088/0029-5515/37/4/I02 (seen as reference 25 of Ploeckl 2021; not opened)
+- [Baylor 1997] L. R. Baylor et al., "An International Pellet Ablation Database", Nuclear Fusion 37 (1997) 445. https://doi.org/10.1088/0029-5515/37/4/I02 (full text read)
 - [Gouge 1992] M. J. Gouge et al., "Pellet Fueling System for ITER", Fusion Engineering and Design 19 (1992) 53. https://doi.org/10.1016/0920-3796(92)90063-A (seen as reference 8 of Schwenzer 2022; not opened)
 - [Baylor 2007] L. R. Baylor, P. B. Parks, T. C. Jernigan, J. B. Caughman, S. K. Combs, C. R. Foust, W. A. Houlberg et al., "Pellet fuelling and control of burning plasmas in ITER", Nuclear Fusion 47 (2007) 443-448. https://impact.ornl.gov/en/publications/pellet-fuelling-and-control-of-burning-plasmas-in-iter/ (record and abstract only)
 - [Lang 2020] P. T. Lang et al., "Optimizing the EU-DEMO Pellet Fuelling Scheme", Fusion Engineering and Design 156 (2020) 111591 (seen as reference 10 of Ploeckl 2021; not opened)

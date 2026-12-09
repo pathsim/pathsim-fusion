@@ -59,7 +59,7 @@ $$
 F_{CPS} = \frac{F_{T,p}}{\eta_{CPS} \left( c_0 - \dfrac{F_{T,p}}{F_{PHTS}} \right)}
 $$
 
-::source[Narcisi 2024, not read]{status=unverified}
+::source[Narcisi 2024, eq. 1]{status=verified}
 
 Steady coolant concentration when the CPS is the only sink (**my own rearrangement** of the Franza balance, with Phi_in the total permeation into the coolant):
 
@@ -101,7 +101,7 @@ $$
 \frac{\partial q}{\partial t} = k_{LDF} \left( q^* - q \right)
 $$
 
-::source[Narcisi 2024, not read]{status=unverified}
+::source[Narcisi 2024, eq. 4]{status=verified}
 
 Here q* is the loading in equilibrium with the local gas composition. [Schwenzer 2023] describes the same first-order law in words, with a combined film and intraparticle (Glueckauf) coefficient, and uses Sieverts' law for the getter equilibrium.
 
@@ -129,7 +129,7 @@ $$
 
 ## Unverified leads
 
-- Water coolant CPS: the Energies 2023 paper above is the obvious source for the water-cooled case (target activity, bypass flow, distillation or electrolysis options). The publisher page refused the fetch, so no numbers were taken.
+- Water coolant CPS: the Energies 2023 paper above is the obvious source for the water-cooled case (target activity, bypass flow, distillation or electrolysis options). The paper is now held and covers these topics (target activities of 0.21 to 27 Ci/kg, a bypass of a fraction of the primary flow to the CPS, water distillation and combined electrolysis); no numbers from it are used on this page yet.
 - Tosti et al. (reference 14 of Narcisi 2024) is cited there as the origin of the bed dimensioning procedure. I did not identify or open it.
 - Spagnuolo et al., "Integration ..." (https://pure.mpg.de/pubman/item/item_3326331_4/component/file_3326532/Spagnuolo_Integration.pdf) appeared in search as a DEMO integration paper touching the CPS. The server blocked the download; title, authors and journal are unconfirmed.
 - Units in Narcisi 2024 eq. 1: the paper gives F_PHTS in kg/s and c_0 as an HT concentration; I did not check which concentration units make the expression consistent.
@@ -140,8 +140,8 @@ $$
 - [Franza 2013] F. Franza. Tritium transport analysis in HCPB DEMO blanket with the FUS-TPC code. KIT Scientific Reports 7642 (2013). https://publikationen.bibliothek.kit.edu/1000034375
 - [Franza 2013 (FED)] F. Franza, L.V. Boccaccini, A. Ciampichetti, M. Zucchetti. Tritium transport analysis in HCPB DEMO blanket with the FUS-TPC code. Fusion Engineering and Design 88 (2013). https://doi.org/10.1016/j.fusengdes.2013.05.045 (record only; one index gives pages 2444-2447, another 652-656)
 - [Franza 2012] F. Franza, A. Ciampichetti, I. Ricapito, M. Zucchetti. A model for tritium transport in fusion reactor components: the FUS-TPC code. Fusion Engineering and Design 87, 299-302 (2012). https://doi.org/10.1016/j.fusengdes.2012.01.002 (record only)
-- [Narcisi 2024] V. Narcisi, A. Santucci. Analysis of the integral zeolite molecular sieve process for helium CPS application. Fusion Engineering and Design 202, 114321 (2024). Read at https://iris.enea.it/bitstream/20.500.12079/82808/1/Analysis%20of%20the%20integral%20zeolite%20molecular%20sieve%20process%20for%20helium%20CPS%20application.pdf
-- [Schwenzer 2023] J.C. Schwenzer, A. Santucci, C. Day. Modeling of the HCPB helium coolant purification system for EU-DEMO: process simulations of molecular sieves and NEG sorbents. Fusion Science and Technology 79, 1208-1218 (2023). https://doi.org/10.1080/15361055.2023.2189550 (read at https://publikationen.bibliothek.kit.edu/1000158618)
+- [Narcisi 2024] V. Narcisi, A. Santucci. Analysis of the integral zeolite molecular sieve process for helium CPS application. Fusion Engineering and Design 202, 114321 (2024). Read at https://iris.enea.it/bitstream/20.500.12079/82808/1/Analysis%20of%20the%20integral%20zeolite%20molecular%20sieve%20process%20for%20helium%20CPS%20application.pdf (full text read)
+- [Schwenzer 2023] J.C. Schwenzer, A. Santucci, C. Day. Modeling of the HCPB helium coolant purification system for EU-DEMO: process simulations of molecular sieves and NEG sorbents. Fusion Science and Technology 79, 1208-1218 (2023). https://doi.org/10.1080/15361055.2023.2189550 (full text read, open copy at https://publikationen.bibliothek.kit.edu/1000158618)
 - [Narcisi 2025] V. Narcisi, D. Diamanti, D. Martelli, A. Santucci. First experimental results of HYDREX operation in hydrogen removal from helium for fusion applications. Fusion Engineering and Design 215, 114936 (2025). https://doi.org/10.1016/j.fusengdes.2025.114936
 - [Meschini 2023] S. Meschini, S.E. Ferry, R. Delaporte-Mathurin, D.G. Whyte. Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants. Nuclear Fusion 63, 126005 (2023). https://doi.org/10.1088/1741-4326/acf3fc
-- [Narcisi 2023] V. Narcisi, A. Quartararo, I. Moscato, A. Santucci. Analysis of coolant purification strategies for tritium control in DEMO water primary coolant. Energies 16, 617 (2023). https://doi.org/10.3390/en16020617 (record only, not read)
+- [Narcisi 2023] V. Narcisi, A. Quartararo, I. Moscato, A. Santucci. Analysis of coolant purification strategies for tritium control in DEMO water primary coolant. Energies 16, 617 (2023). https://doi.org/10.3390/en16020617 (full text read)

@@ -32,15 +32,15 @@ $$
 N = \frac{H}{\mathrm{HETP}}
 $$
 
-::source[Perevezentsev 2009, not read]{status=unverified}
+::source[Perevezentsev 2009, eq. 4, rearranged]{status=verified}
 
-Tritium fraction in the hydrogen leaving the electrolyser, using the electrolyser separation factor defined in [Shmayda 2019]:
+Tritium fraction in the hydrogen leaving the electrolyser (own construction: the paper does not print this relation, but the ratio x_el / (alpha_el y_t) appears in the column height formula of [Shmayda 2019, Eq. 1]):
 
 $$
 y_b = \frac{x_{el}}{\alpha_{el}}
 $$
 
-::source[Shmayda 2019, not read]{status=unverified}
+::source[own construction, built on Shmayda 2019 eq. 1]{status=own}
 
 Column detritiation factor for tritium-free water fed at the top (Kremser equation for a linear equilibrium, own construction; it is the closed form of the stage count relation in [Perevezentsev 2009, Eq. 2] and reproduces the "one decade per ln10/ln(alpha/lambda) stages" behaviour reported by [Shmayda 2019]):
 
@@ -72,7 +72,7 @@ $$
 L_c = L_f\,\frac{x_f}{x_c}
 $$
 
-::source[Shmayda 2019, not read]{status=unverified}
+::source[Shmayda 2019, eq. 2 (OSTI accepted manuscript)]{status=verified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -141,7 +141,7 @@ Recommendation: start with Candidate A, because one state plus an algebraic DF a
 ## Unverified leads
 
 - Temperature dependence of the H2/H2O tritium separation factor. Ovcharov A.V., "More Precise Values of Separation Factors in Water-Hydrogen Isotopic Exchange for Modeling of Combined Electrolysis and Catalytic Exchange Process", Fusion Science and Technology 71(3), 333-338, 2017, https://doi.org/10.1080/15361055.2016.1273693 was confirmed to exist and is said (search snippet) to give polynomial fits. The publisher page returned 403, so no coefficients were seen. Only the single values at 60 C above are verified. A 1943 J. Chem. Phys. paper measuring HT + H2O = H2 + HTO from 289 to 576 K (DOI 10.1063/1.1723864 per a search summary) was not opened either.
-- The column height formula of [Shmayda 2019, Eq. 1] (attributed there to Bruggeman et al., IAEA-SM-245/52, 1980) was garbled in the extracted text. I used the Kremser form instead and did not reproduce their expression.
+- The column height formula of [Shmayda 2019, Eq. 1] (attributed there to Bruggeman et al., IAEA-SM-245/52, 1980) reads h = HETP ln[(x_el / (alpha_el y_t)) (alpha_col - lambda) / (alpha_col - 1)] / ln(alpha_col / lambda). The page uses the Kremser form instead.
 - TRENTA and TLK column performance (HETP, mass transfer coefficients): Cristescu et al., Fusion Engineering and Design 69, 109-113, 2003 is listed in the KIT repository (https://publikationen.bibliothek.kit.edu/110051856) with a 2 m by 58 mm glass column in its abstract (search snippet). Full text and HETP numbers not seen.
 - Darlington TRF capacity and detritiation factor: not found in any opened source. Only the process type is confirmed.
 - Wolsong plant prediction paper: Song K.M. et al., Fusion Science and Technology 48, 290-293, 2005 appears only in another paper's reference list (search snippet).
@@ -157,9 +157,9 @@ Recommendation: start with Candidate A, because one state plus an algebraic DF a
 - [ITER PDD 2001, 3.1] ITER, "Plant Description Document, Chapter 3.1 Tritium Plant and Detritiation", ITER G A0 FDR 1 01-07-13 R1.0, 2001. https://www.fusion.qst.go.jp/ITER/FDR/PDD/PDD_3_1_Tritium.pdf (full text read)
 - [Iwai 2002] Iwai Y., Misaki Y., Hayashi T., Yamanishi T., Konishi S., Nishi M., Ninomiya R., Yanagimachi S., Senrui S., Yoshida H., "The Water Detritiation System of the ITER Tritium Plant", Fusion Science and Technology 41(3), 1126-1130, 2002. https://doi.org/10.13182/FST02-A22759 (full text read)
 - [KIT TLK web page] KIT Tritium Laboratory Karlsruhe, "TRENTA (Water detritiation and cryogenic distillation)", web page. https://www.tlk.kit.edu/english/84.php
-- [Matsumoto 2024] Matsumoto T., Sakuragawa C., Mu T., Tachibana K., Ishihara M., Tomita M., Sugimoto H., "Removal of tritiated water molecules by isotope exchange reaction between H2O vapor and tritium water", Heliyon 10(15), e33956, 2024. https://doi.org/10.1016/j.heliyon.2024.e33956 (read through a page summary; quotes the Van Hook 1968 fit)
+- [Matsumoto 2024] Matsumoto T., Sakuragawa C., Mu T., Tachibana K., Ishihara M., Tomita M., Sugimoto H., "Removal of tritiated water molecules by isotope exchange reaction between H2O vapor and tritium water", Heliyon 10(15), e33956, 2024. https://doi.org/10.1016/j.heliyon.2024.e33956 (full text read, open access; quotes the Van Hook 1968 fit as its eq. 2)
 - [Perevezentsev 2009] Perevezentsev A.N., Bell A.C., Andreev B.M., Rozenkevich M.B., Pak Yu.S., Ovcharov A.V., "Wet Scrubber Column for Air Detritiation", Fusion Science and Technology 56(4), 1455-1461, 2009. https://doi.org/10.13182/FST56-1455 ; open copy https://scientific-publications.ukaea.uk/wp-content/uploads/Published/FusionSTVOL56P1455.pdf (full text read)
 - [Petti 2001] Petti D., "Tritium Safety Issues", Tritium Town Meeting, Livermore CA, 7 March 2001 (slides). https://aries.pppl.gov/LIB/MEETINGS/0103-ARIES-TTM/Petti.pdf (full text read)
 - [Schwenzer 2022] Schwenzer J.C., Day C., Giegerich T., Santucci A., "Operational Tritium Inventories in the EU-DEMO Fuel Cycle", Fusion Science and Technology 78(8), 664-675, 2022. https://doi.org/10.1080/15361055.2022.2101834 (full text read)
-- [Shmayda 2019] Shmayda W.T., Shmayda C.R., Torres J., "Tritium Extraction from Water", Fusion Science and Technology, 2019 (volume and pages not seen). https://doi.org/10.1080/15361055.2019.1658482 ; accepted manuscript https://www.osti.gov/servlets/purl/1574950 (manuscript read)
+- [Shmayda 2019] Shmayda W.T., Shmayda C.R., Torres J., "Tritium Extraction from Water", Fusion Science and Technology, 2019 (volume and pages not seen). https://doi.org/10.1080/15361055.2019.1658482 ; accepted manuscript https://www.osti.gov/servlets/purl/1574950 (full text read as accepted manuscript; equation numbers may differ from the journal version)
 - [Sood 1985] Sood S.K., Sissingh R.A.P., Kveton O.K., "Removal and Immobilization of Tritium from Ontario Hydro's Nuclear Generating Stations", Fusion Technology 8(2), 2478-2485, 1985. https://doi.org/10.13182/FST85-A24651 (abstract only)

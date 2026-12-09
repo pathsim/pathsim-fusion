@@ -31,19 +31,19 @@ $$
 V \frac{dc_\mathrm{salt}}{dt} = S - Q_\mathrm{wall} - Q_\mathrm{top}
 $$
 
-::source[Delaporte-Mathurin 2025, not read]{status=unverified}
+::source[Delaporte-Mathurin 2025, eq. 5 (arXiv preprint)]{status=verified}
 
 $$
 S = \mathrm{TBR} \cdot \Gamma_n
 $$
 
-::source[Delaporte-Mathurin 2025, not read]{status=unverified}
+::source[Delaporte-Mathurin 2025, eq. 6 (arXiv preprint)]{status=verified}
 
 $$
 Q_i = A_i k_i \left( c_\mathrm{salt} - c_\mathrm{external} \right) \approx A_i k_i c_\mathrm{salt}
 $$
 
-::source[Delaporte-Mathurin 2025, not read]{status=unverified}
+::source[Delaporte-Mathurin 2025, eqs. 7, 8 (arXiv preprint)]{status=verified}
 
 The Sherwood number ties k to diffusivity and a length scale [Delaporte-Mathurin 2025, eq. 3]:
 
@@ -51,7 +51,7 @@ $$
 \mathrm{Sh} = \frac{k}{D / L}
 $$
 
-::source[Delaporte-Mathurin 2025, not read]{status=unverified}
+::source[Delaporte-Mathurin 2025, eq. 3 (arXiv preprint)]{status=verified}
 
 For a plant blanket a flow-through term must be added. This extension is **my own construction** (standard well-mixed tank), not from the paper:
 
@@ -96,13 +96,13 @@ $$
 J_w = K_T C_B \frac{\zeta}{1 + \zeta}
 $$
 
-::source[Humrickhouse 2015, not read]{status=unverified}
+::source[Humrickhouse 2015, eq. 8 (INL preprint)]{status=verified}
 
 $$
 \zeta = \frac{2 \Phi_s}{K_T K_l \, d \ln(d_o / d)}
 $$
 
-::source[Humrickhouse 2015, not read]{status=unverified}
+::source[Humrickhouse 2015, eq. 9 (INL preprint)]{status=verified}
 
 Plane-wall form of the same number [Alberghi 2022, eq. 28]:
 
@@ -110,7 +110,7 @@ $$
 \zeta = \frac{D}{K_t} \frac{K_{s,s}}{K_{s,l}} \frac{1}{t}
 $$
 
-::source[Alberghi 2022, not read]{status=unverified}
+::source[Alberghi 2022, eq. 28 (PoliTO postprint)]{status=verified}
 
 **Wall flux, Henry liquid (FLiBe)** [Rader 2018, eqs. 8-11]:
 
@@ -118,25 +118,25 @@ $$
 \frac{C_{w,l}}{K_h} = \left( \frac{C_{w,s}}{K_s} \right)^2
 $$
 
-::source[Rader 2018, not read]{status=unverified}
+::source[Rader 2018, eq. 8 (OSTI accepted manuscript)]{status=verified}
 
 $$
 J_w = K_T \left( C_B - C_{w,l} \right) = \frac{2 D_s K_s \sqrt{C_{w,l} / K_h}}{d \ln(d_o / d)}
 $$
 
-::source[Rader 2018, not read]{status=unverified}
+::source[Rader 2018, eq. 9 (OSTI accepted manuscript)]{status=verified}
 
 $$
 C_{w,l} = C_B + \alpha \left( 2 - 2 \sqrt{\frac{C_B}{\alpha} + 1} \right)
 $$
 
-::source[Rader 2018, not read]{status=unverified}
+::source[Rader 2018, eq. 10 (OSTI accepted manuscript)]{status=verified}
 
 $$
 \alpha = \frac{1}{K_h} \left( \frac{D_s K_s}{K_T \, d \ln(d_o / d)} \right)^2
 $$
 
-::source[Rader 2018, not read]{status=unverified}
+::source[Rader 2018, eq. 11 (OSTI accepted manuscript)]{status=verified}
 
 **Mass-transfer coefficient** from a Sherwood correlation [Humrickhouse 2015, eqs. 22-24]:
 
@@ -144,19 +144,19 @@ $$
 \mathrm{Sh} = \alpha_c \, \mathrm{Re}^{\beta} \, \mathrm{Sc}^{\gamma}
 $$
 
-::source[Humrickhouse 2015, not read]{status=unverified}
+::source[Humrickhouse 2015, eq. 22 (INL preprint)]{status=verified}
 
 $$
 \mathrm{Sh} = \frac{d K_T}{D_l}
 $$
 
-::source[Humrickhouse 2015, not read]{status=unverified}
+::source[Humrickhouse 2015, eq. 23 (INL preprint)]{status=verified}
 
 $$
 \mathrm{Sc} = \frac{\mu}{\rho D_l}
 $$
 
-::source[Humrickhouse 2015, not read]{status=unverified}
+::source[Humrickhouse 2015, eq. 24 (INL preprint)]{status=verified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -223,10 +223,10 @@ Here CP is the cooling-plate permeation, FW the implantation-driven first-wall f
 
 - [Abdou 2021] M. Abdou, M. Riva, A. Ying, C. Day, A. Loarte, L. Baylor, P. Humrickhouse, T. Fuerst, et al. Physics and technology considerations for the deuterium-tritium fuel cycle and conditions for tritium fuel self sufficiency. Nuclear Fusion 61, 013001 (2021). https://doi.org/10.1088/1741-4326/abbf35
 - [Meschini 2023] S. Meschini, S.E. Ferry, R. Delaporte-Mathurin, D.G. Whyte. Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants. Nuclear Fusion 63, 126005 (2023). https://doi.org/10.1088/1741-4326/acf3fc
-- [Delaporte-Mathurin 2025] R. Delaporte-Mathurin et al. Advancing tritium self-sufficiency in fusion power plants: insights from the BABY experiment. Nuclear Fusion 65, 026037 (2025). https://doi.org/10.1088/1741-4326/ada2ab (read as arXiv:2412.02721)
-- [Humrickhouse 2015] P.W. Humrickhouse, B.J. Merrill. Vacuum permeator analysis for extraction of tritium from DCLL blankets. Fusion Science and Technology 68, 295-302 (2015). https://doi.org/10.13182/FST14-941 (read as preprint INL/CON-14-32207, https://www.osti.gov/servlets/purl/1236843)
-- [Rader 2018] J.D. Rader, M.S. Greenwood, P.W. Humrickhouse. Verification of Modelica-based models with analytical solutions for tritium diffusion. Nuclear Technology 203, 58-65 (2018). https://doi.org/10.1080/00295450.2018.1431505 (read as accepted manuscript, https://www.osti.gov/servlets/purl/1454407)
-- [Alberghi 2022] C. Alberghi, L. Candido, M. Utili, M. Zucchetti. Development of new analytical tools for tritium transport modelling. Fusion Engineering and Design 177, 113083 (2022). https://doi.org/10.1016/j.fusengdes.2022.113083 (read as postprint, https://iris.polito.it/handle/11583/2957914)
+- [Delaporte-Mathurin 2025] R. Delaporte-Mathurin et al. Advancing tritium self-sufficiency in fusion power plants: insights from the BABY experiment. Nuclear Fusion 65, 026037 (2025). https://doi.org/10.1088/1741-4326/ada2ab (full text read as arXiv:2412.02721; equation numbers may differ from the journal version)
+- [Humrickhouse 2015] P.W. Humrickhouse, B.J. Merrill. Vacuum permeator analysis for extraction of tritium from DCLL blankets. Fusion Science and Technology 68, 295-302 (2015). https://doi.org/10.13182/FST14-941 (full text read as preprint INL/CON-14-32207, https://www.osti.gov/servlets/purl/1236843; equation numbers may differ from the journal version)
+- [Rader 2018] J.D. Rader, M.S. Greenwood, P.W. Humrickhouse. Verification of Modelica-based models with analytical solutions for tritium diffusion. Nuclear Technology 203, 58-65 (2018). https://doi.org/10.1080/00295450.2018.1431505 (full text read as accepted manuscript, https://www.osti.gov/servlets/purl/1454407; equation numbers may differ from the journal version)
+- [Alberghi 2022] C. Alberghi, L. Candido, M. Utili, M. Zucchetti. Development of new analytical tools for tritium transport modelling. Fusion Engineering and Design 177, 113083 (2022). https://doi.org/10.1016/j.fusengdes.2022.113083 (full text read as postprint, https://iris.polito.it/handle/11583/2957914; equation numbers may differ from the journal version)
 - [Franza 2013] F. Franza. Tritium transport analysis in HCPB DEMO blanket with the FUS-TPC code. KIT Scientific Reports 7642 (2013). https://publikationen.bibliothek.kit.edu/1000034375
 - [Urgorri 2017] F.R. Urgorri, C. Moreno, E. Carella, D. Rapisarda, I. Fernandez-Berceruelo, I. Palermo, A. Ibarra. Tritium transport modeling at system level for the EUROfusion dual coolant lithium-lead breeding blanket. Nuclear Fusion 57, 116045 (2017). https://doi.org/10.1088/1741-4326/aa7f9d
 - [Forsberg 2017] C. Forsberg, S. Lam, D. Carpenter, D. Whyte, R. Scarlat, C. Contescu, L. Wei, J. Stempien, et al. Tritium control and capture in salt-cooled fission and fusion reactors: status, challenges, and path forward. Nuclear Technology 197, 119-139 (2017). https://doi.org/10.13182/NT16-101 (read at https://www.osti.gov/pages/servlets/purl/1394392)

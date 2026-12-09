@@ -39,37 +39,37 @@ $$
 
 ::source[Franza 2013, eq. 3.24]{status=verified}
 
-General steady flux for any W, gas-solid-gas wall with vacuum downstream and equal recombination constants on both faces [Alberghi 2022, eqs. 4-8]. Fluxes are scaled by D K_s sqrt(p_g) / t:
+General steady flux for any W, gas-solid-gas wall with vacuum downstream and equal recombination constants on both faces [Alberghi 2022, p. 2 and eqs. 6, 8-10]. Fluxes are scaled by D K_s sqrt(p_g) / t:
 
 $$
 W = \frac{K_r K_s \, t \, \sqrt{p_g}}{D}
 $$
 
-::source[Alberghi 2022, not read]{status=unverified}
+::source[Alberghi 2022, p. 2, defined in the text (PoliTO postprint)]{status=verified}
 
 $$
 W^2 c^{*4} + 2 W c^{*3} + 2 c^{*2} = 1
 $$
 
-::source[Alberghi 2022, not read]{status=unverified}
+::source[Alberghi 2022, eq. 8 (PoliTO postprint)]{status=verified}
 
 $$
 J^* = W c^{*2}
 $$
 
-::source[Alberghi 2022, not read]{status=unverified}
+::source[Alberghi 2022, eq. 6 (PoliTO postprint)]{status=verified}
 
 $$
 J^* = \tfrac{1}{2} W \quad (W \ll 1)
 $$
 
-::source[Alberghi 2022, not read]{status=unverified}
+::source[Alberghi 2022, eq. 9 (PoliTO postprint)]{status=verified}
 
 $$
 J^* = 1 \quad (W \gg 1)
 $$
 
-::source[Alberghi 2022, not read]{status=unverified}
+::source[Alberghi 2022, eq. 10 (PoliTO postprint)]{status=verified}
 
 Here c* is the dimensionless downstream-face concentration.
 
@@ -97,25 +97,25 @@ $$
 J = K_T C_B \frac{\zeta}{1 + \zeta}
 $$
 
-::source[Humrickhouse 2015, not read]{status=unverified}
+::source[Humrickhouse 2015, eq. 8 (INL preprint)]{status=verified}
 
 $$
 \zeta = \frac{2 \Phi_s}{K_T K_l \, d \ln(d_o / d)}
 $$
 
-::source[Humrickhouse 2015, not read]{status=unverified}
+::source[Humrickhouse 2015, eq. 9 (INL preprint)]{status=verified}
 
 $$
 f_{perm} = 1 - \exp\left( - \frac{\tau \zeta}{1 + \zeta} \right)
 $$
 
-::source[Humrickhouse 2015, not read]{status=unverified}
+::source[Humrickhouse 2015, eq. 19 (INL preprint)]{status=verified}
 
 $$
 \tau = \frac{4 K_T L}{v d}
 $$
 
-::source[Humrickhouse 2015, not read]{status=unverified}
+::source[Humrickhouse 2015, eq. 20 (INL preprint)]{status=verified}
 
 Limits [Humrickhouse 2015, eqs. 10, 12]: liquid-limited J = K_T C_B for large zeta; wall-limited for small zeta:
 
@@ -123,53 +123,53 @@ $$
 J = \frac{2 \Phi_s}{K_l \, d \ln(d_o / d)} \, C_B
 $$
 
-::source[Humrickhouse 2015, not read]{status=unverified}
+::source[Humrickhouse 2015, eq. 12 (INL preprint)]{status=verified}
 
-**Equations, Henry liquid (FLiBe)** [Rader 2018, eqs. 9-11, 15, 18, 19]:
+**Equations, Henry liquid (FLiBe)** [Rader 2018, eqs. 9-11, 15, 18, 19; the first is the left-hand equality of eq. 9]:
 
 $$
 J = K_T \left( C_B - C_{w,l} \right)
 $$
 
-::source[Rader 2018, not read]{status=unverified}
+::source[Rader 2018, eq. 9 (OSTI accepted manuscript)]{status=verified}
 
 $$
 C_{w,l} = C_B + \alpha \left( 2 - 2 \sqrt{\frac{C_B}{\alpha} + 1} \right)
 $$
 
-::source[Rader 2018, not read]{status=unverified}
+::source[Rader 2018, eq. 10 (OSTI accepted manuscript)]{status=verified}
 
 $$
 \alpha = \frac{1}{K_h} \left( \frac{D_s K_s}{K_T \, d \ln(d_o / d)} \right)^2
 $$
 
-::source[Rader 2018, not read]{status=unverified}
+::source[Rader 2018, eq. 11 (OSTI accepted manuscript)]{status=verified}
 
 $$
 \xi = \frac{\alpha}{C_0}
 $$
 
-::source[Rader 2018, not read]{status=unverified}
+::source[Rader 2018, eq. 15 (OSTI accepted manuscript)]{status=verified}
 
 $$
 f_{perm} = 1 - e^{-\tau} \quad (\xi \gg 1)
 $$
 
-::source[Rader 2018, not read]{status=unverified}
+::source[Rader 2018, eq. 18 (OSTI accepted manuscript)]{status=verified}
 
 $$
 f_{perm} = 1 - \left( 1 - \tau \sqrt{\xi} \right)^2 \quad (\sqrt{\xi} \ll 1, \ \tau < 1/\sqrt{\xi})
 $$
 
-::source[Rader 2018, not read]{status=unverified}
+::source[Rader 2018, eq. 19 (OSTI accepted manuscript)]{status=verified}
 
-**Liquid-side coefficient** [Humrickhouse 2015, eqs. 22, 25]:
+**Liquid-side coefficient** [Humrickhouse 2015, eqs. 22, 23]:
 
 $$
 \mathrm{Sh} = \frac{d K_T}{D_l} = \alpha_c \, \mathrm{Re}^{\beta} \, \mathrm{Sc}^{\gamma}
 $$
 
-::source[Humrickhouse 2015, not read]{status=unverified}
+::source[Humrickhouse 2015, eqs. 22, 23 (INL preprint)]{status=verified}
 
 **Surface limit and barriers.** With a recombination-limited outer surface, the local flux for plane geometry becomes [Alberghi 2022, eqs. 28, 32], scaled by D K_{s,s} sqrt(p_l) / t:
 
@@ -177,13 +177,13 @@ $$
 J^* = \frac{\left( \sqrt{1 + 4 W (\zeta + 1)} - 1 \right)^2}{4 W (\zeta + 1)^2}
 $$
 
-::source[Alberghi 2022, not read]{status=unverified}
+::source[Alberghi 2022, eq. 32 (PoliTO postprint)]{status=verified}
 
 $$
 \zeta = \frac{D}{K_t} \frac{K_{s,s}}{K_{s,l}} \frac{1}{t}
 $$
 
-::source[Alberghi 2022, not read]{status=unverified}
+::source[Alberghi 2022, eq. 28 (PoliTO postprint)]{status=verified}
 
 A barrier enters the diffusion-limited branch by replacing Phi_s with Phi_s / PRF. This is **my own combination** of the PRF definition in [Franza 2013] with the zeta of [Humrickhouse 2015]; zeta then falls by the same factor.
 
@@ -238,9 +238,9 @@ $$
 
 ## References
 
-- [Humrickhouse 2015] P.W. Humrickhouse, B.J. Merrill. Vacuum permeator analysis for extraction of tritium from DCLL blankets. Fusion Science and Technology 68, 295-302 (2015). https://doi.org/10.13182/FST14-941 (read as preprint, https://www.osti.gov/servlets/purl/1236843)
-- [Rader 2018] J.D. Rader, M.S. Greenwood, P.W. Humrickhouse. Verification of Modelica-based models with analytical solutions for tritium diffusion. Nuclear Technology 203, 58-65 (2018). https://doi.org/10.1080/00295450.2018.1431505 (read at https://www.osti.gov/servlets/purl/1454407)
-- [Alberghi 2022] C. Alberghi, L. Candido, M. Utili, M. Zucchetti. Development of new analytical tools for tritium transport modelling. Fusion Engineering and Design 177, 113083 (2022). https://doi.org/10.1016/j.fusengdes.2022.113083
+- [Humrickhouse 2015] P.W. Humrickhouse, B.J. Merrill. Vacuum permeator analysis for extraction of tritium from DCLL blankets. Fusion Science and Technology 68, 295-302 (2015). https://doi.org/10.13182/FST14-941 (full text read as preprint INL/CON-14-32207, https://www.osti.gov/servlets/purl/1236843; equation numbers may differ from the journal version)
+- [Rader 2018] J.D. Rader, M.S. Greenwood, P.W. Humrickhouse. Verification of Modelica-based models with analytical solutions for tritium diffusion. Nuclear Technology 203, 58-65 (2018). https://doi.org/10.1080/00295450.2018.1431505 (full text read as accepted manuscript, https://www.osti.gov/servlets/purl/1454407; equation numbers may differ from the journal version)
+- [Alberghi 2022] C. Alberghi, L. Candido, M. Utili, M. Zucchetti. Development of new analytical tools for tritium transport modelling. Fusion Engineering and Design 177, 113083 (2022). https://doi.org/10.1016/j.fusengdes.2022.113083 (full text read as postprint, https://iris.polito.it/handle/11583/2957914; equation numbers may differ from the journal version)
 - [Franza 2013] F. Franza. Tritium transport analysis in HCPB DEMO blanket with the FUS-TPC code. KIT Scientific Reports 7642 (2013). https://publikationen.bibliothek.kit.edu/1000034375
 - [Forsberg 2017] C. Forsberg, S. Lam, D. Carpenter, D. Whyte, R. Scarlat, C. Contescu, L. Wei, J. Stempien, et al. Tritium control and capture in salt-cooled fission and fusion reactors: status, challenges, and path forward. Nuclear Technology 197, 119-139 (2017). https://doi.org/10.13182/NT16-101 (read at https://www.osti.gov/pages/servlets/purl/1394392)
 - [Meschini 2023] S. Meschini, S.E. Ferry, R. Delaporte-Mathurin, D.G. Whyte. Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants. Nuclear Fusion 63, 126005 (2023). https://doi.org/10.1088/1741-4326/acf3fc

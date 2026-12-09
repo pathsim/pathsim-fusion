@@ -32,7 +32,7 @@ $$
 \log_{10} P\,(\mathrm{Pa}) = -\frac{4590}{T\,(\mathrm{K})} + 11.52
 $$
 
-::source[Shugard 2010, not read]{status=unverified}
+::source[Shugard 2010, p. 8, in the text]{status=verified}
 
 Least-squares fits to the literature data for uranium, absorption branch [Shugard 2010]:
 
@@ -40,7 +40,7 @@ $$
 \log_{10} P\,(\mathrm{Pa}) = -\frac{4701}{T\,(\mathrm{K})} + 11.81
 $$
 
-::source[Shugard 2010, not read]{status=unverified}
+::source[Shugard 2010, p. 9]{status=verified}
 
 Desorption branch [Shugard 2010]:
 
@@ -48,7 +48,7 @@ $$
 \log_{10} P\,(\mathrm{Pa}) = -\frac{4216}{T\,(\mathrm{K})} + 11.08
 $$
 
-::source[Shugard 2010, not read]{status=unverified}
+::source[Shugard 2010, p. 9]{status=verified}
 
 Generic van 't Hoff form for other getters such as ZrCo [Schwenzer 2024, eq. 4.18], printed there with constants a and b and the pressure in Pa; [Kyoung 2015, eq. 17] writes the reference pressure explicitly (1 bar). For the reference pressure of the ZrCo data see the table:
 
@@ -104,7 +104,7 @@ $$
 | T_del (U) | delivery temperature | 400-450 C gives more than 1e5 Pa | [Shugard 2010] |
 | - | U isotope effect | UD3 dissociation pressure about twice UH3 at 400 C; separation factor 1.3 | [Shugard 2010] |
 | - | U stoichiometry and swelling | 2U + 3H2 -> 2UH3; about 75 % volume expansion; breaks into sub-micron powder | [Shugard 2010] |
-| k_des (U) | decomposition rate constant | Arrhenius, E_a = 18.9 +/- 1.8 kcal/mol, pre-factor 1860 min^-1; the rate expression itself was garbled in my extraction | [Shugard 2010] |
+| k_des (U) | decomposition rate constant | Arrhenius, E_a = 18.9 +/- 1.8 kcal/mol, pre-factor a = 1860 min^-1, in k = a ln(P0/P) exp(-E_a/RT) | [Shugard 2010] |
 | Delta H, Delta S (ZrCo) | desorption enthalpy and entropy | 83.7 +/- 3.9 kJ/mol H2; 122 +/- 4 J/mol H2/K, from isotherms at 524-624 K | [Jat 2013] |
 | p_ref (ZrCo) | reference pressure | 1 bar; not stated in the paper, but its plateau fit log10(P/Pa) = -4369.4/T + 11.39 gives 122 J/mol/K only with a 1 bar reference (own check). It gives about 0.75 bar at 673 K and about 6e-4 Pa at 300 K | own evaluation of [Jat 2013, eq. 1] |
 | - | ZrCo against U | ZrCo plateau pressures one to two orders above uranium between 130 and 400 C, with strong hysteresis | [Nagasaki 1986, from abstract] |

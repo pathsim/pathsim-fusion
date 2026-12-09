@@ -31,7 +31,7 @@ $$
 J_{back} = \begin{cases} 0, & t \le \tau_0 \\ J_\infty \left( 1 - \exp\left( - \dfrac{t - \tau_0}{\tau_1} \right) \right), & t > \tau_0 \end{cases}
 $$
 
-::source[Yang 2026, not read]{status=unverified}
+::source[Yang 2026, eq. 11 (arXiv preprint)]{status=verified}
 
 One-parameter form it replaces [Yang 2026, eq. 12]:
 
@@ -39,7 +39,7 @@ $$
 J_{back} = J_\infty \left( 1 - \exp\left( - \frac{t}{\tau} \right) \right)
 $$
 
-::source[Yang 2026, not read]{status=unverified}
+::source[Yang 2026, eq. 12 (arXiv preprint)]{status=verified}
 
 The paper gives the response curve only, not a modified inventory equation. An equivalent block form for arbitrary input (**my own construction**: a transport delay followed by a first-order lag, with u the normalised plasma flux):
 
@@ -61,7 +61,7 @@ $$
 \frac{\varphi(t)}{\varphi_\infty} = 1 + 2 \sum_{n=1}^{\infty} (-1)^n \exp\left( - \frac{\pi^2 D n^2 t}{L^2} \right)
 $$
 
-::source[Delaporte-Mathurin 2026, not read]{status=unverified}
+::source[Delaporte-Mathurin 2026, eq. 7 (arXiv preprint)]{status=verified}
 
 Its slowest mode has time constant L^2 / (pi^2 D), which is a first estimate of tau_1 for a trap-free single layer (my reading of that equation).
 
@@ -207,31 +207,31 @@ $$
 \frac{dI_{i,m}}{dt} = \sum_{j \ne i} f_{j \to i} \frac{I_{j,m}}{\tau_j} - \left( 1 + \epsilon_i \right) \frac{I_{i,m}}{\tau_i} - \lambda I_{i,m} + S_{i,m} - k I_{i,m} \left( n_{i,t} - \alpha I_{i,t} \right) + p I_{i,t}
 $$
 
-::source[Meschini 2025, not read]{status=unverified}
+::source[Meschini 2025, eq. 4]{status=verified}
 
 $$
 \frac{dI_{i,t}}{dt} = S_{i,t} + k I_{i,m} \left( n_{i,t} - \alpha I_{i,t} \right) - p I_{i,t} - \lambda I_{i,t}
 $$
 
-::source[Meschini 2025, not read]{status=unverified}
+::source[Meschini 2025, eq. 5]{status=verified}
 
 $$
 k = k_0 \exp\left( - \frac{E_k}{k_B T} \right)
 $$
 
-::source[Meschini 2025, not read]{status=unverified}
+::source[Meschini 2025, eq. 6]{status=verified}
 
 $$
 p = p_0 \exp\left( - \frac{E_p}{k_B T} \right)
 $$
 
-::source[Meschini 2025, not read]{status=unverified}
+::source[Meschini 2025, eq. 7]{status=verified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
 | p_0 | detrapping attempt frequency | order 1e13 s-1 | [Meschini 2025] |
 | E_p | detrapping energy of damage-induced traps | above 1-1.5 eV | [Meschini 2025] |
-| effect | first-wall and vacuum-vessel inventory increase with trapping | factor 1e3-1e4 (from abstract) | [Meschini 2025] |
+| effect | first-wall and vacuum-vessel inventory increase with trapping | factor 1e3-1e4 | [Meschini 2025] |
 | trap fractions | W; V44; stainless steel (TMAP8 pilot-plant study) | 3.8e-7; 4.0e-2; 3.85e-5 | [Yang 2026] |
 
 **What it shows that a residence time cannot.** Slow, temperature-dependent build-up of tritium that is not returned to the cycle, its saturation, and its release during bake-out. It links inventory to component lifetime and replacement.
@@ -245,15 +245,15 @@ $$
 - The DD, RD and RR flux formulas above are my own derivation, not transcriptions: Brice 1984 gives the general solution (eqs. 22-23), and its inventory and recycle-time expressions were not extracted. Doyle 1985 (p. 30) prints the RD/RR boundary as alpha (1 + gamma^r) instead of the gamma^2 alpha of Brice 1984; its general transport parameter was read from the text layer only.
 - Equation 7 of Delaporte-Mathurin 2026 is printed with prefactor c_0/L, without D. I used only its normalised time dependence.
 - The Daynes time-lag L^2 / (6 D) as an estimate of the breakthrough delay tau_0: standard, but not confirmed against a source in this session.
-- Arredondo 2021 likely holds DEMO first-wall permeation and retention numbers by wall region; not read.
+- Arredondo 2021 gives tritium permeation flux densities and retained amounts for the WCLL and HCPB first wall of DEMO, computed with TESSIM-X; its numbers are not used on this page yet.
 - Recycling coefficient values, and measured recombination coefficients for tungsten and steels (Anderl, Causey, Pick and Sonnenberg, Baskes): only named in Dolan 1994; no numbers were taken. One pre-exponential in that scanned report was unreadable.
 - The surrogate-predicted tau_0 and tau_1 for the three ST-E1 components are shown only in figures of Yang 2026.
 - Meschini 2025 eq. 12 (multi-trap form) was read only partly; the text extraction broke the summation layout.
 
 ## References
 
-- [Yang 2026] L. Yang, P.-C.A. Simon, E. Yildirim, J. Trueba, M. Robinson, M. Shimada. Multiscale assessment of tritium behavior in preliminary fusion pilot plant design using surrogate models in TMAP8. arXiv:2604.19647 (2026). https://arxiv.org/abs/2604.19647
-- [Meschini 2025] S. Meschini, R. Delaporte-Mathurin, G. Tynan, S. Ferry. Impact of trapping on tritium self-sufficiency and tritium inventories in fusion power plant fuel cycles. Nuclear Fusion 65, 036010 (2025). https://doi.org/10.1088/1741-4326/adacfa
+- [Yang 2026] L. Yang, P.-C.A. Simon, E. Yildirim, J. Trueba, M. Robinson, M. Shimada. Multiscale assessment of tritium behavior in preliminary fusion pilot plant design using surrogate models in TMAP8. arXiv:2604.19647 (2026). https://arxiv.org/abs/2604.19647 (full text read)
+- [Meschini 2025] S. Meschini, R. Delaporte-Mathurin, G. Tynan, S. Ferry. Impact of trapping on tritium self-sufficiency and tritium inventories in fusion power plant fuel cycles. Nuclear Fusion 65, 036010 (2025). https://doi.org/10.1088/1741-4326/adacfa (full text read)
 - [Meschini 2023] S. Meschini, S.E. Ferry, R. Delaporte-Mathurin, D.G. Whyte. Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants. Nuclear Fusion 63, 126005 (2023). https://doi.org/10.1088/1741-4326/acf3fc
 - [Brice 1984] D.K. Brice, B.L. Doyle. Steady state hydrogen transport in solids exposed to fusion reactor plasmas. Journal of Nuclear Materials 120, 230-244 (1984). https://doi.org/10.1016/0022-3115(84)90061-8 (full text read)
 - [Doyle 1984] B.L. Doyle, D.K. Brice. Steady state hydrogen transport in solids exposed to fusion reactor plasmas, part II: applications of theory. Journal of Nuclear Materials 123, 1523-1530 (1984). https://doi.org/10.1016/0022-3115(84)90295-2 (abstract at https://www.osti.gov/biblio/5530243)
@@ -261,6 +261,6 @@ $$
 - [Doyle 1985] B.L. Doyle, D.K. Brice. Steady state hydrogen transport in solids. Radiation Effects 89, 21-48 (1985). https://doi.org/10.1080/00337578508220694 (full text read)
 - [Dolan 1994] T.J. Dolan, R.A. Anderl. Assessment of database for interaction of tritium with ITER plasma facing materials. EGG-FSP-11348, Idaho National Engineering Laboratory (1994). https://www.osti.gov/servlets/purl/10191406
 - [Franza 2013] F. Franza. Tritium transport analysis in HCPB DEMO blanket with the FUS-TPC code. KIT Scientific Reports 7642 (2013). https://publikationen.bibliothek.kit.edu/1000034375
-- [Delaporte-Mathurin 2026] R. Delaporte-Mathurin, R. MacDonald, J. Dark, M. Rother, T. Zulfiqar, K.B. Woller. Physics-informed tritium fuel cycle modelling workflow for fusion reactors. arXiv:2603.25751 (2026). https://arxiv.org/abs/2603.25751
+- [Delaporte-Mathurin 2026] R. Delaporte-Mathurin, R. MacDonald, J. Dark, M. Rother, T. Zulfiqar, K.B. Woller. Physics-informed tritium fuel cycle modelling workflow for fusion reactors. arXiv:2603.25751 (2026). https://arxiv.org/abs/2603.25751 (full text read)
 - [FESTIM V&V report] FESTIM V&V report, "Plasma-driven permeation" validation case. https://festim-vv-report.readthedocs.io/en/latest/validation/plasma-driven-permeation/plasma-driven-permeation.html (page source read)
-- [Arredondo 2021] R. Arredondo, K. Schmid, F. Subba, G. Spagnuolo. Preliminary estimates of tritium permeation and retention in the first wall of DEMO due to ion bombardment. Nuclear Materials and Energy 28, 101039 (2021). https://doi.org/10.1016/j.nme.2021.101039 (record only, not read)
+- [Arredondo 2021] R. Arredondo, K. Schmid, F. Subba, G. Spagnuolo. Preliminary estimates of tritium permeation and retention in the first wall of DEMO due to ion bombardment. Nuclear Materials and Energy 28, 101039 (2021). https://doi.org/10.1016/j.nme.2021.101039 (full text read)

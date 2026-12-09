@@ -94,7 +94,7 @@ $$
 N = \frac{\ln\left(\Delta Y_B / \Delta Y_T\right)}{\ln\left(\alpha/\lambda\right)}
 $$
 
-::source[Perevezentsev 2009, not read]{status=unverified}
+::source[Perevezentsev 2009, eq. 2]{status=verified}
 
 Plate height, transfer unit height and volumetric mass transfer coefficient [Perevezentsev 2009, Eqs. 4 to 6]:
 
@@ -102,19 +102,19 @@ $$
 \mathrm{HETP} = \frac{H}{N}
 $$
 
-::source[Perevezentsev 2009, not read]{status=unverified}
+::source[Perevezentsev 2009, eq. 4]{status=verified}
 
 $$
 \mathrm{HTU} = \mathrm{HETP}\,\frac{1 - \lambda/\alpha}{\ln(\alpha/\lambda)}
 $$
 
-::source[Perevezentsev 2009, not read]{status=unverified}
+::source[Perevezentsev 2009, eq. 5]{status=verified}
 
 $$
 K_G = \frac{G_V}{S\,\mathrm{HTU}}
 $$
 
-::source[Perevezentsev 2009, not read]{status=unverified}
+::source[Perevezentsev 2009, eq. 6]{status=verified}
 
 Closed-form decontamination factor for tritium-free feedwater (Kremser equation, own construction, equivalent to Eq. 2 above):
 
@@ -130,7 +130,7 @@ $$
 \alpha = \exp\!\left(\frac{37813.2}{T^2} - \frac{136.751}{T} + 0.124096\right)
 $$
 
-::source[Matsumoto 2024, not read]{status=unverified}
+::source[Matsumoto 2024, eq. 2, citing Van Hook 1968 (publisher full text from Europe PMC)]{status=verified}
 
 One-node liquid inventory balance (own construction; tritium mass balance of [Perevezentsev 2009, Eq. 3] made transient):
 
@@ -171,13 +171,13 @@ $$
 \frac{dm}{dt} = F_1\,x_{1,w} - F_3\,x_{3,w}
 $$
 
-::source[Willms 2002, not read]{status=unverified}
+::source[Willms 2002, eq. 3 (LANL preprint)]{status=verified}
 
 $$
 m(t) = A\,F_1\,t + m_0, \qquad A = \frac{x_{1,w} - x_{3,w}}{1 - x_{3,w}}
 $$
 
-::source[Willms 2002, not read]{status=unverified}
+::source[Willms 2002, eqs. 4, 5 (LANL preprint)]{status=verified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -204,7 +204,7 @@ Recommendation: start with Candidate B, because it has a published closed-form D
 - [ITER PDD 2001, 3.1] ITER, "Plant Description Document, Chapter 3.1 Tritium Plant and Detritiation", ITER G A0 FDR 1 01-07-13 R1.0, 2001. https://www.fusion.qst.go.jp/ITER/FDR/PDD/PDD_3_1_Tritium.pdf (full text read)
 - [ITER PDD 2001, 5] ITER, "Plant Description Document, Chapter 5 Safety", ITER G A0 FDR 1 01-07-13 R1.0, 2001. https://www.fusion.qst.go.jp/ITER/FDR/PDD/PDD_5_Safety.pdf (full text read)
 - [Longhurst 1989] Longhurst G.R., Jalbert R.A., Rossmassler R.L., "Atmospheric Detritiation System Performance", report EGG-M-88268 (CONF-881031-74), 8th Topical Meeting on Technology of Fusion Energy, 1988; published in Fusion Technology 15(2P2B), 1989. https://doi.org/10.13182/FST89-A39873 ; report scan https://www.osti.gov/servlets/purl/5327095 (scanned report read)
-- [Matsumoto 2024] Matsumoto T., Sakuragawa C., Mu T., Tachibana K., Ishihara M., Tomita M., Sugimoto H., "Removal of tritiated water molecules by isotope exchange reaction between H2O vapor and tritium water", Heliyon 10(15), e33956, 2024. https://doi.org/10.1016/j.heliyon.2024.e33956 (read through a page summary; I checked that the quoted fit returns 1.09 at 303 K)
+- [Matsumoto 2024] Matsumoto T., Sakuragawa C., Mu T., Tachibana K., Ishihara M., Tomita M., Sugimoto H., "Removal of tritiated water molecules by isotope exchange reaction between H2O vapor and tritium water", Heliyon 10(15), e33956, 2024. https://doi.org/10.1016/j.heliyon.2024.e33956 (full text read, open access; the fit is eq. 2 there and returns 1.09 at 303 K)
 - [Perevezentsev 2009] Perevezentsev A.N., Bell A.C., Andreev B.M., Rozenkevich M.B., Pak Yu.S., Ovcharov A.V., "Wet Scrubber Column for Air Detritiation", Fusion Science and Technology 56(4), 1455-1461, 2009. https://doi.org/10.13182/FST56-1455 ; open copy https://scientific-publications.ukaea.uk/wp-content/uploads/Published/FusionSTVOL56P1455.pdf (full text read)
 - [Schwenzer 2022] Schwenzer J.C., Day C., Giegerich T., Santucci A., "Operational Tritium Inventories in the EU-DEMO Fuel Cycle", Fusion Science and Technology 78(8), 664-675, 2022. https://doi.org/10.1080/15361055.2022.2101834 (full text read)
-- [Willms 2002] Willms R.S., Gentile C., Rule K., Than C., Williams P., "Mathematical Comparison of Three Tritium System Effluent HTO Cleanup Systems", Fusion Science and Technology 41(3P2), 974-980, 2002. https://doi.org/10.13182/FST02-A22730 ; preprint LA-UR-01-6198 https://www.osti.gov/servlets/purl/788940 (preprint read)
+- [Willms 2002] Willms R.S., Gentile C., Rule K., Than C., Williams P., "Mathematical Comparison of Three Tritium System Effluent HTO Cleanup Systems", Fusion Science and Technology 41(3P2), 974-980, 2002. https://doi.org/10.13182/FST02-A22730 ; preprint LA-UR-01-6198 https://www.osti.gov/servlets/purl/788940 (full text read as preprint; equation numbers may differ from the journal version)

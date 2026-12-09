@@ -81,45 +81,45 @@ $$
 C_A = \frac{P_p\,F\,Q_i}{u_a}
 $$
 
-::source[IAEA SRS-19, eq. 2, not read]{status=unverified}
+::source[IAEA SRS-19, eq. 2]{status=verified}
 
-Diffusion factor for a 30 degree sector average [IAEA SRS-19, Eq. 3; the printed formula was garbled in text extraction and is restored here from its legible terms and the 30 degree sector definition]:
+Diffusion factor for a 30 degree sector average [IAEA SRS-19, Eq. 3]:
 
 $$
 F = \frac{12}{\sqrt{2\pi^3}}\;\frac{\exp\!\left[-H^2/(2\sigma_z^2)\right]}{x\,\sigma_z}
 $$
 
-::source[IAEA SRS-19, eq. 3, not read]{status=unverified}
+::source[IAEA SRS-19, eq. 3]{status=verified}
 
-Vertical diffusion parameter for release heights above 45 m [IAEA SRS-19, Table I notes]:
+Vertical diffusion parameter for release heights above 45 m [IAEA SRS-19, text below Eq. 3]:
 
 $$
 \sigma_z = E\,x^{G}
 $$
 
-::source[IAEA SRS-19, Table I notes, not read]{status=unverified}
+::source[IAEA SRS-19, text below eq. 3]{status=verified}
 
-Inhalation dose rate [Karajgikar 2023, Eq. 2-2]:
+Inhalation dose rate [Karajgikar 2023, Eq. 2.2], with C_A standing for the long-term concentration C_LT of the paper:
 
 $$
 \dot{D} = B\,e_i\,C_A
 $$
 
-::source[Karajgikar 2023, eq. 2-2, not read]{status=unverified}
+::source[Karajgikar 2023, eq. 2.2]{status=verified}
 
-Specific-activity alternative for HTO: tritium in air moisture, then dose rate from body water [IAEA SRS-19, Annex III, Eqs. III-1 and III-2, with the default intake fraction of one]:
+Specific-activity alternative for HTO: tritium in air moisture, then dose rate from body water [IAEA SRS-19, Annex III, Eqs. III-2 and III-1, the latter with the default intake fraction of one and without the liquid-discharge term]:
 
 $$
 C_{wv} = \frac{C_A}{H_{abs}}
 $$
 
-::source[IAEA SRS-19, eq. III-1, not read]{status=unverified}
+::source[IAEA SRS-19, eq. III-2]{status=verified}
 
 $$
 D_T = g\,C_{wv}
 $$
 
-::source[IAEA SRS-19, eq. III-2, not read]{status=unverified}
+::source[IAEA SRS-19, eq. III-1, with f_A = 1 and no liquid-discharge term]{status=verified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -127,7 +127,7 @@ $$
 | `P_p` | fraction of time the wind blows to the receptor | 0.25 (screening default) | [IAEA SRS-19] |
 | `u_a` | mean wind speed at release height | 2 m/s (default) | [IAEA SRS-19] |
 | `H` | release height | 60 m minimum recommended; 150 m or more recommended for DEMO | [Karajgikar 2023]; [Raskob 2026] |
-| `E`, `G` | sigma_z coefficients | 0.215, 0.885 for H = 46 to 80 m; 0.265, 0.818 for H > 80 m | [IAEA SRS-19, Table I notes] |
+| `E`, `G` | sigma_z coefficients | 0.215, 0.885 for H = 46 to 80 m; 0.265, 0.818 for H > 80 m | [IAEA SRS-19, text below Eq. 3] |
 | `F` | tabulated diffusion factor at x = 1000 m | 4e-5 m-2 (H = 0 to 5 m); 1e-5 m-2 (H = 46 to 80 m and > 80 m) | [IAEA SRS-19, Table I] |
 | `e_HTO` | inhalation dose coefficient, HTO | 1.8e-11 Sv/Bq | [Karajgikar 2023]; [Raskob 2026] |
 | `e_HT` | inhalation dose coefficient, HT | 1.8e-15 Sv/Bq | [Karajgikar 2023]; [Raskob 2026] |
@@ -165,7 +165,7 @@ Recommendation: start with Candidate A, because the fuel cycle model needs grams
 - [Coleman 2019] Coleman M., Hörstensmeyer Y., Cismondi F., "DEMO tritium fuel cycle: performance, parameter explorations, and design space constraints", Fusion Engineering and Design 141, 79-90, 2019. https://doi.org/10.1016/j.fusengdes.2019.01.150 (full text read)
 - [IAEA SRS-19] IAEA, "Generic Models for Use in Assessing the Impact of Discharges of Radioactive Substances to the Environment", Safety Reports Series No. 19, STI/PUB/1103, Vienna, 2001. https://www-pub.iaea.org/mtcd/publications/pdf/pub1103_scr.pdf (full text read)
 - [ITER PDD 2001, 5] ITER, "Plant Description Document, Chapter 5 Safety", ITER G A0 FDR 1 01-07-13 R1.0, 2001. https://www.fusion.qst.go.jp/ITER/FDR/PDD/PDD_5_Safety.pdf (full text read)
-- [Karajgikar 2023] Karajgikar G., Lawless R., Xu T., O'Callaghan J., Butler B., "Methods to minimise effective public dose in the event of an accident at a fusion power plant", Fusion Engineering and Design 194, 113685, 2023. https://doi.org/10.1016/j.fusengdes.2023.113685 ; preprint UKAEA-CCFE-CP(23)52 read at https://scientific-publications.ukaea.uk/wp-content/uploads/UKAEA-CCFE-CP2352.PDF (preprint read; journal details taken from the reference list of Raskob 2026)
+- [Karajgikar 2023] Karajgikar G., Lawless R., Xu T., O'Callaghan J., Butler B., "Methods to minimise effective public dose in the event of an accident at a fusion power plant", Fusion Engineering and Design 194, 113685, 2023. https://doi.org/10.1016/j.fusengdes.2023.113685 ; preprint UKAEA-CCFE-CP(23)52 read at https://scientific-publications.ukaea.uk/wp-content/uploads/UKAEA-CCFE-CP2352.PDF (full text read: journal version, open copy at https://scientific-publications.ukaea.uk/wp-content/uploads/1-S2-0-S0920379623002685-MAIN.PDF)
 - [Petti 2001] Petti D., "Tritium Safety Issues", Tritium Town Meeting, Livermore CA, 7 March 2001 (slides). https://aries.pppl.gov/LIB/MEETINGS/0103-ARIES-TTM/Petti.pdf (full text read)
 - [Raskob 1995] Raskob W., "Assessment of the Environmental Impact from Tritium Releases Under Normal Operation Conditions and After Accidents", Fusion Technology 28(3), 934-939, 1995. https://doi.org/10.13182/FST95-A30525 (abstract only)
 - [Raskob 2026] Raskob W., Hasemann I., Schichtel T., Ottenburger S., "Dose to the population from unit releases of tritium and activation products in EU DEMO", Fusion Engineering and Design 230, 115889, 2026. https://doi.org/10.1016/j.fusengdes.2026.115889 ; read at https://publikationen.bibliothek.kit.edu/1000195173/185006670 (full text read) Context papers for the L0 model, existence confirmed, not used for numbers here:

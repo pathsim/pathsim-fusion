@@ -101,12 +101,12 @@ $$
 ::source[own construction]{status=own}
 
 DIR fraction as measured for a 1 % He in H2 feed [Li 2024, Eq. 1]:
-
+DIR fraction as measured for a 1 % He in H2 feed, written here as a fraction where the paper multiplies by 100 % [Li 2024, Eq. 1]:
 $$
 \mathrm{DIR}_f = \frac{n_{\mathrm{permeate}}}{0.99\; n_{\mathrm{feed}}}
 $$
 
-::source[Li 2024, not read]{status=unverified}
+::source[Li 2024, eq. 1]{status=verified}
 
 Helium concentration (in %) leaving in the retentate for a 1 % He feed, with DIR_f as a fraction [Li 2024, Eq. 2]:
 
@@ -114,7 +114,7 @@ $$
 C_{He} = \frac{100}{100 - 99\; \mathrm{DIR}_f}
 $$
 
-::source[Li 2024, not read]{status=unverified}
+::source[Li 2024, eq. 2]{status=verified}
 
 Semi-batch DIR fraction from integrated flows [Li 2024, Eq. 3]:
 
@@ -122,7 +122,7 @@ $$
 \mathrm{DIR}_f = \frac{\int n_{\mathrm{permeate}}\, dt}{0.99 \int n_{\mathrm{feed}}\, dt}
 $$
 
-::source[Li 2024, not read]{status=unverified}
+::source[Li 2024, eq. 3]{status=verified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -175,7 +175,7 @@ $$
 S = S_0\, \exp\!\left( \frac{-E_{\mathrm{sol}}}{k T} \right)
 $$
 
-::source[Peters 2017, not read]{status=unverified}
+::source[Peters 2017, eq. 2]{status=verified}
 
 Arrhenius diffusivity, which must stay fast enough not to limit the flux [Peters 2017, Eq. 1]:
 
@@ -183,7 +183,7 @@ $$
 D = D_0\, \exp\!\left( \frac{-E_D}{k T} \right)
 $$
 
-::source[Peters 2017, not read]{status=unverified}
+::source[Peters 2017, eq. 1]{status=verified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -216,10 +216,10 @@ Main limitation: my own construction with unsourced surface coefficients. It is 
 - [Schwenzer 2024] J. C. Schwenzer, "A Process Simulator for the Prediction and Optimization of the Operation of the Fuel Cycle of a Fusion Power Plant", dissertation, Karlsruhe Institute of Technology, 2024. https://doi.org/10.5445/IR/1000175224
 - [Schwenzer 2022] J. C. Schwenzer, C. Day, T. Giegerich, A. Santucci, "Operational Tritium Inventories in the EU-DEMO Fuel Cycle", Fusion Science and Technology 78 (2022) 664-675. https://doi.org/10.1080/15361055.2022.2101834
 - [Haertl 2022] T. Haertl, C. Day, T. Giegerich, S. Hanke, V. Hauer, Y. Kathage, J. Lilburne, W. Morris, S. Tosti, "Design and feasibility of a pumping concept based on tritium direct recycling", Fusion Engineering and Design 174 (2022) 112969. https://doi.org/10.1016/j.fusengdes.2021.112969
-- [Peters 2017] B. J. Peters, C. Day, "Analysis of low pressure hydrogen separation from fusion exhaust gases by the means of superpermeability", Fusion Engineering and Design 124 (2017) 696-699. https://doi.org/10.1016/j.fusengdes.2017.05.124
-- [Li 2024] C. Li, J. D. Way, T. F. Fuerst, C. A. Wolden, "Direct internal recycling fractions approaching unity", Fusion Engineering and Design 209 (2024) 114705. https://doi.org/10.1016/j.fusengdes.2024.114705 (accepted manuscript: https://www.osti.gov/pages/biblio/2496607)
+- [Peters 2017] B. J. Peters, C. Day, "Analysis of low pressure hydrogen separation from fusion exhaust gases by the means of superpermeability", Fusion Engineering and Design 124 (2017) 696-699. https://doi.org/10.1016/j.fusengdes.2017.05.124 (full text read, open copy at https://doi.org/10.5445/IR/1000071242)
+- [Li 2024] C. Li, J. D. Way, T. F. Fuerst, C. A. Wolden, "Direct internal recycling fractions approaching unity", Fusion Engineering and Design 209 (2024) 114705. https://doi.org/10.1016/j.fusengdes.2024.114705 (full text read, open copy at https://www.osti.gov/pages/biblio/2496607)
 - [Teichmann 2024] T. Teichmann, X. Luo, T. Giegerich, C. Day, "Study of the Effective Torus Exhaust High Vacuum Pumping System Performance in the Inner Tritium Plant Loop of EU-DEMO", Fusion Science and Technology 80 (2024) 399-410. https://doi.org/10.1080/15361055.2023.2229679
 - [Meschini 2023] S. Meschini, S. E. Ferry, R. Delaporte-Mathurin, D. G. Whyte, "Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants", Nuclear Fusion 63 (2023) 126005. https://doi.org/10.1088/1741-4326/acf3fc
 - [Abdou 2021] M. Abdou et al., "Physics and technology considerations for the deuterium-tritium fuel cycle and conditions for tritium fuel self sufficiency", Nuclear Fusion 61 (2021) 013001. https://doi.org/10.1088/1741-4326/abbf35
-- [Coleman 2019] M. Coleman, Y. Hörstensmeyer, F. Cismondi, "DEMO tritium fuel cycle: performance, parameter explorations, and design space constraints", Fusion Engineering and Design 141 (2019) 79-90. https://doi.org/10.1016/j.fusengdes.2019.01.150 (models the foil pumps as a split fraction f_DIR with a lumped transit time; read via https://bluemira.readthedocs.io/en/latest/fuel_cycle/fuel_cycle.html)
-- [Gomez-Perez 2026] C. A. Gomez-Perez, M. van Berkel, L. Ozkan, "Dynamic analysis and control design for the gas distribution and storage system of the tritium fuel cycle in EU-DEMO", arXiv:2607.10866 (2026). https://arxiv.org/abs/2607.10866 (abstract only; a control-oriented dynamic model of the DIR loop)
+- [Coleman 2019] M. Coleman, Y. Hörstensmeyer, F. Cismondi, "DEMO tritium fuel cycle: performance, parameter explorations, and design space constraints", Fusion Engineering and Design 141 (2019) 79-90. https://doi.org/10.1016/j.fusengdes.2019.01.150 (full text read; models the foil pumps as a separation fraction f_DIR)
+- [Gomez-Perez 2026] C. A. Gomez-Perez, M. van Berkel, L. Ozkan, "Dynamic analysis and control design for the gas distribution and storage system of the tritium fuel cycle in EU-DEMO", arXiv:2607.10866 (2026). https://arxiv.org/abs/2607.10866 (preprint, full text read; a control-oriented dynamic model of the DIR loop)

@@ -195,13 +195,15 @@ Main limitation: my own construction. Real capacity, speed loss with loading, an
 
 ### Candidate C: Series flow resistances (Oatley) for the effective speed
 
-The effective capture coefficient of duct, foil pump section, baffle and diffusion pump is combined analytically from the parts, like resistors in series with corrections for area changes. Teichmann 2024 (Eq. 3 and 4) does this with the generalised "Ansatz of Oatley"; those equations are not reproduced here. For a first cut the textbook series rule can be used (standard vacuum relation, not taken from a confirmed source):
+The effective capture coefficient of duct, foil pump section, baffle and diffusion pump is combined analytically from the parts, like resistors in series with corrections for area changes. Teichmann 2024 does this with the generalised "Ansatz of Oatley", for an isothermal system of N - 1 subsystems connected to a pump (subsystem N) [Teichmann 2024, Eq. 3]:
 
 $$
-\frac{1}{S_{\mathrm{eff}}} = \frac{1}{S_{\mathrm{pump}}} + \frac{1}{C_{\mathrm{duct}}}
+\frac{1}{A_{1,\mathrm{in}}}\left(\frac{1}{\varsigma_{\mathrm{eff}}} - 1\right) = \sum_{i=1}^{N-1} \frac{1}{A_{i,\mathrm{in}}}\left(\frac{1}{\omega_i} - 1\right) + \frac{1}{A_{N,\mathrm{in}}}\left(\frac{1}{\varsigma_N} - 1\right) + \sum_{i=2}^{N} \frac{1}{A_{i-1,\mathrm{out}}}\left(\max\left\{\frac{A_{i-1,\mathrm{out}}}{A_{i,\mathrm{in}}},\, 1\right\} - 1\right)
 $$
 
-::source[textbook series rule, no source read]{status=unverified}
+::source[Teichmann 2024, eq. 3]{status=verified}
+
+Here ς_eff is the effective capture coefficient at the inlet of the system, ω_i the transmission probability of subsystem i (including its inflow resistance), ς_N the capture coefficient of the pump, and A_i,in, A_i,out the inlet and outlet cross sections of subsystem i. The first two terms on the right are the flow resistances of the parts; the last treats reductions of cross section in the flow direction as orifices. The effective speed follows from ς_eff with the capture-coefficient relation of Candidate A.
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -216,7 +218,7 @@ What it shows: which part limits the pumping (the foil pump section, not the dif
 
 ## Unverified leads
 
-- Teichmann 2024 Eq. 1, 7, 8 and 9 have been read in the paper. Eq. 3 and 4 (generalised Oatley formula, hybrid model) are not reproduced; the series rule under Candidate C has no confirmed source.
+- Teichmann 2024 Eq. 1, 3, 7, 8 and 9 have been read in the paper. Eq. 4 (hybrid model) is not reproduced.
 - ITER cryopump figures (6 pumps, about 80 m³/s, about 600 s regeneration) are second-hand from Giegerich 2016, who cites Hauer 2007 and R. J. H. Pearce et al., "Gas species, their evolution and segregation through the ITER vacuum systems", Vacuum 86 (2012) 1725-1730. Hauer 2007 has since been read (see References); Pearce 2012 was not opened.
 - C. Day et al., "R&D and design for the cryogenic and mechanical vacuum pumping systems of ITER", Vacuum 81 (2007) 738-747, is listed in Meschini 2023 as the cryopump reference; not opened.
 - A 2016 SOFT abstract describes a dynamic model of the ITER torus subsystem with 6 cold valve boxes and staggered 100 K regeneration (https://indico.ipp.cas.cz/event/4/contributions/1243); seen only as a search hit.

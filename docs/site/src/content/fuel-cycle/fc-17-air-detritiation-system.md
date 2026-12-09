@@ -79,55 +79,55 @@ Idea: the Holland and Jalbert test-cell model, as documented in the TMAP8 valida
 
 State variables: air concentrations of T2, HT, HTO (and H2O); wall concentrations of the same species.
 
-Gas-phase conversion rates [TMAP8 val-2c, after Holland 1986]:
+Gas-phase conversion rates [Simon 2025, eqs. 69, 70; also TMAP8 val-2c, after Holland 1986]:
 
 $$
 K_1 = 2\,K^0\,c_{T_2}\,\left(2\,c_{T_2} + c_{HT} + c_{HTO}\right)
 $$
 
-::source[TMAP8 val-2c, not read]{status=unverified}
+::source[Simon 2025, eq. 69]{status=verified}
 
 $$
 K_2 = K^0\,c_{HT}\,\left(2\,c_{T_2} + c_{HT} + c_{HTO}\right)
 $$
 
-::source[TMAP8 val-2c, not read]{status=unverified}
+::source[Simon 2025, eq. 70]{status=verified}
 
-Air balances with purge or clean-up flow f [TMAP8 val-2c]:
+Air balances with purge or clean-up flow f [Simon 2025, eqs. 71-73; also TMAP8 val-2c]:
 
 $$
 \frac{dc_{T_2}}{dt} = -K_1 - \frac{f}{V}\,c_{T_2}
 $$
 
-::source[TMAP8 val-2c, not read]{status=unverified}
+::source[Simon 2025, eq. 71]{status=verified}
 
 $$
 \frac{dc_{HT}}{dt} = K_1 - K_2 - \frac{f}{V}\,c_{HT}
 $$
 
-::source[TMAP8 val-2c, not read]{status=unverified}
+::source[Simon 2025, eq. 72]{status=verified}
 
 $$
 \frac{dc_{HTO}}{dt} = K_1 + K_2 - \frac{f}{V}\,c_{HTO}
 $$
 
-::source[TMAP8 val-2c, not read]{status=unverified}
+::source[Simon 2025, eq. 73]{status=verified}
 
-Diffusion in the paint layer, shown for HTO [TMAP8 val-2c]:
+Diffusion in the paint layer, shown for HTO [Simon 2025, eq. 77; also TMAP8 val-2c]:
 
 $$
 \frac{\partial c_{HTO}}{\partial t} = \nabla\cdot\left(D^{w}\,\nabla c_{HTO}\right)
 $$
 
-::source[TMAP8 val-2c, not read]{status=unverified}
+::source[Simon 2025, eq. 77]{status=verified}
 
-Sorption equilibrium at the air/paint interface, as written on the TMAP8 page [TMAP8 val-2c]:
+Sorption equilibrium at the air/paint interface, as printed [Simon 2025, eq. 79; also TMAP8 val-2c]:
 
 $$
 c_{i,enclosure} = K_S\,c_{i,paint}\,R\,T
 $$
 
-::source[TMAP8 val-2c, not read]{status=unverified}
+::source[Simon 2025, eq. 79]{status=verified}
 
 Lumped wall node replacing the diffusion equation (own construction; linear driving force with the slab estimate k = 3D/l^2; `c_i^{eq}` is the paint concentration in equilibrium with the air from the sorption law above; this term is also added, with opposite sign and scaled by A l / V, to the air balance):
 
@@ -165,10 +165,10 @@ Recommendation: start with Candidate B in its lumped form, because the surface t
 
 - [Kobayashi 2002] has an analytical room model with HTO adsorption and desorption on the wall that "agreed well" with CATS data. Its Eq. 2 adds a Freundlich adsorption term (exponent 0.53) and a desorption term for water vapour on the stainless steel wall to the ventilation law. The full text is now read, but that equation and its rate constants are not reproduced on this page yet. It is probably the best single-node surface model to adopt in place of my linear driving force term.
 - TSTA clean-up performance: a search summary said the test cell air was brought below one DAC in about 260 min. I could not tie this number to a specific paper.
-- The TMAP8 page cites "Simon 2025" for the updated and calibrated case and TMAP4/TMAP7 verification reports (EGG-FSP-10347, 1992; INEEL/EXT-04-01657, 2008). The reports appear in the TMAP8 bibliography; the Simon 2025 entry was not found there and is unverified.
+- The TMAP8 page cites "Simon 2025" for the updated and calibrated case and TMAP4/TMAP7 verification reports (EGG-FSP-10347, 1992; INEEL/EXT-04-01657, 2008). [Simon 2025] is now read and prints the equations above in its section 4.3. Both reports were opened: their val-2c sections print only the two reaction formulae and no rate equations. The parameter values in the table were not rechecked against [Simon 2025].
 - Paint sorption data: Ono, Tanaka, Yamawaki, "Sorption and desorption of tritiated water on paints" (OSTI record 5129933), and an HTO diffusivity in epoxy paint of 1.0e-16 m2/s quoted in a 2013 Fusion Science and Technology conference paper. Both seen as search summaries only.
 - Munakata et al. 2010 (CATS release of about 17 GBq with an object in the vessel) and Haange et al., Fusion Technology 1995, on ITER atmosphere detritiation design. Seen as search summaries only.
-- The sorption law is copied as printed on the TMAP8 page. I did not check its unit convention against the input files.
+- The sorption law is copied as printed in [Simon 2025, eq. 79] and on the TMAP8 page. I did not check its unit convention against the input files.
 - I recall general statements that HT oxidation in room air is slow and partly radiolytic. No rate other than the K^0 above was verified.
 
 ## References
@@ -180,4 +180,5 @@ Recommendation: start with Candidate B in its lumped form, because the surface t
 - [ITER PDD 2001, 3.1] ITER, "Plant Description Document, Chapter 3.1 Tritium Plant and Detritiation", ITER G A0 FDR 1 01-07-13 R1.0, 2001. https://www.fusion.qst.go.jp/ITER/FDR/PDD/PDD_3_1_Tritium.pdf (full text read)
 - [ITER PDD 2001, 5] ITER, "Plant Description Document, Chapter 5 Safety", ITER G A0 FDR 1 01-07-13 R1.0, 2001. https://www.fusion.qst.go.jp/ITER/FDR/PDD/PDD_5_Safety.pdf (full text read)
 - [Kobayashi 2002] Kobayashi K., Hayashi T., Iwai Y., Asanuma N., Nishi M., "Tritium Behavior Study for Detritiation of Atmosphere in a Room", Fusion Science and Technology 41(3), 673-677, 2002. https://doi.org/10.13182/FST02-A22672 (full text read)
+- [Simon 2025] Simon P.-C.A., Icenhour C.T., Singh G., Lindsay A.D., Bhave C.V., Yang L., Riet A.A., Che Y., Humrickhouse P., Shimada M., Calderoni P., "MOOSE-based Tritium Migration Analysis Program, Version 8 (TMAP8) for advanced open-source tritium transport and fuel cycle modeling", Fusion Engineering and Design 214, 114874, 2025. https://doi.org/10.1016/j.fusengdes.2025.114874 ; open copy https://www.osti.gov/servlets/purl/2567520 (full text read)
 - [TMAP8 val-2c] TMAP8 documentation, "val-2c: Test Cell Release Experiment", Idaho National Laboratory. https://mooseframework.inl.gov/TMAP8/verification_and_validation/val-2c.html ; source read at https://github.com/idaholab/TMAP8/blob/main/doc/content/verification_and_validation/val-2c.md (full page source read)
