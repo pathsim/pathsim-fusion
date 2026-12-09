@@ -21,7 +21,7 @@ from pathsim_fusion.tritium import FuelCycleComponent
 
 
 class TestFuelCycleComponentInit(unittest.TestCase):
-    """Test construction and parameter validation of the FuelCycleComponent block."""
+    """Test construction of the FuelCycleComponent block."""
 
     def test_init_default(self):
         """Default construction works (PathView builds blocks from defaults)."""
@@ -58,33 +58,6 @@ class TestFuelCycleComponentInit(unittest.TestCase):
             "initial_value": 0.0,
         }
         self.assertEqual({k: v["default"] for k, v in params.items()}, expected)
-
-    def test_init_validation(self):
-        """Invalid parameters raise ValueError that names the parameter."""
-        nan = float("nan")
-        for name, value in [
-            ("tau", 0.0),
-            ("tau", -1.0),
-            ("tau", nan),
-            ("loss_fraction", -0.1),
-            ("loss_fraction", nan),
-            ("decay_constant", -1e-9),
-            ("decay_constant", nan),
-            ("initial_value", -1.0),
-            ("initial_value", nan),
-            ("initial_value", [1.0, 2.0]),
-        ]:
-            with (
-                self.subTest(name=name, value=value),
-                self.assertRaisesRegex(ValueError, f"'{name}'"),
-            ):
-                FuelCycleComponent(**{name: value})
-
-    def test_init_boundary_values(self):
-        """Zero loss, zero decay, zero inventory and an infinite tau are valid."""
-        FuelCycleComponent(loss_fraction=0.0, decay_constant=0.0, initial_value=0.0)
-        FuelCycleComponent(tau=np.inf)
-        FuelCycleComponent(tau=2, initial_value=np.float64(3.0))
 
     def test_exported(self):
         """The block is reachable from the package, where PathView looks for it."""

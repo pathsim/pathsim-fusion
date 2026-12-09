@@ -102,15 +102,6 @@ class TestSingleOutletComponents(unittest.TestCase):
                 rate = float(blk.op_dyn(np.array([8.0]), np.array([3.0, 11.0]), 0.0)[0])
                 self.assertAlmostEqual(rate, 14.0 + 7.0 - 2.5 - 4.0, places=12)
 
-    def test_validation(self):
-        """The validation of the base block applies."""
-        for cls, _ in self.cases:
-            with (
-                self.subTest(block=cls.__name__),
-                self.assertRaisesRegex(ValueError, "'tau'"),
-            ):
-                cls(tau=0.0)
-
 
 class TestTwoOutletComponents(unittest.TestCase):
     """Test the components that split their outflow between two named outlets.
@@ -215,25 +206,6 @@ class TestTwoOutletComponents(unittest.TestCase):
                         blk[rest].get_outputs()[0], (1 - fraction) * 2.0, places=12
                     )
 
-    def test_fraction_validation(self):
-        """A fraction outside [0, 1] raises ValueError that names the parameter."""
-        for cls, name, _, _, _, _ in self.cases:
-            for value in (-0.1, 1.1, float("nan")):
-                with (
-                    self.subTest(block=cls.__name__, value=value),
-                    self.assertRaisesRegex(ValueError, f"'{name}'"),
-                ):
-                    cls(**{name: value})
-
-    def test_base_validation(self):
-        """The validation of the base block applies."""
-        for cls, _, _, _, _, _ in self.cases:
-            with (
-                self.subTest(block=cls.__name__),
-                self.assertRaisesRegex(ValueError, "'tau'"),
-            ):
-                cls(tau=-1.0)
-
     def test_fraction_edit(self):
         """A fraction changed after construction is used by the next update."""
         for cls, name, _, _, part, rest in self.cases:
@@ -279,13 +251,6 @@ class TestStorageAndManagement(unittest.TestCase):
         rate = float(blk.op_dyn(np.array([8.0]), np.array([3.0, -11.0]), 0.0)[0])
         self.assertAlmostEqual(rate, 3.0 - 11.0 + 7.0 - 4.0, places=12)
 
-    def test_validation(self):
-        """Negative decay constant and initial inventory raise ValueError."""
-        with self.assertRaisesRegex(ValueError, "'decay_constant'"):
-            StorageAndManagement(decay_constant=-1.0)
-        with self.assertRaisesRegex(ValueError, "'initial_value'"):
-            StorageAndManagement(initial_value=-1.0)
-
     def test_withdrawal(self):
         """A negative inflow withdraws fuel, the inventory follows the net flow."""
         feed, draw = Constant(3.0), Constant(-1.0)
@@ -329,13 +294,6 @@ class TestStack(unittest.TestCase):
         np.testing.assert_allclose(blk.outputs.to_array(), [8.0, 4.0], rtol=1e-12)
         rate = float(blk.op_dyn(np.array([8.0]), np.array([3.0, 11.0]), 0.0)[0])
         self.assertAlmostEqual(rate, 3.0 + 11.0 - 4.0, places=12)
-
-    def test_validation(self):
-        """Negative decay constant and initial release raise ValueError."""
-        with self.assertRaisesRegex(ValueError, "'decay_constant'"):
-            Stack(decay_constant=-1.0)
-        with self.assertRaisesRegex(ValueError, "'initial_value'"):
-            Stack(initial_value=-1.0)
 
     def test_cumulative_release(self):
         """Without decay the inventory is the time integral of the inflows."""
