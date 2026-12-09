@@ -21,10 +21,10 @@ from pathsim.blocks import DynamicalSystem
 class HydrideBedDeliveryLag(DynamicalSystem):
     """Hydride bed delivery lag: the delivered flow follows the demand with a time constant.
 
-    Control-oriented model of a storage bed (Gómez-Pérez et al. 2026,
-    Eqs. 14-15). The delivered flow :math:`F` follows the demand :math:`U`
-    through a first-order lag, :math:`F(s) = \\kappa U(s) / (\\tau s + 1)`,
-    limited to the maximum flow of the bed:
+    Control-oriented model of a storage bed (Eqs. 14-15 of [1]_). The
+    delivered flow :math:`F` follows the demand :math:`U` through a
+    first-order lag, :math:`F(s) = \\kappa U(s) / (\\tau s + 1)`. The limit to
+    the maximum flow of the bed is own construction:
 
     .. math::
 
@@ -36,10 +36,10 @@ class HydrideBedDeliveryLag(DynamicalSystem):
 
         \\frac{dI}{dt} = F_{in} - F \\, \\min(1, I / I_{low}) - \\lambda I
 
-    Below the inventory :math:`I_{low}` the delivery falls in proportion to
-    the inventory, so the bed cannot go below empty (own construction).
-    Neither :math:`\\kappa` nor :math:`\\tau` is published; fit them, for
-    example to ``HydrideBed``.
+    The inventory balance is own construction. Below the inventory
+    :math:`I_{low}` the delivery falls in proportion to the inventory, so the
+    bed cannot go below empty. [1]_ gives no values for :math:`\\kappa` and
+    :math:`\\tau`; fit them, for example to ``HydrideBed``.
 
     Parameters
     ----------
@@ -71,6 +71,13 @@ class HydrideBedDeliveryLag(DynamicalSystem):
         Decay [mol/s].
     outflow
         Tritium delivered [mol/s].
+
+    References
+    ----------
+    .. [1] Gomez-Perez, C. A., van Berkel, M., and Ozkan, L. (2026). "Dynamic
+           analysis and control design for the gas distribution and storage
+           system of the tritium fuel cycle in EU-DEMO". SSRN preprint, also
+           arXiv:2607.10866. :doi:`10.2139/ssrn.7135132`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {
