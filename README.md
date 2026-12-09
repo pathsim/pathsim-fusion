@@ -41,7 +41,6 @@ matters and stays simple elsewhere.
   measurement blocks in `measurement/`
 - `power/`: balance of plant, such as the pulsed thermal power, the turbine governor and
   the generator shaft
-- `properties/`: water and steam properties (IAPWS-IF97)
 - `constants.py`: physical constants and nuclear data, `utils.py`: helpers shared by
   several blocks
 
@@ -52,12 +51,6 @@ at [docs.pathsim.org/fusion](https://docs.pathsim.org/fusion).
 
 ```bash
 pip install pathsim-fusion
-```
-
-The water and steam properties need an optional extra:
-
-```bash
-pip install pathsim-fusion[water]
 ```
 
 ## Example
