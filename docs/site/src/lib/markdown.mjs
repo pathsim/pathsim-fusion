@@ -180,7 +180,9 @@ function rehypeEquations() {
         provenance[status] += 1;
         properties.className.push(`equation-${status}`);
         const flag = el('span', { className: ['provenance-flag'] }, [text(PROVENANCE[status] + (given ? '.' : ''))]);
-        if (given) source.children.unshift(flag, text(' Source: '));
+        // a verified equation carries no note: only what is not verified is marked
+        if (given && status === 'verified') parent.children.splice(next, 1);
+        else if (given) source.children.unshift(flag, text(' Source: '));
         parent.children[index] = el('div', properties, children);
         if (!given)
           parent.children.splice(index + 1, 0, el('p', { className: ['provenance', `provenance-${status}`] }, [flag]));

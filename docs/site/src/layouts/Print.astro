@@ -32,8 +32,8 @@ const date = new Date().toISOString().slice(0, 10);
           <a class="link" href={new URL(url(''), Astro.site).href}>{new URL(url(''), Astro.site).href}</a>
         </p>
         <p class="meta">
-          Every equation carries its verification status. A vermilion line under an equation means it has not yet
-          been read in the published source, or that it is our own construction.
+          An equation that has not yet been read in its published source, or that is our own construction, has a
+          vermilion line under it saying so. An equation without one has been read in the source the text names.
         </p>
       </section>
       <slot />

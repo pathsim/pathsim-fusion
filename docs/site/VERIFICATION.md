@@ -8,7 +8,7 @@ it has.
 
 | Status | Meaning | Shown as |
 |---|---|---|
-| `verified` | Someone opened the paper the equation is attributed to and found it there. The page gives the equation, section or page number | Green line under the equation with the source |
+| `verified` | Someone opened the paper the equation is attributed to and found it there. The page gives the equation, section or page number | Nothing: an equation without a mark is verified |
 | `unverified` | The equation names a source that was not read: taken from an abstract, a review, another paper's citation, a web page, or a paper we do not hold | Vermilion flag under the equation |
 | `own` | We assembled the equation ourselves; it is in no published paper | Vermilion flag "Own construction" |
 

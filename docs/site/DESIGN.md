@@ -30,7 +30,7 @@ and `rule` `#d5d5dc` (the grey lightened, for hairlines).
 |---|---|---|---|
 | `signal` (plasma) | `#b0307a` | `#e884c0` | The one mark on a page: the current nav item, the current entry of a sidebar, the row a link jumped to |
 | `caution` (vermilion) | `#d14129`, text `#b5341f` | `#f0714f` | Not yet verified, own construction, discrepancy and caution notes |
-| `verified` (green) | `#007a5a` | `#3ecf9d` | Verified in the published source |
+| `verified` (green) | `#007a5a` | `#3ecf9d` | Verified counts on the Verification page. A verified equation carries no note on its page; only what is not verified is marked |
 
 Vermilion is the deck's own second colour (the FastSim logo). Blue, vermilion, green and
 plasma are the Okabe-Ito colour-blind-safe classes, which PathSim blue already sits in

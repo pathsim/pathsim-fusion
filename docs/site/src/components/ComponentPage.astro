@@ -88,12 +88,11 @@ const siblings = collection(page.collection).map((p) => ({
       </section>
     )}
 
-    {equations > 0 && (
+    {provenance.unverified + provenance.own > 0 && (
       <p class="provenance-summary">
-        <strong>{equations} equations on this page.</strong>{' '}
-        <span class="ok">{provenance.verified} verified in the published source</span>,{' '}
-        <span class:list={{ flag: provenance.unverified > 0 }}>{provenance.unverified} not yet verified</span>,{' '}
-        <span class:list={{ flag: provenance.own > 0 }}>{provenance.own} own construction</span>.{' '}
+        <strong>{provenance.unverified + provenance.own} of the {equations} equations on this page are marked.</strong>{' '}
+        {provenance.unverified > 0 && <><span class="flag">{provenance.unverified} not yet verified</span> in the published source{provenance.own > 0 ? ', ' : '. '}</>}
+        {provenance.own > 0 && <><span class="flag">{provenance.own} own construction</span>.{' '}</>}
         <a class="link" href={url('verification/')}>What this means</a>
       </p>
     )}
