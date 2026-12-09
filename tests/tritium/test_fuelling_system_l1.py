@@ -171,13 +171,15 @@ class TestPelletInjectionLine(unittest.TestCase):
         blk.update(0.0)
         np.testing.assert_allclose(outputs(blk), [2.0, 0.0, 0.2, 0.7], rtol=1e-12)
 
-    def test_returned_fraction(self):
-        """Burn returns the loss fraction, dwell returns everything."""
+    def test_pellet_fraction(self):
+        """Burn sends 1 - f of the extruded fuel to the plasma, dwell sends none."""
         blk = PelletInjectionLine(**PIL)
-        for dwell, expected in [(0.0, 0.2), (1.0, 1.0), (0.5, 0.6), (2.0, 1.0)]:
+        x = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.5])
+        extruded = 5 / 200.0 * 1.5
+        for dwell, fraction in [(0.0, 0.8), (1.0, 0.0)]:
             with self.subTest(dwell=dwell):
-                u = np.array([0.0, 0.0, dwell])
-                self.assertAlmostEqual(blk._returned_fraction(u), expected)
+                out = blk.func_alg(x, np.array([0.0, 0.0, dwell]), 0.0)
+                self.assertAlmostEqual(out[1], fraction * extruded)
 
     def test_balance(self):
         """The rhs equals inflow minus pellets and decay; the puff is not held."""

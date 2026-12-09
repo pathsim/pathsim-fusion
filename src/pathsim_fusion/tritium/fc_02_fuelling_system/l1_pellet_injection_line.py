@@ -121,30 +121,39 @@ class PelletInjectionLine(DynamicalSystem):
 
         # rhs of the hold-up balances
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            manifold, liquefier, cells = x[0], x[1], x[2:]
+            inflow, _, dwell = u
             rate_m, rate_l, rate_e = self._rates()
-            extruded = rate_e * x[-1]
-            dx = np.empty_like(x)
-            dx[0] = u[0] + self._returned_fraction(u) * extruded - rate_m * x[0]
-            dx[1] = rate_m * x[0] - rate_l * x[1]
-            dx[2] = rate_l * x[1] - rate_e * x[2]
-            dx[3:] = rate_e * (x[2:-1] - x[3:])
+            extruded = rate_e * cells[-1]
+            upstream = np.concatenate(([rate_l / rate_e * liquefier], cells[:-1]))
+            d_manifold = (
+                inflow + self._returned_fraction(dwell) * extruded - rate_m * manifold
+            )
+            d_liquefier = rate_m * manifold - rate_l * liquefier
+            d_cells = rate_e * (upstream - cells)
+            dx = np.concatenate(([d_manifold, d_liquefier], d_cells))
             return dx - self.decay_constant * x
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            _, _, dwell = u
             rate_m, rate_l, rate_e = self._rates()
             diagonal = np.concatenate(([rate_m, rate_l], np.full(self.n_cells, rate_e)))
             jac = np.diag(-diagonal - self.decay_constant)
             jac += np.diag(diagonal[:-1], k=-1)
-            jac[0, -1] += self._returned_fraction(u) * rate_e
+            jac[0, -1] += self._returned_fraction(dwell) * rate_e
             return jac
 
         # output function: inventory, pellets, loss and puff
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            cells = x[2:]
+            _, puff_in, dwell = u
             inventory = np.sum(x)
-            extruded = self._rates()[2] * x[-1]
-            pellets = (1 - self._returned_fraction(u)) * extruded
-            return np.array([inventory, pellets, self.decay_constant * inventory, u[1]])
+            extruded = self._rates()[2] * cells[-1]
+            pellets = (1 - self._returned_fraction(dwell)) * extruded
+            return np.array(
+                [inventory, pellets, self.decay_constant * inventory, puff_in]
+            )
 
         initial = np.zeros(2 + self.n_cells)
         initial[0] = initial_value
@@ -164,7 +173,6 @@ class PelletInjectionLine(DynamicalSystem):
             self.n_cells / self.extruder_residence_time,
         )
 
-    def _returned_fraction(self, u: np.ndarray) -> float:
+    def _returned_fraction(self, dwell: float) -> float:
         """Fraction of the extruded fuel returned to the manifold [-]."""
-        dwell = np.clip(u[2], 0.0, 1.0)
         return 1 - (1 - self.loss_fraction) * (1 - dwell)

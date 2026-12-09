@@ -110,9 +110,10 @@ class PelletFuellingSplit(DynamicalSystem):
 
         # rhs of the tank balances
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            tanks, inflows = x, u
             rate = self.n_tanks / self.freeze_time
-            upstream = np.concatenate(([np.sum(u) / rate], x[:-1]))
-            return rate * (upstream - x) - self.decay_constant * x
+            upstream = np.concatenate(([np.sum(inflows) / rate], tanks[:-1]))
+            return rate * (upstream - tanks) - self.decay_constant * tanks
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
@@ -122,8 +123,9 @@ class PelletFuellingSplit(DynamicalSystem):
 
         # output function: inventory, outflow, loss, vessel gas and recovered
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            inventory = np.sum(x)
-            released = self.n_tanks / self.freeze_time * x[-1]
+            tanks = x
+            inventory = np.sum(tanks)
+            released = self.n_tanks / self.freeze_time * tanks[-1]
             lost = (1 - self.fuelling_efficiency) * released
             return np.array(
                 [
