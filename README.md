@@ -61,6 +61,8 @@ PathSim block interface and can be connected into simulation diagrams.
 | `DirectRecyclingSplit` | L1 direct recycling: fixed share of H, D, T permeated, cut-off below an upstream pressure (Schwenzer 2024); one port per species | `efficiency`, `cutoff_pressure` |
 | `MetalFoilPump` | L1 direct recycling: superpermeating foil into a pumped downstream volume (Peters 2020); one port per species, plus `p_d` and inventories | `area`, `volume`, `sticking_upstream`, `sticking_downstream`, `absorbed_flux`, `pumping_speed` |
 | `IsotopeAdjustmentSystem` | Isotope adjustment system, residence time model | `tau` |
+| `FuelBufferVessel` | L1 isotope adjustment: fuel buffer vessel per species (H, D, T, He, Z), on-off pressure control of make-up and discharge, make-up D/T split steering the T/D ratio | `volume`, `pressure_low`, `pressure_high`, `pressure_max`, `makeup_flow`, `discharge_flow`, `isotope_ratio_setpoint`, `ratio_gain` |
+| `IsotopeRebalancingUnit` | L1 isotope adjustment: cycle-averaged TCAP rebalancing columns, hold-up per isotope with τ = t_cycle/f_exch, light and heavy products | `cycle_time`, `exchange_fraction`, `light_fractions` |
 | `SecondaryPump` | Backing and roughing pumps, residence time model | `tau` |
 | `CoolantPurification` | Coolant purification system, residence time model | `tau` |
 | `WaterDetritiationSystem` | Water detritiation system, residence time model | `tau` |

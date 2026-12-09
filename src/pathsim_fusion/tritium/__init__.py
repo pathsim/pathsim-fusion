@@ -36,6 +36,11 @@ from .fc_06_isotope_separation_system import (
     IsotopeSeparationSystem,
 )
 from .fc_07_isotope_adjustment_system import IsotopeAdjustmentSystem
+from .fc_07_isotope_adjustment_system import (
+    FuelBufferVessel,
+    IsotopeAdjustmentSystem,
+    IsotopeRebalancingUnit,
+)
 from .fc_08_storage_and_management import StorageAndManagement
 from .fc_09_secondary_pump import SecondaryPump
 from .fc_10_breeding_blanket import BreedingBlanket
@@ -75,6 +80,7 @@ __all__ = [
     "DirectInternalRecycling",
     "DirectRecyclingSplit",
     "ExhaustDecontaminationChain",
+    "FuelBufferVessel",
     "FuelCycleComponent",
     "FuellingSystem",
     "FusionChamberPump",
@@ -83,6 +89,7 @@ __all__ = [
     "HeatExchangerPermeation",
     "IonisationChamber",
     "IsotopeAdjustmentSystem",
+    "IsotopeRebalancingUnit",
     "IsotopeSeparationSystem",
     "PelletFuellingSplit",
     "PelletInjectionLine",
