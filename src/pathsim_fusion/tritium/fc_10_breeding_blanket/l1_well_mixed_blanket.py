@@ -15,6 +15,8 @@ from typing import ClassVar
 import numpy as np
 from pathsim.blocks import DynamicalSystem
 
+from ...utils import wall_flux
+
 # BLOCKS ================================================================================
 
 
@@ -46,8 +48,8 @@ class WellMixedBlanket(DynamicalSystem):
 
     .. math::
 
-        J = 2 k_l c^* \\left( \\sqrt{1 + \\frac{c}{c^*}} - 1 \\right), \\qquad
-        c^* = \\frac{1}{K_H} \\left( \\frac{P_m}{2 k_l \\delta} \\right)^2
+        J = \\frac{2 k_l b c}{b + \\sqrt{b^2 + 4 k_l^2 c}}, \\qquad
+        b = \\frac{P_m}{\\delta \\sqrt{K_H}}
 
     with the wall thickness :math:`\\delta`. The balance follows
     Delaporte-Mathurin et al. (2025), Eqs. 5-8. With a very large wall
@@ -126,22 +128,30 @@ class WellMixedBlanket(DynamicalSystem):
 
         # rhs of the concentration balance
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            removal = (self.flow_rate / self.volume + self.decay_constant) * x
-            permeation = self.wall_area / self.volume * self._flux(x)
-            return np.sum(u) / self.volume - removal - permeation
+            concentration, inflows = x, u
+            removal = (
+                self.flow_rate / self.volume + self.decay_constant
+            ) * concentration
+            flux, _ = self._flux(concentration)
+            permeation = self.wall_area / self.volume * flux
+            return np.sum(inflows) / self.volume - removal - permeation
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            concentration = x
+            _, flux_derivative = self._flux(concentration)
             rate = self.flow_rate / self.volume + self.decay_constant
-            slope = self.wall_area / self.volume * self._flux_derivative(x)
-            return np.array([[-rate - slope[0]]])
+            slope = self.wall_area / self.volume * flux_derivative
+            return np.diag(-rate - slope)
 
         # output function: inventory, outflow, loss and permeated
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            inventory = self.volume * x[0]
-            outflow = self.flow_rate * x[0]
+            (concentration,) = x
+            flux, _ = self._flux(concentration)
+            inventory = self.volume * concentration
+            outflow = self.flow_rate * concentration
             loss = self.decay_constant * inventory
-            permeated = self.wall_area * self._flux(x)[0]
+            permeated = self.wall_area * flux
             return np.array([inventory, outflow, loss, permeated])
 
         super().__init__(
@@ -151,24 +161,13 @@ class WellMixedBlanket(DynamicalSystem):
             initial_value=np.array([initial_value / self.volume]),
         )
 
-    def _flux(self, c: np.ndarray) -> np.ndarray:
-        """Flux from the breeder through the wall at the concentration ``c`` [mol/m2/s]."""
-        k = self.mass_transfer_coefficient
-        if self.solubility_law == "sieverts":
-            zeta = self.permeability / (k * self.solubility * self.wall_thickness)
-            return k * c * zeta / (1 + zeta)
-        c_star = (
-            self.permeability / (2 * k * self.wall_thickness)
-        ) ** 2 / self.solubility
-        return 2 * k * c_star * (np.sqrt(1 + np.maximum(c, 0.0) / c_star) - 1)
-
-    def _flux_derivative(self, c: np.ndarray) -> np.ndarray:
-        """Derivative of the flux with respect to the concentration ``c`` [m/s]."""
-        k = self.mass_transfer_coefficient
-        if self.solubility_law == "sieverts":
-            zeta = self.permeability / (k * self.solubility * self.wall_thickness)
-            return np.full_like(c, k * zeta / (1 + zeta))
-        c_star = (
-            self.permeability / (2 * k * self.wall_thickness)
-        ) ** 2 / self.solubility
-        return k / np.sqrt(1 + np.maximum(c, 0.0) / c_star)
+    def _flux(self, concentration: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Flux to the coolant [mol/m2/s] and its derivative [m/s] at the concentration."""
+        return wall_flux(
+            concentration,
+            self.mass_transfer_coefficient,
+            self.permeability,
+            self.wall_thickness,
+            self.solubility_law,
+            self.solubility,
+        )

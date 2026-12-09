@@ -34,7 +34,6 @@ PathSim block interface and can be connected into simulation diagrams.
 | `FuelCycleComponent` | Lumped fuel cycle component with a residence time (dI/dt = inflows + S − (1+ε)·I/τ − λ·I; outputs inventory, outflow, loss) | `tau`, `loss_fraction`, `decay_constant`, `source_term`, `initial_value` |
 | `BreedingBlanket` | Breeding blanket, residence time model (outputs inventory, outflow, loss) | `tau` |
 | `WellMixedBlanket` | L1 breeding blanket: well-mixed breeder losing tritium through the wall to the coolant, Henry (FLiBe) or Sieverts (PbLi) liquid; L0 blanket ports plus `permeated` | `volume`, `flow_rate`, `wall_area`, `permeability`, `solubility_law`, `solubility` |
-| `MultiRegionBlanket` | L1 breeding blanket: breeder, structure and coolant regions in series; L0 blanket ports plus `coolant_outflow` and the region inventories | `volume`, `flow_rate`, `wall_area`, `structure_residence_time`, `coolant_residence_time` |
 | `PlasmaFacingComponent` | First wall or divertor, residence time model | `tau` |
 | `TokamakExhaustProcessing` | Exhaust processing (fuel cleanup), residence time model | `tau` |
 | `DetritiationSystem` | Detritiation system, residence time model | `tau` |
