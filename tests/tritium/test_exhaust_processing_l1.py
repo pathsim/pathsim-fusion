@@ -70,7 +70,7 @@ def plug_flow_efficiency(params, feed_molecules):
     return 1 - np.sum(sol.y[:3, -1]) / np.sum(feed_molecules[:3])
 
 
-# ITER-like chain: permeator, impurity processing, PERMCAT
+# ITER-like chain: permeator, impurity processing, PERMCAT (illustrative values)
 EDC = {
     "residence_times": [96.0, 2400.0, 600.0],
     "decontamination_factors": [150.0, 64.0, 10.0],
@@ -78,8 +78,9 @@ EDC = {
     "initial_value": [0.0, 0.0, 0.0],
 }
 
-# first stage of Horstensmeyer et al. (2020), Table I and II at 723.15 K, with
-# an outflow conductance that keeps the overpressure below 5 Pa, and the lumen
+# first stage of Horstensmeyer et al. (2020), Table I and II at 723.15 K (H2 and
+# D2 permeabilities of Ackerman and Koskinas (1972), T2 of Glugla et al. (2006)
+# at 673 K), with an outflow conductance that keeps the overpressure below 5 Pa, and the lumen
 # filled with He at the feed pressure
 LUMEN_HE = 2e5 * 40 * np.pi * 0.01**2 / 4 * 0.5 / (GAS_CONSTANT * 723.15)
 PSP = {
