@@ -49,6 +49,8 @@ PathSim block interface and can be connected into simulation diagrams.
 | `PlasmaBurnRelations` | L1 plasma: steady split of the injected tritium into burn, exhaust and implantation in the first wall and divertor through the tritium burn efficiency (Meschini 2023) | `burn_efficiency`, `first_wall_fraction`, `divertor_fraction` |
 | `CoreParticleBalance` | L1 plasma: core particle balance per species with the D-T burn from the Bosch-Hale reactivity; outputs exhaust, burn rate, fusion power and ash dilution | `plasma_volume`, `ion_temperature`, `particle_confinement_time`, `helium_confinement_time` |
 | `FuellingSystem` | Fuelling system, residence time model | `tau` |
+| `PelletFuellingSplit` | L1 fuelling: pellet freezing delay (N tanks), then a split between plasma, vacuum vessel and fuel line pumps (Coleman 2019); L0 fuelling ports plus `vessel_gas`, `recovered` | `freeze_time`, `n_tanks`, `fuelling_efficiency`, `pump_efficiency` |
+| `PelletInjectionLine` | L1 fuelling: manifold, liquefier and extruder hold-ups, losses and dwell returned to the manifold, gas puff passed through (Schwenzer 2024); L0 fuelling outputs plus `puff_out` | `manifold_residence_time`, `liquefier_residence_time`, `extruder_residence_time`, `n_cells`, `loss_fraction` |
 | `DirectInternalRecycling` | Direct internal recycling loop, residence time model | `tau` |
 | `IsotopeAdjustmentSystem` | Isotope adjustment system, residence time model | `tau` |
 | `SecondaryPump` | Backing and roughing pumps, residence time model | `tau` |
