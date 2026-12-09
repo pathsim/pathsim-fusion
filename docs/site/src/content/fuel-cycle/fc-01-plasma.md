@@ -7,6 +7,25 @@ status: notes
 summary: "The plasma is the only consumer of fuel in the plant. For the fuel cycle it is a converter that burns a small part of the injected tritium."
 receives: "Deuterium and tritium as pellets and gas, with small amounts of seeding gases"
 sends: "Unburnt fuel, helium ash, seeding gases and impurities to the fusion chamber pump (FC-3)"
+technologies:
+  - key: A
+    name: "Algebraic TBE exhaust map"
+    anchor: candidate-a-algebraic-tbe-exhaust-map-with-divertor-closure
+    how: "Steady balances link injection, burn and exhaust, and TBE follows from the helium enrichment and the pumping-speed ratio."
+    reported: "Helium enrichment of 0.3 to 1.1 measured with injected helium on DIII-D, JET and JT-60U, which implies a TBE of 5 % to 10 % at equal pumping speeds; TBE inferred, not measured directly."
+    blocks: ["PlasmaBurnRelations"]
+  - key: B
+    name: "Single-volume torus gas balance"
+    anchor: candidate-b-single-volume-torus-with-species-balances-schwenzer-torus-model
+    how: "The vessel is one well-mixed gas volume with fuelling and outgassing as sources and burn, implantation and pumping as sinks."
+    reported: "No measurement found; the EU-DEMO design point (3 Pa at 430 Pa m³/s) is a model value."
+    blocks: ["ChamberPumpingVolume"]
+  - key: C
+    name: "Core particle balance with confinement times"
+    anchor: candidate-c-two-reservoir-core-plus-divertor-particle-balance-own-construction
+    how: "Core reservoirs of D, T and helium with particle confinement times feed the gas volume, and the burn follows from the reactivity."
+    reported: "Helium ash confinement of about 3 to 10 energy confinement times measured on JT-60U."
+    blocks: ["CoreParticleBalance"]
 ---
 ## What it is
 
@@ -14,7 +33,7 @@ The plasma is the only consumer of fuel in the plant. For the fuel cycle it is a
 
 Deuterium and tritium go in as pellets and gas, plus small amounts of seeding gases such as argon and xenon. Out come unburnt D and T, helium ash, the seeding gases, protium from the walls and trace impurities [Day 2022]. Neutrons and heat leave to the blanket and are not part of this block.
 
-Injected fuel is ionised, confined for a while, and lost to the divertor, where it is neutralised and either pumped or returned to the plasma. Each fusion reaction makes one helium atom, which must also be pumped to avoid diluting the fuel. The fraction of injected tritium that burns is the tritium burn efficiency (TBE), also written as fuelling efficiency times burn fraction [Meschini 2023; Abdou 2021].
+Injected fuel is ionised, confined for a while and lost to the divertor, where it is neutralised and pumped or returned to the plasma. Each reaction makes one helium atom, which must also be pumped. The fraction of injected tritium that burns is the tritium burn efficiency (TBE), also written as fuelling efficiency times burn fraction [Meschini 2023; Abdou 2021].
 
 ## L1 candidates
 
@@ -114,13 +133,96 @@ What it shows that a residence time cannot: TBE becomes an output of divertor an
 
 Main limitation: steady state only. No pulse, no dwell pump-down, no composition lag, and η_He and Σ are still inputs that hide all edge physics.
 
+#### The same relations in Python
+
+```python title="TBE exhaust map as functions"
+def tbe_divertor(f_he_div, sigma):
+    """TBE from the divertor helium-to-fuel fraction, 50/50 DT [-]."""
+    return 1 / (1 / (2 * f_he_div * sigma) + 1)
+
+
+def tbe_core(eta_he, f_alpha_core, sigma):
+    """TBE from the core helium-to-fuel fraction and the enrichment [-]."""
+    return tbe_divertor(eta_he * f_alpha_core, sigma)
+
+
+def dilution(f_alpha_core):
+    """Ash dilution n_alpha / n_e [-]."""
+    return f_alpha_core / (1 + 2 * f_alpha_core)
+
+
+def power_penalty(f_dil):
+    """Fusion power over its undiluted maximum [-]."""
+    return (1 - 2 * f_dil) ** 2
+
+
+# f_alpha,core = 5.5 %, Sigma = 1; enrichment 0.1, then the measured 0.5 and 1
+for eta_he in (0.1, 0.5, 1.0):
+    print(f"eta_He = {eta_he}: TBE = {tbe_core(eta_he, 0.055, 1.0):.3f}")
+f_dil = dilution(0.055)
+print(f"f_dil = {f_dil:.3f}, P_f / P_f,max = {power_penalty(f_dil):.2f}")
+```
+
+The enrichment of 0.1 gives TBE = 0.011, the "familiar" 1 %. The measured range of 0.5 to 1 gives 0.052 to 0.099, as [Meschini 2023, Sec. 1.1] states. By the power penalty above, the 5 % dilution costs 19 % of the fusion power.
+
+#### As a PathSim block
+
+`PlasmaBurnRelations` is algebraic and has no state. It takes TBE as a parameter, so it implements the definition and the vessel balance above, not the closure that computes TBE from $f_{He,\mathrm{div}}$ and $\Sigma$: compute TBE with the functions above and pass it in. It also takes two fractions of the injected tritium that implant in the first wall and the divertor, from the full balance of [Meschini 2023, Eq. A.8], which this page does not show; set them to zero to recover the balance above. Each burned T atom leaves as one He atom on `exhaust_he`.
+
+```python title="Run the block"
+from pathsim import Connection, Simulation
+from pathsim.blocks import Constant, Scope
+
+from pathsim_fusion import PlasmaBurnRelations
+
+# ARC-class burn rate: 9.3e-7 kg/s of tritium at 525 MW, TBE = 0.02
+burn_target = 9.3e-7 / 3.016e-3  # [mol/s]
+plasma = PlasmaBurnRelations(
+    burn_efficiency=0.02, first_wall_fraction=0.0, divertor_fraction=0.0
+)
+injected = Constant(burn_target / 0.02)  # tritium injected [mol/s]
+scope = Scope(labels=["burn", "exhaust"])
+
+sim = Simulation(
+    blocks=[injected, plasma, scope],
+    connections=[
+        Connection(injected, plasma),
+        Connection(plasma["burn_rate"], scope[0]),
+        Connection(plasma["exhaust_t"], scope[1]),
+    ],
+    dt=0.1,
+    log=False,
+)
+sim.run(1)
+
+time, (burn, exhaust) = scope.read()
+print(f"{exhaust[-1] / burn[-1]:.0f}")  # 49 tritium atoms exhausted per atom burned
+```
+
+::block{name=PlasmaBurnRelations}
+
+#### Built or operated
+
+- DIII-D, with helium puffed in to mimic alpha production and the strike point near the pump plenum: helium enrichment of 0.9 to 1.1 with $f_{He,\mathrm{div}} \approx 0.05$, which implies TBE above 0.1 at $\Sigma = 1$. The experiments had no direct helium pumping [Whyte 2023, p. 9, citing Wade 1998].
+- JT-60U, W-shaped divertor: enrichment of about 1 [Whyte 2023, p. 9].
+- JET, Mark IIAP and Mark IIGB divertors: enrichment of 0.3 to 1.0 [Whyte 2023, p. 9; Groth 2002].
+- Alcator C-Mod is listed with JET and JT-60U for a measured enrichment of 0.5 to 1 [Meschini 2023, Sec. 1.1].
+
+#### Further reading
+
+- [Whyte 2023]: derives TBE from divertor enrichment and the pumping-speed ratio, and gives the fusion power penalty for $\Sigma$ = 1 to 10.
+- [Abdou 2021]: review of burn fraction and fuelling efficiency and how they set the start-up inventory and the required breeding ratio.
+- [Reiter 1990]: burn condition as a function of helium particle confinement and exhaust efficiency.
+- [Wade 1998]: DIII-D helium and impurity enrichment with induced scrape-off layer flow.
+- [Groth 2002]: helium and neon enrichment measured in two JET divertor geometries.
+
 ### Candidate B: Single-volume torus with species balances (Schwenzer torus model)
 
-The torus is one well-mixed gas balance volume. Fuelling and outgassing are sources; burn, wall implantation and pumping are sinks. The outlet neutral pressure follows from the particle content and the divertor gas temperature. This is the torus model of the KIT EU-DEMO fuel cycle simulator, which the thesis describes in words [Schwenzer 2024, Sec. 5.2.2]. The equations below are my transcription of that description using the ideal gas law; the thesis does not print them.
+The torus is one well-mixed gas balance volume. Fuelling and outgassing are sources; burn, wall implantation and pumping are sinks. The outlet neutral pressure follows from the particle content and the divertor gas temperature. This is the torus model of the KIT EU-DEMO fuel cycle simulator, which the thesis describes in words [Schwenzer 2024, Sec. 5.2.2]. The equations below transcribe that description with the ideal gas law (own construction); the thesis does not print them.
 
 State variables: molar content N_i of each species i in the vessel (T2, DT, D2, H-bearing species, He, Ar, Xe).
 
-Species balance (my rendering of [Schwenzer 2024, Sec. 5.2.2]):
+Species balance (own rendering of [Schwenzer 2024, Sec. 5.2.2]):
 
 $$
 \frac{dN_i}{dt} = F_{i,\mathrm{pellet}} + F_{i,\mathrm{puff}} + F_{i,\mathrm{inj}} + F_{i,\mathrm{outgas}} - F_{i,\mathrm{implant}} + \nu_i\, R_{\mathrm{fus}}(t) - F_{i,\mathrm{pump}}
@@ -128,7 +230,7 @@ $$
 
 ::source[own construction, built on Schwenzer 2024 section 5.2.2]{status=own}
 
-Fusion source/sink term set by the imposed fusion power profile, with ν = -1 for D and T atoms and +1 for He (standard stoichiometry, my construction):
+Fusion source/sink term set by the imposed fusion power profile, with ν = -1 for D and T atoms and +1 for He (standard stoichiometry, own construction):
 
 $$
 R_{\mathrm{fus}}(t) = \frac{P_{\mathrm{fus}}(t)}{E_{DT}\, N_A}
@@ -144,7 +246,7 @@ $$
 
 ::source[own construction, built on Schwenzer 2024 section 5.2.2]{status=own}
 
-Pumped flow, coupling to FC-3 (my construction from the definition of pumping speed):
+Pumped flow, coupling to FC-3 (own construction from the definition of pumping speed):
 
 $$
 F_{i,\mathrm{pump}} = \frac{N_i}{\sum_j N_j}\; \frac{S_{\mathrm{eff}}\; p_{\mathrm{div}}}{R\, T_{\mathrm{div}}}
@@ -172,15 +274,107 @@ The thesis also re-equilibrates the hydrogen isotopologues leaving the volume at
 | protium outgassing, tungsten wall | lower-limit estimate | 0.15 Pa m³/s at 573.15 K | [Day 2022, Sec. 4.15.1; Teichmann 2024] |
 | exhaust composition | He / Q2 / Xe / Ar in exhaust | 2.68 / 427.3 (of which 4.30 protium) / 0.17 / 0.45 Pa m³/s | [Schwenzer 2024, Sec. 3.1.1] |
 
-Derived check (my arithmetic, not from a paper): gas content p V = 3 Pa × 6000 m³ = 1.8e4 Pa m³; throughput 430 Pa m³/s referred to 573 K is about 900 Pa m³/s; neutral-gas residence time is therefore about 20 s. The 1000 s that L0 models assign to in-vessel components is a wall time, not a gas time.
+Derived check (own arithmetic, not from a paper): gas content p V = 3 Pa × 6000 m³ = 1.8e4 Pa m³; throughput 430 Pa m³/s referred to 573 K is about 900 Pa m³/s; neutral-gas residence time is therefore about 20 s. The 1000 s that L0 models assign to in-vessel components is a wall time, not a gas time.
 
 What it shows that a residence time cannot: pulse and dwell transients, pump-down, the helium fraction in the exhaust, D:T drift after a composition step in the feed, protium build-up, and a neutral pressure that feeds the pump and DIR models.
 
 Main limitation: no distinction between confined plasma and neutral gas. Burn is imposed from the power profile, so TBE is still an input (take it from Candidate A).
 
+#### The same relations in Python
+
+```python title="Torus gas balance as functions"
+import numpy as np
+
+R_GAS, N_A = 8.314462618, 6.02214076e23  # [J/mol/K], [1/mol]
+E_DT = 17.589e6 * 1.602176634e-19  # energy per D-T reaction [J]
+
+
+def fusion_rate(p_fus):
+    """R_fus, reactions per second as a molar rate [mol/s]."""
+    return p_fus / (E_DT * N_A)
+
+
+def divertor_pressure(contents, t_div, volume):
+    """Neutral pressure from the molar contents, ideal gas [Pa]."""
+    return R_GAS * t_div / volume * np.sum(contents)
+
+
+def pumped_flows(contents, s_eff, t_div, volume):
+    """Pumped molar flow of each species [mol/s]."""
+    p = divertor_pressure(contents, t_div, volume)
+    return contents / np.sum(contents) * s_eff * p / (R_GAS * t_div)
+
+
+def torus_rhs(contents, sources, nu, r_fus, s_eff, t_div, volume):
+    """dN_i/dt: sources, burn and pumping [mol/s]."""
+    return sources + nu * r_fus - pumped_flows(contents, s_eff, t_div, volume)
+
+
+# EU-DEMO flat-top: 2 GW; 6000 m3 at 573 K held at 3 Pa by 430 Pa m3/s (at 273.15 K)
+print(f"R_fus = {fusion_rate(2e9) * N_A:.2e} reactions/s")
+throughput = 430 / (R_GAS * 273.15)  # [mol/s]
+s_eff = throughput * R_GAS * 573 / 3.0  # speed that holds 3 Pa [m3/s]
+steady = np.array([throughput * 6000 / s_eff])  # one lumped species [mol]
+print(f"S_eff = {s_eff:.0f} m3/s, p = {divertor_pressure(steady, 573, 6000):.1f} Pa")
+print(f"gas residence time = {6000 / s_eff:.0f} s")
+```
+
+At 2 GW the burn is 7.1e20 reactions per second. Holding 3 Pa against the flat-top throughput needs an effective speed of about 300 m³/s, and the gas then stays about 20 s in the vessel, as in the derived check above.
+
+#### As a PathSim block
+
+`ChamberPumpingVolume` (filed under FC-3) is this gas volume. Its states are the contents of H, D, T, He and impurities, counted as atoms, and each is pumped at $S N_i / V$, which is the pumped flow above. Three differences from the page: the pressure counts the hydrogen isotopes as diatomic molecules, where the page sums molecular species directly; the burn is not inside the block but enters through the species inputs ($-R_{\mathrm{fus}}$ on D and T, $+R_{\mathrm{fus}}$ on He, or the exhaust of `CoreParticleBalance`); and outgassing enters as protium in Pa m³/s, with no implantation sink and no isotopologue re-equilibration.
+
+```python title="Run the block"
+from pathsim import Connection, Simulation
+from pathsim.blocks import Constant, Scope
+
+from pathsim_fusion import ChamberPumpingVolume
+
+q2 = 430 / (R_GAS * 273.15)  # Q2 molecules at flat-top [mol/s], so q2 atoms each of D and T
+he = 2.68 / (R_GAS * 273.15)  # helium [mol/s]
+
+torus = ChamberPumpingVolume(
+    volume=6000,
+    temperature=573,
+    n_ports=10,
+    pumping_speed=30.1,  # per port, 301 m3/s in total
+    initial_value=[0, 0, 0, 0, 0],
+)
+sources = [Constant(v) for v in (0.0, q2, q2, he, 0.0, 0.0)]  # H, D, T, He, Z, outgassing
+scope = Scope(labels=["pressure"])
+
+sim = Simulation(
+    blocks=[*sources, torus, scope],
+    connections=[Connection(src, torus[i]) for i, src in enumerate(sources)]
+    + [Connection(torus["pressure"], scope[0])],
+    dt=0.5,
+    log=False,
+)
+sim.run(200)
+
+time, (pressure,) = scope.read()
+print(f"{pressure[-1]:.2f} Pa")  # 3.02 Pa after ten residence times
+```
+
+::block{name=ChamberPumpingVolume}
+
+#### Built or operated
+
+- No measured torus gas balance of a burning plasma was found. JET derived the fuel retained in the walls during its D-T campaigns DTE2 (2021) and DTE3 (2023) from an in-vessel pVT gas balance that counts injected and exhausted gas [Widdowson 2024].
+- The EU-DEMO values on this page (3 Pa, 430 Pa m³/s, 6000 m³) are design values [Day 2022; Schwenzer 2024].
+
+#### Further reading
+
+- [Schwenzer 2022]: operational tritium inventory of each EU-DEMO inner fuel cycle system, including the torus and its pumps.
+- [Day 2022]: pre-concept design of the EU-DEMO tritium, matter injection and vacuum systems, with the gas load envelope.
+- [Teichmann 2024]: effective pumping speed of the torus exhaust train and the dwell pump-down.
+- [Haertl 2022]: direct internal recycling pumping concept, with divertor pressures and port counts.
+- [Widdowson 2024]: fuel retention and recovery in JET D-T operation, from gas balance and post-mortem analysis.
+
 ### Candidate C: Two-reservoir core plus divertor particle balance (own construction)
 
-The literature I opened has no ready 0-D dynamic core model aimed at fuel cycle codes. The simplest physically based one is a core reservoir with particle confinement times feeding the Candidate B gas volume. The equations below are my own construction from standard particle balances. The helium confinement-time ratio is an established burn-condition parameter [Reiter 1990; Whyte 2023].
+The literature read for this page has no ready 0-D dynamic core model aimed at fuel cycle codes. The simplest physically based one is a core reservoir with particle confinement times feeding the Candidate B gas volume. The equations below are own construction from standard particle balances. The helium confinement-time ratio is an established burn-condition parameter [Reiter 1990; Whyte 2023].
 
 State variables: core contents N_D, N_T, N_He; divertor/vessel gas contents as in Candidate B.
 
@@ -220,13 +414,102 @@ What it shows that a residence time cannot: TBE and ash fraction become outputs 
 
 Main limitation: τ_p, τ*_He, R and η_f are poorly known and strongly coupled to edge physics. It is easy to build and hard to validate.
 
+#### The same relations in Python
+
+```python title="Core particle balance as functions"
+def reactivity_dt(t_kev):
+    """D-T <sigma v> from the Bosch-Hale fit, 0.2 to 100 keV [m3/s]."""
+    b_g, mrc2 = 34.3827, 1124656.0
+    c1, c2, c3, c4, c5, c6, c7 = (
+        1.17302e-9, 1.51361e-2, 7.51886e-2, 4.60643e-3, 1.35000e-2, -1.06750e-4, 1.36600e-5
+    )
+    t = t_kev
+    theta = t / (1 - t * (c2 + t * (c4 + t * c6)) / (1 + t * (c3 + t * (c5 + t * c7))))
+    xi = (b_g**2 / (4 * theta)) ** (1 / 3)
+    return c1 * theta * np.sqrt(xi / (mrc2 * t**3)) * np.exp(-3 * xi) * 1e-6
+
+
+def burn_rate(n_d, n_t, sigma_v, v_p):
+    """R_fus = n_D n_T <sigma v> V_p [reactions/s]."""
+    return n_d * n_t * sigma_v * v_p
+
+
+def core_tritium_rhs(n_tc, f_t_in, eta_f, recycling, tau_p, r_fus):
+    """dN_T,c/dt with recycling [atoms/s]."""
+    return eta_f * f_t_in + recycling * n_tc / tau_p - n_tc / tau_p - r_fus
+
+
+def core_helium_rhs(n_he_c, r_fus, tau_he):
+    """dN_He,c/dt with the global helium confinement time [atoms/s]."""
+    return r_fus - n_he_c / tau_he
+
+
+print(f"<sigma v>(10 keV) = {reactivity_dt(10.0):.3e} m3/s")
+# with R = 0.95 the fuel balance is that of an effective time tau_p / (1 - R) = 20 tau_p
+print(f"{core_tritium_rhs(1.0, 0.0, 0.0, 0.95, 1.0, 0.0):.2f}")
+```
+
+The reactivity at 10 keV is 1.136e-22 m³/s. With a recycling coefficient of 0.95, the content decays at 0.05 per confinement time, the effective time $\tau_p / (1 - R)$ of [Abdou 2021, Eq. 3.7].
+
+#### As a PathSim block
+
+`CoreParticleBalance` holds the core content of H, D, T, He and impurities [mol] and solves $dN_i/dt = u_i + \nu_i R_{\mathrm{fus}} - N_i / \tau_i$. The input $u_i$ is the fuel that reaches the core and $\tau_i$ is an effective time with recycling included, so the page's tritium balance is recovered with $u_T = \eta_f F_{T,\mathrm{in}}$ and $\tau_T = \tau_p / (1 - R)$. The burn is $n_D n_T \langle \sigma v \rangle V_p$ with the Bosch-Hale reactivity at a fixed ion temperature, as above, and the helium balance is the page's. The block adds the fusion power and the dilution $n_{He}/n_e$, with impurities counted in $n_e$. The values below are illustrative, not a design point.
+
+```python title="Run the block"
+from pathsim import Connection, Simulation
+from pathsim.blocks import Constant, Scope
+
+from pathsim_fusion import CoreParticleBalance
+
+core = CoreParticleBalance(
+    plasma_volume=140.0,
+    ion_temperature=10.0,
+    particle_confinement_time=3.0,
+    helium_confinement_time=6.0,
+    impurity_confinement_time=15.0,
+    impurity_charge=10,
+    initial_value=[0.0, 0.03, 0.03, 0.0, 0.0],
+)
+fuel = [Constant(v) for v in (0.0, 0.01, 0.01, 0.0, 0.0)]  # H, D, T, He, Z reaching the core [mol/s]
+scope = Scope(labels=["p_fus", "f_dil"])
+
+sim = Simulation(
+    blocks=[*fuel, core, scope],
+    connections=[Connection(f, core[i]) for i, f in enumerate(fuel)]
+    + [Connection(core["p_fus"], scope[0]), Connection(core["f_dil"], scope[1])],
+    dt=0.1,
+    log=False,
+)
+sim.run(150)
+
+time, (p_fus, f_dil) = scope.read()
+print(f"{p_fus[-1] / 1e6:.0f} MW, f_dil = {f_dil[-1]:.3f}")  # 687 MW, f_dil = 0.039
+```
+
+::block{name=CoreParticleBalance}
+
+#### Built or operated
+
+- JT-60U: the ratio of global helium confinement time to energy confinement time was changed from about 3 to about 10 by moving the separatrix [Whyte 2023, p. 12].
+- TFTR: helium transport measured in supershot and L-mode plasmas; core particle diffusivities were one to two orders of magnitude above neoclassical values, and core convection raised the on-axis helium concentration [Synakowski 1993].
+- DIII-D: helium enrichment measured with the strike point near the pump plenum entrance and fuelling outside the divertor [Whyte 2023, p. 9].
+
+#### Further reading
+
+- [Reiter 1990]: burn condition as a bound on the ratio of helium confinement to energy confinement.
+- [Whyte 2023]: links τ*_He, enrichment and pumping to TBE and dilution.
+- [Synakowski 1993]: TFTR particle and energy transport and what it implies for helium ash.
+- [Jackson 2013]: analytic burn-up fraction for burning-plasma devices.
+- [Parisi 2024]: unequal D and T transport and pumping as a route to lower tritium inventory.
+- [Bosch 1992]: the D-T reactivity fit used by the block and the Python above.
+
 **Start with Candidate B**, because it conserves every species through pulse and dwell, gives the neutral pressure that FC-3 and FC-4 need, and has published parameters; use Candidate A to set its burn fraction.
 
 ## Unverified leads
 
 - Abdou 2021 Eq. 3.6 and 3.7 give the burn fraction as a function of density, reactivity and an effective confinement time τ* built from τ and the recycling coefficient R. The printed forms, read in the paper, are f_b = ⟨σv⟩ n τ* / (2 + ⟨σv⟩ n τ*) and τ* ≅ τ / (1 - R). Jackson 2013 derives a similar analytic expression; only its abstract was read.
 - The printed forms of Whyte 2023 Eq. 20 to 28 (power density, gain condition) were not read. Eq. 29 and the numbers quoted from Whyte were checked in the paper.
-- Schwenzer 2024 states that 2.68 Pa m³/s of helium corresponds to 3.55e20 fusion reactions per second at 2 GW, while Day 2022 gives 7.2e20 /s for 2.6 Pa m³/s. The two differ by a factor of two in the particle count; I did not resolve which convention the thesis uses.
+- Schwenzer 2024 states that 2.68 Pa m³/s of helium corresponds to 3.55e20 fusion reactions per second at 2 GW, while Day 2022 gives 7.2e20 /s for 2.6 Pa m³/s. At 17.589 MeV per reaction, 2 GW is 7.1e20 reactions per second (the Python of Candidate B), which agrees with Day 2022; the thesis figure is half of that. Not resolved.
 - The EU-DEMO plasma scenario paper cited by the thesis (Siccinio et al., Fusion Eng. Des. 176 (2022) 113047, DOI 10.1016/j.fusengdes.2022.113047) was seen only in a reference list.
 
 ## References
@@ -242,3 +525,8 @@ Main limitation: τ_p, τ*_He, R and η_f are poorly known and strongly coupled 
 - [Reiter 1990] D. Reiter, G. H. Wolf, H. Kever, "Burn condition, helium particle confinement and exhaust efficiency", Nuclear Fusion 30 (1990) 2141-2155. https://doi.org/10.1088/0029-5515/30/10/012 (full text read)
 - [Jackson 2013] G. L. Jackson, V. S. Chan, R. D. Stambaugh, "An Analytic Expression for the Tritium Burnup Fraction in Burning-Plasma Devices", Fusion Science and Technology 64 (2013) 8-12. https://doi.org/10.13182/FST13-A17042 (abstract only)
 - [Parisi 2024] J. F. Parisi, S. Meschini, A. Rutkowski, A. Diallo, "Tritium-Lean Fusion Power Plants with Asymmetric Deuterium-Tritium Transport and Pumping", arXiv:2410.05238 (2024). https://arxiv.org/abs/2410.05238 (abstract only)
+- [Wade 1998] M. R. Wade et al., "Impurity enrichment studies with induced scrape-off layer flow on DIII-D", Nuclear Fusion 38 (1998) 1839-1859. https://doi.org/10.1088/0029-5515/38/12/309 (record only, https://www.osti.gov/biblio/859586; values as quoted in Whyte 2023)
+- [Groth 2002] M. Groth, P. Andrew, W. Fundamenski, H. Y. Guo, D. L. Hillis, J. T. Hogan, L. D. Horton, G. F. Matthews, A. G. Meigs, P. D. Morgan, M. F. Stamp, D. Stork, M. von Hellermann, "Helium and neon enrichment studies in the JET mark IIAP and mark IIGB divertors", Nuclear Fusion 42 (2002) 591-600. https://www.differ.nl/bibcite/reference/6222 (record only)
+- [Widdowson 2024] A. Widdowson et al., "Overview of fuel retention and recovery in JET DT operation", 26th International Conference on Plasma Surface Interactions in Controlled Fusion Devices, Marseille (2024), UKAEA-CCFE-CP(25)21. https://scientific-publications.ukaea.uk/papers/overview-of-fuel-retention-and-recovery-in-jet-dt-operation/ (abstract only)
+- [Synakowski 1993] E. J. Synakowski et al., "Particle and energy transport studies on TFTR and implications for helium ash in future fusion devices", 14th IAEA Conference on Plasma Physics and Controlled Nuclear Fusion Research, Würzburg (1992), report PPPL-2887 (1993). https://www.osti.gov/biblio/6583541 (abstract only)
+- [Bosch 1992] H.-S. Bosch, G. M. Hale, "Improved formulas for fusion cross-sections and thermal reactivities", Nuclear Fusion 32 (1992) 611-631. https://doi.org/10.1088/0029-5515/32/4/I07 (not opened; coefficients as used in the package block)
