@@ -1,0 +1,26 @@
+---
+// The state of the art pages on one page, for the PDF.
+import Print from '../../layouts/Print.astro';
+import Survey from '../../components/Survey.astro';
+import { page, render } from '../../lib/content';
+
+const parts = await Promise.all(
+  [
+    ['Code and data availability', 'code-availability'],
+    ['Paper lists', 'landscape-papers'],
+  ].map(async ([title, slug]) => ({ title, slug, ...(await render(page('literature', slug))) })),
+);
+const scoped = (html: string, id: string) =>
+  html.replace(/\bid="([^"]+)"/g, `id="${id}--$1"`).replace(/href="#([^"]+)"/g, `href="#${id}--$1"`);
+---
+<Print
+  title="State of the art in fusion fuel cycle and plant modelling"
+  subtitle="What the published models cover, the codes that exist and the scale each works at, how PathSim-Fusion compares, and where the field has nothing."
+>
+  <article class="chapter"><Survey print /></article>
+  {parts.map((part) => (
+    <article class="chapter" id={part.slug}>
+      <div class="prose" set:html={scoped(part.html, part.slug)} />
+    </article>
+  ))}
+</Print>
