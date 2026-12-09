@@ -4,6 +4,8 @@ Together the studies show what the package can do. They are studies and code-to-
 
 ## Completed
 
+Each study has a notebook and a PathView model. The model file holds the whole model of the notebook: the blocks, their parameters, the connections and the solver settings. It opens in the browser, or can be downloaded and opened in PathView from the file menu. The comparison with the reference data is in the notebook only. Every model file is rebuilt and run outside PathView and compared with its notebook by `docs/site/scripts/check_models.py`.
+
 ### The ARC fuel cycle, against the original model
 
 The residence time model of the ARC fuel cycle of Meschini 2023, built from eleven L0 blocks. Over the first four days the inventories of the breeding blanket, the extraction system, the isotope separation system and the storage agree with the output of the original Simulink model to 6 × 10⁻⁵. A regression test in the repository holds this comparison to 10⁻³.
@@ -12,11 +14,11 @@ The residence time model of the ARC fuel cycle of Meschini 2023, built from elev
 
 PathSim-Fusion (line) against the published model output (discs). The lines look thick because the plasma is pulsed. Reference data: Meschini 2023, Fig. 8(a), from the repository of the paper.
 
-[Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/fuel_cycle_arc.ipynb). The four-block loop it is built up from opens in PathView: [open the model](https://view.pathsim.org/?model=https://raw.githubusercontent.com/pathsim/pathsim-fusion/master/docs/site/public/models/fuel-cycle-basic.pvm).
+[Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/fuel_cycle_arc.ipynb). [Open in PathView](https://view.pathsim.org/?model=https://raw.githubusercontent.com/pathsim/pathsim-fusion/master/docs/site/public/models/fuel-cycle-arc.pvm). [Download the model](/models/fuel-cycle-arc.pvm).
 
 ### The ARC fuel cycle with a bubble column
 
-The L0 extraction block is replaced by `GasLiquidContactor`, as in Delaporte-Mathurin 2026. The extraction efficiency agrees with the published run within 4 × 10⁻⁶ and the inventories within 3 × 10⁻⁴; the storage reaches its minimum of 0.7766 kg after 1.76 days. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/a8_fuel_cycle_arc_glc.ipynb).
+The L0 extraction block is replaced by `GasLiquidContactor`, as in Delaporte-Mathurin 2026. The extraction efficiency agrees with the published run within 4 × 10⁻⁶ and the inventories within 3 × 10⁻⁴; the storage reaches its minimum of 0.7766 kg after 1.76 days. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/a8_fuel_cycle_arc_glc.ipynb). [Open in PathView](https://view.pathsim.org/?model=https://raw.githubusercontent.com/pathsim/pathsim-fusion/master/docs/site/public/models/a8-fuel-cycle-arc-glc.pvm). [Download the model](/models/a8-fuel-cycle-arc-glc.pvm). The model takes minutes to run, because the column solves a boundary value problem at every evaluation.
 
 :::note[The published run is reproduced as it was run]
 In the published script the splitter after the heat exchanger has no fractions, so all of the heat exchanger outflow returns to the blanket. The study reproduces the run as published, not the flowsheet as drawn.
@@ -24,15 +26,49 @@ In the published script the splitter after the heat exchanger has no fractions, 
 
 ### The ARC fuel cycle, against TMAP8
 
-The same model against the TMAP8 benchmark of the Meschini 2023 case, over 20 days. PathSim-Fusion matches the original model to 10⁻⁴. TMAP8 differs from it by up to 5 %, which comes from its taking one implicit Euler step per plasma phase. TMAP8 uses the mean values of Table 5 of the paper, not the baseline of Tables 3 and 4. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/a9_fuel_cycle_arc_tmap8.ipynb).
+The same model against the TMAP8 benchmark of the Meschini 2023 case, over 20 days. PathSim-Fusion matches the original model to 10⁻⁴. TMAP8 differs from it by up to 5 %, which comes from its taking one implicit Euler step per plasma phase. TMAP8 uses the mean values of Table 5 of the paper, not the baseline of Tables 3 and 4. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/a9_fuel_cycle_arc_tmap8.ipynb). [Open in PathView](https://view.pathsim.org/?model=https://raw.githubusercontent.com/pathsim/pathsim-fusion/master/docs/site/public/models/a9-fuel-cycle-arc-tmap8.pvm). [Download the model](/models/a9-fuel-cycle-arc-tmap8.pvm).
 
 ### The fuel cycle of Abdou 2021
 
-The model of Abdou 2021 rebuilt from L0 blocks and run for 30 years, in about 100 s. A direct solve of the same equations with SciPy's Radau method agrees with PathSim-Fusion to 5 × 10⁻⁵. The TMAP8 benchmark differs by up to 16 % in the extraction system and 4 % in the final storage inventory (1256 against 1312 kg), from its growing implicit Euler steps. The result is within 12 % of the digitised Fig. 3 of the paper. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/a15_fuel_cycle_abdou.ipynb).
+The model of Abdou 2021 rebuilt from L0 blocks and run for 30 years, in about 100 s. A direct solve of the same equations with SciPy's Radau method agrees with PathSim-Fusion to 5 × 10⁻⁵. The TMAP8 benchmark differs by up to 16 % in the extraction system and 4 % in the final storage inventory (1256 against 1312 kg), from its growing implicit Euler steps. The result is within 12 % of the digitised Fig. 3 of the paper. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/a15_fuel_cycle_abdou.ipynb). [Open in PathView](https://view.pathsim.org/?model=https://raw.githubusercontent.com/pathsim/pathsim-fusion/master/docs/site/public/models/a15-fuel-cycle-abdou.pvm). [Download the model](/models/a15-fuel-cycle-abdou.pvm). The 30 years take minutes to run.
 
 ### Plant power balance through pulse and dwell
 
-The balance of plant at L0 with a lossless thermal store, against the cycle efficiencies of Szogradi 2021 (37.6 % in the pulse, 21.9 % in the dwell). Real tanks are to follow. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/plant_power_balance_l0.ipynb).
+The balance of plant at L0 with a lossless thermal store, against the cycle efficiencies of Szogradi 2021 (37.6 % in the pulse, 21.9 % in the dwell). Real tanks are to follow. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/plant_power_balance_l0.ipynb). [Open in PathView](https://view.pathsim.org/?model=https://raw.githubusercontent.com/pathsim/pathsim-fusion/master/docs/site/public/models/plant-power-balance-l0.pvm). [Download the model](/models/plant-power-balance-l0.pvm). The model holds the three runs of the notebook side by side: direct coupling and a store of 600 s and 3000 s.
+
+## Examples
+
+The examples show one block or one small loop each. They are not compared with another code. Each has a notebook and a PathView model with the whole model of the notebook.
+
+### A minimal tritium fuel cycle
+
+Storage, plasma, breeding blanket and tritium extraction in one loop, the four blocks the ARC model is built up from. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/fuel_cycle_basic.ipynb). [Open in PathView](https://view.pathsim.org/?model=https://raw.githubusercontent.com/pathsim/pathsim-fusion/master/docs/site/public/models/fuel-cycle-basic.pvm). [Download the model](/models/fuel-cycle-basic.pvm).
+
+### Pulse and dwell power schedule
+
+`PulsedPowerSource` over seven cycles, with the thermal energy it delivers. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/pulsed_power_source.ipynb). [Open in PathView](https://view.pathsim.org/?model=https://raw.githubusercontent.com/pathsim/pathsim-fusion/master/docs/site/public/models/pulsed-power-source.pvm). [Download the model](/models/pulsed-power-source.pvm).
+
+### Turbine-generator shaft
+
+`ShaftGenerator` in a load rejection with three inertia constants, and in a load step with damping. The notebook runs two simulations, so there are two models. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/shaft_generator.ipynb).
+
+- Load rejection: [open in PathView](https://view.pathsim.org/?model=https://raw.githubusercontent.com/pathsim/pathsim-fusion/master/docs/site/public/models/shaft-generator.pvm), [download the model](/models/shaft-generator.pvm).
+- Load step: [open in PathView](https://view.pathsim.org/?model=https://raw.githubusercontent.com/pathsim/pathsim-fusion/master/docs/site/public/models/shaft-generator-load-step.pvm), [download the model](/models/shaft-generator-load-step.pvm).
+
+### Steam turbine governor
+
+`TurbineGovernor` after a step in the load reference, and on a rotating mass after a step in the load. The notebook runs two simulations, so there are two models. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/turbine_governor.ipynb).
+
+- Load reference step: [open in PathView](https://view.pathsim.org/?model=https://raw.githubusercontent.com/pathsim/pathsim-fusion/master/docs/site/public/models/turbine-governor.pvm), [download the model](/models/turbine-governor.pvm).
+- Frequency response: [open in PathView](https://view.pathsim.org/?model=https://raw.githubusercontent.com/pathsim/pathsim-fusion/master/docs/site/public/models/turbine-governor-frequency-response.pvm), [download the model](/models/turbine-governor-frequency-response.pvm).
+
+### Tritium sampling with a bubbler
+
+`Bubbler4` on a constant stream over 30 days, with the vials replaced every 10 days. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/bubbler.ipynb). [Open in PathView](https://view.pathsim.org/?model=https://raw.githubusercontent.com/pathsim/pathsim-fusion/master/docs/site/public/models/bubbler.pvm). [Download the model](/models/bubbler.pvm).
+
+### Tritium detection with an ionisation chamber
+
+Three `IonisationChamber` blocks on the same release pulse: ideal, with a detection limit, and saturating. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/ionisation_chamber.ipynb). [Open in PathView](https://view.pathsim.org/?model=https://raw.githubusercontent.com/pathsim/pathsim-fusion/master/docs/site/public/models/ionisation-chamber.pvm). [Download the model](/models/ionisation-chamber.pvm).
 
 ## How to read the tables
 

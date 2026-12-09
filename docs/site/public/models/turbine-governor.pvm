@@ -1,0 +1,224 @@
+{
+  "version": "1.0.0",
+  "metadata": {
+    "created": "2026-12-09T00:00:00.000Z",
+    "modified": "2026-12-09T00:00:00.000Z",
+    "name": "turbine-governor",
+    "description": "TurbineGovernor (TGOV1) at constant speed. The load reference steps from 70 % to 80 % of the rating at 2 s: the valve follows within a fraction of a second, the power over the reheater time constant. Power in W, valve position in per unit."
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "6bfdcdeb-dab1-5d0e-9b00-73b52bcc387f",
+        "type": "Constant",
+        "name": "Speed",
+        "position": {
+          "x": 200,
+          "y": 260
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "6bfdcdeb-dab1-5d0e-9b00-73b52bcc387f-output-0",
+            "nodeId": "6bfdcdeb-dab1-5d0e-9b00-73b52bcc387f",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "value": "1.0"
+        }
+      },
+      {
+        "id": "4214e57d-a9a2-502b-af58-580b11e2273f",
+        "type": "Source",
+        "name": "Load reference",
+        "position": {
+          "x": 200,
+          "y": 340
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "4214e57d-a9a2-502b-af58-580b11e2273f-output-0",
+            "nodeId": "4214e57d-a9a2-502b-af58-580b11e2273f",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "func": "lambda t: 0.7 * P_base if t < 2.0 else 0.8 * P_base"
+        }
+      },
+      {
+        "id": "c39e6b58-599f-56b4-820c-b84e7d6e70e4",
+        "type": "TurbineGovernor",
+        "name": "Governor",
+        "position": {
+          "x": 420,
+          "y": 300
+        },
+        "inputs": [
+          {
+            "id": "c39e6b58-599f-56b4-820c-b84e7d6e70e4-input-0",
+            "nodeId": "c39e6b58-599f-56b4-820c-b84e7d6e70e4",
+            "name": "omega",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "c39e6b58-599f-56b4-820c-b84e7d6e70e4-input-1",
+            "nodeId": "c39e6b58-599f-56b4-820c-b84e7d6e70e4",
+            "name": "P_ref",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "c39e6b58-599f-56b4-820c-b84e7d6e70e4-output-0",
+            "nodeId": "c39e6b58-599f-56b4-820c-b84e7d6e70e4",
+            "name": "P_m",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "c39e6b58-599f-56b4-820c-b84e7d6e70e4-output-1",
+            "nodeId": "c39e6b58-599f-56b4-820c-b84e7d6e70e4",
+            "name": "valve",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "P_base": "P_base",
+          "P_init": "0.7 * P_base"
+        }
+      },
+      {
+        "id": "7c37a91a-e3aa-5150-9ae3-a9ccd50b0a0a",
+        "type": "Scope",
+        "name": "Mechanical power",
+        "position": {
+          "x": 640,
+          "y": 260
+        },
+        "inputs": [
+          {
+            "id": "7c37a91a-e3aa-5150-9ae3-a9ccd50b0a0a-input-0",
+            "nodeId": "7c37a91a-e3aa-5150-9ae3-a9ccd50b0a0a",
+            "name": "mechanical power",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [],
+        "params": {
+          "labels": "[\"mechanical power\"]"
+        }
+      },
+      {
+        "id": "0576d083-2c12-5c39-b532-81ca5d40828a",
+        "type": "Scope",
+        "name": "Valve",
+        "position": {
+          "x": 640,
+          "y": 340
+        },
+        "inputs": [
+          {
+            "id": "0576d083-2c12-5c39-b532-81ca5d40828a-input-0",
+            "nodeId": "0576d083-2c12-5c39-b532-81ca5d40828a",
+            "name": "valve",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [],
+        "params": {
+          "labels": "[\"valve\"]"
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "766e9732-b503-5cde-ae3f-b3e23f4b666d",
+        "sourceNodeId": "6bfdcdeb-dab1-5d0e-9b00-73b52bcc387f",
+        "sourcePortIndex": 0,
+        "targetNodeId": "c39e6b58-599f-56b4-820c-b84e7d6e70e4",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "3fe8b15f-f203-5db7-85dc-ca0809a4dbf6",
+        "sourceNodeId": "4214e57d-a9a2-502b-af58-580b11e2273f",
+        "sourcePortIndex": 0,
+        "targetNodeId": "c39e6b58-599f-56b4-820c-b84e7d6e70e4",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "a0ec408e-f1db-583a-82b4-af42d5af5a54",
+        "sourceNodeId": "c39e6b58-599f-56b4-820c-b84e7d6e70e4",
+        "sourcePortIndex": 0,
+        "targetNodeId": "7c37a91a-e3aa-5150-9ae3-a9ccd50b0a0a",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "b3236c77-4b81-5b95-bd24-22a53814d0cd",
+        "sourceNodeId": "c39e6b58-599f-56b4-820c-b84e7d6e70e4",
+        "sourcePortIndex": 1,
+        "targetNodeId": "0576d083-2c12-5c39-b532-81ca5d40828a",
+        "targetPortIndex": 0
+      }
+    ],
+    "annotations": [
+      {
+        "id": "e61388ec-d9a9-53f5-96a3-27dc86d76a85",
+        "position": {
+          "x": 200,
+          "y": 40
+        },
+        "content": "# Load reference step of a steam turbine governor\n\nTurbineGovernor (TGOV1) at constant speed. The load reference steps from 70 % to 80 % of the rating at 2 s: the valve follows within a fraction of a second, the power over the reheater time constant. Power in W, valve position in per unit. The parameters are in the code editor (E).",
+        "width": 640,
+        "height": 120
+      }
+    ]
+  },
+  "events": [],
+  "codeContext": {
+    "code": "P_base = 307.1e6  # rating [W]"
+  },
+  "simulationSettings": {
+    "duration": "30.0",
+    "dt": "0.01",
+    "solver": "ESDIRK43",
+    "adaptive": true,
+    "atol": "1e-8",
+    "rtol": "1e-4",
+    "ftol": "1e-10",
+    "dt_min": "1e-16",
+    "dt_max": "0.05",
+    "ghostTraces": 0,
+    "plotResults": true
+  },
+  "requiredToolboxes": [
+    {
+      "id": "pathsim-fusion",
+      "displayName": "pathsim-fusion",
+      "source": {
+        "type": "pypi",
+        "pkg": "pathsim-fusion"
+      },
+      "importPath": "pathsim_fusion"
+    }
+  ]
+}

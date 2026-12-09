@@ -40,6 +40,7 @@ changes. `npm run build` writes the production site to `dist/`, and
 | Blocks, ports and parameters | `src/data/blocks.json`, written by `scripts/export_blocks.py` |
 | Figures | `public/figures/`, drawn by `scripts/figures.py` |
 | Design tokens and shared classes | `src/styles/global.css`, explained in `DESIGN.md` |
+| PathView models of the notebooks | `public/models/*.pvm`, written by `scripts/pathview_models.py`, checked by `scripts/check_models.py` |
 | Logo and favicon | `public/logo.svg`, `public/favicon.svg`, written by `scripts/logo.py` |
 | Block icons | `src/components/BlockIcon.astro`, inlined from `src/pathsim_fusion/icons/` |
 | Equation status counts, papers to obtain | `src/pages/verification/index.astro` |
@@ -107,7 +108,15 @@ From the repository root:
 python docs/site/check_snippets.py           # runs every Python block of every page
 python docs/site/scripts/export_blocks.py    # refreshes the block data from the package
 python docs/site/scripts/figures.py          # redraws the figures (needs matplotlib)
+python docs/site/scripts/pathview_models.py  # rewrites the PathView models in public/models/
+python docs/site/scripts/check_models.py     # runs every model as PathView would, against its notebook
 ```
+
+`pathview_models.py` holds one description per example notebook (blocks, links, parameters, solver
+settings) and writes one `.pvm` file from each, with the positions on the canvas computed. Add a
+description there when a notebook is added, and an entry in `CHECKS` of `check_models.py` that says
+which scope of the file is compared with which scope of the notebook. The check takes some minutes;
+name the models to check only some: `check_models.py bubbler fuel-cycle-basic`.
 
 ## Design
 
