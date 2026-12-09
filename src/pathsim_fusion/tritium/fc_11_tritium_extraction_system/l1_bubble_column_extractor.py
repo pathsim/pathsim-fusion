@@ -107,7 +107,8 @@ class BubbleColumnExtractor(DynamicalSystem):
 
         # rhs of the inventory ode
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            return np.sum(u) - x / self.tau
+            (inventory,), inflows = x, u
+            return np.array([np.sum(inflows) - inventory / self.tau])
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
@@ -115,9 +116,10 @@ class BubbleColumnExtractor(DynamicalSystem):
 
         # output function: inventory, extracted, residual and loss
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            outflow = x[0] / self.tau
+            (inventory,) = x
+            outflow = inventory / self.tau
             eta = self.efficiency
-            return np.array([x[0], eta * outflow, (1 - eta) * outflow, 0.0])
+            return np.array([inventory, eta * outflow, (1 - eta) * outflow, 0.0])
 
         super().__init__(
             func_dyn=_fn_d,
@@ -149,6 +151,7 @@ class BubbleColumnExtractor(DynamicalSystem):
             / ((1 - self.gas_holdup) * self.dispersion_coefficient)
         )
         q = np.sqrt(1 + 4 * ntu / bodenstein)
-        growing = (1 + q) ** 2 * np.exp(bodenstein * (q - 1) / 2)
+        q_minus_1 = 4 * ntu / bodenstein / (q + 1)  # q - 1 without cancellation
+        growing = (1 + q) ** 2 * np.exp(bodenstein * q_minus_1 / 2)
         decaying = (1 - q) ** 2 * np.exp(-bodenstein * (q + 1) / 2)
         return 1 - 4 * q / (growing - decaying)
