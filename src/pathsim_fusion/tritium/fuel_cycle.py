@@ -17,29 +17,32 @@ from pathsim.blocks.dynsys import DynamicalSystem
 class FuelCycleComponent(DynamicalSystem):
     """Fuel cycle component as a residence time model.
 
-    Residence time model of a tritium fuel cycle component as used by
-    Meschini et al., Nucl. Fusion 63, 126005 (2023). The summed inflows
-    :math:`u_i` and the source :math:`S` fill the inventory :math:`I`. The
-    inventory flows out after the residence time :math:`\\tau`, a fraction
-    :math:`\\varepsilon` of the outflow is lost on top of it, and the
-    inventory decays with the constant :math:`\\lambda`:
+    Residence time model of a tritium fuel cycle component, Eq. 20 (and
+    Eq. A.1) of [1]_. The summed inflows :math:`u_i` and the source :math:`S`
+    fill the inventory :math:`I`. The inventory flows out after the residence
+    time :math:`\\tau`, a fraction :math:`\\varepsilon` of the outflow is lost
+    on top of it, and the inventory decays with the constant :math:`\\lambda`:
 
     .. math::
 
         \\frac{dI}{dt} = \\sum_i u_i + S - (1 + \\varepsilon) \\frac{I}{\\tau} - \\lambda I
 
     The outputs are the inventory, the outflow and the loss (non-radioactive
-    loss plus decay):
+    loss plus decay), the terms of Table A.12 of [1]_:
 
     .. math::
 
         y_0 = I, \\quad y_1 = \\frac{I}{\\tau}, \\quad y_2 = \\varepsilon \\frac{I}{\\tau} + \\lambda I
 
     The components derived from this block split the outflow into several
-    outlets with fixed fractions, see ``_outlet_fractions``. With an infinite
-    ``tau`` the component has no outflow and describes a storage. The unit of
-    the inventory is free (for example kg or mol), flows are in that unit per
-    second.
+    outlets with fixed fractions :math:`f_{i \\to j}`, see
+    ``_outlet_fractions``. With an infinite ``tau`` the component has no
+    outflow and describes a storage. The unit of the inventory is free (for
+    example kg or mol), flows are in that unit per second. The ARC case of
+    [1]_ sets :math:`\\varepsilon = 10^{-4}` in every component except the
+    first wall, the divertor and the storage (Eqs. A.14 and A.15) and
+    :math:`\\lambda` to the decay constant of tritium; here both default to
+    zero.
 
     Parameters
     ----------
@@ -67,6 +70,12 @@ class FuelCycleComponent(DynamicalSystem):
         Flow to the next component, ``inventory / tau`` [unit/s].
     loss
         Non-radioactive loss plus decay [unit/s].
+
+    References
+    ----------
+    .. [1] Meschini, S., et al. (2023). "Modeling and analysis of the tritium
+           fuel cycle for ARC- and STEP-class D-T fusion power plants".
+           Nuclear Fusion, 63(12), 126005. :doi:`10.1088/1741-4326/acf3fc`
     """
 
     input_port_labels = None

@@ -23,8 +23,8 @@ class TokamakExhaustProcessing(FuelCycleComponent):
 
         \\frac{dI}{dt} = \\sum_i u_i + S - (1 + \\varepsilon) \\frac{I}{\\tau} - \\lambda I
 
-    The default residence time is that of the fuel cleanup in the ARC case
-    of Meschini et al., Nucl. Fusion 63, 126005 (2023), Table 4.
+    The default residence time is that of the fuel clean-up in Table 4 of
+    [1]_ (0.3 h).
 
     Parameters
     ----------
@@ -52,6 +52,12 @@ class TokamakExhaustProcessing(FuelCycleComponent):
         Flow to the isotope separation, ``inventory / tau`` [unit/s].
     loss
         Non-radioactive loss plus decay [unit/s].
+
+    References
+    ----------
+    .. [1] Meschini, S., et al. (2023). "Modeling and analysis of the tritium
+           fuel cycle for ARC- and STEP-class D-T fusion power plants".
+           Nuclear Fusion, 63(12), 126005. :doi:`10.1088/1741-4326/acf3fc`
     """
 
     def __init__(

@@ -19,8 +19,9 @@ from ..fuel_cycle import FuelCycleComponent
 class StorageAndManagement(FuelCycleComponent):
     """Fuel storage that accumulates its inflows and decays (lowest fidelity).
 
-    The storage has no residence time. It accumulates what flows in, and the
-    fuel taken out for fuelling is connected as a negative inflow:
+    The storage has no residence time, as in [1]_ (Sec. 3.1). It
+    accumulates what flows in, and the fuel taken out for fuelling is
+    connected as a negative inflow, as in Eq. A.11 of [1]_:
 
     .. math::
 
@@ -46,6 +47,12 @@ class StorageAndManagement(FuelCycleComponent):
         Inventory of the storage [unit].
     loss
         Decay [unit/s].
+
+    References
+    ----------
+    .. [1] Meschini, S., et al. (2023). "Modeling and analysis of the tritium
+           fuel cycle for ARC- and STEP-class D-T fusion power plants".
+           Nuclear Fusion, 63(12), 126005. :doi:`10.1088/1741-4326/acf3fc`
     """
 
     output_port_labels: ClassVar[dict[str, int]] = {

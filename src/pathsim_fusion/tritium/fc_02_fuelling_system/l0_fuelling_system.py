@@ -23,8 +23,8 @@ class FuellingSystem(FuelCycleComponent):
 
         \\frac{dI}{dt} = \\sum_i u_i + S - (1 + \\varepsilon) \\frac{I}{\\tau} - \\lambda I
 
-    The default residence time is a placeholder, no reference value is set
-    for this component yet.
+    The ARC model of [1]_ does not model the fuelling system (Sec. 2.2.4),
+    so the default residence time is a placeholder.
 
     Parameters
     ----------
@@ -52,6 +52,12 @@ class FuellingSystem(FuelCycleComponent):
         Flow to the plasma, ``inventory / tau`` [unit/s].
     loss
         Non-radioactive loss plus decay [unit/s].
+
+    References
+    ----------
+    .. [1] Meschini, S., et al. (2023). "Modeling and analysis of the tritium
+           fuel cycle for ARC- and STEP-class D-T fusion power plants".
+           Nuclear Fusion, 63(12), 126005. :doi:`10.1088/1741-4326/acf3fc`
     """
 
     def __init__(

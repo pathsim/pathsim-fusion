@@ -26,12 +26,13 @@ class PelletFuellingSplit(DynamicalSystem):
     :math:`\\eta_f` (the fuelling efficiency) enters the plasma. Of the rest,
     the fuel line pumps recover a fraction :math:`f_p` back to the matter
     injection system, and the remainder enters the vacuum vessel as gas
-    (Coleman et al., Fusion Eng. Des. 141, 79 (2019), Table 1, flows 1 to 4).
+    (flows 1 to 4 of [1]_). The table numbers below are those of the
+    preprint [2]_, the accessible version of [1]_.
 
-    Coleman uses a pure time delay. A delay is not an ODE, so here it is
-    approximated by a chain of :math:`N` well-mixed tanks, each with the
-    residence time :math:`t_f / N`. The state is the tritium :math:`I_k` in
-    each tank:
+    Coleman et al. use a pure time delay (Table 1 of [2]_). A delay is not an
+    ODE, so here it is approximated by a chain of :math:`N` well-mixed tanks,
+    each with the residence time :math:`t_f / N`, which is own construction.
+    The state is the tritium :math:`I_k` in each tank:
 
     .. math::
 
@@ -48,21 +49,28 @@ class PelletFuellingSplit(DynamicalSystem):
         \\dot m_{\\mathrm{recovered}} = f_p (1 - \\eta_f) m_1, \\qquad
         \\dot m_{\\mathrm{vessel}} = (1 - f_p) (1 - \\eta_f) m_1
 
-    The fuelling efficiency here is that of the pellet line (0.7 in Coleman
-    Table 2). It is not the plasma-side fuelling efficiency of Abdou et al.
-    (2021), nor the tritium burn efficiency of Meschini et al. (2023), which
-    must not be applied on top of it.
+    The fuelling efficiency here is that of the pellet line, the fraction of
+    the pellets leaving the injector that enters the plasma, with the losses
+    in the fuel line included. The fuelling efficiency of Abdou et al.
+    (Eq. 3.4 of [3]_) is the fraction of the tritium injected into the
+    vacuum chamber that enters and penetrates the plasma and excludes the
+    losses in the pellet guide tubes (Sec. 7.2 of [3]_). The tritium burn
+    efficiency of Meschini et al. [4]_ contains the plasma-side fuelling
+    efficiency; neither of the two must be applied on top of this block.
 
     Parameters
     ----------
     freeze_time : float
         Freezing time of the pellets, the mean delay of the line [s].
+        Value of [2]_: 0.5 h (Table 2).
     n_tanks : int
         Number of tanks in the chain that approximates the delay [-].
     fuelling_efficiency : float
-        Fraction of the pellets that enters the plasma [-].
+        Fraction of the pellets that enters the plasma [-]. Value of
+        [2]_: 0.7 (Table 2).
     pump_efficiency : float
         Fraction of the lost pellets recovered by the fuel line pumps [-].
+        Value of [2]_: 0.6 (Table 2).
     decay_constant : float
         Radioactive decay constant [1/s].
     initial_value : float
@@ -85,6 +93,23 @@ class PelletFuellingSplit(DynamicalSystem):
         Lost pellets that enter the vacuum vessel as gas [mol/s].
     recovered
         Lost pellets recovered by the fuel line pumps [mol/s].
+
+    References
+    ----------
+    .. [1] Coleman, M., Hoerstensmeyer, Y., and Cismondi, F. (2019). "DEMO
+           tritium fuel cycle: performance, parameter explorations, and
+           design space constraints". Fusion Engineering and Design, 141,
+           79-90. :doi:`10.1016/j.fusengdes.2019.01.150`
+    .. [2] Coleman, M., et al. (2018). "DEMO tritium fuel cycle model and
+           plant high level requirements". Preprint WPPMI-PR(18) 21168,
+           EUROfusion. https://scipub.euro-fusion.org/wp-content/uploads/eurofusion/WPPMIPR18_21168_submitted.pdf
+    .. [3] Abdou, M., et al. (2021). "Physics and technology considerations
+           for the deuterium-tritium fuel cycle and conditions for tritium
+           fuel self sufficiency". Nuclear Fusion, 61(1), 013001.
+           :doi:`10.1088/1741-4326/abbf35`
+    .. [4] Meschini, S., et al. (2023). "Modeling and analysis of the tritium
+           fuel cycle for ARC- and STEP-class D-T fusion power plants".
+           Nuclear Fusion, 63(12), 126005. :doi:`10.1088/1741-4326/acf3fc`
     """
 
     input_port_labels = None

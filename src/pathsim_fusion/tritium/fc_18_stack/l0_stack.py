@@ -19,7 +19,8 @@ class Stack(FuelCycleComponent):
     """Stack that accumulates the tritium released to the environment.
 
     The stack is the end of the fuel cycle and has no outflow. It accumulates
-    what flows in, so its inventory is the cumulative release:
+    what flows in, so its inventory is the cumulative release. The ARC
+    model of [1]_ has no stack; the balance is Eq. 20 of [1]_ without outflow:
 
     .. math::
 
@@ -43,6 +44,12 @@ class Stack(FuelCycleComponent):
         Cumulative release [unit].
     loss
         Decay [unit/s].
+
+    References
+    ----------
+    .. [1] Meschini, S., et al. (2023). "Modeling and analysis of the tritium
+           fuel cycle for ARC- and STEP-class D-T fusion power plants".
+           Nuclear Fusion, 63(12), 126005. :doi:`10.1088/1741-4326/acf3fc`
     """
 
     output_port_labels: ClassVar[dict[str, int]] = {
