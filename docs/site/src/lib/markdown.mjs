@@ -1,0 +1,343 @@
+// Renders a content page (Markdown) to HTML. One pipeline for every page, so
+// the conventions below hold everywhere:
+//
+//   Equations    $$ ... $$ blocks are numbered in order. \label{name} inside a
+//                block names it; [](#eq:name) in the text becomes "Eq. (3)".
+//                \nonumber leaves a block without a number.
+//   Symbols      :::where ... ::: holds a list "- $K_T$: meaning [unit]" and is
+//                set as the "where" list under an equation.
+//   Note boxes   :::note[Title], :::caution[Title], :::discrepancy[Title].
+//   Blocks       ::block{name=Plasma} prints the ports and parameters of a
+//                block, read from src/data/blocks.json.
+//   Citations    The page ends with "## References", one list item per source
+//                starting with its [Label]. Every label in the text becomes a
+//                link to that entry. A bracketed citation with no entry stops
+//                the build.
+//   Code         Fenced blocks are highlighted; title="..." adds a caption.
+
+import { unified } from 'unified';
+import remarkParse from 'remark-parse';
+import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
+import remarkDirective from 'remark-directive';
+import remarkRehype from 'remark-rehype';
+import rehypeSlug from 'rehype-slug';
+import rehypeStringify from 'rehype-stringify';
+import { visit, SKIP } from 'unist-util-visit';
+import { toString } from 'hast-util-to-string';
+import katex from 'katex';
+import { createHighlighter } from 'shiki';
+import blocks from '../data/blocks.json' with { type: 'json' };
+
+const REPO = 'https://github.com/pathsim/pathsim-fusion';
+const CALLOUTS = {
+  note: 'Note',
+  caution: 'Caution',
+  discrepancy: 'Discrepancy',
+};
+
+let highlighter;
+const getHighlighter = () =>
+  (highlighter ??= createHighlighter({
+    themes: ['github-light', 'github-dark'],
+    langs: ['python', 'bash', 'markdown', 'yaml', 'json'],
+  }));
+
+const escapeHtml = (s) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const el = (tagName, properties, children = []) => ({ type: 'element', tagName, properties, children });
+const text = (value) => ({ type: 'text', value });
+const raw = (value) => ({ type: 'raw', value });
+const slugify = (s) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+// Inline TeX inside generated HTML (block tables, symbol lists).
+const inlineMath = (s) =>
+  escapeHtml(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/:math:`([^`]+)`/g, (_, tex) => katex.renderToString(tex, { throwOnError: false }));
+
+// ---- directives: note boxes, symbol lists, block panels -------------------
+
+function remarkContainers() {
+  return (tree) => {
+    visit(tree, (node) => {
+      if (node.type === 'containerDirective' && node.name in CALLOUTS) {
+        const labelled = node.children[0]?.data?.directiveLabel;
+        const title = labelled ? node.children.shift().children : [{ type: 'text', value: CALLOUTS[node.name] }];
+        node.children.unshift({
+          type: 'paragraph',
+          data: { hName: 'p', hProperties: { className: ['callout-title'] } },
+          children: title,
+        });
+        node.data = { hName: 'aside', hProperties: { className: ['callout', `callout-${node.name}`] } };
+      } else if (node.type === 'containerDirective' && node.name === 'where') {
+        node.data = { hName: 'div', hProperties: { className: ['where'] } };
+      } else if (node.type === 'leafDirective' && node.name === 'block') {
+        node.type = 'html';
+        node.value = blockPanel(node.attributes?.name);
+      } else if (node.type === 'textDirective') {
+        // a colon in running text (for example "12:30") is not a directive
+        node.type = 'text';
+        node.value = `:${node.name}${node.children?.map((c) => c.value ?? '').join('') ?? ''}`;
+      }
+    });
+  };
+}
+
+function blockPanel(name) {
+  const block = blocks[name];
+  if (!block) throw new Error(`::block{name=${name}} names no block of src/data/blocks.json`);
+  const rows = (items, withDefault) =>
+    items
+      .map(
+        (item) =>
+          `<tr><td><code>${escapeHtml(item.name)}</code></td>${
+            withDefault ? `<td class="num">${item.default === null ? 'required' : escapeHtml(item.default)}</td>` : ''
+          }<td>${inlineMath(item.description)}</td></tr>`,
+      )
+      .join('');
+  const ports = [
+    ...block.inputs.map((p) => ({ ...p, name: `in: ${p.name}` })),
+    ...block.outputs.map((p) => ({ ...p, name: `out: ${p.name}` })),
+  ];
+  return `<section class="block-panel">
+<p class="block-panel-head"><code>${block.name}</code> <span>${block.level ?? ''} block</span>
+<a href="${REPO}/blob/master/${block.source}">Source</a></p>
+<p>${inlineMath(block.summary)}</p>
+<details><summary>Ports and parameters</summary>
+<div class="table-wrap"><table><thead><tr><th>Port</th><th>Carries</th></tr></thead><tbody>${rows(ports, false)}</tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Default</th><th>Meaning</th></tr></thead><tbody>${rows(block.parameters, true)}</tbody></table></div>
+</details>
+</section>`;
+}
+
+// ---- equations ---------------------------------------------------------------
+
+function rehypeEquations() {
+  return (tree, file) => {
+    const numbers = {};
+    let count = 0;
+    visit(tree, 'element', (node, index, parent) => {
+      const code = node.tagName === 'pre' ? node.children[0] : node;
+      const classes = code?.properties?.className ?? [];
+      if (!classes.includes('language-math')) return;
+      let tex = toString(code);
+      if (node.tagName === 'pre') {
+        const label = tex.match(/\\label\{([^}]+)\}/)?.[1];
+        const numbered = !/\\nonumber/.test(tex);
+        tex = tex.replace(/\\label\{[^}]+\}/, '').replace(/\\nonumber/, '');
+        const html = katex.renderToString(tex, { displayMode: true, throwOnError: true });
+        const children = [el('div', { className: ['equation-body'] }, [raw(html)])];
+        const properties = { className: ['equation'] };
+        if (numbered) {
+          count += 1;
+          properties.id = `eq-${label ?? count}`;
+          if (label) numbers[label] = count;
+          children.push(el('a', { className: ['equation-number'], href: `#${properties.id}` }, [text(`(${count})`)]));
+        }
+        parent.children[index] = el('div', properties, children);
+      } else {
+        parent.children[index] = raw(katex.renderToString(tex, { throwOnError: true }));
+      }
+      return SKIP;
+    });
+    // [](#eq:name) becomes "Eq. (n)"
+    visit(tree, 'element', (node) => {
+      const href = node.tagName === 'a' && node.properties?.href;
+      if (typeof href !== 'string' || !href.startsWith('#eq:')) return;
+      const label = href.slice(4);
+      if (!(label in numbers)) file.fail(`equation reference "${label}" has no \\label`);
+      node.properties.href = `#eq-${label}`;
+      node.properties.className = ['equation-ref'];
+      node.children = [text(`Eq. (${numbers[label]})`)];
+    });
+  };
+}
+
+// ---- citations -----------------------------------------------------------------
+
+const CITATION_LIKE = /\[([A-Z][^\[\]]*\b(?:19|20)\d\d[a-z]?\b[^\[\]]*)\]/g;
+const NO_LINK = new Set(['code', 'pre', 'a', 'h1', 'h2', 'h3', 'h4']);
+const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function rehypeCitations() {
+  return (tree, file) => {
+    // the entries of the References section
+    const entries = new Map();
+    const heading = tree.children.findIndex((n) => n.tagName === 'h2' && toString(n).trim() === 'References');
+    if (heading !== -1) {
+      const list = tree.children.slice(heading + 1).find((n) => n.tagName === 'ul');
+      if (list) {
+        list.properties.className = ['bibliography'];
+        for (const item of list.children.filter((n) => n.tagName === 'li')) {
+          const first = item.children.find((n) => n.type === 'text' || n.type === 'element');
+          const lead = first?.type === 'text' ? first : first?.children?.[0];
+          const match = lead?.type === 'text' && lead.value.match(/^\s*\[([^\]]+)\]\s*/);
+          if (!match) continue;
+          const label = match[1];
+          lead.value = lead.value.slice(match[0].length);
+          const id = `ref-${slugify(label)}`;
+          const summary = toString(item).replace(/\s+/g, ' ').trim();
+          item.properties = { id };
+          const holder = first.type === 'text' ? item : first;
+          holder.children.unshift(el('span', { className: ['ref-label'] }, [text(label)]), text(' '));
+          entries.set(label, { id, item, summary });
+        }
+      }
+    }
+    file.data.references = [...entries].map(([label, { id, summary }]) => ({ label, id, text: summary }));
+
+    const labels = [...entries.keys()].sort((a, b) => b.length - a.length);
+    const pattern = labels.length
+      ? new RegExp(`(?<![\\w-])(${labels.map(escapeRegex).join('|')})(?![\\w-])`, 'g')
+      : null;
+
+    const walk = (node, inside, ownEntry) => {
+      if (!node.children) return;
+      const next = [];
+      for (const child of node.children) {
+        if (child.type === 'element') {
+          const entry = [...entries.values()].find((e) => e.item === child) ?? ownEntry;
+          if (!NO_LINK.has(child.tagName) && !child.properties?.className?.includes?.('ref-label')) {
+            walk(child, inside, entry);
+          }
+          next.push(child);
+          continue;
+        }
+        if (child.type !== 'text') {
+          next.push(child);
+          continue;
+        }
+        for (const bracket of child.value.matchAll(CITATION_LIKE)) {
+          if (!pattern || !bracket[1].match(pattern)) {
+            file.fail(`citation ${bracket[0]} names no entry of the References section`);
+          }
+        }
+        if (!pattern) {
+          next.push(child);
+          continue;
+        }
+        let position = 0;
+        for (const match of child.value.matchAll(pattern)) {
+          const entry = entries.get(match[1]);
+          if (entry.item === ownEntry?.item) continue;
+          next.push(text(child.value.slice(position, match.index)));
+          next.push(
+            el('a', { className: ['cite'], href: `#${entry.id}`, title: entry.summary }, [text(match[1])]),
+          );
+          position = match.index + match[0].length;
+        }
+        next.push(text(child.value.slice(position)));
+      }
+      node.children = next;
+    };
+    walk(tree, false, null);
+
+    // bare URLs in the entries become links
+    for (const { item } of entries.values()) {
+      visit(item, 'text', (node, index, parent) => {
+        if (parent.tagName === 'a') return;
+        const parts = node.value.split(/(https?:\/\/[^\s)]+[^\s).,;])/);
+        if (parts.length === 1) return;
+        const replaced = parts.map((part, i) =>
+          i % 2 ? el('a', { href: part, className: ['ref-link'] }, [text(part.replace(/^https?:\/\/(doi\.org\/)?/, (m, doi) => (doi ? 'doi:' : '')))]) : text(part),
+        );
+        parent.children.splice(index, 1, ...replaced);
+        return [SKIP, index + replaced.length];
+      });
+    }
+  };
+}
+
+// ---- code, tables, headings -------------------------------------------------
+
+function rehypeCode(shiki) {
+  return () => (tree) => {
+    visit(tree, 'element', (node, index, parent) => {
+      if (node.tagName !== 'pre') return;
+      const code = node.children[0];
+      const lang = code?.properties?.className?.find((c) => c.startsWith('language-'))?.slice(9) ?? 'text';
+      const title = code?.data?.meta?.match(/title="([^"]+)"/)?.[1];
+      const source = toString(code).replace(/\n$/, '');
+      const html = shiki.codeToHtml(source, {
+        lang: shiki.getLoadedLanguages().includes(lang) ? lang : 'text',
+        themes: { light: 'github-light', dark: 'github-dark' },
+        defaultColor: false,
+      });
+      parent.children[index] = el('figure', { className: ['code'], dataLang: lang }, [
+        el('figcaption', {}, [
+          el('span', {}, [text(title ?? (lang === 'python' ? 'Python' : lang))]),
+          el('button', { type: 'button', className: ['copy'], dataCopy: '' }, [text('Copy')]),
+        ]),
+        raw(html),
+      ]);
+      return SKIP;
+    });
+  };
+}
+
+function rehypeTables() {
+  return (tree) => {
+    visit(tree, 'element', (node, index, parent) => {
+      if (node.tagName !== 'table' || parent.properties?.className?.includes('table-wrap')) return;
+      parent.children[index] = el('div', { className: ['table-wrap'] }, [node]);
+      return SKIP;
+    });
+  };
+}
+
+// Links written from the site root, such as (/studies/), get the base path.
+function rehypeBaseLinks() {
+  const base = (import.meta.env?.BASE_URL ?? '/').replace(/\/$/, '');
+  return (tree) => {
+    visit(tree, 'element', (node) => {
+      const href = node.tagName === 'a' && node.properties?.href;
+      if (typeof href === 'string' && href.startsWith('/') && !href.startsWith('//')) {
+        node.properties.href = base + href;
+      }
+    });
+  };
+}
+
+function rehypeHeadings() {
+  return (tree, file) => {
+    const headings = [];
+    visit(tree, 'element', (node) => {
+      if (!['h2', 'h3'].includes(node.tagName)) return;
+      headings.push({ depth: Number(node.tagName[1]), id: node.properties.id, text: toString(node) });
+      node.children = [el('a', { href: `#${node.properties.id}`, className: ['heading-link'] }, node.children)];
+    });
+    file.data.headings = headings;
+  };
+}
+
+// ---- entry point ---------------------------------------------------------------
+
+export async function renderMarkdown(source, name = 'page') {
+  const shiki = await getHighlighter();
+  const file = await unified()
+    .use(remarkParse)
+    .use(remarkGfm)
+    .use(remarkMath)
+    .use(remarkDirective)
+    .use(remarkContainers)
+    .use(remarkRehype, { allowDangerousHtml: true })
+    .use(rehypeSlug)
+    .use(rehypeEquations)
+    .use(rehypeCode(shiki))
+    .use(rehypeCitations)
+    .use(rehypeTables)
+    .use(rehypeBaseLinks)
+    .use(rehypeHeadings)
+    .use(rehypeStringify, { allowDangerousHtml: true })
+    .process({ value: source, path: name });
+  return {
+    html: String(file),
+    headings: file.data.headings,
+    references: file.data.references,
+  };
+}
