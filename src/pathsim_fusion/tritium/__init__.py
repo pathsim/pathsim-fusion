@@ -30,6 +30,11 @@ from .fc_05_tokamak_exhaust_processing import (
     TokamakExhaustProcessing,
 )
 from .fc_06_isotope_separation_system import IsotopeSeparationSystem
+from .fc_06_isotope_separation_system import (
+    CryogenicDistillationColumn,
+    CryogenicDistillationShortcut,
+    IsotopeSeparationSystem,
+)
 from .fc_07_isotope_adjustment_system import IsotopeAdjustmentSystem
 from .fc_08_storage_and_management import StorageAndManagement
 from .fc_09_secondary_pump import SecondaryPump
@@ -64,6 +69,8 @@ __all__ = [
     "ChamberPumpingVolume",
     "CoolantPurification",
     "CoreParticleBalance",
+    "CryogenicDistillationColumn",
+    "CryogenicDistillationShortcut",
     "DetritiationSystem",
     "DirectInternalRecycling",
     "DirectRecyclingSplit",
