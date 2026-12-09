@@ -80,6 +80,12 @@ from .fc_13_heat_exchanger_permeation import (
     SteamGeneratorPermeation,
 )
 from .fc_14_plasma_facing_component import PlasmaFacingComponent
+from .fc_14_plasma_facing_component import (
+    PlasmaFacingComponent,
+    PlasmaFacingDelayLag,
+    PlasmaFacingImplantation,
+    PlasmaFacingTrapping,
+)
 from .fc_15_water_detritiation_system import WaterDetritiationSystem
 from .fc_16_gas_detritiation_system import GasDetritiationSystem
 from .fc_17_air_detritiation_system import AirDetritiationSystem
@@ -130,6 +136,9 @@ __all__ = [
     "PlasmaBurnRelations",
     "PlasmaFacingComponent",
     "RegenerativeSorptionBed",
+    "PlasmaFacingDelayLag",
+    "PlasmaFacingImplantation",
+    "PlasmaFacingTrapping",
     "SecondaryPump",
     "Stack",
     "SteamGeneratorPermeation",
