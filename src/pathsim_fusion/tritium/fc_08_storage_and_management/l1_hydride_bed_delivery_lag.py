@@ -39,7 +39,7 @@ class HydrideBedDeliveryLag(DynamicalSystem):
     Below the inventory :math:`I_{low}` the delivery falls in proportion to
     the inventory, so the bed cannot go below empty (own construction).
     Neither :math:`\\kappa` nor :math:`\\tau` is published; fit them, for
-    example to ``UraniumHydrideBed``.
+    example to ``HydrideBed``.
 
     Parameters
     ----------
