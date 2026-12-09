@@ -1,9 +1,46 @@
 """
-Numerical constants of the toolbox, each with the measurement it comes from.
+Constants of the toolbox, in one place for every block.
 
-The GasLiquidContactor measurements use GasLiquidContactor(P_in=2e5, L=1, D=0.1, T=623) with flow_l=1 and
+Physical constants come from ``scipy.constants`` (CODATA 2018). Nuclear and
+species data carry their source. Numerical constants carry the measurement
+they come from. The GasLiquidContactor measurements use
+GasLiquidContactor(P_in=2e5, L=1, D=0.1, T=623) with flow_l=1 and
 flow_g=1e-4, where Bo_g ~ 3e5 and the gas transfer number is k ~ 2.3e-3/c_T_in.
 """
+
+import numpy as np
+import scipy.constants as _codata
+
+# PHYSICAL CONSTANTS ====================================================================
+
+GAS_CONSTANT = _codata.R  # molar gas constant [J/(mol K)]
+AVOGADRO = _codata.N_A  # Avogadro constant [1/mol]
+ELEMENTARY_CHARGE = _codata.e  # elementary charge [C], also J per eV
+BOLTZMANN_EV = _codata.physical_constants["Boltzmann constant in eV/K"][0]  # [eV/K]
+GRAVITY = _codata.g  # standard acceleration of gravity [m/s2]
+YEAR = _codata.Julian_year  # Julian year [s]
+
+# NUCLEAR DATA ==========================================================================
+
+# Half-life of tritium, 4500 +- 8 d (Lucas and Unterweger, J. Res. NIST 105, 541 (2000))
+TRITIUM_HALF_LIFE = 12.32 * YEAR  # [s]
+TRITIUM_DECAY_CONSTANT = np.log(2) / TRITIUM_HALF_LIFE  # [1/s]
+
+# Mean energy of the tritium beta decay (ENSDF)
+TRITIUM_MEAN_BETA_ENERGY = 5.69e3 * ELEMENTARY_CHARGE  # [J]
+
+# Energy released per D-T fusion reaction, from the atomic masses (AME2020)
+DT_FUSION_ENERGY = 17.589e6 * ELEMENTARY_CHARGE  # [J]
+
+# SPECIES ===============================================================================
+
+# Species of the multi-species blocks, counted as atoms [mol]
+SPECIES = ("H", "D", "T", "He", "Z")
+
+# Gas molecules per atom of each species: the hydrogen isotopes are diatomic
+MOLECULES_PER_ATOM = np.array([0.5, 0.5, 0.5, 1.0, 1.0])
+
+# NUMERICAL CONSTANTS ===================================================================
 
 # Gas transfer number above which GasLiquidContactor uses the closed-form gas-limited limit
 # instead of the BVP solve. The limit deviates from the solve by 3.2/k in the
