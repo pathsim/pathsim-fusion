@@ -21,7 +21,13 @@ extensions = [
     "page_references",
 ]
 
-myst_enable_extensions = ["amsmath", "attrs_block", "colon_fence", "dollarmath", "linkify"]
+myst_enable_extensions = [
+    "amsmath",
+    "attrs_block",
+    "colon_fence",
+    "dollarmath",
+    "linkify",
+]
 # only link text that starts with a scheme, so "Water.mo" stays plain text
 myst_linkify_fuzzy_links = False
 myst_heading_anchors = 3

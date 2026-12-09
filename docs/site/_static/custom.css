@@ -155,11 +155,11 @@ a.citation-link {
   border-right: 1px solid var(--psf-rule);
 }
 
-nav.bd-links li > a {
+.bd-links li > a {
   padding: 0.3rem 0;
 }
 
-nav.bd-links .current > a {
+.bd-links .current > a {
   font-weight: 700;
   box-shadow: none;
   border-left: 3px solid var(--psf-amber);
