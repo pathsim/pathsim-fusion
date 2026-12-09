@@ -24,8 +24,9 @@ class BypassCoolantPurification(DynamicalSystem):
     The tritium that permeates into the primary coolant is held in the
     coolant inventory :math:`I = m_c C`. A fraction :math:`\\alpha` of the
     coolant mass flow :math:`W` goes through the purification system, which
-    removes a fraction :math:`\\eta` of the tritium it sees. Franza (2013,
-    KIT, Eq. 3.6) gives the removal rate with the bypass mixed back in:
+    removes a fraction :math:`\\eta` of the tritium it sees. With the loop
+    concentration :math:`C` taken as the mean of the blanket inlet and outlet
+    (Eq. 3.5 of [1]_), the removal rate is Eq. 3.6 of [1]_:
 
     .. math::
 
@@ -33,15 +34,21 @@ class BypassCoolantPurification(DynamicalSystem):
 
     with :math:`C = I / m_c`, which is the L0 residence time model with the
     removal rate :math:`k_{rem} = 2 \\alpha \\eta W / ((2 - \\alpha \\eta) m_c)`.
-    With a leak of the coolant and decay:
+    With a leak of the coolant, :math:`k_{leak} m_c C` as Eq. 3.25 of [1]_,
+    and decay, which [1]_ neglects:
 
     .. math::
 
         \\frac{dI}{dt} = \\sum_i u_i - k_{rem} I - (k_{leak} + \\lambda) I
 
-    The partial pressure of the tritium (as HT) in the coolant follows from
-    Dalton's law, :math:`p_{HT} = p_c I M_c / m_c`. It drives the permeation
-    in the steam generator.
+    The on-line strategy of Sec. 3 of [2]_ is characterised by the same two
+    parameters, the bypass fraction and the efficiency, and is sized from the
+    steady tritium balance for a target concentration. Here, without leak and
+    decay, that balance is
+    :math:`\\sum_i u_i = 2 \\alpha \\eta W C / (2 - \\alpha \\eta)`. The partial
+    pressure of the tritium (as HT) in the coolant follows from Dalton's law,
+    :math:`p_{HT} = p_c I M_c / m_c` (Eq. 3.20 of [1]_). It drives the
+    permeation in the steam generator.
 
     Parameters
     ----------
@@ -80,6 +87,15 @@ class BypassCoolantPurification(DynamicalSystem):
         Tritium leaked plus decayed [mol/s].
     partial_pressure
         Partial pressure of HT in the coolant [Pa].
+
+    References
+    ----------
+    .. [1] Franza, F. (2013). "Tritium transport analysis in HCPB DEMO blanket
+           with the FUS-TPC code". KIT Scientific Reports 7642, KIT Scientific
+           Publishing. :doi:`10.5445/KSP/1000034375`
+    .. [2] Narcisi, V., et al. (2023). "Analysis of coolant purification
+           strategies for tritium control in DEMO water primary coolant".
+           Energies, 16(2), 617. :doi:`10.3390/en16020617`
     """
 
     input_port_labels = None
