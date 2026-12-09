@@ -6,9 +6,9 @@ name: Docs site
 on:
   push:
     branches: [master]
-    paths: ["docs/site/**", "src/**", "pyproject.toml", ".github/workflows/docs-site.yml"]
+    paths: ["docs/site/**", "src/**", ".github/workflows/docs-site.yml"]
   pull_request:
-    paths: ["docs/site/**", "src/**", "pyproject.toml", ".github/workflows/docs-site.yml"]
+    paths: ["docs/site/**", "src/**", ".github/workflows/docs-site.yml"]
   workflow_dispatch:
 
 permissions:
@@ -30,20 +30,36 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install
-        run: pip install -e ".[docs]"
+      - name: Install the package
+        run: pip install -e .
 
+      # every Python block of every page has to run
       - name: Run the code blocks of the pages
         run: python docs/site/check_snippets.py
 
-      # -W: a citation that names no entry of its page's reference list fails the build
+      # the block tables on the site are read from the package
+      - name: Check that the exported block data is current
+        run: |
+          python docs/site/scripts/export_blocks.py
+          git diff --exit-code docs/site/src/data/blocks.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: docs/site/package-lock.json
+
+      # the build stops on a citation without an entry or a broken equation
       - name: Build
-        run: sphinx-build -W --keep-going -b html docs/site docs/site/_build/html
+        working-directory: docs/site
+        run: |
+          npm ci
+          npm run build
 
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         with:
-          path: docs/site/_build/html
+          path: docs/site/dist
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
