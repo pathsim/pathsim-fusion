@@ -37,16 +37,26 @@ class FuelBufferVessel(DynamicalSystem):
 
     The pressure is :math:`p = n R T / V`, with
     :math:`n = (N_H + N_D + N_T) / 2 + N_{He} + N_Z` molecules. An on-off
-    controller with hysteresis holds it in a band (Schwenzer 2024,
-    Sec. 5.2.1): make-up (:math:`m = 1`) starts when :math:`p` falls to
-    :math:`p_{low}` and stops when it rises to :math:`p_{high}`; discharge
-    (:math:`d = 1`) starts when :math:`p` rises to :math:`p_{max}` and stops
-    when it falls back to :math:`p_{high}`. The switches are zero-crossing
-    events inside the block.
+    controller with hysteresis holds it in a band (Sec. 5.2.1 of [1]_):
+    make-up (:math:`m = 1`) starts when :math:`p` falls to :math:`p_{low}`
+    and stops when it rises to :math:`p_{high}`; discharge (:math:`d = 1`)
+    starts when :math:`p` rises to :math:`p_{max}` and stops when it falls
+    back to :math:`p_{high}`. The switches are zero-crossing events inside
+    the block. The upper threshold that starts the discharge is called
+    :math:`p_{high}` in [1]_ (1 bar in the text and Fig. 5.2, 1500 mbar in
+    Table A.1) and is :math:`p_{max}` here. [1]_ does not state where the
+    make-up and the discharge stop; in Fig. 5.2 of [1]_ both stop near
+    0.8 bar, so a common stop pressure :math:`p_{high}` is own
+    construction. The make-up and discharge flows of Table A.1 of [1]_,
+    0.05 and 0.1 mol/s, appear in Fig. 5.2 as about 100 and 200 Pa m3/s,
+    so they count molecules; in atoms they are 0.1 and 0.2 mol/s.
 
-    The make-up is D and T only. Its tritium fraction :math:`f_T` steers
-    the vessel back to the isotope ratio set-point :math:`r^* = N_T / N_D`
-    (own construction):
+    The make-up is D and T only. In [1]_ it is 50/50 D/T, and the D/T ratio
+    of the fuel is held by mixing vessels downstream of the buffer vessel,
+    which are not part of this block. Here the tritium fraction :math:`f_T`
+    of the make-up steers the vessel back to the isotope ratio set-point
+    :math:`r^* = N_T / N_D` (own construction); :math:`k = 0` and
+    :math:`r^* = 1` give the 50/50 make-up of [1]_:
 
     .. math::
 
@@ -139,6 +149,13 @@ class FuelBufferVessel(DynamicalSystem):
         Tritium in the vessel [mol].
     loss
         Tritium lost to decay [mol/s].
+
+    References
+    ----------
+    .. [1] Schwenzer, J. C. (2024). "A Process Simulator for the Prediction
+           and Optimization of the Operation of the Fuel Cycle of a Fusion
+           Power Plant". PhD thesis, Karlsruhe Institute of Technology.
+           :doi:`10.5445/IR/1000175224`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

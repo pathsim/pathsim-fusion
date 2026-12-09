@@ -23,21 +23,30 @@ class IsotopeRebalancingUnit(DynamicalSystem):
 
     The columns of a thermal cycling absorption process (TCAP) exchange only
     a fraction :math:`f_{exch}` of their content per cycle of length
-    :math:`t_{cycle}`. Averaged over the cycles, each hydrogen isotope
-    :math:`i` (H, D, T) is a linear hold-up :math:`I_i` [mol] with the
-    residence time :math:`\\tau = t_{cycle} / f_{exch}` (Schwenzer 2024,
-    Table 6.2; the dynamic form is own construction):
+    :math:`t_{cycle}`. In the temperature swing absorption unit of Sec. 6.2
+    of [2]_, 5 % of the hydrogen content is exchanged once per repeating
+    pattern of five closed cycles of 1100 s and one extended cycle of
+    1280 s, so :math:`t_{cycle}` = 6780 s there. Averaged over the cycles,
+    each hydrogen isotope :math:`i` (H, D, T) is a linear hold-up
+    :math:`I_i` [mol] with the residence time
+    :math:`\\tau = t_{cycle} / f_{exch}`:
 
     .. math::
 
         \\frac{dI_i}{dt} = u_i - \\frac{I_i}{\\tau} - \\lambda I_i \\delta_{iT}
 
     At steady state the tritium hold-up is
-    :math:`I_T = F_T \\, t_{cycle} / f_{exch}`. The outflow of each species
-    is split into a light product, a fraction :math:`s_i` that goes to the
-    isotope separation system, and a heavy product, the rest, that goes
-    back to the fuel (own construction). Protium is enriched in the light
-    product, so :math:`s_H > s_D > s_T`.
+    :math:`I_T = F_T \\, t_{cycle} / f_{exch}`, linear in the processed
+    throughput, as the fuel rebalancing inventory in the reduced order model
+    of Eq. 6.1 of [1]_. The cycle averaging, the common residence time of
+    all isotopes and the dynamic form are own construction; in [2]_ the
+    hold-up is enriched in tritium against the feed. The outflow of each
+    species is split into a light product, a fraction :math:`s_i` that goes
+    to the isotope separation system, and a heavy product, the rest, that
+    goes back to the fuel (own construction). Protium is enriched in the
+    light product, so :math:`s_H > s_D > s_T`. Sec. 3.2 of [1]_ requires
+    that 15 % of the processed flow, 90 % of its protium and at most 10 % of
+    its tritium go to the isotope separation system.
 
     Parameters
     ----------
@@ -80,6 +89,16 @@ class IsotopeRebalancingUnit(DynamicalSystem):
         Tritium held in the columns [mol].
     loss
         Tritium lost to decay [mol/s].
+
+    References
+    ----------
+    .. [1] Schwenzer, J. C. (2024). "A Process Simulator for the Prediction
+           and Optimization of the Operation of the Fuel Cycle of a Fusion
+           Power Plant". PhD thesis, Karlsruhe Institute of Technology.
+           :doi:`10.5445/IR/1000175224`
+    .. [2] Hörstensmeyer, Y. N. (2022). "Holistic fuel cycle modelling of a
+           future fusion reactor". PhD thesis, Karlsruhe Institute of
+           Technology. :doi:`10.5445/IR/1000148749`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

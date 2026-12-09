@@ -34,7 +34,8 @@ class CryogenicDistillationColumn(DynamicalSystem):
 
         y_{i,j} = \\frac{\\alpha_i x_{i,j}}{\\sum_k \\alpha_k x_{k,j}}
 
-    The stage balances (Kinoshita, J. Nucl. Sci. Technol. 23, 1986):
+    The species balances of the liquid on each stage are those of the
+    equilibrium-stage models of [1]_ and [2]_:
 
     .. math::
 
@@ -46,6 +47,17 @@ class CryogenicDistillationColumn(DynamicalSystem):
     :math:`V = L + D`, the liquid below the feed :math:`L + F` and the bottom
     product :math:`B = F - D`. The condenser returns :math:`L` and takes
     :math:`D` at its own composition; the reboiler takes :math:`B`.
+
+    [1]_ computes the bubble point of each stage, and [2]_ solves mass and
+    energy balances stage by stage. The column of Sec. 4.3.6 of [3]_ follows
+    the same approach for up to six molecular species, with the
+    vapour-liquid equilibrium of Sherwood and Souers, a partial condenser and
+    the reflux ratio defined as reflux over feed (Eq. 4.30 of [3]_). The
+    atom basis with three species, constant relative volatilities, constant
+    molal overflow and the total condenser with :math:`R = L / D` are own
+    simplifications. The equations were checked against [3]_; [1]_ and
+    [2]_ were not accessible, so the TSTA step test of [1]_ is not
+    reproduced.
 
     Parameters
     ----------
@@ -94,6 +106,19 @@ class CryogenicDistillationColumn(DynamicalSystem):
         Tritium in the bottom product [mol/s].
     inventory
         Tritium held in the column [mol].
+
+    References
+    ----------
+    .. [1] Kinoshita, M. (1986). "Drastic Reduction of Computing Time in
+           Dynamic Simulation for Hydrogen Isotope Distillation Columns".
+           Fusion Technology, 9(3), 492-498. :doi:`10.13182/FST86-A24736`
+    .. [2] Busigin, A., and Sood, S. K. (1995). "Steady State and Dynamic
+           Simulation of the ITER Hydrogen Isotope Separation System". Fusion
+           Technology, 28(3P1), 544-549. :doi:`10.13182/FST95-A30459`
+    .. [3] Schwenzer, J. C. (2024). "A Process Simulator for the Prediction
+           and Optimization of the Operation of the Fuel Cycle of a Fusion
+           Power Plant". PhD thesis, Karlsruhe Institute of Technology.
+           :doi:`10.5445/IR/1000175224`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

@@ -21,8 +21,9 @@ from pathsim.blocks import DynamicalSystem
 class ExhaustDecontaminationChain(DynamicalSystem):
     """Exhaust processing as a chain of decontamination steps in series.
 
-    The exhaust passes through :math:`K` steps (for ITER: permeator,
-    impurity processing, PERMCAT). Each step holds an inventory
+    The exhaust passes through :math:`K` steps (for the CAPER process of the
+    ITER tokamak exhaust processing: front-end permeator, impurity
+    processing, PERMCAT [1]_ [2]_). Each step holds an inventory
     :math:`I_k` that leaves after its residence time :math:`\\tau_k`. Of
     what leaves step :math:`k`, the share :math:`1/DF_k` is still
     contaminated and goes on to the next step; the rest is recovered as
@@ -36,10 +37,13 @@ class ExhaustDecontaminationChain(DynamicalSystem):
     with the summed inflows entering the first step. The product is
     :math:`\\sum_k (1 - 1/DF_k) I_k / \\tau_k` and the waste
     :math:`I_K / (DF_K \\tau_K)`. At steady state the waste is the inflow
-    divided by :math:`\\prod_k DF_k`. The structure is own construction; the
-    decontamination factors and residence times are published, e.g.
-    DF = 150 and :math:`\\tau` = 1.6 min for the impurity processing
-    (Bornschein et al. 2007) and :math:`\\tau` of about 40 min for PERMCAT.
+    divided by :math:`\\prod_k DF_k`. The decontamination factors apply to
+    the flow. The chain structure, the first-order hold-up of each step and
+    the decay term are own construction. [1]_ demonstrates the overall
+    factor of about :math:`10^8` by flow that ITER requires from the three
+    steps of CAPER, and [2]_ reports factors above
+    1000 for the impurity processing step, which drop when the permeator
+    cokes (both from the abstracts; the full texts were not accessed).
 
     Parameters
     ----------
@@ -67,6 +71,19 @@ class ExhaustDecontaminationChain(DynamicalSystem):
         Tritium lost by decay [mol/s].
     waste
         Tritium left in the waste after the last step [mol/s].
+
+    References
+    ----------
+    .. [1] Bornschein, B., Glugla, M., Günther, K., Le, T. L., Simon, K. H.,
+           and Welte, S. (2005). "Successful Experimental Verification of the
+           Tokamak Exhaust Processing Concept of ITER with the CAPER
+           Facility". Fusion Science and Technology, 48(1), 11-16.
+           :doi:`10.13182/FST05-A870`
+    .. [2] Bornschein, B., Corneli, D., Glugla, M., Günther, K., Le, T. L.,
+           and Simon, K. H. (2007). "Experimental validation of a method for
+           performance monitoring of the impurity processing stage in the TEP
+           system of ITER". Fusion Engineering and Design, 82(15-24),
+           2133-2139. :doi:`10.1016/j.fusengdes.2006.12.010`
     """
 
     input_port_labels = None
