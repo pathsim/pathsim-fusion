@@ -14,7 +14,7 @@ from typing import ClassVar
 
 import numpy as np
 from pathsim.blocks import DynamicalSystem
-from pathsim.events import ZeroCrossingUp
+from pathsim.events import Schedule
 
 # BLOCKS ================================================================================
 
@@ -32,20 +32,20 @@ class GasDetritiationOxidiserDryer(DynamicalSystem):
         \\dot{n}_{HT,out} = \\frac{u_{HT}}{CF}, \\qquad
         \\dot{n}_{HTO,out} = \\frac{u_{HTO} + u_{HT} (1 - 1/CF)}{DF}
 
-    Two dryer beds take turns. The active bed holds tritium :math:`I_a` and
-    water :math:`W`; the other bed is regenerated and releases its tritium
-    :math:`I_r` to the water detritiation system with the time constant
-    :math:`\\tau_r`:
+    Two dryer beds take turns. The active bed holds tritium :math:`I_a`; the
+    other bed is regenerated and releases its tritium :math:`I_r` to the
+    water detritiation system with the time constant :math:`\\tau_r`:
 
     .. math::
 
         \\frac{dI_a}{dt} = \\left( u_{HTO} + u_{HT} (1 - 1/CF) \\right)
         (1 - 1/DF) - \\lambda I_a, \\qquad
-        \\frac{dW}{dt} = \\dot{n}_{H_2O}, \\qquad
         \\frac{dI_r}{dt} = -\\frac{I_r}{\\tau_r} - \\lambda I_r
 
-    When :math:`W` reaches the bed capacity, the beds swap: the loaded bed
-    starts regenerating, and the regenerated bed, dry and holding what is
+    The water inflow :math:`\\dot{n}_{H_2O}` fills the active bed up to its
+    capacity :math:`W_{max}` in :math:`t_s = W_{max} / \\dot{n}_{H_2O}`, and
+    the beds swap every :math:`t_s`, starting at :math:`t = t_s`: the loaded
+    bed starts regenerating, and the regenerated bed, dry and holding what is
     left of :math:`I_r`, becomes the active bed. The balance and the
     regeneration release are own construction; regeneration should be much
     shorter than the time to fill a bed.
@@ -113,32 +113,37 @@ class GasDetritiationOxidiserDryer(DynamicalSystem):
         self.regeneration_time = regeneration_time
         self.decay_constant = decay_constant
 
-        # rhs of the bed balances, state [I_active, W, I_regenerating]
+        # rhs of the bed balances
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            active, regenerating = x
+            inflow_ht, inflow_hto = u
             lam = self.decay_constant
-            captured = self._water_in(u) * (1 - 1 / self.decontamination_factor)
+            hto = self._hto_to_dryer(inflow_ht, inflow_hto)
+            captured = hto * (1 - 1 / self.decontamination_factor)
             return np.array(
                 [
-                    captured - lam * x[0],
-                    self.water_inflow,
-                    -x[2] / self.regeneration_time - lam * x[2],
+                    captured - lam * active,
+                    -regenerating / self.regeneration_time - lam * regenerating,
                 ]
             )
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
             lam = self.decay_constant
-            return np.diag([-lam, 0.0, -1 / self.regeneration_time - lam])
+            return np.diag([-lam, -1 / self.regeneration_time - lam])
 
         # output function: inventory, outflow, releases and loss
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            inventory = x[0] + x[2]
+            active, regenerating = x
+            inflow_ht, inflow_hto = u
+            inventory = active + regenerating
+            hto = self._hto_to_dryer(inflow_ht, inflow_hto)
             return np.array(
                 [
                     inventory,
-                    x[2] / self.regeneration_time,
-                    u[0] / self.conversion_factor,
-                    self._water_in(u) / self.decontamination_factor,
+                    regenerating / self.regeneration_time,
+                    inflow_ht / self.conversion_factor,
+                    hto / self.decontamination_factor,
                     self.decay_constant * inventory,
                 ]
             )
@@ -147,19 +152,19 @@ class GasDetritiationOxidiserDryer(DynamicalSystem):
             func_dyn=_fn_d,
             jac_dyn=_jc_d,
             func_alg=_fn_a,
-            initial_value=np.array([initial_value, 0.0, 0.0]),
+            initial_value=np.array([initial_value, 0.0]),
         )
 
-        # swap the beds when the active one is full of water
-        def _evt(t: float) -> float:
-            return self.engine.get()[1] - self.bed_capacity
-
+        # swap the beds each time the active one is full of water
         def _act(t: float) -> None:
-            x = self.engine.get()
-            self.engine.set(np.array([x[2], 0.0, x[0]]))
+            active, regenerating = self.engine.get()
+            self.engine.set(np.array([regenerating, active]))
 
-        self.events = [ZeroCrossingUp(func_evt=_evt, func_act=_act)]
+        swap_period = bed_capacity / water_inflow
+        self.events = [
+            Schedule(t_start=swap_period, t_period=swap_period, func_act=_act)
+        ]
 
-    def _water_in(self, u: np.ndarray) -> float:
+    def _hto_to_dryer(self, inflow_ht: float, inflow_hto: float) -> float:
         """Tritium reaching the dryer as HTO, after the catalyst [mol/s]."""
-        return u[1] + u[0] * (1 - 1 / self.conversion_factor)
+        return inflow_hto + inflow_ht * (1 - 1 / self.conversion_factor)

@@ -15,6 +15,8 @@ from typing import ClassVar
 import numpy as np
 from pathsim.blocks import DynamicalSystem
 
+from ...utils import kremser_factor
+
 # BLOCKS ================================================================================
 
 
@@ -26,7 +28,7 @@ class GasDetritiationWetScrubber(DynamicalSystem):
     separation factor :math:`\\alpha` and the flow ratio
     :math:`\\lambda = G_V / L` of vapour to liquid, the column removes HTO
     from the gas with the Kremser decontamination factor (Perevezentsev et
-    al., Fusion Sci. Technol. 56, 2009):
+    al., Fusion Sci. Technol. 56, 1455 (2009)):
 
     .. math::
 
@@ -110,9 +112,11 @@ class GasDetritiationWetScrubber(DynamicalSystem):
 
         # rhs of the hold-up ode
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            captured = u[1] * (1 - 1 / self.decontamination_factor)
+            (inventory,) = x
+            _, inflow_hto = u
+            captured = inflow_hto * (1 - 1 / self.decontamination_factor)
             drain = self.water_flow / self.liquid_holdup
-            return captured - (drain + self.decay_constant) * x
+            return np.array([captured - (drain + self.decay_constant) * inventory])
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
@@ -121,14 +125,16 @@ class GasDetritiationWetScrubber(DynamicalSystem):
 
         # output function: inventory, outflow, releases and loss
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            (inventory,) = x
+            inflow_ht, inflow_hto = u
             drain = self.water_flow / self.liquid_holdup
             return np.array(
                 [
-                    x[0],
-                    drain * x[0],
-                    u[0],
-                    u[1] / self.decontamination_factor,
-                    self.decay_constant * x[0],
+                    inventory,
+                    drain * inventory,
+                    inflow_ht,
+                    inflow_hto / self.decontamination_factor,
+                    self.decay_constant * inventory,
                 ]
             )
 
@@ -143,6 +149,4 @@ class GasDetritiationWetScrubber(DynamicalSystem):
     def decontamination_factor(self) -> float:
         """Kremser decontamination factor of the column for HTO [-]."""
         absorption = self.separation_factor * self.water_flow / self.vapour_flow
-        if np.isclose(absorption, 1.0):
-            return float(self.n_stages + 1)
-        return (absorption ** (self.n_stages + 1) - 1) / (absorption - 1)
+        return kremser_factor(absorption, self.n_stages)

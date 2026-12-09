@@ -114,8 +114,7 @@ class TestGasDetritiationOxidiserDryer(unittest.TestCase):
             1 - 1 / GOD["decontamination_factor"]
         )
         t_fill = GOD["bed_capacity"] / GOD["water_inflow"]
-        active, water, regenerating = blk.engine.get()
-        self.assertAlmostEqual(water, 0.1 * (1100.0 - t_fill), places=6)
+        active, regenerating = blk.engine.get()
         self.assertAlmostEqual(active, captured * (1100.0 - t_fill), places=4)
         expected = captured * t_fill * np.exp(-(1100.0 - t_fill) / 50.0)
         np.testing.assert_allclose(regenerating, expected, rtol=1e-3)
@@ -123,7 +122,7 @@ class TestGasDetritiationOxidiserDryer(unittest.TestCase):
     def test_no_swap_before_full(self):
         blk = GasDetritiationOxidiserDryer(**GOD)
         totals = run_with_totals(blk, 1.0, 2.0, 900.0)
-        self.assertEqual(blk.engine.get()[2], 0.0)
+        self.assertEqual(blk.engine.get()[1], 0.0)
         self.assertEqual(totals[0], 0.0)
 
     def test_mass_balance(self):
