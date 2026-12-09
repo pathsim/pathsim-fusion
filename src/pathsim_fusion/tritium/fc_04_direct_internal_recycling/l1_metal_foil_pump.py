@@ -25,8 +25,8 @@ class MetalFoilPump(DynamicalSystem):
 
     A plasma-driven metal foil is in the surface-limited regime. Hydrogen
     absorbed on either side leaves the foil downstream with the permeation
-    probability :math:`\\chi` and upstream with :math:`1 - \\chi` (Peters
-    2020, KIT thesis, Sec. 4.2, Eqs. 4.30 to 4.40):
+    probability :math:`\\chi` and upstream with :math:`1 - \\chi` (Sec. 4.2
+    of [1]_, Eq. 4.32 and 4.35):
 
     .. math::
 
@@ -45,7 +45,7 @@ class MetalFoilPump(DynamicalSystem):
     The state is the amount :math:`N_i` of each isotope (atoms) in the
     downstream volume :math:`V`, at the pressure
     :math:`p_d = \\sum_i N_i R T / (2 V)`. Gas there is re-absorbed by the foil
-    (Eq. 4.31) and pumped away at the speed :math:`S`:
+    (Eq. 4.31 of [1]_) and pumped away at the speed :math:`S`:
 
     .. math::
 
@@ -54,9 +54,11 @@ class MetalFoilPump(DynamicalSystem):
         \\qquad k_{abs} = \\frac{A \\mu \\sigma_d \\alpha_{m,d} R T}{V}
 
     with :math:`\\phi = 2 J_{abs,u} / \\sum_i F_{i,in}` the share of the feed
-    absorbed and :math:`\\mu = 1 / \\sqrt{2 \\pi M R T}` (Eq. 3.10). With
-    :math:`S = 0` and one species this is Peters Eq. 4.38. The isotopes
-    behave alike, so each one permeates in proportion to its share.
+    absorbed and :math:`\\mu = 1 / \\sqrt{2 \\pi M R T}` (Eq. 3.10 of [1]_).
+    With :math:`S = 0` and one species this is Eq. 4.38 of [1]_ in moles,
+    whose closed-volume solution is shown in Fig. 4.8 of [1]_. The pumping
+    term :math:`S / V` and the equal behaviour of the isotopes, so that each
+    one permeates in proportion to its share, are own construction.
 
     Parameters
     ----------
@@ -69,10 +71,10 @@ class MetalFoilPump(DynamicalSystem):
     molar_mass : float
         Molar mass of the permeating molecules, e.g. 2.016e-3 for H2 [kg/mol].
     sticking_upstream : float
-        Upstream surface factor times sticking coefficient
+        Upstream surface roughness factor times sticking coefficient
         :math:`\\sigma_u \\alpha_{m,u}` [-].
     sticking_downstream : float
-        Downstream surface factor times sticking coefficient
+        Downstream surface roughness factor times sticking coefficient
         :math:`\\sigma_d \\alpha_{m,d}` [-].
     absorbed_flux : float
         Molecular flux density absorbed upstream from the plasma
@@ -121,6 +123,12 @@ class MetalFoilPump(DynamicalSystem):
         Downstream pressure [Pa].
     inventory
         Tritium in the downstream volume [mol].
+
+    References
+    ----------
+    .. [1] Peters, B. J. (2020). "Development of a Hydrogen-Selective Vacuum
+           Pump on the Basis of Superpermeation". PhD thesis, Karlsruhe
+           Institute of Technology. :doi:`10.5445/IR/1000122305`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {
