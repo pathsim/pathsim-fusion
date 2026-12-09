@@ -9,7 +9,7 @@
 
 from typing import ClassVar
 
-from ..fuel_cycle import FuelCycleComponent, _check_fraction
+from ..fuel_cycle import FuelCycleComponent
 
 # BLOCKS ================================================================================
 
@@ -37,19 +37,17 @@ class IsotopeSeparationSystem(FuelCycleComponent):
     Parameters
     ----------
     tau : float
-        Residence time [s]. Must be positive. Default 13320.0.
+        Residence time [s]. Default 13320.0.
     waste_fraction : float
-        Fraction of the outflow that goes to the detritiation [-]. Must be
-        between 0 and 1. Default 0.1.
+        Fraction of the outflow that goes to the detritiation [-]. Default 0.1.
     loss_fraction : float
-        Non-radioactive loss as a fraction of the outflow [-]. Must be
-        non-negative. Default 0.0.
+        Non-radioactive loss as a fraction of the outflow [-]. Default 0.0.
     decay_constant : float
-        Radioactive decay constant [1/s]. Must be non-negative. Default 0.0.
+        Radioactive decay constant [1/s]. Default 0.0.
     source_term : float
         Constant generation rate inside the component [unit/s]. Default 0.0.
     initial_value : float
-        Initial inventory [unit]. Must be non-negative. Default 0.0.
+        Initial inventory [unit]. Default 0.0.
 
     Inputs
     ------
@@ -79,9 +77,6 @@ class IsotopeSeparationSystem(FuelCycleComponent):
         source_term=0.0,
         initial_value=0.0,
     ):
-
-        # input validation
-        _check_fraction("waste_fraction", waste_fraction)
 
         # store parameters
         self.waste_fraction = waste_fraction
