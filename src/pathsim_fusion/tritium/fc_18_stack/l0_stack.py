@@ -34,12 +34,15 @@ class Stack(FuelCycleComponent):
 
     Inputs
     ------
-    inflows (0, 1, ...) : any number of inflows, summed [unit/s]
+    inflows
+        Any number of inflows, summed [unit/s].
 
     Outputs
     -------
-    inventory (0) : cumulative release [unit]
-    loss (1) : decay [unit/s]
+    inventory
+        Cumulative release [unit].
+    loss
+        Decay [unit/s].
     """
 
     output_port_labels: ClassVar[dict[str, int]] = {

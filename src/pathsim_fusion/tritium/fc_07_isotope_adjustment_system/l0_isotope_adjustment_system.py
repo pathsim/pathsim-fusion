@@ -41,13 +41,17 @@ class IsotopeAdjustmentSystem(FuelCycleComponent):
 
     Inputs
     ------
-    inflows (0, 1, ...) : any number of inflows, summed [unit/s]
+    inflows
+        Any number of inflows, summed [unit/s].
 
     Outputs
     -------
-    inventory (0) : inventory of the isotope adjustment system [unit]
-    outflow (1) : blended fuel, ``inventory / tau`` [unit/s]
-    loss (2) : non-radioactive loss plus decay [unit/s]
+    inventory
+        Inventory of the isotope adjustment system [unit].
+    outflow
+        Blended fuel, ``inventory / tau`` [unit/s].
+    loss
+        Non-radioactive loss plus decay [unit/s].
     """
 
     def __init__(

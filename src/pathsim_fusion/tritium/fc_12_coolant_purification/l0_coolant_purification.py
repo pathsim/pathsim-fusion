@@ -41,13 +41,17 @@ class CoolantPurification(FuelCycleComponent):
 
     Inputs
     ------
-    inflows (0, 1, ...) : any number of inflows, summed [unit/s]
+    inflows
+        Any number of inflows, summed [unit/s].
 
     Outputs
     -------
-    inventory (0) : inventory of the coolant purification [unit]
-    outflow (1) : recovered tritium, ``inventory / tau`` [unit/s]
-    loss (2) : non-radioactive loss plus decay [unit/s]
+    inventory
+        Inventory of the coolant purification [unit].
+    outflow
+        Recovered tritium, ``inventory / tau`` [unit/s].
+    loss
+        Non-radioactive loss plus decay [unit/s].
     """
 
     def __init__(

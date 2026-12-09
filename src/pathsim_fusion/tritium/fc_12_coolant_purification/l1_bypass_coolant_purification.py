@@ -67,14 +67,19 @@ class BypassCoolantPurification(DynamicalSystem):
 
     Inputs
     ------
-    inflows (0, 1, ...) : tritium entering the coolant, summed [mol/s]
+    inflows
+        Tritium entering the coolant, summed [mol/s].
 
     Outputs
     -------
-    inventory (0) : tritium held in the coolant [mol]
-    outflow (1) : tritium recovered by the purification system [mol/s]
-    loss (2) : tritium leaked plus decayed [mol/s]
-    partial_pressure (3) : partial pressure of HT in the coolant [Pa]
+    inventory
+        Tritium held in the coolant [mol].
+    outflow
+        Tritium recovered by the purification system [mol/s].
+    loss
+        Tritium leaked plus decayed [mol/s].
+    partial_pressure
+        Partial pressure of HT in the coolant [Pa].
     """
 
     input_port_labels = None

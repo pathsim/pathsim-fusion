@@ -42,13 +42,17 @@ class BreedingBlanket(FuelCycleComponent):
 
     Inputs
     ------
-    inflows (0, 1, ...) : any number of inflows, summed [unit/s]
+    inflows
+        Any number of inflows, summed [unit/s].
 
     Outputs
     -------
-    inventory (0) : inventory of the blanket [unit]
-    outflow (1) : flow to the tritium extraction, ``inventory / tau`` [unit/s]
-    loss (2) : non-radioactive loss plus decay [unit/s]
+    inventory
+        Inventory of the blanket [unit].
+    outflow
+        Flow to the tritium extraction, ``inventory / tau`` [unit/s].
+    loss
+        Non-radioactive loss plus decay [unit/s].
     """
 
     def __init__(

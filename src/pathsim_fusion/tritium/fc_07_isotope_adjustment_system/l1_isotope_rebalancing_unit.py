@@ -55,20 +55,31 @@ class IsotopeRebalancingUnit(DynamicalSystem):
 
     Inputs
     ------
-    n_H_in (0) : protium atoms entering [mol/s]
-    n_D_in (1) : deuterium atoms entering [mol/s]
-    n_T_in (2) : tritium atoms entering [mol/s]
+    n_H_in
+        Protium atoms entering [mol/s].
+    n_D_in
+        Deuterium atoms entering [mol/s].
+    n_T_in
+        Tritium atoms entering [mol/s].
 
     Outputs
     -------
-    heavy_H (0) : protium in the heavy product [mol/s]
-    heavy_D (1) : deuterium in the heavy product [mol/s]
-    heavy_T (2) : tritium in the heavy product [mol/s]
-    light_H (3) : protium in the light product [mol/s]
-    light_D (4) : deuterium in the light product [mol/s]
-    light_T (5) : tritium in the light product [mol/s]
-    inventory (6) : tritium held in the columns [mol]
-    loss (7) : tritium lost to decay [mol/s]
+    heavy_H
+        Protium in the heavy product [mol/s].
+    heavy_D
+        Deuterium in the heavy product [mol/s].
+    heavy_T
+        Tritium in the heavy product [mol/s].
+    light_H
+        Protium in the light product [mol/s].
+    light_D
+        Deuterium in the light product [mol/s].
+    light_T
+        Tritium in the light product [mol/s].
+    inventory
+        Tritium held in the columns [mol].
+    loss
+        Tritium lost to decay [mol/s].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

@@ -58,14 +58,19 @@ class HydrideBedDeliveryLag(DynamicalSystem):
 
     Inputs
     ------
-    inflow (0) : tritium loaded into the bed [mol/s]
-    demand (1) : demanded delivery [-, or mol/s with gain 1]
+    inflow
+        Tritium loaded into the bed [mol/s].
+    demand
+        Demanded delivery [-, or mol/s with gain 1].
 
     Outputs
     -------
-    inventory (0) : tritium in the bed [mol]
-    loss (1) : decay [mol/s]
-    outflow (2) : tritium delivered [mol/s]
+    inventory
+        Tritium in the bed [mol].
+    loss
+        Decay [mol/s].
+    outflow
+        Tritium delivered [mol/s].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

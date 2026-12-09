@@ -92,31 +92,53 @@ class FuelBufferVessel(DynamicalSystem):
 
     Inputs
     ------
-    n_H_in (0) : protium atoms entering [mol/s]
-    n_D_in (1) : deuterium atoms entering [mol/s]
-    n_T_in (2) : tritium atoms entering [mol/s]
-    n_He_in (3) : helium entering [mol/s]
-    n_Z_in (4) : impurities entering [mol/s]
-    demand (5) : total flow of atoms drawn as fuel [mol/s]
+    n_H_in
+        Protium atoms entering [mol/s].
+    n_D_in
+        Deuterium atoms entering [mol/s].
+    n_T_in
+        Tritium atoms entering [mol/s].
+    n_He_in
+        Helium entering [mol/s].
+    n_Z_in
+        Impurities entering [mol/s].
+    demand
+        Total flow of atoms drawn as fuel [mol/s].
 
     Outputs
     -------
-    n_H_out (0) : protium in the fuel drawn [mol/s]
-    n_D_out (1) : deuterium in the fuel drawn [mol/s]
-    n_T_out (2) : tritium in the fuel drawn [mol/s]
-    n_He_out (3) : helium in the fuel drawn [mol/s]
-    n_Z_out (4) : impurities in the fuel drawn [mol/s]
-    makeup_D (5) : deuterium drawn from storage [mol/s]
-    makeup_T (6) : tritium drawn from storage [mol/s]
-    discharge_H (7) : protium discharged [mol/s]
-    discharge_D (8) : deuterium discharged [mol/s]
-    discharge_T (9) : tritium discharged [mol/s]
-    discharge_He (10) : helium discharged [mol/s]
-    discharge_Z (11) : impurities discharged [mol/s]
-    pressure (12) : vessel pressure [Pa]
-    isotope_ratio (13) : T/D atom ratio in the vessel [-]
-    inventory (14) : tritium in the vessel [mol]
-    loss (15) : tritium lost to decay [mol/s]
+    n_H_out
+        Protium in the fuel drawn [mol/s].
+    n_D_out
+        Deuterium in the fuel drawn [mol/s].
+    n_T_out
+        Tritium in the fuel drawn [mol/s].
+    n_He_out
+        Helium in the fuel drawn [mol/s].
+    n_Z_out
+        Impurities in the fuel drawn [mol/s].
+    makeup_D
+        Deuterium drawn from storage [mol/s].
+    makeup_T
+        Tritium drawn from storage [mol/s].
+    discharge_H
+        Protium discharged [mol/s].
+    discharge_D
+        Deuterium discharged [mol/s].
+    discharge_T
+        Tritium discharged [mol/s].
+    discharge_He
+        Helium discharged [mol/s].
+    discharge_Z
+        Impurities discharged [mol/s].
+    pressure
+        Vessel pressure [Pa].
+    isotope_ratio
+        T/D atom ratio in the vessel [-].
+    inventory
+        Tritium in the vessel [mol].
+    loss
+        Tritium lost to decay [mol/s].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

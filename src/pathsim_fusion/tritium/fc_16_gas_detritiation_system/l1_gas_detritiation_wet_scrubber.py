@@ -66,16 +66,23 @@ class GasDetritiationWetScrubber(DynamicalSystem):
 
     Inputs
     ------
-    inflow_ht (0) : tritium entering as HT [mol/s]
-    inflow_hto (1) : tritium entering as HTO [mol/s]
+    inflow_ht
+        Tritium entering as HT [mol/s].
+    inflow_hto
+        Tritium entering as HTO [mol/s].
 
     Outputs
     -------
-    inventory (0) : tritium in the liquid hold-up [mol]
-    outflow (1) : tritium leaving with the water, to WDS [mol/s]
-    release_ht (2) : tritium leaving as HT, to the stack [mol/s]
-    release_hto (3) : tritium leaving as HTO, to the stack [mol/s]
-    loss (4) : radioactive decay [mol/s]
+    inventory
+        Tritium in the liquid hold-up [mol].
+    outflow
+        Tritium leaving with the water, to WDS [mol/s].
+    release_ht
+        Tritium leaving as HT, to the stack [mol/s].
+    release_hto
+        Tritium leaving as HTO, to the stack [mol/s].
+    loss
+        Radioactive decay [mol/s].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

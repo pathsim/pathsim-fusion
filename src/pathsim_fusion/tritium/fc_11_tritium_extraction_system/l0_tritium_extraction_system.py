@@ -51,14 +51,19 @@ class TritiumExtractionSystem(FuelCycleComponent):
 
     Inputs
     ------
-    inflows (0, 1, ...) : any number of inflows, summed [unit/s]
+    inflows
+        Any number of inflows, summed [unit/s].
 
     Outputs
     -------
-    inventory (0) : inventory of the extraction system [unit]
-    extracted (1) : extracted tritium, ``efficiency * inventory / tau`` [unit/s]
-    residual (2) : tritium that stays in the breeder [unit/s]
-    loss (3) : non-radioactive loss plus decay [unit/s]
+    inventory
+        Inventory of the extraction system [unit].
+    extracted
+        Extracted tritium, ``efficiency * inventory / tau`` [unit/s].
+    residual
+        Tritium that stays in the breeder [unit/s].
+    loss
+        Non-radioactive loss plus decay [unit/s].
     """
 
     output_port_labels: ClassVar[dict[str, int]] = {

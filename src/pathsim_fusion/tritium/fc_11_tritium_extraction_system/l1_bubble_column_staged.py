@@ -69,15 +69,21 @@ class BubbleColumnStaged(SemiExplicitDAE):
 
     Inputs
     ------
-    inflows (0, 1, ...) : tritium entering with the breeder, summed [mol/s]
+    inflows
+        Tritium entering with the breeder, summed [mol/s].
 
     Outputs
     -------
-    inventory (0) : tritium held in the liquid [mol]
-    extracted (1) : tritium carried out of the top by the purge gas [mol/s]
-    residual (2) : tritium that leaves with the breeder [mol/s]
-    loss (3) : tritium lost, zero in this model [mol/s]
-    y_T2_out (4) : mole fraction of T2 in the gas leaving the top [-]
+    inventory
+        Tritium held in the liquid [mol].
+    extracted
+        Tritium carried out of the top by the purge gas [mol/s].
+    residual
+        Tritium that leaves with the breeder [mol/s].
+    loss
+        Tritium lost, zero in this model [mol/s].
+    y_T2_out
+        Mole fraction of T2 in the gas leaving the top [-].
     """
 
     input_port_labels = None

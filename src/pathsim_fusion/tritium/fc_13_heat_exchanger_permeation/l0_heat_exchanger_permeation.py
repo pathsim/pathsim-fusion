@@ -53,14 +53,19 @@ class HeatExchangerPermeation(FuelCycleComponent):
 
     Inputs
     ------
-    inflows (0, 1, ...) : any number of inflows, summed [unit/s]
+    inflows
+        Any number of inflows, summed [unit/s].
 
     Outputs
     -------
-    inventory (0) : inventory of the heat exchanger [unit]
-    permeated (1) : tritium permeating through the wall [unit/s]
-    returned (2) : tritium returning with the fluid [unit/s]
-    loss (3) : non-radioactive loss plus decay [unit/s]
+    inventory
+        Inventory of the heat exchanger [unit].
+    permeated
+        Tritium permeating through the wall [unit/s].
+    returned
+        Tritium returning with the fluid [unit/s].
+    loss
+        Non-radioactive loss plus decay [unit/s].
     """
 
     output_port_labels: ClassVar[dict[str, int]] = {

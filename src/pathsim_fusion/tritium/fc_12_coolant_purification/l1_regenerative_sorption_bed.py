@@ -99,14 +99,19 @@ class RegenerativeSorptionBed(DynamicalSystem):
 
     Inputs
     ------
-    inflows (0, 1, ...) : tritium entering the coolant, summed [mol/s]
+    inflows
+        Tritium entering the coolant, summed [mol/s].
 
     Outputs
     -------
-    inventory (0) : tritium in the coolant and on the beds [mol]
-    outflow (1) : tritium released by the regenerating beds [mol/s]
-    loss (2) : tritium leaked plus decayed [mol/s]
-    bed_inventory (3) : tritium on the beds [mol]
+    inventory
+        Tritium in the coolant and on the beds [mol].
+    outflow
+        Tritium released by the regenerating beds [mol/s].
+    loss
+        Tritium leaked plus decayed [mol/s].
+    bed_inventory
+        Tritium on the beds [mol].
     """
 
     input_port_labels = None

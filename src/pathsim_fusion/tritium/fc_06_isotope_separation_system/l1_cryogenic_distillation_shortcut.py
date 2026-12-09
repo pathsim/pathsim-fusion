@@ -76,19 +76,29 @@ class CryogenicDistillationShortcut(DynamicalSystem):
 
     Inputs
     ------
-    n_H_in (0) : protium feed [mol/s]
-    n_D_in (1) : deuterium feed [mol/s]
-    n_T_in (2) : tritium feed [mol/s]
+    n_H_in
+        Protium feed [mol/s].
+    n_D_in
+        Deuterium feed [mol/s].
+    n_T_in
+        Tritium feed [mol/s].
 
     Outputs
     -------
-    n_H_top (0) : protium in the top product [mol/s]
-    n_D_top (1) : deuterium in the top product [mol/s]
-    n_T_top (2) : tritium in the top product [mol/s]
-    n_H_bottom (3) : protium in the bottom product [mol/s]
-    n_D_bottom (4) : deuterium in the bottom product [mol/s]
-    n_T_bottom (5) : tritium in the bottom product [mol/s]
-    inventory (6) : tritium held in the column [mol]
+    n_H_top
+        Protium in the top product [mol/s].
+    n_D_top
+        Deuterium in the top product [mol/s].
+    n_T_top
+        Tritium in the top product [mol/s].
+    n_H_bottom
+        Protium in the bottom product [mol/s].
+    n_D_bottom
+        Deuterium in the bottom product [mol/s].
+    n_T_bottom
+        Tritium in the bottom product [mol/s].
+    inventory
+        Tritium held in the column [mol].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

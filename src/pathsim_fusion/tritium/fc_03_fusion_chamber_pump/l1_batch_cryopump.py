@@ -68,15 +68,21 @@ class BatchCryopump(DynamicalSystem):
 
     Inputs
     ------
-    inflows (0, 1, ...) : tritium pumped from the chamber, summed [mol/s]
+    inflows
+        Tritium pumped from the chamber, summed [mol/s].
 
     Outputs
     -------
-    inventory (0) : tritium held by all pumps [mol]
-    recycled (1) : released tritium recycled directly [mol/s]
-    exhaust (2) : released tritium sent to the exhaust processing [mol/s]
-    loss (3) : decay [mol/s]
-    max_pump_inventory (4) : largest inventory of a single pump [mol]
+    inventory
+        Tritium held by all pumps [mol].
+    recycled
+        Released tritium recycled directly [mol/s].
+    exhaust
+        Released tritium sent to the exhaust processing [mol/s].
+    loss
+        Decay [mol/s].
+    max_pump_inventory
+        Largest inventory of a single pump [mol].
     """
 
     input_port_labels = None

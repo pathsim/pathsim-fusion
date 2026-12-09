@@ -74,14 +74,19 @@ class WaterDetritiationStagedColumn(DynamicalSystem):
 
     Inputs
     ------
-    inflows (0, 1, ...) : tritium in the water fed to the electrolyser, summed [mol/s]
+    inflows
+        Tritium in the water fed to the electrolyser, summed [mol/s].
 
     Outputs
     -------
-    inventory (0) : tritium in the column and the electrolyser water [mol]
-    outflow (1) : tritium in the hydrogen sent to the ISS [mol/s]
-    loss (2) : radioactive decay [mol/s]
-    release (3) : tritium in the hydrogen vented at the top of the column [mol/s]
+    inventory
+        Tritium in the column and the electrolyser water [mol].
+    outflow
+        Tritium in the hydrogen sent to the ISS [mol/s].
+    loss
+        Radioactive decay [mol/s].
+    release
+        Tritium in the hydrogen vented at the top of the column [mol/s].
     """
 
     input_port_labels = None

@@ -86,25 +86,41 @@ class MetalFoilPump(DynamicalSystem):
 
     Inputs
     ------
-    n_H_in (0) : protium entering [mol/s]
-    n_D_in (1) : deuterium entering [mol/s]
-    n_T_in (2) : tritium entering [mol/s]
-    n_He_in (3) : helium entering [mol/s]
-    n_Z_in (4) : impurities entering [mol/s]
-    p_in (5) : upstream pressure [Pa]
+    n_H_in
+        Protium entering [mol/s].
+    n_D_in
+        Deuterium entering [mol/s].
+    n_T_in
+        Tritium entering [mol/s].
+    n_He_in
+        Helium entering [mol/s].
+    n_Z_in
+        Impurities entering [mol/s].
+    p_in
+        Upstream pressure [Pa].
 
     Outputs
     -------
-    perm_H (0) : protium pumped from the downstream volume [mol/s]
-    perm_D (1) : deuterium pumped from the downstream volume [mol/s]
-    perm_T (2) : tritium pumped from the downstream volume [mol/s]
-    ret_H (3) : protium in the retentate [mol/s]
-    ret_D (4) : deuterium in the retentate [mol/s]
-    ret_T (5) : tritium in the retentate [mol/s]
-    ret_He (6) : helium in the retentate [mol/s]
-    ret_Z (7) : impurities in the retentate [mol/s]
-    p_d (8) : downstream pressure [Pa]
-    inventory (9) : tritium in the downstream volume [mol]
+    perm_H
+        Protium pumped from the downstream volume [mol/s].
+    perm_D
+        Deuterium pumped from the downstream volume [mol/s].
+    perm_T
+        Tritium pumped from the downstream volume [mol/s].
+    ret_H
+        Protium in the retentate [mol/s].
+    ret_D
+        Deuterium in the retentate [mol/s].
+    ret_T
+        Tritium in the retentate [mol/s].
+    ret_He
+        Helium in the retentate [mol/s].
+    ret_Z
+        Impurities in the retentate [mol/s].
+    p_d
+        Downstream pressure [Pa].
+    inventory
+        Tritium in the downstream volume [mol].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {
