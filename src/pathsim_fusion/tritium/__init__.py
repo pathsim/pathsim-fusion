@@ -12,6 +12,11 @@ from .fc_02_fuelling_system import (
     PelletInjectionLine,
 )
 from .fc_03_fusion_chamber_pump import FusionChamberPump
+from .fc_03_fusion_chamber_pump import (
+    BatchCryopump,
+    ChamberPumpingVolume,
+    FusionChamberPump,
+)
 from .fc_04_direct_internal_recycling import DirectInternalRecycling
 from .fc_05_tokamak_exhaust_processing import TokamakExhaustProcessing
 from .fc_06_isotope_separation_system import IsotopeSeparationSystem
@@ -41,10 +46,12 @@ from .measurement import Bubbler4, IonisationChamber
 __all__ = [
     "GLC",
     "AirDetritiationSystem",
+    "BatchCryopump",
     "BreedingBlanket",
     "BubbleColumnExtractor",
     "BubbleColumnStaged",
     "Bubbler4",
+    "ChamberPumpingVolume",
     "CoolantPurification",
     "CoreParticleBalance",
     "DetritiationSystem",
