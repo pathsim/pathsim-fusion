@@ -24,6 +24,8 @@ $$
 f = f_0, \qquad P_{net} = P_{gen} - P_{house}
 $$
 
+::source[own construction]{status=own}
+
 In grid tools an infinite bus is a classical machine with no dynamics; PowerWorld treats a GENCLS model with `H = 0` and `D = 0` as an infinite bus (statement from the PowerWorld transient-stability overview, seen as a search snippet).
 
 Parameters: `f_0` 50 or 60 Hz. House load as a schedule over pulse and dwell.
@@ -41,9 +43,14 @@ States: those of the machine (`δ`, `ω`); none in the grid block.
 $$
 P_e = \frac{E'\,V_\infty}{X'_d + X_T + X_L}\,\sin\delta
 $$
+
+::source[standard relation, no source read]{status=unverified}
+
 $$
 \frac{2H}{\omega_R}\,\ddot\delta + \frac{D}{\omega_R}\,\dot\delta = P_m - P_e
 $$
+
+::source[Nishikawa 2015, not read]{status=unverified}
 
 Second line from [Nishikawa 2015]; the first is the standard two-node power-angle relation (source not opened in this exact form; it is the special case of the network power-flow sum in [Nishikawa 2015, eq. 3]).
 
@@ -65,12 +72,20 @@ States: speed deviation `Δω`, reheat lag state `x`.
 $$
 T_R\,\frac{dx}{dt} = (1 - F_H)\,u - x, \qquad u = P_{sp} - \frac{\Delta\omega}{R}
 $$
+
+::source[Dynawo SFR, not read]{status=unverified}
+
 $$
 P_m = K_m\,(F_H\,u + x)
 $$
+
+::source[Dynawo SFR, not read]{status=unverified}
+
 $$
 2H\,\frac{d\,\Delta\omega}{dt} = P_m - P_e - D\,\Delta\omega, \qquad f = f_0\,(1 + \Delta\omega)
 $$
+
+::source[Dynawo SFR, not read]{status=unverified}
 
 [Dynawo SFR] (blocks: gain `1/R`, gain `Fh` in parallel with first-order lag of gain `1-Fh` and time constant `Tr`, gain `Km`, integrator `1/(2H)`, damping gain `DPu`). The sign convention for `P_e` follows the swing equation of BoP-15.
 
@@ -96,6 +111,8 @@ Idea: a switch on top of L1-B or the plant's own swing equation. When the breake
 $$
 2H_{unit}\,\frac{d\,\Delta\omega}{dt} = P_m - P_{house}\quad\text{(breaker open)}
 $$
+
+::source[own construction]{status=own}
 
 Initial acceleration follows directly (own arithmetic from the swing equation): with full mechanical power and near-zero load, `dΔω/dt = 1/(2H)` pu/s, i.e. 12.5 %/s for `H = 4 s`. This is why governor closing-rate limits (BoP-16) matter.
 

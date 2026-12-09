@@ -31,13 +31,19 @@ $$
 V \frac{dc_\mathrm{salt}}{dt} = S - Q_\mathrm{wall} - Q_\mathrm{top}
 $$
 
+::source[Delaporte-Mathurin 2025, not read]{status=unverified}
+
 $$
 S = \mathrm{TBR} \cdot \Gamma_n
 $$
 
+::source[Delaporte-Mathurin 2025, not read]{status=unverified}
+
 $$
 Q_i = A_i k_i \left( c_\mathrm{salt} - c_\mathrm{external} \right) \approx A_i k_i c_\mathrm{salt}
 $$
+
+::source[Delaporte-Mathurin 2025, not read]{status=unverified}
 
 The Sherwood number ties k to diffusivity and a length scale [Delaporte-Mathurin 2025, eq. 3]:
 
@@ -45,16 +51,20 @@ $$
 \mathrm{Sh} = \frac{k}{D / L}
 $$
 
+::source[Delaporte-Mathurin 2025, not read]{status=unverified}
+
 For a plant blanket a flow-through term must be added. This extension is **my own construction** (standard well-mixed tank), not from the paper:
 
 $$
 V \frac{dc}{dt} = \mathrm{TBR}\,\dot N_\mathrm{burn} + \dot V \left( c_\mathrm{in} - c \right) - \sum_i A_i k_i c - \lambda V c
 $$
 
+::source[own construction]{status=own}
+
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
 | N_burn | tritium burn rate, ARC-class, 525 MWth | 9.3e-7 kg/s | [Meschini 2023, Table 3] |
-| TBR | tritium breeding ratio | required value below 1.2 if TBE is 0.5-1 % (from abstract) | [Meschini 2023] |
+| TBR | tritium breeding ratio | required value below 1.2 if TBE is 0.5-1 % | [Meschini 2023] |
 | tau_BZ | L0 breeding-zone residence time, for comparison | 1.25 h, back-fitted to a 3 g inventory | [Meschini 2023, Table 4, citing Ferrero 2022] |
 | k_top | salt-to-sweep-gas mass-transfer coefficient, 190 g ClLiF salt in a small crucible, natural convection | 9.11e-7 m/s (fitted) | [Delaporte-Mathurin 2025] |
 | k_wall | salt-to-wall coefficient, same experiment | 3.65e-8 m/s (fitted) | [Delaporte-Mathurin 2025] |
@@ -78,15 +88,21 @@ $$
 V \frac{dC_B}{dt} = \mathrm{TBR}\,\dot N_\mathrm{burn} + \dot V \left( C_\mathrm{in} - C_B \right) - A_w J_w(C_B) - \lambda V C_B
 $$
 
+::source[own construction]{status=own}
+
 **Wall flux, Sieverts liquid (PbLi), tube geometry, downstream concentration near zero** [Humrickhouse 2015, eqs. 8-9]:
 
 $$
 J_w = K_T C_B \frac{\zeta}{1 + \zeta}
 $$
 
+::source[Humrickhouse 2015, not read]{status=unverified}
+
 $$
 \zeta = \frac{2 \Phi_s}{K_T K_l \, d \ln(d_o / d)}
 $$
+
+::source[Humrickhouse 2015, not read]{status=unverified}
 
 Plane-wall form of the same number [Alberghi 2022, eq. 28]:
 
@@ -94,23 +110,33 @@ $$
 \zeta = \frac{D}{K_t} \frac{K_{s,s}}{K_{s,l}} \frac{1}{t}
 $$
 
+::source[Alberghi 2022, not read]{status=unverified}
+
 **Wall flux, Henry liquid (FLiBe)** [Rader 2018, eqs. 8-11]:
 
 $$
 \frac{C_{w,l}}{K_h} = \left( \frac{C_{w,s}}{K_s} \right)^2
 $$
 
+::source[Rader 2018, not read]{status=unverified}
+
 $$
 J_w = K_T \left( C_B - C_{w,l} \right) = \frac{2 D_s K_s \sqrt{C_{w,l} / K_h}}{d \ln(d_o / d)}
 $$
+
+::source[Rader 2018, not read]{status=unverified}
 
 $$
 C_{w,l} = C_B + \alpha \left( 2 - 2 \sqrt{\frac{C_B}{\alpha} + 1} \right)
 $$
 
+::source[Rader 2018, not read]{status=unverified}
+
 $$
 \alpha = \frac{1}{K_h} \left( \frac{D_s K_s}{K_T \, d \ln(d_o / d)} \right)^2
 $$
+
+::source[Rader 2018, not read]{status=unverified}
 
 **Mass-transfer coefficient** from a Sherwood correlation [Humrickhouse 2015, eqs. 22-24]:
 
@@ -118,13 +144,19 @@ $$
 \mathrm{Sh} = \alpha_c \, \mathrm{Re}^{\beta} \, \mathrm{Sc}^{\gamma}
 $$
 
+::source[Humrickhouse 2015, not read]{status=unverified}
+
 $$
 \mathrm{Sh} = \frac{d K_T}{D_l}
 $$
 
+::source[Humrickhouse 2015, not read]{status=unverified}
+
 $$
 \mathrm{Sc} = \frac{\mu}{\rho D_l}
 $$
+
+::source[Humrickhouse 2015, not read]{status=unverified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -156,9 +188,13 @@ $$
 \frac{dC_T^{br}}{dt} = \dot G_v^{br} - \frac{C_T^{br}}{\tau_{res}}
 $$
 
+::source[Franza 2013, eq. 3.1]{status=verified}
+
 $$
 \frac{dC_{HT}^{c}}{dt} = \frac{\Phi_{perm}^{CP} + \Phi_{imp}^{FW} - \Phi_{perm}^{SG} - \dot\Delta_{HT}^{c} - \Phi_{leak,HT}^{c} - \Phi_{CPS}^{HT}}{m_{He}^{c}}
 $$
+
+::source[Franza 2013, eq. 3.1]{status=verified}
 
 Here CP is the cooling-plate permeation, FW the implantation-driven first-wall flux, SG the steam-generator permeation, Delta the isotope-exchange term and CPS the purification flux.
 

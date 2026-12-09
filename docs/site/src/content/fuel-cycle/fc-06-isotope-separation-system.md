@@ -32,17 +32,23 @@ $$
 N_{\min} = \frac{\ln\!\left[\left(\dfrac{x_D}{1-x_D}\right)\left(\dfrac{1-x_B}{x_B}\right)\right]}{\ln \alpha_{\mathrm{avg}}}
 $$
 
+::source[Fenske 1932, not read]{status=unverified}
+
 Relative volatility from pure-component vapour pressures (ideal Raoult-Dalton limit of the vapour-liquid model in [Schwenzer 2024, section 4.2.2]):
 
 $$
 \alpha_{ij} = \frac{p_i^{*}(T)}{p_j^{*}(T)}
 $$
 
-Vapour pressure correlation for all six isotopologues [Schwenzer 2024, eq. 4.7, after Souers 1979]:
+::source[own construction, built on Schwenzer 2024 eq. 4.10]{status=own}
+
+Vapour pressure correlation for all six isotopologues [Schwenzer 2024, eq. 4.7, after Souers 1979], written here in logarithmic form:
 
 $$
 \ln\!\left(\frac{p_i^{*}}{\mathrm{Pa}}\right) = C_{1,i} - \frac{C_{2,i}}{T} + C_{3,i}\,\ln\!\left(\frac{T}{\mathrm{K}}\right)
 $$
+
+::source[Schwenzer 2024, eq. 4.7]{status=verified}
 
 Column mass balance, as in [Schwenzer 2024, eqs. 4.28-4.29] with distillate-to-feed ratio DTF:
 
@@ -50,17 +56,23 @@ $$
 F_{\mathrm{feed}} = F_{\mathrm{top}} + F_{\mathrm{bot}}, \qquad DTF = \frac{F_{\mathrm{top}}}{F_{\mathrm{feed}}}
 $$
 
+::source[Schwenzer 2024, eqs. 4.28-4.29]{status=verified}
+
 Lumped dynamic species balance (own construction; close it by taking x_bar as a weighted mean of x_D and x_B and solving the Fenske relation each step):
 
 $$
 N_{\mathrm{hold}}\,\frac{d\bar{x}}{dt} = F_{\mathrm{feed}}\,z_{\mathrm{feed}} - F_{\mathrm{top}}\,x_D - F_{\mathrm{bot}}\,x_B
 $$
 
-Liquid hold-up per theoretical stage from packing data [Schwenzer 2022]:
+::source[own construction]{status=own}
+
+Liquid hold-up per theoretical stage from packing data, the three in-text relations of [Schwenzer 2022] (I_liq = V_liq rho_liq,av, V_liq = V_n h_l, V_n = HETP A) combined:
 
 $$
 I_{\mathrm{liq}} = HETP \cdot A \cdot h_l \cdot \rho_{\mathrm{liq,av}}
 $$
+
+::source[Schwenzer 2022, p. 670]{status=verified}
 
 Total tritium inventory of a column with n stages, reboiler and condenser [Schwenzer 2022, eq. 1]:
 
@@ -68,11 +80,15 @@ $$
 m_{T_2,\mathrm{tot}} = \left[\sum_{n}\left(I_{\mathrm{liq},n}\,x_{n,T_2} + I_{\mathrm{gas},n}\,y_{n,T_2}\right) + I_{\mathrm{liq,reb}}\,x_{\mathrm{bot},T_2} + I_{\mathrm{gas,cond}}\,y_{\mathrm{cond},T_2}\right] MW_{T_2}
 $$
 
+::source[Schwenzer 2022, eq. 1]{status=verified}
+
 Equilibrator between columns, one relation per isotope pair plus atom balances [Schwenzer 2024, eq. 4.9]:
 
 $$
 K_{QP} = \frac{[PQ]^2}{[PP]\,[QQ]} = A_{QP}\,\exp\!\left(-\frac{B_{QP}}{T}\right)
 $$
+
+::source[Schwenzer 2024, eq. 4.9]{status=verified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -91,14 +107,14 @@ $$
 | N_stage, N_reb | stage and reboiler liquid hold-up, simulator case | 9.4, 2.7, 0.33 mol; 112, 32.6, 3.90 mol | [Schwenzer 2024, Table A.1] |
 | N_stage, N_reb | same, inventory study (HCPB) | 22, 2.8, 2.4 mol; 294, 40.0, 33.2 mol | [Schwenzer 2022, Table VII] |
 | A | column cross-sections (HCPB) | 0.082, 0.01, 0.0078 m^2 | [Schwenzer 2022, Table VII] |
-| A_QP, B_QP | equilibrator constants | HD 4.075, 19.456 K; HT 4.207, 75.316 K; DT 4.518, 166.588 K as extracted; see caveat below | [Schwenzer 2024, Table B.3] |
+| A_QP, B_QP | equilibrator constants | HD 4.075, 19.456 K; HT 4.207, 75.316 K; DT 4.518, 166.588 K; see caveat below | [Schwenzer 2024, Table B.3] |
 | T_eq | equilibrator temperature | 300 K | [Schwenzer 2024, Table A.1] |
 | q_decay | decay heat load on the column | 1.95 W per mol T2 | [Schwenzer 2024] citing [Pillinger 1961] |
 | m_T | ISS tritium inventory | EU-DEMO 592 g (HCPB) or 613 g (WCLL); TSTA about 100 g of 170 g plant total | [Schwenzer 2022; Bartlit 1978] |
 | F | feed scale | TSTA 360 mol/day; EU-DEMO 0.60 + 0.22 + 7.1e-4 mol/s | [Bartlit 1978; Schwenzer 2024, section 5.2.8] |
 | - | time to steady state | product usable after about 20 h, full isotopologue steady state after more than 160 h; ITER cascade 1000 s or more | [Schwenzer 2024, section 5.2.8]; [ITER PDD 2001] |
 
-Caveat on the equilibrator constants: with the values as extracted, K_DT(300 K) is 2.6 and K_HD(300 K) is 3.8. That ordering looks reversed against the mass-difference trend the thesis itself describes. Check Table B.3 in the PDF and its source before use.
+Caveat on the equilibrator constants: the values are those printed in Table B.3 (re-read in the PDF). With them, K_DT(300 K) is 2.6 and K_HD(300 K) is 3.8. That ordering looks reversed against the mass-difference trend the thesis itself describes. Check the source of Table B.3 before use.
 
 What it shows that a residence time cannot: product purity and tritium loss to the protium stream as functions of stage count, cut and feed composition. Inventory scales with throughput through the column cross-section and with stage count through column height. It also reproduces the observation that small composition-profile shifts change the inventory strongly [Schwenzer 2022].
 
@@ -110,11 +126,13 @@ Idea: the standard literature model. Each theoretical stage has a constant liqui
 
 State variables: liquid mole fractions x_{i,n} of six isotopologues on each stage or compartment n.
 
-Stage species balance. [Schwenzer 2024] describes it in words only; this constant-molar-overflow form is my transcription:
+Stage species balance. [Schwenzer 2024] describes it in words only. This is [Kinoshita 1986, eqs. 1-4] written out row by row for constant molal hold-up, with y = K x and no side streams:
 
 $$
 N_{l,n}\,\frac{dx_{i,n}}{dt} = L_{n-1}\,x_{i,n-1} - L_n\,x_{i,n} + V_{n+1}\,y_{i,n+1} - V_n\,y_{i,n} + F_n\,z_{i,n}
 $$
+
+::source[Kinoshita 1986, eqs. 1-4]{status=verified}
 
 Vapour-liquid equilibrium with fugacity and activity coefficients [Schwenzer 2024, eq. 4.11, after Sherwood 1984]; set both coefficients to one for the ideal version:
 
@@ -122,17 +140,21 @@ $$
 \phi_i\, p\, y_i = \gamma_i\, x_i\, f_i^{0}
 $$
 
+::source[Schwenzer 2024, eq. 4.11]{status=verified}
+
 Reflux ratio as defined in the simulator, liquid returned at the top over feed [Schwenzer 2024, eq. 4.30]:
 
 $$
 RR = \frac{F_{l,0}}{F_{\mathrm{feed}}}
 $$
 
+::source[Schwenzer 2024, eq. 4.30]{status=verified}
+
 Parameters: as in the Candidate A table; virial and interaction parameters for the non-ideal version are in [Schwenzer 2024, Tables B.5 and B.6].
 
 What it shows that a residence time cannot: full isotopologue profiles, start-up transients, response to pulsed feeds, and the profile-dependent inventory of [Schwenzer 2022, eq. 1].
 
-Main limitation: 35 to 50 stages times six species per column gives a stiff system [Kinoshita 1986, from abstract]. Equal-molal-overflow can be badly wrong for H-T systems: one study reports a reboiler load error above 250 % [Kinoshita 1982, from abstract]. Compartment lumping needs validation against the full stage model.
+Main limitation: 35 to 50 stages times six species per column gives a stiff system [Kinoshita 1986]. Equal-molal-overflow can be badly wrong for H-T systems: one study reports a reboiler load error above 250 % [Kinoshita 1982, from abstract]. Compartment lumping needs validation against the full stage model.
 
 ### Candidate C: cyclic absorption separator (TCAP or TSA alternative)
 
@@ -140,11 +162,13 @@ Idea: for thermal-cycling absorption, the inventory follows from a material bala
 
 State variable: column tritium inventory I.
 
-Effective residence time from cycle time and exchanged fraction, as used in [Schwenzer 2022]:
+Effective residence time from cycle time and exchanged fraction, as used in [Schwenzer 2022], which gives the numbers in the text but no equation:
 
 $$
 \tau = \frac{t_{\mathrm{cycle}}}{f_{\mathrm{exch}}}, \qquad I = F_{\mathrm{feed}}\, x_{T}\, \tau
 $$
+
+::source[own construction, built on Schwenzer 2022 p. 668]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -169,7 +193,7 @@ Start with Candidate A, because it adds purity, cut and geometry-based inventory
 - I recall Yamanishi and Kinoshita papers on column cascades and on HETP in JAERI columns, and Cristescu's TRENTA facility papers. None was confirmed in this session.
 - I recall Underwood and Gilliland shortcut correlations that would turn the Fenske minimum stage number into a finite-reflux estimate. Not confirmed here, so not used.
 - Pressure or temperature swing absorption as an ISS option is named in [Meschini 2023, Table 2] and ranked in [Day 2022]. I found no model or data for it.
-- The Table B.3 equilibrator constants need checking, as noted above.
+- The Table B.3 equilibrator constants are as printed in the thesis but need checking against their source, as noted above.
 
 ## References
 
@@ -183,7 +207,7 @@ Start with Candidate A, because it adds purity, cut and geometry-based inventory
 - [Fenske 1932] M. R. Fenske, "Fractionation of straight-run Pennsylvania gasoline", Industrial and Engineering Chemistry 24(5), 482 (1932). Equation taken from https://en.wikipedia.org/wiki/Fenske_equation ; the original paper was not opened.
 - [Kinoshita 1982] M. Kinoshita, Y. Naruse, "Separation Characteristics of Cryogenic Distillation Column with a Feedback Stream for Separation of Protium Tritium Systems and Tritium", Fusion Science and Technology 2(3), 410-425 (1982). https://doi.org/10.13182/FST82-A20773 (abstract only)
 - [Kinoshita 1984] M. Kinoshita, "An Efficient Simulation Procedure Especially Developed for Hydrogen Isotope Distillation Columns", Fusion Science and Technology 6(3), 574-583 (1984). https://doi.org/10.13182/FST84-A23139 (abstract only)
-- [Kinoshita 1986] M. Kinoshita, "Drastic Reduction of Computing Time in Dynamic Simulation for Hydrogen Isotope Distillation Columns", Fusion Science and Technology 9(3), 492-498 (1986). https://doi.org/10.13182/FST86-A24736 (abstract only)
+- [Kinoshita 1986] M. Kinoshita, "Drastic Reduction of Computing Time in Dynamic Simulation for Hydrogen Isotope Distillation Columns", Fusion Science and Technology 9(3), 492-498 (1986). https://doi.org/10.13182/FST86-A24736 (full text read)
 - [Busigin 1988] A. Busigin, S. K. Sood, "FLOSHEET - A Computer Program for Simulating Hydrogen Isotope Separation Systems", Fusion Technology 14, 529 (1988). https://doi.org/10.13182/FST88-A25187 (not opened; cited through Schwenzer 2024)
 - [Busigin 1995] A. Busigin, S. K. Sood, "Steady State and Dynamic Simulation of the ITER Hydrogen Isotope Separation System", Fusion Technology 28(3P1), 544 (1995). https://doi.org/10.13182/FST95-A30459 (not opened; cited through Schwenzer 2024)
 - [Xiao 2022] X. Xiao, H. T. Sessions, R. Rabun, "Advanced Isotope Separation Technology for Fusion Fuel", Fusion Science and Technology 78(3) (2022). https://doi.org/10.1080/15361055.2021.1982331 ; accepted manuscript read at https://www.osti.gov/servlets/purl/1846758

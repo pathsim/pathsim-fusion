@@ -10,7 +10,7 @@ sends: "A release rate and a cumulative release to the environment, split into H
 ---
 ## What it is
 
-The stack is the monitored point where the plant's remaining gaseous tritium leaves to the atmosphere. In fuel cycle models it is the only path by which tritium reaches the environment [Coleman 2019, via bluemira documentation]. Its job in a model is bookkeeping: how much tritium left, in which chemical form, and what dose that implies.
+The stack is the monitored point where the plant's remaining gaseous tritium leaves to the atmosphere. In fuel cycle models it is the only path by which tritium reaches the environment [Coleman 2019, Sec. 2.6]. Its job in a model is bookkeeping: how much tritium left, in which chemical form, and what dose that implies.
 
 Inputs are the cleaned exhausts of the detritiation systems, vented hydrogen from water detritiation, and low-level HVAC air [ITER PDD 2001, 5]. The outputs are a release rate and a cumulative release, split into HT and HTO. These are compared with annual limits or converted to a public dose.
 
@@ -30,17 +30,23 @@ $$
 \frac{dR_j}{dt} = \dot{m}_{j,stack}(t)
 $$
 
+::source[own construction]{status=own}
+
 Annual dose to the most exposed individual from unit-dose factors (own construction):
 
 $$
 D = d_{HT}\,R_{HT} + d_{HTO}\,R_{HTO}
 $$
 
-Conservative analytical release rate of the fuel cycle used in EU-DEMO studies, for comparison with the integrator [Coleman 2019, Eq. 45, as reproduced in the bluemira documentation]:
+::source[own construction]{status=own}
+
+Conservative analytical release rate of the fuel cycle used in EU-DEMO studies, for comparison with the integrator [Coleman 2019, Eq. 8]:
 
 $$
 \dot{m}_{release} = A_{max}\left[\left(\dot{m}_b\left[\left(\frac{1}{f_b}-1\right) + (1-\eta_{f_{pump}})\frac{1-\eta_f}{f_b\,\eta_f}\right] + \dot{m}_{gas}\right)(1-f_{DIR})(1-f_{exh})(1-f_{detrit}) + \Lambda\,\dot{m}_b\,(1-f_{TERS+CPS})\right]
 $$
+
+::source[Coleman 2019, eq. 8]{status=verified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -48,7 +54,7 @@ $$
 | limit, HTO | ITER project release guideline, normal operation | < 0.1 g T per year as HTO | [ITER PDD 2001, 5, Table 5.2.3-2] |
 | ITER estimate | expected end-of-life effluents | 0.18 g/a as HT (67 TBq/a); 0.05 g/a as HTO in air (18 TBq/a); 0.0004 g/a in water | [ITER PDD 2001, 5, Table 5.4.1-1] |
 | incident and accident guidelines | per event | 1 g HT or 0.1 g HTO; 50 g HT or 5 g HTO | [ITER PDD 2001, 5, Table 5.2.3-2] |
-| limit, EU-DEMO | assumed legal limit, gaseous plus liquid | 9.9 g T per calendar year | [Coleman 2019, via bluemira documentation] |
+| limit, EU-DEMO | assumed legal limit, gaseous plus liquid | 9.9 g T per calendar year | [Coleman 2019, Sec. 1] |
 | US goal | DOE Fusion Safety Standard, normal operation | < 0.1 mSv/yr; 20 to 30 Ci/day up the stack as HTO at a 1 km boundary; ten times more if HT | [Petti 2001] |
 | JET target | normal operation | 40 GBq/day (14.6 TBq/yr) | [Raskob 2026] |
 | specific activity | tritium | 3.57e14 Bq/g | [Raskob 2026] |
@@ -75,11 +81,15 @@ $$
 C_A = \frac{P_p\,F\,Q_i}{u_a}
 $$
 
+::source[IAEA SRS-19, eq. 2, not read]{status=unverified}
+
 Diffusion factor for a 30 degree sector average [IAEA SRS-19, Eq. 3; the printed formula was garbled in text extraction and is restored here from its legible terms and the 30 degree sector definition]:
 
 $$
 F = \frac{12}{\sqrt{2\pi^3}}\;\frac{\exp\!\left[-H^2/(2\sigma_z^2)\right]}{x\,\sigma_z}
 $$
+
+::source[IAEA SRS-19, eq. 3, not read]{status=unverified}
 
 Vertical diffusion parameter for release heights above 45 m [IAEA SRS-19, Table I notes]:
 
@@ -87,11 +97,15 @@ $$
 \sigma_z = E\,x^{G}
 $$
 
+::source[IAEA SRS-19, Table I notes, not read]{status=unverified}
+
 Inhalation dose rate [Karajgikar 2023, Eq. 2-2]:
 
 $$
 \dot{D} = B\,e_i\,C_A
 $$
+
+::source[Karajgikar 2023, eq. 2-2, not read]{status=unverified}
 
 Specific-activity alternative for HTO: tritium in air moisture, then dose rate from body water [IAEA SRS-19, Annex III, Eqs. III-1 and III-2, with the default intake fraction of one]:
 
@@ -99,9 +113,13 @@ $$
 C_{wv} = \frac{C_A}{H_{abs}}
 $$
 
+::source[IAEA SRS-19, eq. III-1, not read]{status=unverified}
+
 $$
 D_T = g\,C_{wv}
 $$
+
+::source[IAEA SRS-19, eq. III-2, not read]{status=unverified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -144,7 +162,7 @@ Recommendation: start with Candidate A, because the fuel cycle model needs grams
 ## References
 
 - [Bartels 1992] Bartels H.W., "A simple model to calculate doses for acute tritium releases, based on HT field experiments in Canada and France", Fusion Technology 21(2), 1992 (pages not seen). https://www.osti.gov/biblio/5102131 (abstract only)
-- [Coleman 2019] Coleman M., Hörstensmeyer Y., Cismondi F., "DEMO tritium fuel cycle: performance, parameter explorations, and design space constraints", Fusion Engineering and Design 141, 79-90, 2019. https://doi.org/10.1016/j.fusengdes.2019.01.150 (read as extracted in the bluemira documentation, https://bluemira.readthedocs.io/en/latest/fuel_cycle/fuel_cycle.html)
+- [Coleman 2019] Coleman M., Hörstensmeyer Y., Cismondi F., "DEMO tritium fuel cycle: performance, parameter explorations, and design space constraints", Fusion Engineering and Design 141, 79-90, 2019. https://doi.org/10.1016/j.fusengdes.2019.01.150 (full text read)
 - [IAEA SRS-19] IAEA, "Generic Models for Use in Assessing the Impact of Discharges of Radioactive Substances to the Environment", Safety Reports Series No. 19, STI/PUB/1103, Vienna, 2001. https://www-pub.iaea.org/mtcd/publications/pdf/pub1103_scr.pdf (full text read)
 - [ITER PDD 2001, 5] ITER, "Plant Description Document, Chapter 5 Safety", ITER G A0 FDR 1 01-07-13 R1.0, 2001. https://www.fusion.qst.go.jp/ITER/FDR/PDD/PDD_5_Safety.pdf (full text read)
 - [Karajgikar 2023] Karajgikar G., Lawless R., Xu T., O'Callaghan J., Butler B., "Methods to minimise effective public dose in the event of an accident at a fusion power plant", Fusion Engineering and Design 194, 113685, 2023. https://doi.org/10.1016/j.fusengdes.2023.113685 ; preprint UKAEA-CCFE-CP(23)52 read at https://scientific-publications.ukaea.uk/wp-content/uploads/UKAEA-CCFE-CP2352.PDF (preprint read; journal details taken from the reference list of Raskob 2026)

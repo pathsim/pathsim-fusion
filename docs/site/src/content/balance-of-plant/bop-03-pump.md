@@ -24,6 +24,8 @@ $$
 P_{hyd} = \dot{V}\,\Delta p = \frac{\dot{m}\,\Delta p}{\rho}, \qquad P_{el} = \frac{P_{hyd}}{\eta}, \qquad h_{out} = h_{in} + \frac{P_{el}}{\dot{m}}
 $$
 
+::source[Kuang 2018 and MSL source, not read]{status=unverified}
+
 Pumping power as the product of volumetric flow and pressure differential is the form used in [Kuang 2018, Sec. 5.5]; efficiency as hydraulic power over shaft power is `eta = dp_pump*V_flow_single/W_single` in [MSL source]. Putting all pump power into the fluid is my simplification.
 
 | Symbol | Meaning | Typical value | Source |
@@ -45,9 +47,13 @@ $$
 H = \left(\frac{N}{N_0}\right)^2 f_H\!\left(\dot{V}\,\frac{N_0}{N}\right), \qquad \Delta p = \rho\,g\,H
 $$
 
+::source[MSL source, not read]{status=unverified}
+
 $$
 W = \left(\frac{N}{N_0}\right)^3 \frac{\rho}{\rho_0}\; f_W\!\left(\dot{V}\,\frac{N_0}{N}\right), \qquad \eta = \frac{\Delta p\,\dot{V}}{W}
 $$
+
+::source[MSL source, not read]{status=unverified}
 
 These are the `PartialPump` equations of [MSL source]; ThermoPower `PumpBase` uses the same head relation [ThermoPower source]. The two-point form used for a salt pump [Robb 2016, Eq. 11]:
 
@@ -55,11 +61,15 @@ $$
 Q_2 = Q_1\,\frac{rpm_2}{rpm_1}, \qquad \Delta H_2 = \Delta H_1 \left(\frac{rpm_2}{rpm_1}\right)^2
 $$
 
+::source[Robb 2016, not read]{status=unverified}
+
 A simple curve shape (quadratic, used for pumps in EPANET with relative speed omega) [EPANET manual]:
 
 $$
 h = \omega^2\left(h_0 - r\left(\frac{Q}{\omega}\right)^{n}\right)
 $$
+
+::source[EPANET manual, not read]{status=unverified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -83,17 +93,23 @@ $$
 I\,\frac{d\omega}{dt} = T_{motor} - T_h - T_f
 $$
 
+::source[own construction, built on Wang 2020]{status=own}
+
 ([Wang 2020] writes T_h + T_f + I dω/dt = 0 for the unpowered case.)
 
 $$
 T_h = \frac{W}{\omega}, \qquad E = \tfrac{1}{2} I \omega^2
 $$
 
+::source[MSL source and Wang 2020, not read]{status=unverified}
+
 The first follows from shaft power `W_single = omega*shaft.tau` in [MSL source]; the stored energy is Eq. 2 of [Wang 2020]. If hydraulic torque scales as ω² and friction is neglected, the speed decays hyperbolically. This closed form is my own derivation from the two equations above:
 
 $$
 \frac{\omega(t)}{\omega_0} = \frac{1}{1 + t/t_{1/2}}, \qquad t_{1/2} = \frac{I\,\omega_0^2}{W_0}
 $$
+
+::source[own construction]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -113,6 +129,8 @@ State: h (fluid enthalpy in pump body).
 $$
 \rho V \frac{dh}{dt} = \dot{m}\,(h_{in} - h) + W
 $$
+
+::source[own construction, built on ThermoPower source PumpBase]{status=own}
 
 Simplified reading of the `PumpBase` energy balance in [ThermoPower source], which is written per pump with `hin`/`hout`.
 

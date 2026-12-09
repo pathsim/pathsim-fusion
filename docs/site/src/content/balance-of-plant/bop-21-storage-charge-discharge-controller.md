@@ -23,9 +23,14 @@ No states of its own (storage energy lives in BoP-20). Ideal smoothing: the powe
 $$
 Q_{sto}(t) = Q_{src}(t) - Q_{cyc}
 $$
+
+::source[own construction]{status=own}
+
 $$
 Q_{cyc} = \frac{\int_0^{t_p + t_d} Q_{src}\,dt}{t_p + t_d} \quad\text{(constant load over a full cycle)}
 $$
+
+::source[own construction]{status=own}
 
 (Energy bookkeeping; own formulation.) Published instance: with pulse/dwell of 2.0/0.5 h the EU-DEMO helium-cooled plant "can operate permanently under about 80 % power" [Bubelis 2017], consistent with 2.0/2.5 = 0.8.
 
@@ -46,9 +51,14 @@ Source-side flow from an energy balance on the intermediate heat exchanger (own 
 $$
 \dot m_{src} = \frac{Q_{src}(t)}{c_p\,(T_{hot,set} - T_{cold})}, \qquad \dot m_{sg} = \frac{Q_{cyc}}{c_p\,(T_{hot} - T_{sg,out})}
 $$
+
+::source[own construction]{status=own}
+
 $$
 \dot m_{src}^{cmd} = \dot m_{src} + K_p\,(T_{hx,out} - T_{hot,set}) + K_i \int (T_{hx,out} - T_{hot,set})\,dt
 $$
+
+::source[own construction]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -74,10 +84,15 @@ States: none (algebraic supervisor over the tank states).
 $$
 V_{active} = \left(1 - \frac{2 H_{min}}{H_{tank}}\right) V_{tot}
 $$
+
+::source[SAM manual, not read]{status=unverified}
+
 $$
 \dot m_{A,dis} = \bigl(V_{hot} - V_{active}\,f_{tou}\bigr)\frac{\rho_{hot}}{\Delta t}, \qquad
 \dot m_{A,chg} = V_{cold}\,\frac{\rho_{cold}}{\Delta t}
 $$
+
+::source[SAM manual, not read]{status=unverified}
 
 [SAM manual, eqs. 4.40-4.44], where `V_hot`, `V_cold` are tank volumes above minimum level and `f_tou` is a dispatch fraction reserved by schedule.
 
@@ -101,6 +116,8 @@ $$
 L_{ref}(t) = \begin{cases} 1 & \text{pulse} \\ 0.1 & \text{dwell} \end{cases}
 \quad\text{with}\quad \left|\frac{dL_{ref}}{dt}\right| \le \frac{0.9}{100\ \mathrm{s}}
 $$
+
+::source[own construction, built on Barucca 2022]{status=own}
 
 (Own encoding of the published profile.)
 

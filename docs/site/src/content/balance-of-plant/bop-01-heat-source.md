@@ -25,15 +25,21 @@ $$
 P_{th}(t) = P_{nuclear} + P_{FLiBe} + P_{\alpha} + P_{aux}
 $$
 
+::source[Kuang 2018, not read]{status=unverified}
+
 $$
 h_{out} = h_{in} + \frac{P_{th}(t)}{\dot{m}}, \qquad p_{out} = p_{in} - \Delta p_{nom}
 $$
+
+::source[own construction]{status=own}
 
 The power sum is the ARC definition in Table 8 of [Kuang 2018]. Trapezoidal waveform (form given in words in [Colliva 2025]; the piecewise formula below is my own transcription of that description): **Checked 2026-11-30 against thesis Fig. 2.7, 3.16 and Table 3.23:** ramps are outside the 1800 s flat-top, t_cycle = 2120 s; the 500 s steady phase + 7 cycles ends at 15340 s as printed.
 
 $$
 P_{th}(t) = P_{nom}\,\max\!\big(f_{dwell},\; \min(1,\; t_{r}/t_{ramp},\; (t_{pulse}+2t_{ramp}-t_{r})/t_{ramp})\big), \quad t_r = t \bmod t_{cycle}
 $$
+
+::source[own construction, built on Colliva 2025 Sec. 2.4 and 3.2]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -64,13 +70,19 @@ $$
 M_f c_{p,f} \frac{dT_f}{dt} = \dot{m} c_{p,f}(T_{in}-T_f) + (1-f_w)\,P_{vol}(t) + hA\,(T_w - T_f)
 $$
 
+::source[own construction]{status=own}
+
 $$
 M_w c_{p,w} \frac{dT_w}{dt} = f_w\,P_{vol}(t) + P_{surf}(t) - hA\,(T_w - T_f)
 $$
 
+::source[own construction]{status=own}
+
 $$
 T_{out} = T_f
 $$
+
+::source[own construction]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -97,9 +109,13 @@ $$
 M_k c_p \frac{dT_k}{dt} = \dot{m}_k c_p (T_{in}-T_k) + P_k(t) + (hA)_k (T_{w,k}-T_k), \quad k \in \{div, mc\}
 $$
 
+::source[own construction]{status=own}
+
 $$
 M_{tank} c_p \frac{dT_{tank}}{dt} = \sum_k \dot{m}_k c_p (T_k - T_{tank}) + \dot{m}_{byp} c_p (T_{in} - T_{tank}) + P_{FLiBe}(t)
 $$
+
+::source[own construction]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -125,6 +141,8 @@ States: N-1 node enthalpies, N wall temperatures.
 $$
 A\,l\,\bar{\rho}_j \frac{d\tilde{h}_j}{dt} + \bar{w}_j (h_{j+1}-h_j) = Q_j + q'''_j A\,l
 $$
+
+::source[own construction, built on ThermoPower source Flow1DFV]{status=own}
 
 The left side and Q_j are the ThermoPower single-state-medium energy balance [ThermoPower source]; the volumetric source term is my addition.
 

@@ -24,6 +24,8 @@ $$
 \dot{m}_{branch} = \dot{m}_{set}, \qquad p_{k+1} = p_k - \Delta p_k(\dot{m}_{set}), \qquad \Delta p_{pump} = \sum_k \Delta p_k
 $$
 
+::source[own construction]{status=own}
+
 Own construction. This is how the ARC primary loop was driven in the RELAP5-3D study, where the FLiBe flow is imposed through a time-dependent junction "simulating the presence of a pump" [Colliva 2025].
 
 | Symbol | Meaning | Typical value | Source |
@@ -46,17 +48,25 @@ $$
 H_i - H_j = h_{ij} = r\,Q_{ij}^{\,n} + m\,Q_{ij}^{2}
 $$
 
+::source[EPANET manual, not read]{status=unverified}
+
 $$
 \sum_j Q_{ij} - D_i = 0, \quad i = 1,\dots,N
 $$
+
+::source[EPANET manual, not read]{status=unverified}
 
 $$
 \mathbf{A}\,\mathbf{H} = \mathbf{F}, \qquad A_{ii} = \sum_j \frac{1}{g_{ij}}, \quad A_{ij} = -\frac{1}{g_{ij}}, \qquad g_{ij} = n\,r\,|Q_{ij}|^{n-1} + 2m\,|Q_{ij}|
 $$
 
+::source[EPANET manual, not read]{status=unverified}
+
 $$
 Q_{ij} \leftarrow Q_{ij} - \frac{1}{g_{ij}}\big(y_{ij} - (H_i - H_j)\big), \qquad y_{ij} = \big(r|Q_{ij}|^{n} + m|Q_{ij}|^2\big)\,\mathrm{sgn}(Q_{ij})
 $$
+
+::source[own construction, built on EPANET manual]{status=own}
 
 From [EPANET manual], "Analysis Algorithms". The manual page prints H_i + H_j in the flow update; the difference form above is the one consistent with the head-loss equation. Pumps enter as branches with negative head loss, h = -ω²(h_0 - r(Q/ω)^n). Near zero flow the manual caps the gradient with a linear relation.
 
@@ -79,9 +89,13 @@ $$
 V_i\left(\frac{\partial\rho}{\partial p}\frac{dp_i}{dt} + \frac{\partial\rho}{\partial h}\frac{dh_i}{dt}\right) = \sum_j \dot{m}_{ji}
 $$
 
+::source[ThermoPower source, not read]{status=unverified}
+
 $$
 \frac{L_{ij}}{A_{ij}}\frac{dw_{ij}}{dt} = p_i - p_j - \Delta p_{stat,ij} - \Delta p_{fric,ij}(w_{ij}) + \Delta p_{pump,ij}
 $$
+
+::source[own construction, built on ThermoPower source Flow1DFV]{status=own}
 
 The node equation is the `Flow1DFV` mass-derivative form and the branch equation is its momentum balance, rearranged, with a pump term added by me [ThermoPower source]. In ThermoPower the dynamic momentum term can be switched off "to avoid the fast oscillations that can arise from its coupling with the mass balance (sound wave dynamics)" and compressibility can be lumped at the inlet, outlet or middle of a pipe [ThermoPower source].
 
@@ -105,9 +119,13 @@ $$
 \left(\sum_k \frac{L_k}{A_k}\right)\frac{dw}{dt} = \rho\,g\,H_{pump}(w,\,\omega) - \sum_k K_k\,\frac{w\,|w|}{2\rho A_k^2} - \oint \rho\,g\,dz
 $$
 
+::source[own construction]{status=own}
+
 $$
 p_k = p_{ref} - \sum_{j \le k}\left(\Delta p_j + \frac{L_j}{A_j}\frac{dw}{dt}\right)
 $$
+
+::source[own construction]{status=own}
 
 Loss terms use Δp = kρv²/2 [Kuang 2018]. The buoyancy integral gives natural circulation when the pump stops.
 

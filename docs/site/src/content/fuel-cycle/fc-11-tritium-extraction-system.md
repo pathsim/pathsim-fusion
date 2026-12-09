@@ -44,6 +44,8 @@ $$
 \label{efficiency}
 $$
 
+::source[Malara 1995, eq. 26]{status=verified}
+
 :::where
 - $c_\mathrm{in}$: tritium concentration in the breeder entering the system [mol/m³]
 - $c_\mathrm{out}$: tritium concentration in the breeder leaving it [mol/m³]
@@ -55,12 +57,14 @@ Four technologies are proposed, in three families: a permeator against vacuum, a
 
 ## L0 model
 
-At L0 the extraction system is a residence time with a fixed efficiency [Meschini 2023]. The tritium inventory $I$ of the system leaves at the rate $I / \tau$:
+At L0 the extraction system is a residence time with a fixed efficiency [Meschini 2023]. The tritium inventory $I$ of the system leaves at the rate $I / \tau$; a loss fraction $\epsilon$ of that outflow and radioactive decay are removed as well:
 
 $$
-\frac{dI}{dt} = \sum_i u_i - \frac{I}{\tau}
+\frac{dI}{dt} = \sum_i u_i - (1 + \epsilon) \, \frac{I}{\tau} - \lambda I
 \label{l0-balance}
 $$
+
+::source[Meschini 2023, eqs. A.3, A.13]{status=verified}
 
 and the efficiency splits that outflow between the two outlets:
 
@@ -69,10 +73,14 @@ y_\mathrm{extracted} = \eta \, \frac{I}{\tau} \; , \qquad y_\mathrm{residual} = 
 \label{l0-outlets}
 $$
 
+::source[Meschini 2023, Table A.12]{status=verified}
+
 :::where
 - $I$: tritium inventory of the extraction system [mol]
 - $u_i$: the tritium inflows, summed [mol/s]
 - $\tau$: residence time [s]
+- $\epsilon$: non-radioactive loss, as a fraction of the outflow [-]
+- $\lambda$: decay constant of tritium [1/s]
 - $\eta$: extraction efficiency, as in [](#eq:efficiency) [-]
 - $y_\mathrm{extracted}$: tritium sent to the inner fuel cycle [mol/s]
 - $y_\mathrm{residual}$: tritium that stays in the breeder [mol/s]
@@ -108,10 +116,14 @@ J = K_T \, c \, \frac{\zeta}{1 + \zeta}
 \label{pav-flux}
 $$
 
+::source[Humrickhouse 2015, not read]{status=unverified}
+
 $$
 \zeta = \frac{2 \, \Phi_s}{K_T \, K_{S,l} \, d \, \ln(d_o / d)}
 \label{pav-zeta}
 $$
+
+::source[Humrickhouse 2015, not read]{status=unverified}
 
 :::where
 - $J$: tritium flux through the wall, per unit of inner wall area [mol/m²/s]
@@ -131,6 +143,8 @@ $$
 \label{pav-profile}
 $$
 
+::source[Humrickhouse 2015, not read]{status=unverified}
+
 and integrating over the tube length gives the efficiency in closed form [Humrickhouse 2015, eqs. 19, 20]:
 
 $$
@@ -138,10 +152,14 @@ $$
 \label{pav-eta}
 $$
 
+::source[Humrickhouse 2015, not read]{status=unverified}
+
 $$
 \tau^* = \frac{4 K_T L}{v \, d}
 \label{pav-tau}
 $$
+
+::source[Humrickhouse 2015, not read]{status=unverified}
 
 :::where
 - $z$: distance along the tube [m]
@@ -156,6 +174,8 @@ $$
 \mathrm{Sh} = \frac{K_T \, d}{D_l} = \alpha \, \mathrm{Re}^{\beta} \, \mathrm{Sc}^{\gamma}
 \label{pav-sherwood}
 $$
+
+::source[Humrickhouse 2015, not read]{status=unverified}
 
 :::where
 - $D_l$: diffusivity of tritium in the liquid [m²/s]
@@ -173,10 +193,14 @@ $$
 \label{pav-henry-profile}
 $$
 
+::source[Rader 2018, not read]{status=unverified}
+
 $$
 c^* = \frac{1}{K_H} \left( \frac{\Phi_s}{K_T \, d \, \ln(d_o / d)} \right)^2 , \qquad \xi = \frac{c^*}{c_\mathrm{in}}
 \label{pav-xi}
 $$
+
+::source[Rader 2018, not read]{status=unverified}
 
 :::where
 - $K_H$: Henry constant of the liquid [mol/m³/Pa]
@@ -191,10 +215,14 @@ $$
 \label{pav-henry-eta}
 $$
 
+::source[Rader 2018, not read]{status=unverified}
+
 $$
 b = \sqrt{\frac{1}{\xi} + 1} + \ln\left( \sqrt{\frac{1}{\xi} + 1} - 1 \right)
 \label{pav-henry-b}
 $$
+
+::source[Rader 2018, not read]{status=unverified}
 
 It has two limits [Rader 2018, eqs. 17-19]. When the liquid limits ($\xi \gg 1$) the Sieverts result with $\zeta \to \infty$ comes back, $\eta = 1 - e^{-\tau^*}$. When the wall limits ($\sqrt{\xi} \ll 1$ and $\tau^* < 1 / \sqrt{\xi}$):
 
@@ -202,6 +230,8 @@ $$
 \eta = 1 - \left( 1 - \tau^* \sqrt{\xi} \right)^2
 \label{pav-henry-limit}
 $$
+
+::source[Rader 2018, not read]{status=unverified}
 
 #### Wall limited by its surface
 
@@ -212,10 +242,14 @@ J^* = \frac{\left( \sqrt{1 + 4 W (\zeta + 1)} - 1 \right)^2}{4 W (\zeta + 1)^2} 
 \label{pav-surface}
 $$
 
+::source[Alberghi 2022, not read]{status=unverified}
+
 $$
 \eta_\mathrm{SLR} = 1 - \frac{1}{\tau^* \zeta \, W_\mathrm{in} + 1}
 \label{pav-surface-eta}
 $$
+
+::source[Alberghi 2022, not read]{status=unverified}
 
 :::where
 - $W$: permeation parameter, large when the surface is fast [-]
@@ -330,6 +364,8 @@ $$
 \frac{dc_k}{dt} = \frac{N v}{L} \left( c_{k-1} - c_k \right) - \frac{4}{d} \, J(c_k) , \qquad k = 1 \ldots N
 \label{pav-cells}
 $$
+
+::source[own construction, built on Humrickhouse 2015 eq. 8]{status=own}
 
 :::where
 - $c_k$: tritium concentration in cell $k$, the state of the block [mol/m³]
@@ -455,15 +491,21 @@ $$
 \label{glc-liquid}
 $$
 
+::source[Malara 1995, eq. 1]{status=verified}
+
 $$
 \frac{1}{R T} \left( - \epsilon_g E_g \frac{d^2 (P y)}{dz^2} + \frac{d (u_g P y)}{dz} \right) - \frac{1}{2} J \, a = 0
 \label{glc-gas}
 $$
 
+::source[Malara 1995, eq. 2]{status=verified}
+
 $$
 J = h_l \left( c - K_{S,l} \sqrt{P y} \right)
 \label{glc-flux}
 $$
+
+::source[Malara 1995, eq. 8]{status=verified}
 
 :::where
 - $c$: tritium concentration in the liquid [mol/m³]
@@ -489,6 +531,8 @@ $$
 \label{glc-plug}
 $$
 
+::source[Malara 1995, eqs. 13, 26]{status=verified}
+
 With axial dispersion in the liquid, and a mean gas velocity along the column [Malara 1995, eqs. 13, 29-31, 34]:
 
 $$
@@ -496,10 +540,14 @@ $$
 \label{glc-dispersion}
 $$
 
+::source[Malara 1995, eqs. 31, 34]{status=verified}
+
 $$
 Ma = \sqrt{1 + \frac{4 \phi_l}{Bo_l}} , \qquad \lambda_{(\pm)} = \frac{Bo_l \, (Ma \mp 1)}{2} , \qquad Bo_l = \frac{u_l H}{(1 - \epsilon_g) \, E_l}
 \label{glc-groups}
 $$
+
+::source[Malara 1995, eqs. 13, 29, 30]{status=verified}
 
 :::where
 - $H$: height of the column [m]
@@ -570,6 +618,8 @@ $$
 \frac{dI}{dt} = \sum_i u_i - \frac{I}{\tau_r} , \qquad \tau_r = \frac{(1 - \epsilon_g) \, A \, H}{Q}
 \label{glc-holdup}
 $$
+
+::source[own construction]{status=own}
 
 :::where
 - $A$: cross-section of the column [m²]
@@ -653,6 +703,8 @@ $$
 \label{vst-series}
 $$
 
+::source[Mertens 2016, eq. 1]{status=verified}
+
 The time available is the time of flight from the nozzle to the pool below [Mertens 2016, eq. 2]:
 
 $$
@@ -660,12 +712,16 @@ t_\mathrm{fall} = \frac{- v_n + \sqrt{v_n^2 + 2 g \, h}}{g}
 \label{vst-fall}
 $$
 
+::source[Mertens 2016, eq. 2]{status=verified}
+
 and the droplet size follows from the nozzle size, by the break-up of the jet [Okino 2012, eq. 1.9]:
 
 $$
 d_d \cong 1.89 \, D_0
 \label{vst-diameter}
 $$
+
+::source[Okino 2012, eq. 1.9]{status=verified}
 
 :::where
 - $D$: diffusivity of tritium in the liquid [m²/s]
@@ -801,6 +857,8 @@ J^* = \frac{\left( \sqrt{1 + 4 / C} - 1 \right)^2}{4 / C} , \qquad C = \frac{K_t
 \label{lvc-flux}
 $$
 
+::source[Alberghi 2022, not read]{status=unverified}
+
 :::where
 - $K_t$: mass-transfer coefficient of the liquid film [m/s]
 - $K_r$: recombination coefficient of the free surface, for $J = K_r c_s^2$ [m⁴/mol/s]
@@ -814,6 +872,8 @@ $$
 \eta_\mathrm{LLR} = 1 - e^{-\tau^*} , \qquad \eta_\mathrm{SLR} = 1 - \frac{1}{\tau^* / C_\mathrm{in} + 1} , \qquad \tau^* = \frac{H K_t}{v \, r}
 \label{lvc-eta}
 $$
+
+::source[Alberghi 2022, not read]{status=unverified}
 
 :::where
 - $\eta_\mathrm{LLR}$: efficiency when the liquid limits, $C$ below about 2 × 10⁻³ [-]
@@ -854,6 +914,8 @@ $$
 \frac{dc_k}{dt} = \frac{N v}{H} \left( c_{k-1} - c_k \right) - \frac{1}{r} \, J(c_k) , \qquad J = K_t \, (c - c_s) = K_r \, c_s^2
 \label{lvc-cells}
 $$
+
+::source[own construction, built on Alberghi 2022 eqs. 15, 18]{status=own}
 
 ```python title="LiquidVacuumContactor, simplified"
 class LiquidVacuumContactor(DynamicalSystem):
@@ -923,7 +985,7 @@ Start with the permeator against vacuum. It is closed-form, covers both PbLi and
 - Okino 2016 (https://doi.org/10.1016/j.fusengdes.2015.10.004), cited by Mertens 2016 for reabsorption by neighbouring droplets, was not read.
 - A packed-column correlation for the height of a transfer unit fitted to PbLi data (for example in Alpy 2000) was not found.
 - The sources of Malara's correlations (Yoshida 1988, Sotelo 1994) were not read; they would settle the forms and the validity ranges.
-- The equations of Okino 2012, Okino 2013 and Mertens 2016 were read from the text layer of the PDFs and not checked against the rendered pages.
+- The values taken from Okino 2013 were read from the text layer of the PDF and not checked against the rendered pages.
 - The Humrickhouse 2015 and Alberghi 2022 equations and tables were not re-checked against the PDFs.
 
 ## References
@@ -935,9 +997,9 @@ Start with the permeator against vacuum. It is closed-form, covers both PbLi and
 - [Malara 1995] C. Malara. Tritium extraction from Pb-17Li by bubble columns. Fusion Technology 28 (3P1), 693-699 (1995). https://doi.org/10.13182/FST95-A30485 (read from a scan)
 - [Diaz-Alvarez 2021] E. Diaz-Alvarez. Experimental study on deuterium extraction from liquid Pb-Li with the vacuum sieve tray technique for the European DEMO fusion reactor. Doctoral thesis, KIT (2021). https://publikationen.bibliothek.kit.edu/1000142627
 - [Meschini 2023] S. Meschini, S.E. Ferry, R. Delaporte-Mathurin, D.G. Whyte. Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants. Nuclear Fusion 63, 126005 (2023). https://doi.org/10.1088/1741-4326/acf3fc
-- [Okino 2012] F. Okino, K. Noborio, Y. Yamamoto, S. Konishi. Vacuum sieve tray for tritium extraction from liquid Pb-17Li. Fusion Engineering and Design 87, 1014-1018 (2012). https://doi.org/10.1016/j.fusengdes.2012.02.071 (read; text layer only)
+- [Okino 2012] F. Okino, K. Noborio, Y. Yamamoto, S. Konishi. Vacuum sieve tray for tritium extraction from liquid Pb-17Li. Fusion Engineering and Design 87, 1014-1018 (2012). https://doi.org/10.1016/j.fusengdes.2012.02.071 (full text read)
 - [Okino 2013] F. Okino, K. Noborio, R. Kasada, S. Konishi. Enhanced mass transfer of deuterium extracted from falling liquid Pb-17Li droplets. Fusion Science and Technology 64, 543-548 (2013). https://doi.org/10.13182/FST12-546 (read; text layer only)
-- [Mertens 2016] M. Mertens, D. Demange, L. Frances. Model and simulation of a vacuum sieve tray for T extraction from liquid PbLi breeding blankets. Fusion Engineering and Design 112, 541-547 (2016). https://doi.org/10.1016/j.fusengdes.2016.05.038 (read; text layer only)
+- [Mertens 2016] M. Mertens, D. Demange, L. Frances. Model and simulation of a vacuum sieve tray for T extraction from liquid PbLi breeding blankets. Fusion Engineering and Design 112, 541-547 (2016). https://doi.org/10.1016/j.fusengdes.2016.05.038 (full text read)
 - [Alpy 2000] N. Alpy, A. Terlain, V. Lorentz. Hydrogen extraction from Pb-17Li: results with a 800 mm high packed column. Fusion Engineering and Design 49-50, 775-780 (2000). https://doi.org/10.1016/S0920-3796(00)00461-0 (record only; value as quoted in Diaz-Alvarez 2021)
 - [Utili 2016] M. Utili, A. Aiello, L. Laffi, A. Malavasi, I. Ricapito. Investigation on efficiency of gas liquid contactor used as tritium extraction unit for HCLL-TBM Pb-16Li loop. Fusion Engineering and Design 109-111, 1-6 (2016). https://doi.org/10.1016/j.fusengdes.2016.03.067 (record only; value as quoted in Diaz-Alvarez 2021)
 - [Ricapito 2011] I. Ricapito, A. Ciampichetti, R. Lasser, Y. Poitevin, M. Utili. Tritium extraction from liquid Pb-16Li: a critical review of candidate technologies for ITER and DEMO applications. Fusion Science and Technology 60, 1159-1162 (2011). https://doi.org/10.13182/FST11-A12621 (record only)

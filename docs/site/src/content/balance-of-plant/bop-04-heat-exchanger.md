@@ -24,9 +24,13 @@ $$
 \varepsilon = \frac{C_h (T_{h,in}-T_{h,out})}{C_{min}(T_{h,in}-T_{c,in})} = \frac{C_c (T_{c,out}-T_{c,in})}{C_{min}(T_{h,in}-T_{c,in})}
 $$
 
+::source[Lienhard 2024, not read]{status=unverified}
+
 $$
 Q = \varepsilon\, C_{min}\,(T_{h,in} - T_{c,in}), \qquad h_{h,out} = h_{h,in} - \frac{Q}{\dot{m}_h}, \qquad h_{c,out} = h_{c,in} + \frac{Q}{\dot{m}_c}
 $$
+
+::source[Lienhard 2024, not read]{status=unverified}
 
 Eqs. 3.16 and 3.17 of [Lienhard 2024]; C = m_dot c_p and C_min is the smaller of the two. For fluids with strongly varying c_p, write the same thing with enthalpies (my restatement).
 
@@ -52,13 +56,19 @@ $$
 NTU \equiv \frac{UA}{C_{min}}, \qquad \varepsilon = \frac{1 - \exp[-(1 - C_{min}/C_{max})\,NTU]}{1 - (C_{min}/C_{max})\exp[-(1 - C_{min}/C_{max})\,NTU]}
 $$
 
+::source[Lienhard 2024, not read]{status=unverified}
+
 $$
 Q = UA\,\frac{\Delta T_a - \Delta T_b}{\ln(\Delta T_a/\Delta T_b)}
 $$
 
+::source[Lienhard 2024, not read]{status=unverified}
+
 $$
 \frac{1}{UA} = \frac{1}{h_h A_h} + R_{wall} + R_{gap} + \frac{1}{h_c A_c}, \qquad \tau\,\frac{dQ_{lag}}{dt} = Q - Q_{lag}
 $$
+
+::source[standard relation, no source read]{status=unverified}
 
 NTU definition and counterflow formula are Eqs. 3.18 and 3.21, LMTD is Eq. 3.13 of [Lienhard 2024]. The resistance sum is the standard series form (source not opened for this exact expression). Film coefficients:
 
@@ -66,9 +76,13 @@ $$
 Nu_D = 0.023\,Re_D^{0.8} Pr^{1/3}\left(\frac{\mu_b}{\mu_w}\right)^{0.14}
 $$
 
+::source[Lienhard 2024, not read]{status=unverified}
+
 $$
 Nu_D = \frac{(f/8)(Re_D - 1000)\,Pr}{1 + 12.7\sqrt{f/8}\,(Pr^{2/3}-1)}, \qquad f = \frac{1}{(1.82\log_{10}Re_D - 1.64)^2}
 $$
+
+::source[Lienhard 2024, not read]{status=unverified}
 
 Sieder-Tate (Eq. 7.40) and Gnielinski with Filonenko friction (Eqs. 7.41, 7.42), the latter valid for 2300 <= Re <= 5e6 and 0.6 <= Pr <= 1e5 and reproducing over 90 % of liquid data within ±20 % [Lienhard 2024].
 
@@ -95,13 +109,19 @@ $$
 M_{h,i} c_{p,h} \frac{dT_{h,i}}{dt} = \dot{m}_h c_{p,h}(T_{h,i-1} - T_{h,i}) - (hA)_{h,i}(T_{h,i} - T_{m,k})
 $$
 
+::source[own construction, built on Singh 2017]{status=own}
+
 $$
 M_{m,k} c_m \frac{dT_{m,k}}{dt} = \sum_i (hA)_{h,i}(T_{h,i}-T_{m,k}) - \sum_j (hA)_{c,j}(T_{m,k} - T_{c,j})
 $$
 
+::source[own construction, built on Singh 2017]{status=own}
+
 $$
 M_{c,j} c_{p,c} \frac{dT_{c,j}}{dt} = \dot{m}_c c_{p,c}(T_{c,j-1} - T_{c,j}) + (hA)_{c,j}(T_{m,k} - T_{c,j})
 $$
+
+::source[own construction, built on Singh 2017]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -122,9 +142,13 @@ $$
 A\,l\,\bar{\rho}_j \frac{d\tilde{h}_j}{dt} + \bar{w}_j (h_{j+1}-h_j) - A\,l\,\frac{dp}{dt} = Q_j
 $$
 
+::source[ThermoPower source, not read]{status=unverified}
+
 $$
 Q_j = \gamma_j\,\omega\,l\,(T_{wall,j} - \bar{T}_j)
 $$
+
+::source[standard relation, no source read]{status=unverified}
 
 The first is the `Flow1DFV` energy balance [ThermoPower source]; the second is the generic convective closure (my notation: γ film coefficient, ω heated perimeter, l node length).
 

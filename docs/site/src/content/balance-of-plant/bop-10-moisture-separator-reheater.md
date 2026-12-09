@@ -25,15 +25,22 @@ Separator, as documented for the ThermoSysPro `SteamDryer` (`x_in` inlet quality
 $$
 \dot m_{v} = \dot m_{in}\,\bigl(1 - \eta\,(1 - x_{in})\bigr), \qquad \dot m_{l} = \dot m_{in} - \dot m_{v}
 $$
+
+::source[ThermoSysPro SteamDryer, not read]{status=unverified}
+
 $$
 0 = \dot m_{in} h_{in} - \dot m_{l}\, h_l^{sat}(p) - \dot m_{v}\, h_{v}
 $$
+
+::source[ThermoSysPro SteamDryer, not read]{status=unverified}
 
 Reheater (energy balance; standard relation, own arrangement):
 
 $$
 Q_{rh} = \dot m_{v}\,\bigl(h(p_{out}, T_{rh}) - h_{v}\bigr)
 $$
+
+::source[own construction]{status=own}
 
 Parameters: `eta` = 1 by default (perfect separation) [ThermoSysPro SteamDryer]. [Kulkowski 2015] instead fixes the outlet vapour fraction at 0.9999. Pressure loss neglected in both.
 
@@ -50,14 +57,22 @@ State: normalised reheater pressure `p_p / p_{p,n}`.
 $$
 \dot m_{MS,out} = \frac{x_{in}}{x_{out}}\,\dot m_{MS,in}
 $$
+
+::source[Kulkowski 2015, not read]{status=unverified}
+
 $$
 \tau_p \frac{d}{dt}\left(\frac{p_p}{p_{p,n}}\right) = \frac{\dot m_{p1}}{\dot m_{p,n}} - \frac{\dot m_{p2}}{\dot m_{p,n}}, \qquad
 \tau_p = \frac{V_p}{\kappa_{p}\,\dot m_{p,n}\,v_{p}}
 $$
+
+::source[Kulkowski 2015, not read]{status=unverified}
+
 $$
 \frac{\dot m_{p2}}{\dot m_{p,n}} = \frac{p_p}{p_{p,n}}\sqrt{\frac{T_{p,n}}{T_p}}, \qquad
 \frac{T_p}{T_{p,n}} = A_{Tp} + B_{Tp}\frac{p_p}{p_{p,n}} - C_{Tp}\left(\frac{p_p}{p_{p,n}}\right)^{2}
 $$
+
+::source[Kulkowski 2015, not read]{status=unverified}
 
 [Kulkowski 2015, eqs. 10, 45, 46, 48, 50].
 
@@ -81,9 +96,14 @@ States: reheater pressure `p_p` (as L1-A), wall temperature `T_w`, optionally ou
 $$
 M_w c_w \frac{dT_w}{dt} = (UA)_{hot}\,(\bar T_{hot} - T_w) - (UA)_{st}\,(T_w - \bar T_{st})
 $$
+
+::source[own construction]{status=own}
+
 $$
 \dot m_{st}\,(h_{out} - h_{in}) = (UA)_{st}\,(T_w - \bar T_{st})
 $$
+
+::source[own construction]{status=own}
 
 (Standard lumped wall balance; the same "energy accumulation in the wall" term is listed in the ThermoSysPro two-phase cavity model [ThermoSysPro TwoPhaseCavity].) Separator from the L0 equation.
 

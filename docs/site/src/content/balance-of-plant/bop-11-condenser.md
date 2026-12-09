@@ -23,12 +23,20 @@ No states. The steam side sits at saturation; pressure follows from a fixed heat
 $$
 W = \sum_k \dot m_k\,(h_k - h_l^{sat}), \qquad W = \dot m_c\,(h_{c,out} - h_{c,in})
 $$
+
+::source[ThermoSysPro StaticCondenser, not read]{status=unverified}
+
 $$
 T^{sat} - T_{c,out} = (T^{sat} - T_{c,in})\,\exp\!\left(\frac{h_{cond} A\,(T_{c,in} - T_{c,out})}{W}\right)
 $$
+
+::source[ThermoSysPro StaticCondenser, not read]{status=unverified}
+
 $$
 p_{cond} = p_{sat}(T^{sat})
 $$
+
+::source[ThermoSysPro StaticCondenser, not read]{status=unverified}
 
 [ThermoSysPro StaticCondenser]. The exponential relation is the constant-temperature-condensing form of the log-mean temperature difference; equivalently `U_eff = Q / (A LMTD)` with `LMTD = (T_out - T_in)/ln((T_v - T_in)/(T_v - T_out))` [EPRI 2000, eq. 2-1].
 
@@ -47,13 +55,21 @@ States: `p`, `V_l` (hotwell level = `V_l / A_hw`).
 $$
 M = \rho_l V_l + \rho_v V_v, \qquad V_l + V_v = V
 $$
+
+::source[ThermoPower Water.mo, not read]{status=unverified}
+
 $$
 E = \rho_l V_l h_l + \rho_v V_v h_v - p V + M_m c_m T_s
 $$
+
+::source[ThermoPower Water.mo, not read]{status=unverified}
+
 $$
 \frac{dM}{dt} = \sum \dot m_{in} - \dot m_{cond,out}, \qquad
 \frac{dE}{dt} = \sum \dot m_{in} h_{in} - \dot m_{cond,out}\, h_l - W
 $$
+
+::source[own construction, built on ThermoPower Water.mo DrumEquilibrium]{status=own}
 
 [ThermoPower Water.mo, `DrumEquilibrium`, adapted]. All saturation properties are functions of `p`.
 
@@ -76,12 +92,20 @@ States: `p`, `V_l`, `h_l`, `h_v`.
 $$
 \rho_l \frac{dV_l}{dt} + V_l\left[\left(\frac{\partial \rho_l}{\partial P}\right)_h \frac{dP}{dt} + \left(\frac{\partial \rho_l}{\partial h_l}\right)_P \frac{dh_l}{dt}\right] = \dot m_{cond} - \dot m_{evap} - \dot m_{l,o}
 $$
+
+::source[ThermoSysPro SimpleDynamicCondenser, not read]{status=unverified}
+
 $$
 W_{vl} = K_{vl} A_{vl}\,(T_v - T_l), \qquad W_{out} = \dot m_{v,i}\,(h_{v,i} - h_l)
 $$
+
+::source[ThermoSysPro SimpleDynamicCondenser, not read]{status=unverified}
+
 $$
 \dot m_{cond} = \max\bigl(C_{cond}\,\rho_v V_v\,(X_{vo} - x_v),\,0\bigr)
 $$
+
+::source[ThermoSysPro TwoPhaseCavity, not read]{status=unverified}
 
 [ThermoSysPro SimpleDynamicCondenser] for the balances; the condensation-rate closure is given in [ThermoSysPro TwoPhaseCavity]. The simple model assumes 100 % of incoming steam is condensed and neglects energy storage in the tubes.
 
@@ -106,6 +130,8 @@ $$
 \frac{dm_{air}}{dt} = \dot m_{leak} - \dot m_{vac}(p), \qquad
 p = p_{sat}(T_s) + \frac{m_{air} R_{air} T_s}{V_v}
 $$
+
+::source[own construction]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

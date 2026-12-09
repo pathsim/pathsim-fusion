@@ -24,12 +24,20 @@ No states. Fixed isentropic efficiency, flow imposed from upstream.
 $$
 h_{is} = h(p_{out},\, s(p_{in}, h_{in}))
 $$
+
+::source[ThermoPower Water.mo, not read]{status=unverified}
+
 $$
 h_{out} = h_{in} - \eta_{is}\,(h_{in} - h_{is})
 $$
+
+::source[ThermoPower Water.mo, not read]{status=unverified}
+
 $$
 P_m = \eta_{mech}\, \dot m \,(h_{in} - h_{out})
 $$
+
+::source[ThermoPower Water.mo, not read]{status=unverified}
 
 These three relations are exactly the ones coded in ThermoPower `SteamTurbineUnit` (`hin - hout = eta_iso*(hin - hiso)`, `Pm = eta_mech*w*(hin - hout)`) [ThermoPower Water.mo].
 
@@ -51,17 +59,23 @@ $$
 \dot m = K_t\,\theta\,\sqrt{p_{in}\,\rho_{in}}\;\sqrt{1 - \left(\frac{p_{out}}{p_{in}}\right)^{2}}
 $$
 
+::source[ThermoPower Water.mo, not read]{status=unverified}
+
 Equivalent temperature form as coded in ThermoSysPro (`x_i` is inlet steam quality, used for wet inlet) [ThermoSysPro StodolaTurbine]:
 
 $$
 \dot m = C_s\,\sqrt{\frac{p_{in}^{2} - p_{out}^{2}}{x_i\,T_{in}}}
 $$
 
+::source[ThermoSysPro StodolaTurbine, not read]{status=unverified}
+
 Ratio form referenced to a design point (subscript n), as used per stage by [Kulkowski 2015, eq. 4] and stated as Flügel's simplified form in [Wikipedia Stodola]:
 
 $$
 \frac{\dot m}{\dot m_n} = \sqrt{\frac{T_{in,n}}{T_{in}}}\;\sqrt{\frac{p_{in}^{2} - p_{out}^{2}}{p_{in,n}^{2} - p_{out,n}^{2}}}
 $$
+
+::source[Kulkowski 2015, not read]{status=unverified}
 
 For a condensing section with very low back pressure this reduces to flow proportional to inlet pressure [Wikipedia Stodola]; ThermoPower `SteamTurbineUnit` uses exactly that: `w = Kv*inlet.p` with `Kv = partialArc*wnom/pnom` [ThermoPower Water.mo].
 
@@ -71,14 +85,21 @@ $$
 \eta_{is} = a\,q^{2} + b\,q + c
 $$
 
+::source[ThermoSysPro StodolaTurbine, not read]{status=unverified}
+
 Wet-steam outlet enthalpy and power as given by ThermoSysPro (`x_m` mean steam quality, last term is leaving kinetic energy) [ThermoSysPro StodolaTurbine]:
 
 $$
 h_{out} = h_{in} + \eta_{is}\,x_m\,(h_{is} - h_{in}) + \frac{(1-\eta_{nz})\,v_{out}^{2}}{2}
 $$
+
+::source[ThermoSysPro StodolaTurbine, not read]{status=unverified}
+
 $$
 W = \eta_{sta}\,\dot m\,(h_{in} - h_{out})\left(1 - \frac{W_{fric}}{100}\right)
 $$
+
+::source[ThermoSysPro StodolaTurbine, not read]{status=unverified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -103,9 +124,14 @@ States: one normalised pressure per volume.
 $$
 \tau_i \frac{d}{dt}\left(\frac{p_i}{p_{i,n}}\right) = \frac{\dot m_{in}}{\dot m_{in,n}} - \frac{\dot m_{out}}{\dot m_{out,n}}
 $$
+
+::source[Kulkowski 2015, not read]{status=unverified}
+
 $$
 \tau_i = \frac{V_i}{\kappa_i\, \dot m_{n}\, v_i}
 $$
+
+::source[Kulkowski 2015, not read]{status=unverified}
 
 [Kulkowski 2015, eqs. 20-21 and 45-46]. `V` is the accumulation volume, `v` the specific volume, `kappa` the adiabatic exponent. The same paper reports that the time constant stays constant from 43 to 100 % of turbine power. Downstream of each volume the flow follows the cone law of L1-A [Kulkowski 2015, eq. 22].
 
@@ -130,6 +156,8 @@ T_{HP}\,\frac{dP_{HP}}{dt} = f_{HP}\,P_m - P_{HP}, \qquad
 T_{LP}\,\frac{dP_{LP}}{dt} = (1-f_{HP})\,P_m - P_{LP}
 $$
 
+::source[ThermoPower Water.mo, not read]{status=unverified}
+
 [ThermoPower Water.mo, `SteamTurbineUnit`]. In TGOV1 the same idea is one lead-lag `(1+sT2)/(1+sT3)`, where `T2/T3` is the HP power fraction and `T3` the reheater time constant [PES-TR1 2013, sec. 2.2]. IEEEG1 allows four steam stages with fractions K1..K8 and time constants T4..T7 [PES-TR1 2013, App. A].
 
 | Symbol | Meaning | Typical value | Source |
@@ -152,7 +180,7 @@ Start with L1-A plus L1-B volumes only at the reheater and HP inlet: it keeps en
 - IEEE Committee Report 1973 (https://doi.org/10.1109/TPAS.1973.293570, Crossref record confirmed) is said to tabulate typical values; recalled but not confirmed here: steam chest 0.1-0.4 s, reheater 4-11 s, crossover 0.3-0.5 s, HP/IP/LP fractions about 0.3/0.4/0.3.
 - Spencer, Cotton, Cannon, "A Method for Predicting the Performance of Steam Turbine-Generators 16,500 kW and Larger", J. Eng. Power 85(4), 249-298, 1963: cited by [Neerputh thesis]; DOI not confirmed.
 - Baumann rule (about 1 % efficiency loss per 1 % wetness): consistent with the 0.8-1.2 % range above; TRANSFORM library documents `eta_is = eta_is_nom*(1 - a_Baumann*(1 - x))` (seen through a page summary only).
-- ARC reference cycle numbers (540 C / 250 bar, 344 kg/s) come from the task brief; the paper [Colliva 2024] was confirmed to exist but its full text could not be opened (HTTP 403).
+- ARC reference cycle numbers (540 C / 250 bar, 344 kg/s) are confirmed in [Colliva 2024, Table 2] (steam generator outlet 540 C and 250 bar, mass flow 344 kg/s; full text read).
 
 ## References
 

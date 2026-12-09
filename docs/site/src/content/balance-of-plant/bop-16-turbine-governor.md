@@ -25,6 +25,8 @@ $$
 P_v = P_{ref} - \frac{\Delta\omega}{R}
 $$
 
+::source[Overbye 2023, not read]{status=unverified}
+
 Worked check from [Overbye 2023]: loss of 42 MW on 1132 MVA of responding machines with `R = 0.05` gives `Δf = -0.05 x 42/1132 = -0.00186` pu, i.e. -0.111 Hz on 60 Hz.
 
 Parameters: `R` = 0.05 (5 % droop) [Overbye 2023]; a field-tested large unit also showed 5 % [PES-TR1 2013, sec. 2.3]. ERCOT's maximum droop setting is 5 % (4 % for combined-cycle gas turbines) [Overbye 2023].
@@ -42,10 +44,15 @@ States: valve position `x_1`, lead-lag state `x_2`.
 $$
 T_1 \frac{dx_1}{dt} = \frac{1}{R}\,(P_{ref} - \Delta\omega) - x_1, \qquad V_{min} \le x_1 \le V_{max}
 $$
+
+::source[own construction, built on PES-TR1 2013 sec. 2.2]{status=own}
+
 $$
 T_3 \frac{dx_2}{dt} = x_1 - x_2, \qquad
 P_m = \frac{T_2}{T_3}\,x_1 + \left(1 - \frac{T_2}{T_3}\right) x_2 - D_t\,\Delta\omega
 $$
+
+::source[own construction, built on PES-TR1 2013 sec. 2.2]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -68,13 +75,21 @@ States: lead-lag state, valve position `P_{GV}`, four stage flows `x_4..x_7`.
 $$
 \frac{dP_{GV}}{dt} = \mathrm{sat}_{[U_c,\,U_o]}\!\left(\frac{u - P_{GV}}{T_3}\right), \qquad P_{min} \le P_{GV} \le P_{max}
 $$
+
+::source[own construction, built on PES-TR1 2013 App. A]{status=own}
+
 $$
 T_4\dot x_4 = P_{GV} - x_4,\quad T_5\dot x_5 = x_4 - x_5,\quad T_6\dot x_6 = x_5 - x_6,\quad T_7\dot x_7 = x_6 - x_7
 $$
+
+::source[own construction, built on PES-TR1 2013 App. A]{status=own}
+
 $$
 P_{m,HP} = K_1 x_4 + K_3 x_5 + K_5 x_6 + K_7 x_7, \qquad
 P_{m,LP} = K_2 x_4 + K_4 x_5 + K_6 x_6 + K_8 x_7
 $$
+
+::source[own construction, built on PES-TR1 2013 App. A]{status=own}
 
 Here `u` is the lead-lag output of `K (P_ref - Δω)`, with an optional speed-error deadband `db1`.
 
@@ -99,6 +114,8 @@ State added: integrator of MW error.
 $$
 \frac{dI}{dt} = K_i\,\mathrm{clip}(P_{set} - P_{e,meas} + f_b\,\Delta\omega,\ \pm e_{max}), \qquad P_{ref} = P_{ref,0} + \mathrm{clip}(K_p e + I,\ \pm l_{r,max})
 $$
+
+::source[own construction, built on PES-TR1 2013 sec. 2.3]{status=own}
 
 (Written from the LCBF1 parameter list; structure not checked against a diagram.)
 

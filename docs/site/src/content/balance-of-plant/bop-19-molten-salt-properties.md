@@ -24,6 +24,8 @@ $$
 h(T) = c_p\,(T - T_{ref}), \qquad T(h) = T_{ref} + h/c_p
 $$
 
+::source[own construction]{status=own}
+
 | Symbol | Meaning | Value | Source |
 |---|---|---|---|
 | ρ | FLiBe density | 1940 kg/m3 | [Sorbom 2015] Table 5 (at 950 K); [Williams 2006] (700 C) |
@@ -49,17 +51,25 @@ $$
 \rho = 2413 - 0.488\,T \quad [\mathrm{kg/m^3}], \qquad 800 \le T \le 1080\ \mathrm{K}
 $$
 
+::source[Sohal 2013, not read]{status=unverified}
+
 $$
 \mu = 0.000116\,\exp(3755/T) \quad [\mathrm{Pa\,s}], \qquad 873 \le T \le 1073\ \mathrm{K}
 $$
+
+::source[Sohal 2013, not read]{status=unverified}
 
 $$
 k = 0.629697 + 0.0005\,T \quad [\mathrm{W/m/K}]
 $$
 
+::source[Sohal 2013, not read]{status=unverified}
+
 $$
 c_p \approx 2350\text{ to }2416 \quad [\mathrm{J/kg/K}], \ \text{taken constant}
 $$
+
+::source[Sohal 2013, not read]{status=unverified}
 
 Eqs. 2.13, 2.18 and 2.21 and the heat-capacity discussion of [Sohal 2013, Sec. 2.1.2]. Alternative density fits listed there: 2415.6 - 0.49072 T (Zaghloul, fitted from melting to critical point) and a two-slope fit from Ignat'ev (2518 - 0.406 T below 973 K).
 
@@ -89,17 +99,25 @@ $$
 \rho = 10520.35 - 1.19051\,T \quad [\mathrm{kg/m^3}], \qquad 508\text{-}880\ \mathrm{K}
 $$
 
+::source[Martelli 2019, not read]{status=unverified}
+
 $$
 c_p = 0.195 - 9.116\times10^{-6}\,T \quad [\mathrm{J/g/K}], \qquad 508\text{-}800\ \mathrm{K}
 $$
+
+::source[Martelli 2019, not read]{status=unverified}
 
 $$
 \lambda = 0.1451 + 1.9631\times10^{-4}\,T_{[^\circ\mathrm{C}]} \quad [\mathrm{W/cm/K}], \qquad 508\text{-}873\ \mathrm{K}
 $$
 
+::source[Martelli 2019, not read]{status=unverified}
+
 $$
 \mu = 0.187\,\exp\!\left(\frac{11640}{R\,T}\right) \quad [\mathrm{mPa\,s}], \qquad 508\text{-}625\ \mathrm{K}
 $$
+
+::source[Martelli 2019, not read]{status=unverified}
 
 All from Table 1 of [Martelli 2019] (preprint); T in K unless marked, R the gas constant in J/mol/K.
 
@@ -122,17 +140,25 @@ $$
 c_p = 5195\ \mathrm{J/kg/K}, \qquad c_v = 3117\ \mathrm{J/kg/K}, \qquad \gamma = 1.6667
 $$
 
+::source[Petersen 1970, not read]{status=unverified}
+
 $$
 \rho \approx 48.14\,\frac{P}{T} \quad [\mathrm{kg/m^3}],\ P\ \text{in bar (first-order form)}
 $$
+
+::source[Petersen 1970, not read]{status=unverified}
 
 $$
 \mu = 3.674\times10^{-7}\,T^{0.7} \quad [\mathrm{kg/m/s}]
 $$
 
+::source[Petersen 1970, not read]{status=unverified}
+
 $$
 k = 2.682\times10^{-3}\,(1 + 1.123\times10^{-3}P)\,T^{\,0.71\,(1 - 2\times10^{-4}P)} \quad [\mathrm{W/m/K}]
 $$
+
+::source[Petersen 1970, not read]{status=unverified}
 
 Summary equations (3-19 first-order term, 4-4 to 4-6, 6-1, 7-1) of [Petersen 1970].
 

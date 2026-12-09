@@ -24,6 +24,8 @@ $$
 Q = \dot{m}_w\,(h_{steam}(T_{set}, p) - h_{w,in}), \qquad h_{s,out} = h_{s,in} - \frac{Q}{\dot{m}_s}
 $$
 
+::source[own construction]{status=own}
+
 Plain energy balance. Alternatively fix the effectiveness as in BoP-4 L0.
 
 | Symbol | Meaning | Typical value | Source |
@@ -51,9 +53,13 @@ $$
 A\,l\,\bar{\rho}_j \frac{d\tilde{h}_j}{dt} + \bar{w}_j (h_{j+1}-h_j) - A\,l\,\frac{dp}{dt} = Q_j
 $$
 
+::source[ThermoPower source, not read]{status=unverified}
+
 $$
 \frac{dM_j}{dt} = A\,l\left(\overline{\frac{\partial\rho}{\partial h}}\bigg|_j \frac{d\tilde{h}_j}{dt} + \overline{\frac{\partial\rho}{\partial p}}\bigg|_j \frac{dp}{dt}\right), \qquad \sum_j \frac{dM_j}{dt} = \dot{m}_{in} - \dot{m}_{out}
 $$
+
+::source[ThermoPower source, not read]{status=unverified}
 
 Both from the `Flow1DFV` equation section [ThermoPower source]. Water-side heat transfer at supercritical pressure:
 
@@ -61,11 +67,15 @@ $$
 Nu_b = 0.023\,Re_b^{0.8} Pr_b^{0.4}
 $$
 
+::source[Colliva 2025, eq. 3.7]{status=verified}
+
 $$
 Nu_b = 0.0069\,Re_b^{0.9}\,\overline{Pr}_b^{0.66}\left(\frac{\rho_w}{\rho_b}\right)^{0.43}\left(1 + 2.4\,\frac{D}{x}\right)
 $$
 
-Dittus-Boelter form and the Bishop et al. correlation as printed in [Mokry 2010] (Eqs. 2 and 3). Bishop: fit ±15 %, obtained at 22.8-27.6 MPa, bulk temperature 282-527 C, mass flux 651-3662 kg/m2/s, heat flux 0.31-3.46 MW/m2. [Mokry 2010] states that Dittus-Boelter can give unrealistic results near the critical and pseudo-critical points.
+::source[Mokry 2010, not read]{status=unverified}
+
+Dittus-Boelter form and the Bishop et al. correlation as printed in [Mokry 2010] (Eqs. 2 and 3); the Dittus-Boelter form was read as Eq. 3.7 of [Colliva 2025]. Bishop: fit ±15 %, obtained at 22.8-27.6 MPa, bulk temperature 282-527 C, mass flux 651-3662 kg/m2/s, heat flux 0.31-3.46 MW/m2. [Mokry 2010] states that Dittus-Boelter can give unrealistic results near the critical and pseudo-critical points.
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -89,6 +99,8 @@ $$
 \frac{d}{dt}\int_{0}^{L_1(t)} \rho A\, dz = \dot{m}_{in} - \dot{m}_{12} + \rho(L_1) A \frac{dL_1}{dt}
 $$
 
+::source[standard relation, no source read]{status=unverified}
+
 Generic Leibniz-rule mass balance for a zone with a moving end (standard relation, source not opened).
 
 Adds over L1-A: very few states; boundaries move smoothly, so no chattering as a front crosses node faces.
@@ -103,6 +115,8 @@ States: about two fluid and one wall temperature per section.
 $$
 Q_k = \varepsilon_k(NTU_k, C_r)\; C_{min,k}\,(T_{s,in,k} - T_{w,in,k}), \qquad \bar{c}_{p,k} = \frac{h_{out,k} - h_{in,k}}{T_{out,k} - T_{in,k}}
 $$
+
+::source[own construction, built on Lienhard 2024 Eq. 3.21]{status=own}
 
 ε-NTU from [Lienhard 2024] Eq. 3.21; the enthalpy-averaged c_p is my device for the property spike.
 

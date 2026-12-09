@@ -32,11 +32,15 @@ $$
 N = \frac{H}{\mathrm{HETP}}
 $$
 
+::source[Perevezentsev 2009, not read]{status=unverified}
+
 Tritium fraction in the hydrogen leaving the electrolyser, using the electrolyser separation factor defined in [Shmayda 2019]:
 
 $$
 y_b = \frac{x_{el}}{\alpha_{el}}
 $$
+
+::source[Shmayda 2019, not read]{status=unverified}
 
 Column detritiation factor for tritium-free water fed at the top (Kremser equation for a linear equilibrium, own construction; it is the closed form of the stage count relation in [Perevezentsev 2009, Eq. 2] and reproduces the "one decade per ln10/ln(alpha/lambda) stages" behaviour reported by [Shmayda 2019]):
 
@@ -44,11 +48,15 @@ $$
 \mathrm{DF} = \frac{y_b}{y_t} = \frac{(\alpha_{col}/\lambda)^{N+1} - 1}{(\alpha_{col}/\lambda) - 1}, \qquad \lambda = \frac{G}{L}
 $$
 
+::source[own construction]{status=own}
+
 Electrolyser tritium balance (own construction; column liquid returns everything that the gas does not carry out of the top):
 
 $$
 M_{el}\,\frac{dx_{el}}{dt} = F_f\,x_f - G\,y_t - G_{ISS}\,y_b - \lambda_d\,M_{el}\,x_{el}
 $$
+
+::source[own construction]{status=own}
 
 Release to the stack as HT with the vented hydrogen (own construction):
 
@@ -56,15 +64,19 @@ $$
 \dot{n}_{T,stack} = G\,\frac{x_{el}}{\alpha_{el}\,\mathrm{DF}}
 $$
 
+::source[own construction]{status=own}
+
 Steady-state concentrate balance for a volume-reduction plant, as given in [Shmayda 2019, Eq. 2]:
 
 $$
 L_c = L_f\,\frac{x_f}{x_c}
 $$
 
+::source[Shmayda 2019, not read]{status=unverified}
+
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
-| `F_f` | tritiated water feed | ~20 kg/h (ITER); 150 t/yr capacity | [ITER PDD 2001, 3.1]; [Iwai 2002] (from abstract) |
+| `F_f` | tritiated water feed | ~20 kg/h (ITER); 150 t/yr capacity | [ITER PDD 2001, 3.1]; [Iwai 2002] |
 | `L` | clean water fed to column top | ~20 kg/h (ITER) | [ITER PDD 2001, 3.1] |
 | `G_ISS` | hydrogen side stream to ISS | 280 mol/h (ITER) | [ITER PDD 2001, 3.1] |
 | `x_f` | feed activity | < 10 Ci/kg to column; 100 to 500 Ci/kg direct to electrolyser | [ITER PDD 2001, 3.1] |
@@ -72,7 +84,7 @@ $$
 | `alpha_el` | electrolyser separation factor, light water | 5 at 60 C | [Shmayda 2019] |
 | `alpha_col`, `alpha_el` | same, heavy water (D/T) | 1.55 and 2 at 60 C | [Shmayda 2019] |
 | `lambda` | gas to liquid molar ratio | 2 (worked example); 1.05 to 1.33 (heavy water runs) | [Shmayda 2019] |
-| `HETP` | height of a theoretical plate | 0.30 m unit height (ITER design, from Fugen); 0.35 m (EU-DEMO model) | [Iwai 2002] (from abstract); [Schwenzer 2022] |
+| `HETP` | height of a theoretical plate | 0.30 m unit height (ITER design, from Fugen); 0.35 m (EU-DEMO model) | [Iwai 2002]; [Schwenzer 2022] |
 | `N` | theoretical stages | 22 to 23 (EU-DEMO model) | [Schwenzer 2022] |
 | `H` | column height | 8 m (TLK TRENTA); 3.9 m (Shmayda example); 17 to 25 m (heavy water) | [KIT TLK web page]; [Shmayda 2019] |
 | `M_el` | electrolyser liquid holdup | 0.038 m3 per 30 Nm3/h module, i.e. 1.27e-4 m3 per Nm3/h | [Schwenzer 2022], quoting [Iwai 2002] |
@@ -98,11 +110,15 @@ $$
 h_n\,\frac{dx_n}{dt} = L\,(x_{n+1} - x_n) + G\,(y_{n-1} - y_n) - \lambda_d\,h_n\,x_n
 $$
 
+::source[own construction]{status=own}
+
 Stage equilibrium (definition of the separation factor at trace tritium):
 
 $$
 y_n = \frac{x_n}{\alpha_{col}}
 $$
+
+::source[own construction]{status=own}
 
 The Wolsong design model refines each section into a catalyst bed with an efficiency and a hydrophilic bed with its own number of stages, with separate gas/vapour and vapour/liquid separation factors [Ahn 2006]. The equations of that paper were not legible in the extracted text, so they are not reproduced here.
 
@@ -139,7 +155,7 @@ Recommendation: start with Candidate A, because one state plus an algebraic DF a
 - [Busigin 2014] Busigin A., "Comparison of Water-Hydrogen Catalytic Exchange Processes Versus Water Distillation for Water Detritiation", Tritium Focus Group Meeting, Aiken SC, April 2014 (slides). https://www.energy.gov/sites/prod/files/2015/09/f26/13%20-%20Anthony%20Busigin%20-%20Mass%20Transfer%20Model%20Liquid%20Phase%20Catalytic%20Exchange%20Column%20Simulation.pdf (full text read)
 - [Cristescu 2008] Cristescu I. et al., "Experiments on Water Detritiation and Cryogenic Distillation at TLK; Impact on ITER Fuel Cycle Subsystems Interfaces", Fusion Science and Technology 54(2), 440-445, 2008. https://doi.org/10.13182/FST08-A1849 (abstract only)
 - [ITER PDD 2001, 3.1] ITER, "Plant Description Document, Chapter 3.1 Tritium Plant and Detritiation", ITER G A0 FDR 1 01-07-13 R1.0, 2001. https://www.fusion.qst.go.jp/ITER/FDR/PDD/PDD_3_1_Tritium.pdf (full text read)
-- [Iwai 2002] Iwai Y., Misaki Y., Hayashi T., Yamanishi T., Konishi S., Nishi M., Ninomiya R., Yanagimachi S., Senrui S., Yoshida H., "The Water Detritiation System of the ITER Tritium Plant", Fusion Science and Technology 41(3), 1126-1130, 2002. https://doi.org/10.13182/FST02-A22759 (abstract only)
+- [Iwai 2002] Iwai Y., Misaki Y., Hayashi T., Yamanishi T., Konishi S., Nishi M., Ninomiya R., Yanagimachi S., Senrui S., Yoshida H., "The Water Detritiation System of the ITER Tritium Plant", Fusion Science and Technology 41(3), 1126-1130, 2002. https://doi.org/10.13182/FST02-A22759 (full text read)
 - [KIT TLK web page] KIT Tritium Laboratory Karlsruhe, "TRENTA (Water detritiation and cryogenic distillation)", web page. https://www.tlk.kit.edu/english/84.php
 - [Matsumoto 2024] Matsumoto T., Sakuragawa C., Mu T., Tachibana K., Ishihara M., Tomita M., Sugimoto H., "Removal of tritiated water molecules by isotope exchange reaction between H2O vapor and tritium water", Heliyon 10(15), e33956, 2024. https://doi.org/10.1016/j.heliyon.2024.e33956 (read through a page summary; quotes the Van Hook 1968 fit)
 - [Perevezentsev 2009] Perevezentsev A.N., Bell A.C., Andreev B.M., Rozenkevich M.B., Pak Yu.S., Ovcharov A.V., "Wet Scrubber Column for Air Detritiation", Fusion Science and Technology 56(4), 1455-1461, 2009. https://doi.org/10.13182/FST56-1455 ; open copy https://scientific-publications.ukaea.uk/wp-content/uploads/Published/FusionSTVOL56P1455.pdf (full text read)

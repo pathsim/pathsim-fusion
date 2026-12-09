@@ -25,7 +25,9 @@ $$
 P_e = \eta_{gen} \sum_i P_{m,i}
 $$
 
-Parameter: `eta_gen` = 99.8 % is the default of the ThermoSysPro `Generator` block, which is exactly this model with up to five mechanical inputs [ThermoSysPro Generator].
+::source[Colliva 2024, eq. 1]{status=verified}
+
+Parameter: `eta_gen` = 99.8 % is the default of the ThermoSysPro `Generator` block, which is exactly this model with up to five mechanical inputs [ThermoSysPro Generator]. The same relation is printed as the gross power of the ARC-like cycle, with `eta_gen` = 0.985 and the sum over the HP, IP and LP turbines [Colliva 2024, eq. 1].
 
 Leaves out: speed and frequency dynamics, synchronism, reactive power, load rejection.
 
@@ -40,9 +42,14 @@ State: speed deviation `Δω` (pu).
 $$
 2H\,\frac{d\,\Delta\omega_r}{dt} = \Delta P_m - \Delta P_e - D\,\Delta\omega_r
 $$
+
+::source[Fernández-Guillamón 2019, not read]{status=unverified}
+
 $$
 H = \frac{1}{2}\,\frac{J\,\omega_{base}^{2}}{S_{base}}
 $$
+
+::source[Fernández-Guillamón 2019, not read]{status=unverified}
 
 [Fernández-Guillamón 2019, eqs. 1-6]; the same integrator `1/(2H)` with damping gain appears in the Dynawo SFR model source [Dynawo SFR].
 
@@ -66,9 +73,14 @@ States: `δ` (rad), `ω`.
 $$
 \frac{2H}{\omega_R}\,\ddot\delta + \frac{D}{\omega_R}\,\dot\delta = P_m - P_e
 $$
+
+::source[Nishikawa 2015, not read]{status=unverified}
+
 $$
 P_e = \frac{E'\,V}{X'_d + X_e}\,\sin\delta
 $$
+
+::source[standard relation, no source read]{status=unverified}
 
 First line: [Nishikawa 2015] (form quoted from the paper's summary of the classical model; `ω_R` reference angular frequency). Second line: standard power-angle relation, source not opened in clean form (it is the two-node case of the network power equation, eq. 3 of [Nishikawa 2015]). Parameter set as in the PowerWorld `GENCLS` model: `H`, `D`, `Ra`, `Xdp` [PowerWorld GENCLS].
 
@@ -111,4 +123,5 @@ Start with L1-A: with electrical streams defined as active power, reactive power
 - [PowerWorld GENCLS] PowerWorld Simulator help, "Machine Model: GENCLS". https://www.powerworld.com/WebHelp/Content/TransientModels_HTML/Machine%20Model%20GENCLS.htm
 - [ThermoSysPro Generator] ThermoSysPro 4.2 documentation, `ElectroMechanics.Machines.Generator`. https://build.openmodelica.org/Documentation/ThermoSysPro.ElectroMechanics.Machines.Generator.html
 - [Dynawo SFR] RTE, Dynawo library, `ReducedOrderSFR.mo`. https://raw.githubusercontent.com/dynawo/dynawo/master/dynawo/sources/Models/Modelica/Dynawo/Electrical/Controls/Frequency/SystemFrequencyResponse/ReducedOrderSFR.mo
+- [Colliva 2024] F. Colliva, C. Ciurluini, A. Iaboni, G.V. Centomani, A. Trotta, F. Giannetti. Analysis of Power Conversion System Options for ARC-like Tokamak Fusion Reactor Balance of Plant. Sustainability 16, 7480 (2024). https://doi.org/10.3390/su16177480 (full text read)
 - [Overbye 2023] T. Overbye, ECEN 667 Lecture 13, Texas A&M, 2023. https://overbye.engr.tamu.edu/wp-content/uploads/sites/146/2023/10/ECEN667_Fall2023_Lect13.pdf

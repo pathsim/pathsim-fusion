@@ -29,11 +29,15 @@ $$
 \frac{dN_{m,i}}{dt} = F_{\mathrm{feed}}\, z_{i,\mathrm{feed}} + F_{\mathrm{ret}}\, x_{i,\mathrm{ret}} - F_{\mathrm{liq}}\, \frac{N_{m,i}}{N_m}
 $$
 
+::source[own construction, built on Schwenzer 2024 section 5.2.2]{status=own}
+
 Liquefier as an ideally mixed constant hold-up (my rendering):
 
 $$
 N_l\, \frac{dx_{l,i}}{dt} = F_{\mathrm{liq}} \left( \frac{N_{m,i}}{N_m} - x_{l,i} \right)
 $$
+
+::source[own construction, built on Schwenzer 2024 section 5.2.2]{status=own}
 
 Extruder as pure dead time set by the solid inventory and the extrusion rate (my rendering):
 
@@ -41,11 +45,15 @@ $$
 x_{e,i}(t) = x_{l,i}\!\left(t - \tau_e\right)
 $$
 
+::source[own construction, built on Schwenzer 2024 section 5.2.2]{status=own}
+
 Extruder dead time (my rendering):
 
 $$
 \tau_e = \frac{N_e}{F_{\mathrm{liq}}}
 $$
+
+::source[own construction, built on Schwenzer 2024 section 5.2.2]{status=own}
 
 Selector, centrifuge and guide tube as one flow splitter driven by the torus demand, with the recoverable loss fraction returned to the manifold (my rendering):
 
@@ -53,17 +61,23 @@ $$
 F_{\mathrm{torus}} = \left(1 - f_{\mathrm{loss}}\right) u(t)\, F_{\mathrm{liq}}
 $$
 
+::source[own construction, built on Schwenzer 2024 section 5.2.2]{status=own}
+
 Return flow of rejected pellets and recoverable losses (my rendering):
 
 $$
 F_{\mathrm{ret}} = F_{\mathrm{liq}} - F_{\mathrm{torus}}
 $$
 
-Gas puffing and gas injection are passed straight through from gas distribution with no hold-up in the simulator [Schwenzer 2024, Sec. 5.2.2]. For an inventory, the gas line can be given a reserve-time volume [Schwenzer 2022, Sec. II.A]:
+::source[own construction, built on Schwenzer 2024 section 5.2.2]{status=own}
+
+Gas puffing and gas injection are passed straight through from gas distribution with no hold-up in the simulator [Schwenzer 2024, Sec. 5.2.2]. For an inventory, the gas line can be given a reserve-time volume [Schwenzer 2022, Sec. II.A, stated in words there; the equation is own construction]:
 
 $$
 I_{\mathrm{puff}} = \dot m_{T,\mathrm{puff}}\; t_{\mathrm{reserve}}
 $$
+
+::source[own construction, built on Schwenzer 2022 section II.A]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -79,7 +93,7 @@ $$
 | I_pellet | pellet system tritium inventory, EU-DEMO | about 401 g, linear scale-up of the 50 g ITER extruder share at 75 mol/h; stated as very conservative | [Schwenzer 2022, Sec. II.A, citing Gouge 1992] |
 | I_ITER | ITER pellet system inventory limit | 150 g, of which 100 g gas-gun propellant | [Schwenzer 2022, Sec. II.A, citing Gouge 1992] |
 | share of torus input | pellets / gas puffing | 88.4 % / 11.6 % | [Schwenzer 2024, Table 3.5] |
-| processing time | fuelling system time in older L0 models | 20 min (Day) and 30 min (Coleman) | [Abdou 2021, Table 2, via page-summary tool] |
+| processing time | fuelling system time in older L0 models | 20 min (Day) and 30 min (Coleman) | [Abdou 2021, Table 2] |
 
 Molar hold-ups N_l and N_e need the liquid and solid DT molar densities. I did not look these up; Schwenzer 2022 takes hydrogen property data from Souers (1986).
 
@@ -91,48 +105,58 @@ Main limitation: the loss fraction and the hold-up volumes are estimates for a d
 
 ### Candidate B: Efficiency flow-split with freeze delay (Coleman model)
 
-Fuelling is a set of algebraic flow splits. Injection must exceed the burn rate by the burn fraction and the fuelling efficiency. Lost pellet mass is partly recovered by dedicated fuel-line pumps. One delay, the freeze time, represents pellet production. Equations are from the bluemira documentation page, which states it is extracted from [Coleman 2019].
+Fuelling is a set of algebraic flow splits. Injection must exceed the burn rate by the burn fraction and the fuelling efficiency. Lost pellet mass is partly recovered by dedicated fuel-line pumps. One delay, the freeze time, represents pellet production. Equations are the flow definitions of [Coleman 2019, Table 1].
 
 State variables: none beyond a transport delay t_freeze.
 
-Flow leaving the pellet injector toward the plasma [Coleman 2019, Table 3, via bluemira documentation]:
+Flow leaving the pellet injector toward the plasma [Coleman 2019, Table 1]:
 
 $$
 \dot m_1 = \frac{\dot m_b}{f_b\, \eta_f}
 $$
 
-Flow that actually fuels the core [Coleman 2019, via bluemira documentation]:
+::source[Coleman 2019, Table 1]{status=verified}
+
+Flow that actually fuels the core [Coleman 2019, Table 1]:
 
 $$
 \dot m_2 = \frac{\dot m_b}{f_b}
 $$
 
-Lost pellet mass recovered by the fuel-line pumps and returned [Coleman 2019, via bluemira documentation]:
+::source[Coleman 2019, Table 1]{status=verified}
+
+Lost pellet mass recovered by the fuel-line pumps and returned [Coleman 2019, Table 1]:
 
 $$
 \dot m_3 = \eta_{f,\mathrm{pump}} \left(1 - \eta_f\right) \dot m_1
 $$
 
-Lost pellet mass that enters the vessel as gas and cannot fuse [Coleman 2019, via bluemira documentation]:
+::source[Coleman 2019, Table 1]{status=verified}
+
+Lost pellet mass that enters the vessel as gas and cannot fuse [Coleman 2019, Table 1]:
 
 $$
 \dot m_4 = \left(1 - \eta_{f,\mathrm{pump}}\right)\left(1 - \eta_f\right) \dot m_1
 $$
 
-Unburnt fuel leaving the core [Coleman 2019, via bluemira documentation]:
+::source[Coleman 2019, Table 1]{status=verified}
+
+Unburnt fuel leaving the core [Coleman 2019, Table 1]:
 
 $$
 \dot m_6 = \dot m_b \left( \frac{1}{f_b} - 1 \right)
 $$
 
+::source[Coleman 2019, Table 1]{status=verified}
+
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
 | η_f | fuelling efficiency | HFS pellets potentially 25 to 50 %; DEMO expected < 25 %, called highly uncertain | [Abdou 2021, Sec. 4.2.1 and abstract] |
-| η_f, gas | gas fuelling efficiency | DIII-D: under 1 % of injected gas explains the density rise | [Abdou 2021, Sec. 7.2, via page-summary tool] |
-| η_f, deep pellets | DIII-D pellets beyond the pedestal, no ELM mitigation | well below 50 % | [Abdou 2021, Sec. 7.2, via page-summary tool] |
+| η_f, gas | gas fuelling efficiency | DIII-D: under 1 % of injected gas explains the density rise | [Abdou 2021, Sec. 7.2] |
+| η_f, deep pellets | DIII-D pellets beyond the pedestal, no ELM mitigation | well below 50 % | [Abdou 2021, Sec. 7.2] |
 | f_b η_f | product used for EU-DEMO | 0.006 | [Schwenzer 2022; Day 2022] |
-| η_f,pump | recovery efficiency of fuel-line pumps | no value on the page I read | [Coleman 2019] |
-| t_freeze | pellet production delay | no value on the page I read; 30 min fuelling time per Abdou's table | [Abdou 2021, Table 2] |
+| η_f,pump | recovery efficiency of fuel-line pumps | 0.6 default, range ± 0.3 | [Coleman 2019, Table 2] |
+| t_freeze | pellet production delay | 0.5 h default, range ± 0.25; 30 min fuelling time per Abdou's table | [Coleman 2019, Table 2; Abdou 2021, Table 2] |
 
 What it shows that a residence time cannot: it separates the three fates of injected tritium (burnt, lost before the core, lost from the core) and shows how fuel-line recovery reduces torus pump load.
 
@@ -150,17 +174,23 @@ $$
 \Gamma_{\mathrm{pel}} = m_p\, f_p
 $$
 
+::source[own construction]{status=own}
+
 Overall delivery efficiency as the product of interface efficiencies, as stated in words in [Ploeckl 2021, Sec. II.A]:
 
 $$
 \eta_{\mathrm{overall}} = \prod_k \eta_k
 $$
 
+::source[Ploeckl 2021, not read]{status=unverified}
+
 Penetration depth scaling from the international pellet ablation database, valid for low-field-side injection only [Baylor 1997, as reproduced in Ploeckl 2021, Sec. III.A]:
 
 $$
 \frac{\lambda}{a} = 0.079\; T_e[\mathrm{keV}]^{-0.51}\; n_e[10^{20}\,\mathrm{m^{-3}}]^{-0.03}\; m_p[10^{20}\,\mathrm{atoms}]^{0.12}\; v_p[\mathrm{m/s}]^{0.32}
 $$
+
+::source[Baylor 1997, not read]{status=unverified}
 
 (The minus signs on the temperature and density exponents were dropped by my PDF text extraction and are restored here from the layout; check them against the paper.)
 
@@ -173,8 +203,8 @@ $$
 | λ/a window | useful penetration | 0.1 to 0.5; below 0.1 much of the pellet is rejected at the pedestal | [Ploeckl 2021, Sec. III.A] |
 | ramp-up gas flow | gas injection before pellets take over | 5e21 to 7e21 /s (9.4 to 13.2 Pa m³/s) within 70 s | [Ploeckl 2021, Sec. III.A] |
 | hand-over in ramp-down | gas takes over from pellets | at 1e21 atoms/s | [Ploeckl 2021, Sec. III.A] |
-| ITER pellet | maximum size and mix | cylinders up to 5.3 mm, DT up to 90 % tritium | [Abdou 2021, Sec. 7.3, via page-summary tool] |
-| guide tube limit | intact delivery through ITER-type curved tube | only below 300 m/s | [Abdou 2021, Sec. 7.3, via page-summary tool] |
+| ITER pellet | maximum size and mix | cylinders up to 5.3 mm, DT up to 90 % tritium | [Abdou 2021, Sec. 7.3] |
+| guide tube limit | intact delivery through ITER-type curved tube | only below 300 m/s | [Abdou 2021, Sec. 7.3] |
 
 What it shows that a residence time cannot: discretised fuelling (density perturbation per pellet), the link between injector technology (speed, size) and fuelling efficiency, and a criterion for when gas must replace pellets during ramps.
 
@@ -185,7 +215,6 @@ Main limitation: the scaling is for low-field-side launch and present-day plasma
 ## Unverified leads
 
 - A search snippet attributed to Ploeckl/Lang says the overall technological efficiency from supply to plasma core "can be as low as about 0.1". I could not open the source (P. T. Lang et al., "Considerations on the DEMO pellet fuelling system", Fusion Eng. Des. 96 (2015) 123; the MPG repository returned 403).
-- Numerical values for η_f,pump and t_freeze in Coleman 2019 were not on the documentation page; the paper itself was not opened.
 - Implied pellet rate: 380 Pa m³/s of DT is about 2e23 atoms/s, which with 2e21-atom pellets means about 100 pellets per second in total. This is my arithmetic and sits well above the 4 to 16 Hz quoted for ITER-size pellets, so the published throughput and pellet parameters may refer to different scenarios or include losses. Not resolved.
 - Liquid and solid D-T densities (needed for molar hold-ups) should come from P. C. Souers, "Hydrogen Properties for Fusion Energy", University of California Press, 1986, which I did not consult.
 - ITER pellet injector throughput figures (for example 120 Pa m³/s for two injectors, quoted in Meschini 2023 from Combs et al., Fusion Eng. Des. 87 (2012) 634-640) were seen only second-hand.
@@ -195,7 +224,7 @@ Main limitation: the scaling is for low-field-side launch and present-day plasma
 - [Schwenzer 2024] J. C. Schwenzer, "A Process Simulator for the Prediction and Optimization of the Operation of the Fuel Cycle of a Fusion Power Plant", dissertation, Karlsruhe Institute of Technology, 2024. https://doi.org/10.5445/IR/1000175224
 - [Schwenzer 2022] J. C. Schwenzer, C. Day, T. Giegerich, A. Santucci, "Operational Tritium Inventories in the EU-DEMO Fuel Cycle", Fusion Science and Technology 78 (2022) 664-675. https://doi.org/10.1080/15361055.2022.2101834
 - [Ploeckl 2021] B. Ploeckl, P. T. Lang, A. Frattolillo, Y. Igitkhanov, B. Pégourié, E. Fable, C. Day, C. Gliss, "Matter Injection in EU-DEMO: The Preconceptual Design", Fusion Science and Technology 77 (2021) 266-278. https://doi.org/10.1080/15361055.2021.1903784
-- [Coleman 2019] M. Coleman, Y. Hörstensmeyer, F. Cismondi, "DEMO tritium fuel cycle: performance, parameter explorations, and design space constraints", Fusion Engineering and Design 141 (2019) 79-90. https://doi.org/10.1016/j.fusengdes.2019.01.150 (equations read from the bluemira documentation extract: https://bluemira.readthedocs.io/en/latest/fuel_cycle/fuel_cycle.html)
+- [Coleman 2019] M. Coleman, Y. Hörstensmeyer, F. Cismondi, "DEMO tritium fuel cycle: performance, parameter explorations, and design space constraints", Fusion Engineering and Design 141 (2019) 79-90. https://doi.org/10.1016/j.fusengdes.2019.01.150 (full text read)
 - [Abdou 2021] M. Abdou et al., "Physics and technology considerations for the deuterium-tritium fuel cycle and conditions for tritium fuel self sufficiency", Nuclear Fusion 61 (2021) 013001. https://doi.org/10.1088/1741-4326/abbf35
 - [Day 2022] C. Day et al., "The pre-concept design of the DEMO tritium, matter injection and vacuum systems", Fusion Engineering and Design 179 (2022) 113139. https://doi.org/10.1016/j.fusengdes.2022.113139
 - [Baylor 1997] L. R. Baylor et al., "An International Pellet Ablation Database", Nuclear Fusion 37 (1997) 445. https://doi.org/10.1088/0029-5515/37/4/I02 (seen as reference 25 of Ploeckl 2021; not opened)

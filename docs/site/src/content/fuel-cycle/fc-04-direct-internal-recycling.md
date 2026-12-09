@@ -30,11 +30,15 @@ $$
 F_{i,\mathrm{perm}} = \begin{cases} \eta_i\; F_{i,\mathrm{in}} & p_{\mathrm{in}} \ge p_{\mathrm{low}} \\ 0 & p_{\mathrm{in}} < p_{\mathrm{low}} \end{cases}
 $$
 
-DIR ratio as defined in [Day 2022, Sec. 3.1]:
+::source[own construction, built on Schwenzer 2024 section 5.2.3]{status=own}
+
+DIR ratio as defined in words in [Day 2022, Sec. 3.1] (my rendering):
 
 $$
 R_{\mathrm{DIR}} = \frac{F_{Q_2,\mathrm{recycled}}}{F_{Q_2,\mathrm{exhaust}}}
 $$
+
+::source[own construction, built on Day 2022 section 3.1]{status=own}
 
 Dissolved tritium concentration in the foil, bounded by the downstream partial pressure because permeation is surface limited and the profile is flat [Schwenzer 2022, Sec. II.B]:
 
@@ -42,17 +46,23 @@ $$
 c_T = K\; p_{T_2}^{\,0.5}
 $$
 
+::source[Schwenzer 2022, p. 668]{status=verified}
+
 Dissolved foil inventory (own algebra from the line above):
 
 $$
 I_{\mathrm{foil}} = c_T\; A_{\mathrm{foil}}\; d_{\mathrm{foil}}\; M_T
 $$
 
+::source[own construction, built on Schwenzer 2022 section II.B]{status=own}
+
 Effective inner-loop processing time with DIR, from a tritium balance over DIR loop, fuel clean-up and isotope separation [Meschini 2023, Eq. 41]:
 
 $$
 \dot m_{\mathrm{tot}}\; t_{p,\mathrm{eff}} = \dot m_{\mathrm{DIR}}\,\tau_{\mathrm{DIR}} + \dot m_{fc}\,\tau_{fc} + \dot m_{\mathrm{ISS}}\,\tau_{\mathrm{ISS}}
 $$
+
+::source[Meschini 2023, eq. 41]{status=verified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -70,7 +80,7 @@ $$
 | I_gas | gaseous tritium in all foil pumps, 3 Pa upstream, 500 K | 2.8 g | [Schwenzer 2022, Sec. II.B] |
 | I_MFP, other estimate | 200 m² foil at 700 °C: dissolved / gas / total | about 10 g / 1.5 g / 11.5 g | [Haertl 2022, Sec. 3.2] |
 | loop residence times | DIRL / INTL / OUTL | 0.25 h / 1.7 h / 38 h | [Day 2022, Table 13] |
-| TBR benefit | required TBR at η_f f_b = 1 %: no DIR / 80 % DIR | 1.120 / 1.075 | [Abdou 2021, Sec. 4.2.3, via page-summary tool] |
+| TBR benefit | required TBR at η_f f_b = 1 %: no DIR / 80 % DIR | 1.120 / 1.075 | [Abdou 2021, Sec. 4.2.3] |
 
 What it shows that a residence time cannot: the split of the exhaust into a fast loop and a slow loop, the loss of DIR during dwell (all gas goes to the tritium plant path), and helium and protium enrichment in the retentate.
 
@@ -88,11 +98,15 @@ $$
 F_{Q_2,\mathrm{perm}} = \min\!\left( \eta_{\max}\, F_{Q_2,\mathrm{in}},\;\; j_{\mathrm{SP}}\, A_{\mathrm{foil}}\, \phi_{\mathrm{cap}} \right)
 $$
 
+::source[own construction]{status=own}
+
 DIR fraction as measured for a 1 % He in H2 feed [Li 2024, Eq. 1]:
 
 $$
 \mathrm{DIR}_f = \frac{n_{\mathrm{permeate}}}{0.99\; n_{\mathrm{feed}}}
 $$
+
+::source[Li 2024, not read]{status=unverified}
 
 Helium concentration (in %) leaving in the retentate for a 1 % He feed, with DIR_f as a fraction [Li 2024, Eq. 2]:
 
@@ -100,11 +114,15 @@ $$
 C_{He} = \frac{100}{100 - 99\; \mathrm{DIR}_f}
 $$
 
+::source[Li 2024, not read]{status=unverified}
+
 Semi-batch DIR fraction from integrated flows [Li 2024, Eq. 3]:
 
 $$
 \mathrm{DIR}_f = \frac{\int n_{\mathrm{permeate}}\, dt}{0.99 \int n_{\mathrm{feed}}\, dt}
 $$
+
+::source[Li 2024, not read]{status=unverified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -141,11 +159,15 @@ $$
 d_{\mathrm{foil}}\; \frac{dc}{dt} = \xi\; \Gamma_H - 2 K_{r,u}\, c^2 - 2 K_{r,d}\, c^2 + 2 K_{d,d}\; p_{\mathrm{down}}
 $$
 
+::source[own construction]{status=own}
+
 Steady-state fraction of absorbed atoms that permeates, for negligible downstream re-absorption (own algebra):
 
 $$
 \chi = \frac{K_{r,d}}{K_{r,u} + K_{r,d}}
 $$
+
+::source[own construction]{status=own}
 
 Arrhenius solubility used for the hold-up [Peters 2017, Eq. 2]:
 
@@ -153,11 +175,15 @@ $$
 S = S_0\, \exp\!\left( \frac{-E_{\mathrm{sol}}}{k T} \right)
 $$
 
+::source[Peters 2017, not read]{status=unverified}
+
 Arrhenius diffusivity, which must stay fast enough not to limit the flux [Peters 2017, Eq. 1]:
 
 $$
 D = D_0\, \exp\!\left( \frac{-E_D}{k T} \right)
 $$
+
+::source[Peters 2017, not read]{status=unverified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -175,7 +201,7 @@ Main limitation: my own construction with unsourced surface coefficients. It is 
 
 ## Unverified leads
 
-- The content of Day and Giegerich 2013 (the spreadsheet fuel cycle model and its inventory numbers) was not read; only its record, and its description in Giegerich 2016 and Peters 2017, were seen.
+- The content of Day and Giegerich 2013 (the spreadsheet fuel cycle model and its inventory numbers) was not read; only the DIR description in the paper, and its description in Giegerich 2016 and Peters 2017, were seen.
 - B. J. Peters, "Development of a Hydrogen-Selective Vacuum Pump on the Basis of Superpermeation", PhD thesis, KIT, 2020, DOI 10.5445/IR/1000122305: source of the Sieverts constants used above, seen only as reference 10 of Schwenzer 2022. It likely contains a proper foil pump model.
 - S. Hanke et al., "Progress of the R&D programme to develop a metal foil pump for DEMO", Fusion Engineering and Design 161 (2020) 111890: seen as reference 40 of Schwenzer 2024; DOI not confirmed.
 - M. A. Pick, K. Sonnenberg, J. Nucl. Mater. 131 (1985) 208-220, DOI 10.1016/0022-3115(85)90459-3, and A. I. Livshits, M. E. Notkin, A. A. Samartsev, J. Nucl. Mater. 170 (1990) 79-94, DOI 10.1016/0022-3115(90)90329-L: seen in the reference list of Li 2024 only. Recombination coefficients for Candidate C should come from these or from the Peters thesis.
@@ -185,7 +211,7 @@ Main limitation: my own construction with unsourced surface coefficients. It is 
 
 ## References
 
-- [Day 2013] C. Day, T. Giegerich, "The Direct Internal Recycling concept to simplify the fuel cycle of a fusion power plant", Fusion Engineering and Design 88 (2013) 616-620. https://doi.org/10.1016/j.fusengdes.2013.05.026 (bibliographic records and citing papers only; full text not opened)
+- [Day 2013] C. Day, T. Giegerich, "The Direct Internal Recycling concept to simplify the fuel cycle of a fusion power plant", Fusion Engineering and Design 88 (2013) 616-620. https://doi.org/10.1016/j.fusengdes.2013.05.026 (full text held; the DIR description was read, the inventory model and its numbers were not)
 - [Day 2022] C. Day et al., "The pre-concept design of the DEMO tritium, matter injection and vacuum systems", Fusion Engineering and Design 179 (2022) 113139. https://doi.org/10.1016/j.fusengdes.2022.113139
 - [Schwenzer 2024] J. C. Schwenzer, "A Process Simulator for the Prediction and Optimization of the Operation of the Fuel Cycle of a Fusion Power Plant", dissertation, Karlsruhe Institute of Technology, 2024. https://doi.org/10.5445/IR/1000175224
 - [Schwenzer 2022] J. C. Schwenzer, C. Day, T. Giegerich, A. Santucci, "Operational Tritium Inventories in the EU-DEMO Fuel Cycle", Fusion Science and Technology 78 (2022) 664-675. https://doi.org/10.1080/15361055.2022.2101834

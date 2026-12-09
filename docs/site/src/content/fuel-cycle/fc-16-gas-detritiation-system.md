@@ -30,15 +30,21 @@ $$
 \mathrm{CF} = \exp\!\left[K_1\,\frac{V}{Q}\,\exp(K_2\,T)\right]
 $$
 
+::source[Longhurst 1989, eq. 1]{status=verified}
+
 Stream composition after the two steps (own construction from the definitions of CF and of the dryer decontamination factor):
 
 $$
 c_{HT,out} = \frac{c_{HT,in}}{\mathrm{CF}}
 $$
 
+::source[own construction]{status=own}
+
 $$
 c_{HTO,out} = \frac{c_{HTO,in} + c_{HT,in}\,(1 - 1/\mathrm{CF})}{\mathrm{DF}_{dry}}
 $$
+
+::source[own construction]{status=own}
 
 Bed tritium and water inventories between regenerations (own construction):
 
@@ -46,9 +52,13 @@ $$
 \frac{dI_{bed}}{dt} = Q\,(c_{HTO,in} + c_{HT,in} - c_{HT,out} - c_{HTO,out}) - \lambda_d\,I_{bed}
 $$
 
+::source[own construction]{status=own}
+
 $$
 \frac{dW}{dt} = Q\,c_{H_2O,in}\,\left(1 - \frac{1}{\mathrm{DHF}}\right)
 $$
+
+::source[own construction]{status=own}
 
 Regeneration is an event: when `W` reaches the bed capacity, `W` and `I_bed` are transferred to the water detritiation feed.
 
@@ -62,7 +72,7 @@ Regeneration is an event: when `W` reaches the bed capacity, `W` and `I_bed` are
 | removal efficiency | operational atmosphere detritiation, effluent estimate | 99.9 % | [ITER PDD 2001, 5] |
 | `Q` | throughput: glovebox DS; normal vent DS; standby vent DS; hot cell vent DS | 150; 500; 3000; 700 m3/h | [ITER PDD 2001, 3.1] |
 | `Q` (JET) | Exhaust Detritiation System, 3 driers of about 400 kg sieve each | 500 m3/h | [Perevezentsev 2009] |
-| single-pass DF range | reported for oxidation plus water collection | "less than 10 to more than 10^n" (upper exponent lost in the scan) | [Longhurst 1989] |
+| single-pass DF range | reported for oxidation plus water collection | "less than 10 to more than 10^7" (exponent read as 7 in the scan) | [Longhurst 1989] |
 | dry sieve outlet | water vapour pressure over sieve with < 2 wt% water | < 0.05 Pa | [Longhurst 1989] |
 | HTO/H2O separation factor on 4A sieve | adsorbed over gas phase | 1.12 +/- 0.03 above 223 K | [Longhurst 1989], quoting Tanaka et al. 1985 |
 | mechanism change | water loading of 4A zeolite | about 4.5 wt% | [Longhurst 1989] |
@@ -84,19 +94,27 @@ $$
 N = \frac{\ln\left(\Delta Y_B / \Delta Y_T\right)}{\ln\left(\alpha/\lambda\right)}
 $$
 
+::source[Perevezentsev 2009, not read]{status=unverified}
+
 Plate height, transfer unit height and volumetric mass transfer coefficient [Perevezentsev 2009, Eqs. 4 to 6]:
 
 $$
 \mathrm{HETP} = \frac{H}{N}
 $$
 
+::source[Perevezentsev 2009, not read]{status=unverified}
+
 $$
 \mathrm{HTU} = \mathrm{HETP}\,\frac{1 - \lambda/\alpha}{\ln(\alpha/\lambda)}
 $$
 
+::source[Perevezentsev 2009, not read]{status=unverified}
+
 $$
 K_G = \frac{G_V}{S\,\mathrm{HTU}}
 $$
+
+::source[Perevezentsev 2009, not read]{status=unverified}
 
 Closed-form decontamination factor for tritium-free feedwater (Kremser equation, own construction, equivalent to Eq. 2 above):
 
@@ -104,17 +122,23 @@ $$
 \mathrm{DF} = \frac{Y_B}{Y_T} = \frac{(\alpha/\lambda)^{N+1} - 1}{(\alpha/\lambda) - 1}, \qquad \lambda = \frac{G_V}{L}
 $$
 
+::source[own construction]{status=own}
+
 Liquid/vapour equilibrium separation factor for HTO, the Van Hook fit as quoted in [Matsumoto 2024] (T in kelvin):
 
 $$
 \alpha = \exp\!\left(\frac{37813.2}{T^2} - \frac{136.751}{T} + 0.124096\right)
 $$
 
+::source[Matsumoto 2024, not read]{status=unverified}
+
 One-node liquid inventory balance (own construction; tritium mass balance of [Perevezentsev 2009, Eq. 3] made transient):
 
 $$
 M_L\,\frac{dx}{dt} = G_V\,(Y_B - Y_T) - L\,x_{out} - \lambda_d\,M_L\,x
 $$
+
+::source[own construction]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -147,9 +171,13 @@ $$
 \frac{dm}{dt} = F_1\,x_{1,w} - F_3\,x_{3,w}
 $$
 
+::source[Willms 2002, not read]{status=unverified}
+
 $$
 m(t) = A\,F_1\,t + m_0, \qquad A = \frac{x_{1,w} - x_{3,w}}{1 - x_{3,w}}
 $$
+
+::source[Willms 2002, not read]{status=unverified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -163,8 +191,8 @@ Recommendation: start with Candidate B, because it has a published closed-form D
 
 ## Unverified leads
 
-- The numerical catalyst fit in [Longhurst 1989, Eq. 2] reads in the scan as CF = 37 exp[2.1e-8 exp(0.023 T)] for 1.4 s residence, 373 to 673 K. With that exponent CF barely changes with temperature, which contradicts the text. A prefactor of 2.1e-6 would match the text, but that is my guess. Check the journal version before using any coefficient.
-- The same scan gives the molecular sieve HTO removal factor as "at least 1.2 x 10" with the exponent lost.
+- The numerical catalyst fit in [Longhurst 1989, Eq. 2] reads in the scan (checked on an image crop) as CF = 37 exp[2.1e-8 exp(0.023 T)] for 1.4 s residence, 373 to 673 K. With that exponent CF barely changes with temperature, which contradicts the text. A prefactor of 2.1e-6 would match the text, but that is my guess. Check the journal version before using any coefficient.
+- The same scan gives the molecular sieve HTO removal factor as "at least 1.2 x 10^7" (exponent read as 7 on an image crop), which the report itself calls probably optimistic.
 - Rozenkevich, Pak, Perevezentsev, a 2016 follow-up on wet scrubber mass transfer in Fusion Science and Technology vol. 70 (ANS record a_38985). Seen only as a search summary. Authors, pages and DOI not confirmed.
 - Allsop P.J. et al., "The Effects of Residual Tritium on Air-Detritiation Drier Performance", Fusion Technology 21, 599, 1992, and Sabatier F. et al., "Assessment of Performance of the JET Exhaust Detritiation System", Fusion Engineering and Design 54, 547, 2001. Both seen only in the reference list of [Perevezentsev 2009].
 - Beloglazov S., Camp P., Hayashi T., Lepetit L., Perevezentsev A., Yamanishi T., Fusion Engineering and Design 85(7-9), 1670-1674, 2010, on the ITER Tokamak Complex detritiation system. Seen as a library catalogue record only; title wording and DOI not confirmed.

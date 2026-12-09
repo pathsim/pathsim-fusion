@@ -24,6 +24,8 @@ $$
 \tau = \frac{\rho A L}{\dot{m}} = \frac{L}{v}, \qquad h_{out}(t) = h_{in}(t-\tau), \qquad p_{out} = p_{in} - \Delta p_{nom}
 $$
 
+::source[own construction, built on ThermoPower source Flow1DFV]{status=own}
+
 The residence-time definition (fluid mass over flow) is the variable `Tr` in ThermoPower `Flow1DFV` [ThermoPower source].
 
 | Symbol | Meaning | Typical value | Source |
@@ -48,19 +50,27 @@ $$
 T_{out} = T_b + (T_{in} - T_b)\,\exp\!\left(-\frac{t_{out}-t_{in}}{R\,C}\right)
 $$
 
+::source[van der Heijde 2017, not read]{status=unverified}
+
 $$
 C = c_v\,\rho\,A
 $$
 
+::source[van der Heijde 2017, not read]{status=unverified}
+
 $$
 \frac{\partial z(x,t)}{\partial t} + v(t)\,\frac{\partial z(x,t)}{\partial x} = 0
 $$
+
+::source[van der Heijde 2017, not read]{status=unverified}
 
 The first is Eq. 5, the second the heat capacity per metre, the third the advection equation (Eq. 6) of [van der Heijde 2017]. The wall is "represented as an equivalent water mixing volume" located at the pipe outlet in that paper; written out (my transcription of that sentence):
 
 $$
 (M_{wall} c_{wall})\,\frac{dT_{mix}}{dt} = \dot{m} c_p \,(T_{out} - T_{mix})
 $$
+
+::source[own construction, built on van der Heijde 2017]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -82,13 +92,19 @@ $$
 A\,l\,\bar{\rho}_j \frac{d\tilde{h}_j}{dt} + \bar{w}_j (h_{j+1}-h_j) - A\,l\,\frac{dp}{dt} = Q_j
 $$
 
+::source[ThermoPower source, not read]{status=unverified}
+
 $$
 \frac{L}{A}\frac{dw}{dt} + (p_{out} - p_{in}) + \Delta p_{stat} + \Delta p_{fric} = 0
 $$
 
+::source[ThermoPower source, not read]{status=unverified}
+
 $$
 \Delta p_{fric} = K_f\, w^2\, \bar{v}, \qquad K_f = C_f\,\frac{\omega_{hyd} L}{2A^3}
 $$
+
+::source[ThermoPower source, not read]{status=unverified}
 
 All from the `Flow1DFV` equation section [ThermoPower source]; C_f is the Fanning friction factor, omega_hyd the wetted perimeter, v-bar the mean specific volume. Friction factor (Darcy f) from Haaland, valid for 0 <= eps/D <= 0.05 and 4000 <= Re <= 1e8 [Lienhard 2024, Eq. 7.50]:
 
@@ -96,11 +112,15 @@ $$
 f = \left\{ 1.8 \log_{10}\!\left[ \frac{6.9}{Re_D} + \left(\frac{\varepsilon/D}{3.7}\right)^{1.11} \right] \right\}^{-2}
 $$
 
+::source[Lienhard 2024, not read]{status=unverified}
+
 ARC pipe losses were computed as [Kuang 2018, Sec. 5.5]:
 
 $$
 \Delta p = k\,\rho v^2/2
 $$
+
+::source[Kuang 2018, not read]{status=unverified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -122,6 +142,8 @@ States: T_1..T_n.
 $$
 \frac{\tau}{n}\frac{dT_i}{dt} = T_{i-1} - T_i - \frac{T_i - T_b}{\dot{m} c_p R_i}, \quad i = 1..n
 $$
+
+::source[own construction]{status=own}
 
 Adds over L0: pure ODE form with no delay buffer; smooth under flow changes.
 Limitation: needs large n to keep a step sharp; n is a tuning parameter.

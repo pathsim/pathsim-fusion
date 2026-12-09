@@ -24,6 +24,8 @@ $$
 \frac{dM}{dt} = \dot{m}_{in} - \dot{m}_{out}, \qquad M\frac{dh}{dt} = \dot{m}_{in}(h_{in} - h), \qquad p = p_{set}
 $$
 
+::source[own construction]{status=own}
+
 Plain balances. ThermoPower provides this component as `ExpansionTankIdeal` ("Ideal expansion tank with prescribed pressure") [ThermoPower source]; its equations were not read, so the form above is mine.
 
 | Symbol | Meaning | Typical value | Source |
@@ -52,17 +54,25 @@ $$
 \rho A \frac{dz_l}{dt} = w_{l,in} + w_{l,out}, \qquad V_l = V_{l0} + A z_l, \qquad V_g = V - V_l
 $$
 
+::source[ThermoPower source, not read]{status=unverified}
+
 $$
 p_g = \rho_g R^{*} T_g, \qquad M_g = V_g\,\rho_g, \qquad \frac{dM_g}{dt} = w_{g,in} + w_{g,out}
 $$
+
+::source[ThermoPower source, not read]{status=unverified}
 
 $$
 \rho_g V_g c_{p,g} \frac{dT_g}{dt} = w_{g,in}\,c_{p,g}(T_{g,in} - T_g) + V_g\frac{dp_g}{dt} + Q_p, \qquad Q_p = \gamma_{ex} A\,(T_l - T_g)
 $$
 
+::source[ThermoPower source, not read]{status=unverified}
+
 $$
 p_f = p_g + \rho g\,(z_l + z_{l0}), \qquad w_{g,out} = -\,\theta\,K\,p_g\sqrt{T_g}
 $$
+
+::source[ThermoPower source, not read]{status=unverified}
 
 All from the `Accumulator` equation section [ThermoPower source]; flows are positive into the component, θ is the vent-valve opening. The liquid energy balance in that model has the form ρ V_l dh_l/dt - V_l dp_g/dt - p_g dV_l/dt = (inflow enthalpy terms); its right-hand side was truncated in my extract.
 
@@ -86,6 +96,8 @@ $$
 \frac{dM}{dt} = \dot{m}_{in} - \dot{m}_{out}, \qquad M c_p \frac{dT}{dt} = \dot{m}_{in} c_p (T_{in} - T) - \frac{T - T_{amb}}{R_{ins} + 1/(h_{o}A_o)} + Q_{heater}
 $$
 
+::source[own construction, built on Lappalainen 2019]{status=own}
+
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
 | h_o | outer convective coefficient | 20 W/m2/K | [Lappalainen 2019] |
@@ -106,6 +118,8 @@ States: as L1-A, plus drain-tank mass.
 $$
 \dot{m}_{ovf} = \begin{cases} C_{ovf}\,(z_l - z_{ovf})^{3/2}, & z_l > z_{ovf} \\ 0, & \text{otherwise} \end{cases}
 $$
+
+::source[standard relation, no source read]{status=unverified}
 
 Weir exponent 3/2 is the standard form, source not opened.
 

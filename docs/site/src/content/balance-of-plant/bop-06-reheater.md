@@ -23,6 +23,8 @@ $$
 Q_{rh} = \dot{m}_{rh}\,\big(h(T_{rh,set},\,p_{out}) - h_{in}\big), \qquad h_{hot,out} = h_{hot,in} - \frac{Q_{rh}}{\dot{m}_{hot}}, \qquad p_{out} = p_{in}(1 - \xi)
 $$
 
+::source[own construction]{status=own}
+
 Plain energy balance; ξ is a fractional pressure loss (my notation).
 
 | Symbol | Meaning | Typical value | Source |
@@ -47,19 +49,27 @@ $$
 \varepsilon = \frac{1 - \exp[-(1 - C_r)\,NTU]}{1 - C_r\exp[-(1 - C_r)\,NTU]}, \qquad NTU = \frac{UA}{C_{min}}
 $$
 
+::source[Lienhard 2024, not read]{status=unverified}
+
 $$
 M_w c_w \frac{dT_{wall}}{dt} = (hA)_{hot}(\bar{T}_{hot} - T_{wall}) - (hA)_{rh}(T_{wall} - \bar{T}_{rh})
 $$
 
+::source[own construction]{status=own}
+
 $$
 Nu_D = \frac{(f/8)(Re_D - 1000)\,Pr}{1 + 12.7\sqrt{f/8}\,(Pr^{2/3}-1)}
 $$
+
+::source[Lienhard 2024, not read]{status=unverified}
 
 ε-NTU counterflow (Eq. 3.21) and Gnielinski (Eq. 7.41; stated as "even more accurate for gases") from [Lienhard 2024]. For gases a temperature-ratio property correction (T_b/T_w)^n replaces the viscosity ratio [Lienhard 2024, Sec. 7.3]. Flow scaling of the gas-side coefficient at part load (follows from Re^0.8 in the Dittus-Boelter form, my statement):
 
 $$
 (hA)_{rh} = (hA)_{rh,0}\left(\frac{\dot{m}_{rh}}{\dot{m}_{rh,0}}\right)^{0.8}
 $$
+
+::source[own construction]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -80,9 +90,13 @@ $$
 A\,l\,\bar{\rho}_j \frac{d\tilde{h}_j}{dt} + \bar{w}_j (h_{j+1}-h_j) - A\,l\,\frac{dp}{dt} = Q_j, \qquad \frac{dM_j}{dt} = A\,l\left(\overline{\rho_h}\,\frac{d\tilde{h}_j}{dt} + \overline{\rho_p}\,\frac{dp}{dt}\right)
 $$
 
+::source[ThermoPower source, not read]{status=unverified}
+
 $$
 \Delta p_{fric} = K_f\,w^2\,\bar{v}
 $$
+
+::source[ThermoPower source, not read]{status=unverified}
 
 From [ThermoPower source]; ρ_h and ρ_p are the density derivatives with respect to enthalpy and pressure.
 
@@ -103,6 +117,8 @@ States: M (steam mass), U (internal energy).
 $$
 \frac{dM}{dt} = \dot{m}_{in} - \dot{m}_{out}, \qquad \frac{dU}{dt} = \dot{m}_{in} h_{in} - \dot{m}_{out} h + Q_{rh}, \qquad p = p(M/V,\,U/M)
 $$
+
+::source[own construction]{status=own}
 
 Adds over L1-A: pressure state between HP and IP turbines.
 Limitation: no temperature profile.

@@ -24,9 +24,13 @@ $$
 h_{out} = h_{in} + \frac{q'' S + P_{vol}}{\dot{m}}
 $$
 
+::source[own construction]{status=own}
+
 $$
 T_{cw} = T_{b} + \frac{q''}{h_{eff}}, \qquad p_{out} = p_{in} - \left(\frac{dP}{dx}\right) L
 $$
+
+::source[Kuang 2018, not read]{status=unverified}
 
 h_eff = q/ΔT is the definition used in [Kuang 2018, Sec. 5.3].
 
@@ -60,19 +64,27 @@ $$
 T_{channel,outlet} = T_{channel,inlet} + \frac{\tfrac{1}{2}P_{tot}}{\dot{m} C_p}
 $$
 
+::source[Sorbom 2015, not read]{status=unverified}
+
 $$
 Nu = 0.023\,Re^{0.8} Pr^{0.4}, \qquad \Delta T_{interface} = \frac{(2\Delta t)\,\dot{q}}{\kappa_{channel}\,Nu}
 $$
 
+::source[Sorbom 2015, not read]{status=unverified}
+
 $$
 T_{VV,outlet} = T_{channel,outlet} + \Delta T_{interface} + \dot{q}\,\frac{\Delta t}{\kappa_{VV}}
 $$
+
+::source[Sorbom 2015, not read]{status=unverified}
 
 All three are quoted from [Sorbom 2015] Sec. 5.4. For a swirl tube in a magnetic field, multiply the film coefficient by an MHD factor:
 
 $$
 h_{MHD} = (1 - f_{MHD})\,h
 $$
+
+::source[own construction]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -96,13 +108,19 @@ $$
 M_w c_w \frac{dT_w}{dt} = q''(t)\,S + f_w P_{vol}(t) - \frac{T_w - T_c}{R_w + R_f}
 $$
 
+::source[own construction]{status=own}
+
 $$
 M_c c_p \frac{dT_c}{dt} = \dot{m} c_p (T_{in} - T_c) + (1-f_w) P_{vol}(t) + \frac{T_w - T_c}{R_w + R_f}
 $$
 
+::source[own construction]{status=own}
+
 $$
 R_w = \frac{\Delta t}{\kappa_W S}, \qquad R_f = \frac{1}{h_{MHD}\,S_{wet}}
 $$
+
+::source[own construction]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -124,6 +142,8 @@ States: as L1-B.
 $$
 M_{CHF} = \frac{q''_{CHF}(G,\,p,\,\Delta T_{sub},\,\text{geometry})}{f_{peak}\; q''_{wall}}
 $$
+
+::source[standard relation, no source read]{status=unverified}
 
 This ratio is the standard definition, source not opened for the formula itself.
 

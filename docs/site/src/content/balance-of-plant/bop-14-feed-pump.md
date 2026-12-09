@@ -23,9 +23,14 @@ No states. Flow is imposed; fixed efficiency.
 $$
 W = \frac{\Delta p\; q}{\eta}, \qquad q = \frac{\dot m}{\rho}
 $$
+
+::source[ThermoPower Water.mo, not read]{status=unverified}
+
 $$
 h_{out} = h_{in} + \frac{W}{\dot m}
 $$
+
+::source[standard relation, no source read]{status=unverified}
 
 The first relation is coded in ThermoPower `PumpBase` (`W_single = dp*q_single/eta`) [ThermoPower Water.mo]. The second is the energy balance for an adiabatic pump (standard relation; ThermoPower includes an optional heat-loss term set to zero).
 
@@ -44,11 +49,16 @@ States: none (quasi-static); fluid enthalpy holdup optional.
 $$
 H = \left(\frac{n}{n_0}\right)^{2} f_H\!\left(q\,\frac{n_0}{n}\right), \qquad H = \frac{\Delta p}{\rho g}
 $$
+
+::source[ThermoPower Water.mo, not read]{status=unverified}
+
 $$
 W = \left(\frac{n}{n_0}\right)^{3}\frac{\rho}{\rho_0}\, f_W\!\left(q\,\frac{n_0}{n}\right)
 \quad\text{or}\quad
 W = \frac{\Delta p\,q}{\eta\!\left(q\,n_0/n\right)}
 $$
+
+::source[ThermoPower Water.mo, not read]{status=unverified}
 
 [ThermoPower Water.mo, `PumpBase`]. With `Np` identical pumps in parallel, total flow is `Np` times the single-pump flow. A check-valve option sets flow to zero when the head curve cannot overcome back pressure.
 
@@ -72,6 +82,8 @@ h_n = a_1 q^{2} + a_2 q R + a_3 R^{2}, \qquad
 r_h = b_1 \frac{q^{2}}{R^{2}} + b_2 \frac{q}{R} + b_3
 $$
 
+::source[ThermoSysPro StaticCentrifugalPump, not read]{status=unverified}
+
 The coefficient names, units and defaults are from [ThermoSysPro StaticCentrifugalPump]; the placement of `R` in the two polynomials is written here from the affinity laws (the page equations did not extract), so treat the exact form as "standard relation, source form not confirmed".
 
 | Symbol | Meaning | Typical value | Source |
@@ -93,6 +105,8 @@ State: shaft speed `omega`.
 $$
 J \frac{d\omega}{dt} = \tau_{drive} - \frac{W}{\omega}
 $$
+
+::source[standard relation, no source read]{status=unverified}
 
 (Standard rotor balance, source not opened for this exact form; `W` from L1-A.)
 

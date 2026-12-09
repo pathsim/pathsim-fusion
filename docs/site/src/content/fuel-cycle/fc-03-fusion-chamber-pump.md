@@ -24,11 +24,13 @@ The pump is a throughput device with a constant effective pumping speed at its i
 
 State variables: gas content (or pressure) per species in the torus volume and in each ring line or transfer line volume.
 
-Pressure balance of a pumped isothermal volume. Teichmann's Eq. 8 for the dwell pump-down has this form; the printed equation was not extractable, so this is my rendering, checked against their numbers below [Teichmann 2024, Sec. IV.D]:
+Pressure balance of the pumped isothermal torus volume during the dwell pump-down, with S_eff the effective speed per port and Q_dwell the gas load [Teichmann 2024, Eq. 8]:
 
 $$
-V\, \frac{dp}{dt} = Q_{\mathrm{in}}(t) - S_{\mathrm{eff}}\; p
+V\, \frac{dp}{dt} = -N_{\mathrm{ports}}\; S_{\mathrm{eff}}\; p + Q_{\mathrm{dwell}}
 $$
+
+::source[Teichmann 2024, eq. 8]{status=verified}
 
 Stage speed from parallel pumps [Schwenzer 2024, Sec. 5.2.3]:
 
@@ -36,47 +38,63 @@ $$
 S_{\mathrm{tot}} = n\, S
 $$
 
-Required effective speed per port during burn. Printed equation not extractable; this form reproduces their 6.3 m³/s from 188 Pa m³/s, 10 ports and 3 Pa [Teichmann 2024, Sec. IV.C]:
+::source[Schwenzer 2024, section 5.2.3]{status=verified}
+
+Required effective speed per port during burn; it gives 6.3 m³/s from 188 Pa m³/s, 10 ports and 3 Pa [Teichmann 2024, Eq. 7]:
 
 $$
 S_{\mathrm{eff,port}} = \frac{Q_{\mathrm{INTL}}}{N_{\mathrm{ports}}\; p_{\mathrm{burn}}}
 $$
 
-Capture coefficient: pumped particle flow over the kinetic wall flux onto the inlet area. Reconstructed from the variable list of [Teichmann 2024, Eq. 1]; the printed equation was an image:
+::source[Teichmann 2024, eq. 7]{status=verified}
+
+Capture coefficient: pumped particle flow over the kinetic wall flux onto the inlet area. This is the second equality of [Teichmann 2024, Eq. 1], with the factor 4 moved into the denominator:
 
 $$
 \varsigma = \frac{\dot N}{A_{\mathrm{in}}\; \dfrac{p_{\mathrm{in}}}{k_B T}\; \dfrac{v_{\mathrm{th}}}{4}}
 $$
 
-Thermal velocity [Teichmann 2024, Sec. II.A]:
+::source[Teichmann 2024, eq. 1]{status=verified}
+
+Thermal velocity, from the symbol list of Eq. 1 [Teichmann 2024, Sec. II.A]:
 
 $$
 v_{\mathrm{th}} = \sqrt{\frac{8\, k_B\, T}{\pi\, m}}
 $$
 
-Pumping speed from capture coefficient (follows from the two relations above; own algebra):
+::source[Teichmann 2024, p. 400]{status=verified}
+
+Pumping speed from capture coefficient, the first equality of [Teichmann 2024, Eq. 1] solved for S:
 
 $$
 S = \varsigma\; A_{\mathrm{in}}\; \frac{v_{\mathrm{th}}}{4}
 $$
 
-Dwell pump-down time by integrating the pressure balance with constant gas load (own integration of the first equation):
+::source[Teichmann 2024, eq. 1]{status=verified}
+
+Dwell pump-down time from the start pressure p_0 to the terminal pressure p_1, by integrating the pressure balance with constant gas load [Teichmann 2024, Eq. 9]:
 
 $$
-\Delta t = \frac{V}{S_{\mathrm{eff}}}\, \ln\!\left( \frac{p_0 - Q_{\mathrm{dwell}}/S_{\mathrm{eff}}}{p_1 - Q_{\mathrm{dwell}}/S_{\mathrm{eff}}} \right)
+\Delta t = -\frac{V}{N_{\mathrm{ports}}\, S_{\mathrm{eff}}}\, \ln\!\left( \frac{p_1\, N_{\mathrm{ports}}\, S_{\mathrm{eff}} - Q_{\mathrm{dwell}}}{p_0\, N_{\mathrm{ports}}\, S_{\mathrm{eff}} - Q_{\mathrm{dwell}}} \right)
 $$
 
-Largest gas load at which the terminal pressure can still be reached, from the steady state of the pressure balance, as described in [Teichmann 2024, Sec. IV.D]:
+::source[Teichmann 2024, eq. 9]{status=verified}
+
+Largest gas load at which the terminal pressure can still be reached, from the steady state of the pressure balance. [Teichmann 2024, Sec. IV.D] describes this in words and does not print it:
 
 $$
-Q_{\mathrm{crit}} = S_{\mathrm{eff}}\; p_1
+Q_{\mathrm{crit}} = N_{\mathrm{ports}}\; S_{\mathrm{eff}}\; p_1
 $$
 
-Gaseous tritium hold-up of a pump stage, ideal gas at the mean of inlet and outlet pressure [Schwenzer 2022, Sec. II.B]:
+::source[own construction, built on Teichmann 2024 eq. 8]{status=own}
+
+Gaseous tritium hold-up of a pump stage, ideal gas at the mean of inlet and outlet pressure. [Schwenzer 2022, Sec. II.B] states the assumptions in words; the formula is written out here:
 
 $$
 m_T = n\; \frac{V_{\mathrm{pump}}\; \tfrac{1}{2}\left(p_{\mathrm{in}} + p_{\mathrm{out}}\right)}{R\, T}\; x_{T_2}\; M_{T_2}
 $$
+
+::source[own construction, built on Schwenzer 2022 section II.B]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -120,11 +138,15 @@ $$
 \frac{dI_{k,i}}{dt} = \frac{S_k}{\sum_{j \in \mathrm{open}} S_j}\; F_{i,\mathrm{exhaust}}
 $$
 
+::source[own construction]{status=own}
+
 Release to the foreline during regeneration, here as a first-order desorption over the warm-up time (own construction):
 
 $$
 \frac{dI_{k,i}}{dt} = -\frac{I_{k,i}}{\tau_{\mathrm{rel}}}
 $$
+
+::source[own construction]{status=own}
 
 Speed seen by the torus (own construction):
 
@@ -132,17 +154,23 @@ $$
 S_{\mathrm{torus}}(t) = \sum_{k \in \mathrm{open}(t)} S_{\mathrm{eff},k}
 $$
 
+::source[own construction]{status=own}
+
 Peak and mean tritium inventory of one pump for constant flow (own algebra from the accumulation equation):
 
 $$
 I_{k,\max} = \frac{\dot m_T}{N_{\mathrm{open}}}\; t_{\mathrm{pump}}
 $$
 
+::source[own construction]{status=own}
+
 Number of installed pumps from the pumping-to-regeneration time ratio, as argued in words in [Haertl 2022, Sec. 3.3.2] (own algebra):
 
 $$
 N_{\mathrm{installed}} = N_{\mathrm{open}} \left( 1 + \frac{t_{\mathrm{regen}}}{t_{\mathrm{pump}}} \right)
 $$
+
+::source[own construction, built on Haertl 2022 section 3.3.2]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -154,8 +182,8 @@ $$
 | I_limit | tritium administrative limit, all ITER torus cryopumps open to the vessel | 120 g | [Wykes 2005, abstract] |
 | deflagration limit | hydrogen inventory per pump must stay below the amount giving 0.2 MPa on ignition | 0.2 MPa | [Wykes 2005, abstract] |
 | ITER throughput | average / peak | 200 / 400 Pa m³/s | [Haertl 2022, Sec. 3.3.4] |
-| DEMO cryopump inventory | steady-state cryopump inventory for a 3 GW machine | order of 700 g | [Abdou 2021, Sec. 9.1, via page-summary tool] |
-| DEMO cycle | pumping and regeneration times | 20 to 30 min each | [Abdou 2021, Sec. 9.1, via page-summary tool] |
+| DEMO cryopump inventory | steady-state cryopump inventory for a 3 GW machine | order of 700 g | [Abdou 2021, Sec. 9.1] |
+| DEMO cycle | pumping and regeneration times | 20 to 30 min each | [Abdou 2021, Sec. 9.1] |
 | S, multi-stage DEMO cryopump | DSMC result, pressure dependent | 33 m³/s at 0.1 Pa up to 110 m³/s at 10 Pa | [Haertl 2022, Sec. 3.3.2] |
 | t_pump : t_regen | DEMO multi-stage cryopump | 1/1 up to 1/3 | [Haertl 2022, Sec. 3.3.2] |
 | N_open, DEMO | cryopumps pumping simultaneously | at least 8 | [Haertl 2022, Sec. 3.3.2] |
@@ -167,11 +195,13 @@ Main limitation: my own construction. Real capacity, speed loss with loading, an
 
 ### Candidate C: Series flow resistances (Oatley) for the effective speed
 
-The effective capture coefficient of duct, foil pump section, baffle and diffusion pump is combined analytically from the parts, like resistors in series with corrections for area changes. Teichmann 2024 (Eq. 3 and 4) does this with the generalised "Ansatz of Oatley". The printed equations were images in the copy I read, so I do not reproduce them. For a first cut the textbook series rule can be used (standard vacuum relation, not taken from a confirmed source):
+The effective capture coefficient of duct, foil pump section, baffle and diffusion pump is combined analytically from the parts, like resistors in series with corrections for area changes. Teichmann 2024 (Eq. 3 and 4) does this with the generalised "Ansatz of Oatley"; those equations are not reproduced here. For a first cut the textbook series rule can be used (standard vacuum relation, not taken from a confirmed source):
 
 $$
 \frac{1}{S_{\mathrm{eff}}} = \frac{1}{S_{\mathrm{pump}}} + \frac{1}{C_{\mathrm{duct}}}
 $$
+
+::source[textbook series rule, no source read]{status=unverified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -186,8 +216,8 @@ What it shows: which part limits the pumping (the foil pump section, not the dif
 
 ## Unverified leads
 
-- The printed forms of Teichmann 2024 Eq. 1 to 8 (capture coefficient, transmission probability, generalised Oatley formula, hybrid model, pump-down) were images in my copy. Eq. 1 and Eq. 8 as written above are reconstructions that reproduce the paper's numbers; Eq. 3 and 4 (Oatley) are not reproduced at all.
-- ITER cryopump figures (6 pumps, about 80 m³/s, about 600 s regeneration) are second-hand from Giegerich 2016, who cites Hauer 2007 and R. J. H. Pearce et al., "Gas species, their evolution and segregation through the ITER vacuum systems", Vacuum 86 (2012) 1725-1730. Neither primary paper was opened.
+- Teichmann 2024 Eq. 1, 7, 8 and 9 have been read in the paper. Eq. 3 and 4 (generalised Oatley formula, hybrid model) are not reproduced; the series rule under Candidate C has no confirmed source.
+- ITER cryopump figures (6 pumps, about 80 m³/s, about 600 s regeneration) are second-hand from Giegerich 2016, who cites Hauer 2007 and R. J. H. Pearce et al., "Gas species, their evolution and segregation through the ITER vacuum systems", Vacuum 86 (2012) 1725-1730. Hauer 2007 has since been read (see References); Pearce 2012 was not opened.
 - C. Day et al., "R&D and design for the cryogenic and mechanical vacuum pumping systems of ITER", Vacuum 81 (2007) 738-747, is listed in Meschini 2023 as the cryopump reference; not opened.
 - A 2016 SOFT abstract describes a dynamic model of the ITER torus subsystem with 6 cold valve boxes and staggered 100 K regeneration (https://indico.ipp.cas.cz/event/4/contributions/1243); seen only as a search hit.
 - The multi-stage DEMO cryopump is described in C. Day and M. Scannapiego, "A multi-stage cryopump for fuel separation in the ..." (reference 34 of Day 2022, title truncated in my extraction); not opened.
@@ -202,9 +232,9 @@ What it shows: which part limits the pumping (the foil pump section, not the dif
 - [Day 2022] C. Day et al., "The pre-concept design of the DEMO tritium, matter injection and vacuum systems", Fusion Engineering and Design 179 (2022) 113139. https://doi.org/10.1016/j.fusengdes.2022.113139
 - [Haertl 2022] T. Haertl, C. Day, T. Giegerich, S. Hanke, V. Hauer, Y. Kathage, J. Lilburne, W. Morris, S. Tosti, "Design and feasibility of a pumping concept based on tritium direct recycling", Fusion Engineering and Design 174 (2022) 112969. https://doi.org/10.1016/j.fusengdes.2021.112969
 - [Giegerich 2016] T. Giegerich, "Novel vacuum pumping concepts for fusion power plants", dissertation, Karlsruhe Institute of Technology, 2016. https://doi.org/10.5445/IR/1000056126
-- [Giegerich 2014] T. Giegerich, C. Day, "The KALPUREX-process - A new vacuum pumping process for exhaust gases in fusion power plants", Fusion Engineering and Design 89 (2014) 1476. https://doi.org/10.1016/j.fusengdes.2014.03.082 (seen in the reference lists of Schwenzer 2022 and Schwenzer 2024; not opened)
+- [Giegerich 2014] T. Giegerich, C. Day, "The KALPUREX-process - A new vacuum pumping process for exhaust gases in fusion power plants", Fusion Engineering and Design 89 (2014) 1476. https://doi.org/10.1016/j.fusengdes.2014.03.082 (full text read)
 - [Kalinine 2004] V. Kalinine, R. Haange, N. Shatil, F. Millet, L. Guillemet, M. Wykes, C. Day, A. Mack, "Cryogenic Subsystem to Provide for Nominal Operation and Fast Regeneration of the ITER Primary Cryo-sorption Vacuum Pumps", AIP Conference Proceedings 710 (2004). https://doi.org/10.1063/1.1774681 (abstract at https://www.osti.gov/biblio/20653148)
 - [Wykes 2005] M. Wykes, "Minimisation of the Hydrogenic Inventory of the ITER Neutral Beamline and Torus Cryo-Sorption Pumps", Fusion Science and Technology 48(1) (2005). https://www.osti.gov/biblio/20854097 (abstract only; pages and DOI not shown on the record)
-- [Hauer 2007] V. Hauer et al., "Design of the ITER torus prototype cryopump", Fusion Engineering and Design 82 (2007) 2113-2119. https://doi.org/10.1016/j.fusengdes.2007.07.039 (catalogue record only; numbers taken second-hand from Giegerich 2016)
+- [Hauer 2007] V. Hauer et al., "Design of the ITER torus prototype cryopump", Fusion Engineering and Design 82 (2007) 2113-2119. https://doi.org/10.1016/j.fusengdes.2007.07.039 (full text read: eight torus cryopumps, four pumping and four regenerating, 600 s pumping time and 600 s total regeneration time; the 6 pumps and 80 m³/s are from Giegerich 2016)
 - [Abdou 2021] M. Abdou et al., "Physics and technology considerations for the deuterium-tritium fuel cycle and conditions for tritium fuel self sufficiency", Nuclear Fusion 61 (2021) 013001. https://doi.org/10.1088/1741-4326/abbf35
 - [Meschini 2023] S. Meschini, S. E. Ferry, R. Delaporte-Mathurin, D. G. Whyte, "Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants", Nuclear Fusion 63 (2023) 126005. https://doi.org/10.1088/1741-4326/acf3fc

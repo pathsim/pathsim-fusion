@@ -32,17 +32,23 @@ $$
 \frac{V_k}{R\,T}\, \frac{dp_k}{dt} = \frac{S_{k-1}\; p_{k-1}}{R\,T} - \frac{S_k\; p_k}{R\,T} + F_{k,\mathrm{bypass}}
 $$
 
+::source[own construction, built on Schwenzer 2024 section 5.2.3]{status=own}
+
 Stage speed from the number of parallel pumps [Schwenzer 2024, Sec. 5.2.3]:
 
 $$
 S_{\mathrm{tot}} = n\, S
 $$
 
-Gaseous tritium hold-up of a stage at the mean of its inlet and outlet pressure [Schwenzer 2022, Sec. II.B]:
+::source[Schwenzer 2024, section 5.2.3]{status=verified}
+
+Gaseous tritium hold-up of a stage at the mean of its inlet and outlet pressure. [Schwenzer 2022, Sec. II.B] states the assumptions in words; the formula is written out here:
 
 $$
 m_T = n\; \frac{V_{\mathrm{pump}}\; \tfrac{1}{2}\left(p_{\mathrm{in}} + p_{\mathrm{out}}\right)}{R\, T}\; x_{T_2}\; M_{T_2}
 $$
+
+::source[own construction, built on Schwenzer 2022 section II.B]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -83,11 +89,15 @@ $$
 S(p_{\mathrm{in}}, p_{\mathrm{out}}) = S_0 \left( 1 - \frac{p_{\mathrm{out}}}{K_0\; p_{\mathrm{in}}} \right)
 $$
 
+::source[own construction]{status=own}
+
 Ultimate inlet pressure of the stage at zero throughput (own algebra from the line above):
 
 $$
 p_{\mathrm{ult}} = \frac{p_{\mathrm{out}}}{K_0}
 $$
+
+::source[own construction]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -118,11 +128,15 @@ $$
 \frac{dI_i}{dt} = F_{i,\mathrm{in}}
 $$
 
+::source[own construction]{status=own}
+
 Release during regeneration into the mechanical pumps (own construction):
 
 $$
 \frac{dI_i}{dt} = -\frac{I_i}{\tau_{\mathrm{rel}}}
 $$
+
+::source[own construction]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -149,7 +163,7 @@ What it shows: a second batch inventory downstream of the cryopumps and a doubly
 - [Schwenzer 2024] J. C. Schwenzer, "A Process Simulator for the Prediction and Optimization of the Operation of the Fuel Cycle of a Fusion Power Plant", dissertation, Karlsruhe Institute of Technology, 2024. https://doi.org/10.5445/IR/1000175224
 - [Schwenzer 2022] J. C. Schwenzer, C. Day, T. Giegerich, A. Santucci, "Operational Tritium Inventories in the EU-DEMO Fuel Cycle", Fusion Science and Technology 78 (2022) 664-675. https://doi.org/10.1080/15361055.2022.2101834
 - [Giegerich 2016] T. Giegerich, "Novel vacuum pumping concepts for fusion power plants", dissertation, Karlsruhe Institute of Technology, 2016. https://doi.org/10.5445/IR/1000056126
-- [Giegerich 2014] T. Giegerich, C. Day, "The KALPUREX-process - A new vacuum pumping process for exhaust gases in fusion power plants", Fusion Engineering and Design 89 (2014) 1476. https://doi.org/10.1016/j.fusengdes.2014.03.082 (seen in the reference lists of Schwenzer 2022 and Schwenzer 2024; not opened)
+- [Giegerich 2014] T. Giegerich, C. Day, "The KALPUREX-process - A new vacuum pumping process for exhaust gases in fusion power plants", Fusion Engineering and Design 89 (2014) 1476. https://doi.org/10.1016/j.fusengdes.2014.03.082 (full text read)
 - [Day 2022] C. Day et al., "The pre-concept design of the DEMO tritium, matter injection and vacuum systems", Fusion Engineering and Design 179 (2022) 113139. https://doi.org/10.1016/j.fusengdes.2022.113139
 - [Meschini 2023] S. Meschini, S. E. Ferry, R. Delaporte-Mathurin, D. G. Whyte, "Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants", Nuclear Fusion 63 (2023) 126005. https://doi.org/10.1088/1741-4326/acf3fc
 - [Teichmann 2024] T. Teichmann, X. Luo, T. Giegerich, C. Day, "Study of the Effective Torus Exhaust High Vacuum Pumping System Performance in the Inner Tritium Plant Loop of EU-DEMO", Fusion Science and Technology 80 (2024) 399-410. https://doi.org/10.1080/15361055.2023.2229679 (context for the backing-pump interface)

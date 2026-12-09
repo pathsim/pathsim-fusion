@@ -23,9 +23,14 @@ One state: stored energy. No temperatures, no tanks.
 $$
 \frac{dE}{dt} = Q_{in} - Q_{out} - Q_{loss}, \qquad 0 \le E \le E_{max}
 $$
+
+::source[own construction]{status=own}
+
 $$
 E_{max} = M_{salt}\,c_p\,(T_{hot} - T_{cold})
 $$
+
+::source[own construction]{status=own}
 
 Sizing rule from SAM: thermal capacity equals design cycle thermal input times storage hours, `E_tes = W_des Δt_tes / η_cycle,des`, and volume `V = E_tes / (ρ c f_hx ΔT)` [SAM manual, eqs. 4.1-4.2].
 
@@ -34,6 +39,8 @@ Parameters (60 % NaNO3 / 40 % KNO3 "solar salt", T in C, valid 300 to 600 C) [Za
 $$
 \rho = 2090 - 0.636\,T \ \ [\mathrm{kg/m^3}], \qquad c_p = 1443 + 0.172\,T \ \ [\mathrm{J/(kg\,K)}]
 $$
+
+::source[Zavoico 2001, not read]{status=unverified}
 
 Usable range 260 C to about 621 C; solidifies at 221 C, starts to crystallise at 238 C [Zavoico 2001].
 
@@ -52,12 +59,20 @@ States per tank: mass `m`, temperature `T` (four states total).
 $$
 \frac{dm}{dt} = \dot m_{in} - \dot m_{out}
 $$
+
+::source[SAM manual, not read]{status=unverified}
+
 $$
 \frac{d\,(m\,u)}{dt} = \dot m_{in}\,h(T_{in}) - \dot m_{out}\,h(T) - UA\,(T - T_{amb}), \qquad u = h = c_{htf}\,(T - T_{ref})
 $$
+
+::source[SAM manual, not read]{status=unverified}
+
 $$
 UA = \gamma_{tank}\left(\frac{V_{tes}}{H\,n_{pairs}} + \pi D H\right) n_{pairs}
 $$
+
+::source[SAM manual, not read]{status=unverified}
 
 [SAM manual, eqs. 4.6-4.12, 4.16]. SAM also gives the closed-form solution over a time step for constant flows (eqs. 4.13-4.15), handy for verification. Level: `H_liq = m / (ρ(T) A)`.
 
@@ -85,12 +100,20 @@ States: `T_f,i` and `T_s,i` for N nodes (2N states).
 $$
 \frac{\partial}{\partial t}(\varepsilon \rho_f c_{p,f} T_f) + \frac{\partial}{\partial x}(\rho_f u\, c_{p,f} T_f) = \frac{\partial}{\partial x}\!\left(k_{f,x}\frac{\partial T_f}{\partial x}\right) + h_i a_p (T_s - T_f) + h_w a_w (T_w - T_f)
 $$
+
+::source[Fernández-Torrijos 2017, not read]{status=unverified}
+
 $$
 \frac{\partial}{\partial t}\bigl(\rho_s (1-\varepsilon) c_{p,s} T_s\bigr) = \frac{\partial}{\partial x}\!\left(k_{s,x}\frac{\partial T_s}{\partial x}\right) - h_i a_p (T_s - T_f)
 $$
+
+::source[Fernández-Torrijos 2017, not read]{status=unverified}
+
 $$
 a_p = \frac{6(1-\varepsilon)}{d_p}, \qquad Nu = 2 + 1.1\,Pr^{1/3} Re^{0.6}
 $$
+
+::source[Fernández-Torrijos 2017, not read]{status=unverified}
 
 [Fernández-Torrijos 2017, eqs. 4, 5, 9]; the Nusselt correlation is Wakao and Kaguei (1982) as used there.
 
@@ -112,6 +135,8 @@ Idea: when the primary coolant is not the storage fluid (for example a FLiBe pri
 $$
 f_{hx} = 1 - \frac{\Delta T_{hx,top} + \Delta T_{hx,bot}}{T_{sf,out} - T_{sf,in}}
 $$
+
+::source[SAM manual, not read]{status=unverified}
 
 States: as L1-A. Adds: realistic loss of temperature level on charge and discharge. Limitation: quasi-static exchanger; approach temperatures are inputs.
 

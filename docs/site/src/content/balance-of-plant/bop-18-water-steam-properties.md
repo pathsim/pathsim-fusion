@@ -25,6 +25,8 @@ $$
 h_{liq} = c_p\,(T - T_{ref}), \qquad \rho_{steam} = \frac{p}{R\,T}
 $$
 
+::source[standard relation, no source read]{status=unverified}
+
 (Textbook closures; own selection.)
 
 Parameters: critical point `T_c = 647.096 K`, `p_c = 22.064 MPa`, `rho_c = 322 kg/m3` [IF97 2007, eqs. 2-4].
@@ -47,6 +49,8 @@ Region boundaries: region 1/3 at the isotherm 623.15 K; region 2/3 along the B23
 $$
 p_{B23}(T) = 1.0193\times10^{-3}\,(T - 572.545)^{2} + 13.919 \ \ \text{MPa}, \quad 623.15 \le T \le 863.15\ \text{K}
 $$
+
+::source[CoolProp IF97, not read]{status=unverified}
 
 Consequence for the reference plant (own calculation from the formula above): at 25 MPa the boundary is at about 676.8 K (404 C). Feedwater heated from 320 C to 540 C at 250 bar therefore passes region 1 up to 350 C, region 3 from 350 C to about 404 C, then region 2. Region 3 is unavoidable, and it is the one region written in (rho, T), so (p, h) calls there need iteration or the supplementary backward equations.
 

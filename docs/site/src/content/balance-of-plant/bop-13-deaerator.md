@@ -23,9 +23,14 @@ No states. Perfect mixing to saturated liquid at a prescribed pressure.
 $$
 \dot m_{fw} = \dot m_c + \dot m_d + \dot m_s - \dot m_{vent}
 $$
+
+::source[own construction, built on Banda 2015]{status=own}
+
 $$
 \dot m_{fw}\,h_l^{sat}(p) + \dot m_{vent}\,h_v^{sat}(p) = \dot m_c h_c + \dot m_d h_d + \dot m_s h_s
 $$
+
+::source[own construction, built on Banda 2015]{status=own}
 
 Standard steady balances with the two closure assumptions stated in [Banda 2015]: deaerated water leaves as saturated liquid at deaerator pressure, and vent steam has the enthalpy of saturated vapour at deaerator pressure.
 
@@ -44,12 +49,20 @@ States: `p`, `V_l`.
 $$
 \frac{dM}{dt} = \dot m_c + \dot m_d + \dot m_s - \dot m_{fw} - \dot m_{vent}
 $$
+
+::source[own construction, built on ThermoPower Water.mo DrumEquilibrium]{status=own}
+
 $$
 \frac{dE}{dt} = \dot m_c h_c + \dot m_d h_d + \dot m_s h_s - \dot m_{fw} h_l - \dot m_{vent} h_v
 $$
+
+::source[own construction, built on ThermoPower Water.mo DrumEquilibrium]{status=own}
+
 $$
 M = \rho_l V_l + \rho_v (V - V_l), \qquad E = \rho_l V_l h_l + \rho_v (V - V_l) h_v - pV + M_m c_m T_s
 $$
+
+::source[ThermoPower Water.mo, not read]{status=unverified}
 
 [ThermoPower Water.mo, `DrumEquilibrium`]. Steam inflow from the extraction line can be driven by the pressure difference to the turbine port (own choice), which makes the tank self-regulating: more cold condensate lowers `p` and draws more steam.
 
@@ -58,6 +71,8 @@ NPSH available at the feed pump (standard relation, source not opened; consisten
 $$
 \mathrm{NPSH}_a = \frac{p - p_{sat}(T_{suction})}{\rho g} + z_{tank} - h_{loss}
 $$
+
+::source[standard relation, no source read]{status=unverified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

@@ -24,12 +24,20 @@ No states. Fixed TTD and DCA; extraction flow follows from the energy balance.
 $$
 T_{fw,out} = T_{sat}(p_s) - \mathrm{TTD}
 $$
+
+::source[le Grange 2018, not read]{status=unverified}
+
 $$
 T_{drain,out} = T_{fw,in} + |\mathrm{DCA}|
 $$
+
+::source[le Grange 2018, not read]{status=unverified}
+
 $$
 \dot m_{ex}\,(h_{ex} - h_{drain,out}) + \dot m_{d,in}\,(h_{d,in} - h_{drain,out}) = \dot m_{fw}\,(h_{fw,out} - h_{fw,in})
 $$
+
+::source[own construction]{status=own}
 
 Definitions from [le Grange 2018, eqs. 2.1-2.2]: TTD = saturation temperature of extracted steam minus exit feedwater temperature; DCA = inlet feedwater temperature minus drain outlet temperature. The energy balance is the standard steady balance (own arrangement).
 
@@ -49,12 +57,20 @@ $$
 \frac{dM}{dt} = \dot m_{ex} + \dot m_{d,in} - \dot m_{d,out}, \qquad
 \frac{dE}{dt} = \dot m_{ex} h_{ex} + \dot m_{d,in} h_{d,in} - \dot m_{d,out} h_l - Q
 $$
+
+::source[own construction, built on ThermoPower Water.mo DrumEquilibrium]{status=own}
+
 $$
 M = \rho_l V_l + \rho_v V_v, \quad E = \rho_l V_l h_l + \rho_v V_v h_v - pV + M_m c_m T_s
 $$
+
+::source[ThermoPower Water.mo, not read]{status=unverified}
+
 $$
 Q = \dot m_{fw} c_p \left(T_s - T_{fw,in}\right)\left(1 - e^{-UA/(\dot m_{fw} c_p)}\right)
 $$
+
+::source[own construction, built on ThermoSysPro StaticCondenser]{status=own}
 
 [ThermoPower Water.mo, `DrumEquilibrium`] for the first two lines; the third is the condensing-side effectiveness relation, the same form as the ThermoSysPro static condenser law [ThermoSysPro StaticCondenser]. Extraction flow comes from the pressure difference to the turbine extraction port through a line resistance (own choice).
 
@@ -78,10 +94,15 @@ States: cavity `p`, `V_l`, `h_l`, `h_v`, wall temperature, plus tube-cell enthal
 $$
 h_{cond} = 0.728\,\mathrm{COP_v}\left[\frac{g\,\rho_l(\rho_l - \rho_v)\,\lambda_l^{3}\,h_{fg}}{N_{tn}\,\mu_l\,(T_{sat} - T_w)\,D_e}\right]^{0.25} \quad\text{(horizontal)}
 $$
+
+::source[ThermoSysPro TwoPhaseCavity, not read]{status=unverified}
+
 $$
 \dot m_{cond} = \max\bigl(C_{cond}\rho_v V_v (X_{vo} - x_v), 0\bigr), \qquad
 \dot m_{evap} = \max\bigl(C_{evap}\rho_l V_l (x_l - X_{lo}), 0\bigr)
 $$
+
+::source[ThermoSysPro TwoPhaseCavity, not read]{status=unverified}
 
 [ThermoSysPro TwoPhaseCavity]; vertical heaters use the factor 1.13 with zone length. Architecture and validation against measured feedwater temperature in [El Hefni 2012].
 
