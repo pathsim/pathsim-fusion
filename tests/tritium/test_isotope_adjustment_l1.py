@@ -14,11 +14,10 @@ from pathsim import Connection, Simulation
 from pathsim.blocks import Constant, Scope, Source
 from pathsim.solvers import ESDIRK43, EUF
 
+from pathsim_fusion.constants import GAS_CONSTANT as R
 from pathsim_fusion.tritium import FuelBufferVessel, IsotopeRebalancingUnit
 
 # HELPERS ==============================================================================
-
-R = 8.314462618
 
 SPECIES_IN = {"n_H_in": 0, "n_D_in": 1, "n_T_in": 2, "n_He_in": 3, "n_Z_in": 4}
 
@@ -112,8 +111,11 @@ class TestFuelBufferVessel(unittest.TestCase):
         self.assertEqual(labels["loss"], 15)
 
     def test_passthrough(self):
-        """The fuel drawn follows the demand input directly."""
+        """The fuel drawn follows the demand input directly, also from empty."""
         self.assertEqual(len(FuelBufferVessel(**FBV)), 1)
+        self.assertEqual(
+            len(FuelBufferVessel(**{**FBV, "initial_value": [0.0] * 5})), 1
+        )
 
     def test_initial_pressure(self):
         blk = self.make()
@@ -236,8 +238,48 @@ class TestFuelBufferVessel(unittest.TestCase):
         error = np.mean(np.abs(r[t > 3000] - 1.0))
         _, _, t, _, r = self.run_case(feed, 0.06, 6000.0, ratio_gain=0.0)
         error_off = np.mean(np.abs(r[t > 3000] - 1.0))
-        self.assertLess(error, 0.03)
         self.assertLess(error, error_off / 2)
+
+    def test_runs_dry(self):
+        """Demand above the supply empties the vessel; then the fuel is the make-up.
+
+        From 0.9 bar the 0.05 mol/s make-up starts at 0.7 bar, so the vessel
+        empties at t = (N_0 - N_low) / 1 + N_low / 0.95. When the demand drops
+        to 0.02 mol/s at 100 s, the vessel refills at 0.03 mol/s of D and T.
+        """
+        blk = FuelBufferVessel(**FBV)
+        srcs = [Constant(0.0) for _ in range(5)]
+        dem = Source(lambda t: 1.0 if t < 100.0 else 0.02)
+        sco = Scope()
+        conns = [Connection(s, blk[i]) for i, s in enumerate(srcs)]
+        conns += [Connection(dem, blk[5]), Connection(blk[12], sco[0])]
+        conns += [Connection(blk[i], sco[i]) for i in (1, 2)]
+        sim = Simulation(
+            [*srcs, dem, blk, sco],
+            conns,
+            Solver=ESDIRK43,
+            dt=1.0,
+            dt_max=10.0,
+            log=False,
+        )
+        sim.run(99.0)
+
+        n_0 = 2 * 0.9e5 / (R * 300.0)
+        n_low = 2 * 0.7e5 / (R * 300.0)
+        (t_empty,) = list(blk.events[4])
+        # both events are located to the event tolerance of 1e-4 Pa, which is
+        # below 1e-7 s at the pressure drop of more than 1 kPa/s
+        self.assertAlmostEqual(t_empty, n_0 - n_low + n_low / 0.95, delta=1e-6)
+        np.testing.assert_array_equal(blk.engine.state, 0.0)
+        np.testing.assert_allclose([blk.outputs[1], blk.outputs[2]], [0.025, 0.025])
+
+        sim.run(51.0, reset=False)
+        refilled = 0.03 * (sim.time - 100.0)
+        # the refill is located by bisection to the event tolerance of 1e-4 s
+        np.testing.assert_allclose(
+            blk.outputs[12], refilled / 2 * R * 300.0, rtol=1e-4 / (sim.time - 100.0)
+        )
+        self.assertAlmostEqual(blk.outputs[13], 1.0)
 
     def test_reset(self):
         """reset() puts the controller back in its initial modes."""

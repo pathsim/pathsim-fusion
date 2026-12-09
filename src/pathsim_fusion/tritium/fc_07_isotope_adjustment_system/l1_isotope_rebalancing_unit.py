@@ -105,7 +105,8 @@ class IsotopeRebalancingUnit(DynamicalSystem):
 
         # rhs of the hold-up balances
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            return u - self._rates() * x
+            holdup, feed = x, u
+            return feed - self._rates() * holdup
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
@@ -113,10 +114,12 @@ class IsotopeRebalancingUnit(DynamicalSystem):
 
         # output function: heavy and light products, inventory and loss
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            outflow = x / self.residence_time
+            holdup = x
+            _, _, n_T = holdup
+            outflow = holdup / self.residence_time
             light = np.array(self.light_fractions) * outflow
-            loss = self.decay_constant * x[2]
-            return np.concatenate((outflow - light, light, [x[2], loss]))
+            loss = self.decay_constant * n_T
+            return np.concatenate((outflow - light, light, [n_T, loss]))
 
         super().__init__(
             func_dyn=_fn_d,

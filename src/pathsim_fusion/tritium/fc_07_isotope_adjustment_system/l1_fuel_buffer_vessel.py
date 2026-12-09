@@ -14,13 +14,9 @@ from typing import ClassVar
 
 import numpy as np
 from pathsim.blocks import DynamicalSystem
-from pathsim.events import ZeroCrossingDown, ZeroCrossingUp
+from pathsim.events import Condition, ZeroCrossingDown, ZeroCrossingUp
 
-# CONSTANTS =============================================================================
-
-GAS_CONSTANT = 8.314462618  # molar gas constant [J/mol/K]
-
-SPECIES = ("H", "D", "T", "He", "Z")
+from ...constants import GAS_CONSTANT, MOLECULES_PER_ATOM
 
 # BLOCKS ================================================================================
 
@@ -59,6 +55,15 @@ class FuelBufferVessel(DynamicalSystem):
         \\phi^* = \\frac{r^*}{1 + r^*}
 
     Tritium that decays becomes helium-3 and stays in the vessel.
+
+    When the draw exceeds the supply long enough, the vessel runs dry. A
+    zero-crossing event at zero pressure then switches the block to the
+    empty mode, in which the fuel drawn is what arrives, the inflows plus
+    the make-up, and the amounts stay at zero. A condition event returns
+    the block to the normal mode when the supply exceeds the demand again,
+    so that the vessel refills (own construction). Without it the draw at
+    the vessel composition would continue at full demand through
+    :math:`\\sum_j N_j = 0` and the amounts would turn negative.
 
     Parameters
     ----------
@@ -171,28 +176,51 @@ class FuelBufferVessel(DynamicalSystem):
 
         # rhs of the species balances
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            fractions = self._fractions(x)
-            draw = u[5] + self.discharging * self.discharge_flow
-            makeup = self._makeup(x)
-            decay = self.decay_constant * x[2]
-            dx = u[:5] - draw * fractions
-            dx[1] += makeup[0]
-            dx[2] += makeup[1] - decay
-            dx[3] += decay
-            return dx
+            amounts = x
+            n_H_in, n_D_in, n_T_in, n_He_in, n_Z_in, demand = u
+            _, _, n_T, _, _ = amounts
+
+            # an empty vessel passes on what arrives and stays empty
+            if self.empty:
+                return np.zeros_like(amounts)
+
+            makeup_D, makeup_T = self._makeup(amounts)
+            draw = demand + self.discharging * self.discharge_flow
+            decay = self.decay_constant * n_T
+            sources = np.array(
+                [
+                    n_H_in,
+                    n_D_in + makeup_D,
+                    n_T_in + makeup_T - decay,
+                    n_He_in + decay,
+                    n_Z_in,
+                ]
+            )
+            return sources - draw * self._fractions(amounts)
 
         # output function: fuel, make-up, discharge, pressure, ratio, inventory, loss
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            fractions = self._fractions(x)
-            fuel = u[5] * fractions
+            amounts = x
+            n_H_in, n_D_in, n_T_in, n_He_in, n_Z_in, demand = u
+            _, n_D, n_T, _, _ = amounts
+            fractions = self._fractions(amounts)
+            makeup_D, makeup_T = self._makeup(amounts)
+            if self.empty:
+                fuel = np.array(
+                    [n_H_in, n_D_in + makeup_D, n_T_in + makeup_T, n_He_in, n_Z_in]
+                )
+            else:
+                fuel = demand * fractions
             discharge = self.discharging * self.discharge_flow * fractions
-            ratio = x[2] / x[1] if x[1] > 0 else 0.0
+            ratio = n_T / n_D if n_D > 0 else 0.0
+            pressure = self._pressure(amounts)
+            loss = self.decay_constant * n_T
             return np.concatenate(
                 (
                     fuel,
-                    self._makeup(x),
+                    [makeup_D, makeup_T],
                     discharge,
-                    [self._pressure(x), ratio, x[2], self.decay_constant * x[2]],
+                    [pressure, ratio, n_T, loss],
                 )
             )
 
@@ -222,7 +250,26 @@ class FuelBufferVessel(DynamicalSystem):
 
             return _act
 
-        # on-off controller with hysteresis
+        # empty vessel whose supply exceeds the demand, from the current inputs
+        def _refills(t: float) -> bool:
+            x = self.engine.state if self.engine else self.initial_value
+            n_H_in, n_D_in, n_T_in, n_He_in, n_Z_in, demand = self.inputs.to_array()
+            makeup_D, makeup_T = self._makeup(x)
+            inflow = n_H_in + n_D_in + n_T_in + n_He_in + n_Z_in
+            return self.empty and inflow + makeup_D + makeup_T > demand
+
+        def _run_dry(t: float) -> None:
+            self.empty = True
+            self.engine.set(np.zeros_like(self.initial_value))
+            refill.on()
+
+        def _refill(t: float) -> None:
+            self.empty = False
+
+        # the demand can jump, so the refill is a condition, located by bisection
+        refill = Condition(func_evt=_refills, func_act=_refill)
+
+        # on-off controller with hysteresis, then the empty mode
         self.events = [
             ZeroCrossingDown(
                 func_evt=lambda t: _p(t) - self.pressure_low,
@@ -240,7 +287,13 @@ class FuelBufferVessel(DynamicalSystem):
                 func_evt=lambda t: _p(t) - self.pressure_high,
                 func_act=_set_discharge(0.0),
             ),
+            ZeroCrossingDown(func_evt=_p, func_act=_run_dry),
+            refill,
         ]
+
+    def __len__(self) -> int:
+        """The fuel drawn depends on ``demand``, and when empty on the inflows."""
+        return 1
 
     def reset(self) -> None:
         """Reset the block and set the controller modes from the initial pressure."""
@@ -248,29 +301,35 @@ class FuelBufferVessel(DynamicalSystem):
         self._set_initial_modes()
 
     def _set_initial_modes(self) -> None:
-        """Make-up on below the low pressure, discharge on above the maximum."""
+        """Make-up on below the low pressure, discharge on above the maximum.
+
+        An empty vessel starts in the normal mode: it draws nothing until it
+        holds gas, and the event at zero pressure catches it if it runs dry.
+        """
         p0 = self._pressure(self.initial_value)
         self.makeup_on = 1.0 if p0 < self.pressure_low else 0.0
         self.discharging = 1.0 if p0 > self.pressure_max else 0.0
+        self.empty = False
 
-    def _pressure(self, x: np.ndarray) -> float:
+    def _pressure(self, amounts: np.ndarray) -> float:
         """Vessel pressure from the amounts of each species [Pa]."""
-        molecules = (x[0] + x[1] + x[2]) / 2 + x[3] + x[4]
+        molecules = MOLECULES_PER_ATOM @ amounts
         return molecules * GAS_CONSTANT * self.temperature / self.volume
 
-    def _fractions(self, x: np.ndarray) -> np.ndarray:
+    def _fractions(self, amounts: np.ndarray) -> np.ndarray:
         """Atom fraction of each species in the vessel [-]."""
-        total = np.sum(x)
+        total = np.sum(amounts)
         if total <= 0:
-            return np.zeros(len(SPECIES))
-        return x / total
+            return np.zeros_like(amounts)
+        return amounts / total
 
-    def _makeup(self, x: np.ndarray) -> np.ndarray:
+    def _makeup(self, amounts: np.ndarray) -> np.ndarray:
         """Make-up flows of D and T atoms [mol/s]."""
         if not self.makeup_on:
             return np.zeros(2)
+        _, n_D, n_T, _, _ = amounts
         target = self.isotope_ratio_setpoint / (1 + self.isotope_ratio_setpoint)
-        hydrogen = x[1] + x[2]
-        current = x[2] / hydrogen if hydrogen > 0 else target
+        hydrogen = n_D + n_T
+        current = n_T / hydrogen if hydrogen > 0 else target
         fraction_t = np.clip(target + self.ratio_gain * (target - current), 0.0, 1.0)
         return self.makeup_flow * np.array([1 - fraction_t, fraction_t])
