@@ -10,17 +10,15 @@
 
 # IMPORTS ===============================================================================
 
-from typing import ClassVar
-
 import numpy as np
-from pathsim.blocks import DynamicalSystem
 
 from ...utils import wall_flux
+from .cell_chain import CellChain
 
 # BLOCKS ================================================================================
 
 
-class PermeatorAgainstVacuum(DynamicalSystem):
+class PermeatorAgainstVacuum(CellChain):
     """Permeator against vacuum: breeder flowing through tubes that tritium permeates.
 
     The liquid flows through ``n_tubes`` parallel tubes, split along their
@@ -97,15 +95,6 @@ class PermeatorAgainstVacuum(DynamicalSystem):
         Tritium lost, zero in this model [mol/s].
     """
 
-    input_port_labels = None
-
-    output_port_labels: ClassVar[dict[str, int]] = {
-        "inventory": 0,
-        "extracted": 1,
-        "residual": 2,
-        "loss": 3,
-    }
-
     def __init__(
         self,
         length: float,
@@ -131,55 +120,19 @@ class PermeatorAgainstVacuum(DynamicalSystem):
         self.permeability = permeability
         self.solubility_law = solubility_law
         self.solubility = solubility
-        self.n_cells = n_cells
-
-        # geometry of the tube bank
-        flow_area = n_tubes * np.pi * inner_diameter**2 / 4
-        self.flow_rate = velocity * flow_area  # [m3/s]
-        self.volume = length * flow_area  # [m3]
-        self.specific_area = 4 / inner_diameter  # wall area per liquid volume [1/m]
         self.wall_thickness = (
             inner_diameter / 2 * np.log(outer_diameter / inner_diameter)
         )
 
-        # rhs of the cell balances
-        def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            concentration, inflows = x, u
-            c_in = np.sum(inflows) / self.flow_rate
-            c_upstream = np.concatenate(([c_in], concentration[:-1]))
-            transport = self.transport_rate * (c_upstream - concentration)
-            flux, _ = self._flux(concentration)
-            return transport - self.specific_area * flux
-
-        # jacobian of rhs wrt x
-        def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            concentration = x
-            _, flux_derivative = self._flux(concentration)
-            diagonal = -self.transport_rate - self.specific_area * flux_derivative
-            upstream = np.full(self.n_cells - 1, self.transport_rate)
-            return np.diag(diagonal) + np.diag(upstream, k=-1)
-
-        # output function: inventory, extracted, residual and loss
-        def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            concentration = x
-            volume_cell = self.volume / self.n_cells
-            flux, _ = self._flux(concentration)
-            inventory = volume_cell * np.sum(concentration)
-            extracted = volume_cell * self.specific_area * np.sum(flux)
-            residual = self.flow_rate * concentration[-1]
-            return np.array([inventory, extracted, residual, 0.0])
-
+        # geometry of the tube bank, wall area per liquid volume 4 / d_i
+        flow_area = n_tubes * np.pi * inner_diameter**2 / 4
         super().__init__(
-            func_dyn=_fn_d,
-            jac_dyn=_jc_d,
-            func_alg=_fn_a,
-            initial_value=np.full(self.n_cells, initial_value / self.volume),
+            flow_rate=velocity * flow_area,
+            volume=length * flow_area,
+            specific_area=4 / inner_diameter,
+            n_cells=n_cells,
+            initial_value=initial_value,
         )
-
-    @property
-    def transport_rate(self) -> float:
-        """Rate at which the liquid moves from one cell to the next [1/s]."""
-        return self.n_cells * self.flow_rate / self.volume
 
     def _flux(self, concentration: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Flux into vacuum [mol/m2/s] and its derivative [m/s] at the concentrations."""
