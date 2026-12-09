@@ -1,0 +1,197 @@
+---
+// A flow diagram of one loop of the fuel cycle: the block icons as nodes, each
+// linked to its page, and the streams between them as arrows.
+import { url } from '../lib/url';
+import { collection, blocksOf } from '../lib/content';
+import { iconSvg } from '../lib/icon.mjs';
+
+interface Props {
+  loop: 'inner' | 'outer';
+}
+const { loop } = Astro.props;
+
+// [component number, column, row, label lines]
+type Node = [number, number, number, string[]];
+// [from, to, label?, bend?]  bend: how far the arrow bows sideways, in px
+type Edge = [number, number, string?, number?];
+
+const LOOPS: Record<string, { nodes: Node[]; edges: Edge[]; alt: string }> = {
+  inner: {
+    alt: 'Inner fuel cycle. Storage feeds isotope adjustment, fuelling and the plasma. The chamber pump takes the exhaust; direct internal recycling returns most of it to isotope adjustment, the rest goes through the secondary pump to exhaust processing, isotope separation and back to storage.',
+    nodes: [
+      [8, 0, 0, ['Storage and', 'management']],
+      [7, 1, 0, ['Isotope', 'adjustment']],
+      [2, 2, 0, ['Fuelling']],
+      [1, 3, 0, ['Plasma']],
+      [3, 3, 1, ['Chamber pump']],
+      [4, 2, 1, ['Direct internal', 'recycling']],
+      [9, 2, 2, ['Secondary pump']],
+      [5, 1, 2, ['Exhaust', 'processing']],
+      [6, 0, 2, ['Isotope', 'separation']],
+    ],
+    edges: [
+      [8, 7],
+      [7, 2],
+      [2, 1, 'fuel'],
+      [1, 3, 'exhaust'],
+      [3, 4],
+      [4, 7, 'recycled'],
+      [4, 9, 'remainder'],
+      [9, 5],
+      [5, 6],
+      [6, 8, 'products'],
+    ],
+  },
+  outer: {
+    alt: 'Outer fuel cycle. The breeding blanket sends bred tritium to extraction; the breeder goes on to the heat exchanger and back to the blanket. Tritium that permeates into the coolant from the heat exchanger and the plasma-facing components is removed by coolant purification and sent to water detritiation. Gas and air detritiation send water to water detritiation and cleaned gas to the stack.',
+    nodes: [
+      [10, 0, 0, ['Breeding', 'blanket']],
+      [11, 1, 0, ['Tritium', 'extraction']],
+      [13, 2, 0, ['Heat exchanger', 'permeation']],
+      [14, 3, 0, ['Plasma-facing', 'components']],
+      [12, 2, 1, ['Coolant', 'purification']],
+      [15, 1, 1, ['Water', 'detritiation']],
+      [16, 0, 2, ['Gas', 'detritiation']],
+      [17, 2, 2, ['Air', 'detritiation']],
+      [18, 3, 2, ['Stack']],
+    ],
+    edges: [
+      [10, 11, 'bred tritium'],
+      [11, 13],
+      [13, 10, 'breeder returns', -45],
+      [13, 12, 'permeated'],
+      [14, 12],
+      [12, 15],
+      [16, 15],
+      [17, 15],
+      [17, 18],
+      [16, 18, 'cleaned gas', -45],
+    ],
+  },
+};
+
+const { nodes, edges, alt } = LOOPS[loop];
+const pages = collection('fuel-cycle');
+const pageOf = (n: number) => pages.find((p) => p.data.id === `FC-${n}`)!;
+const CELL_W = 200;
+const CELL_H = 200;
+const ICON_W = 84;
+const ICON_H = 56;
+const PAD = 130; // room for bowed arrows above and below
+const cols = Math.max(...nodes.map((n) => n[1])) + 1;
+const rows = Math.max(...nodes.map((n) => n[2])) + 1;
+const W = cols * CELL_W;
+const H = rows * CELL_H + PAD;
+const centre = (n: number) => {
+  const node = nodes.find((x) => x[0] === n)!;
+  return [node[1] * CELL_W + CELL_W / 2, node[2] * CELL_H + PAD / 2 + 40];
+};
+// How far an arrow stays from a node centre: the labels sit below the icon,
+// so the clear distance is larger downwards than upwards or sideways.
+const clear = (ox: number, oy: number) => 56 * Math.abs(ox) + (oy > 0 ? 92 : 46) * Math.abs(oy);
+
+const arrows = edges.map(([from, to, label, bend = 0]) => {
+  const [x1, y1] = centre(from);
+  const [x2, y2] = centre(to);
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  const [ux, uy] = [(x2 - x1) / len, (y2 - y1) / len];
+  // control point of the bow, to the left of the direction of travel
+  const [cx, cy] = [(x1 + x2) / 2 + uy * bend * 2, (y1 + y2) / 2 - ux * bend * 2];
+  const leave = (px: number, py: number, qx: number, qy: number) => {
+    const d = Math.hypot(qx - px, qy - py);
+    const [ox, oy] = [(qx - px) / d, (qy - py) / d];
+    const r = clear(ox, oy);
+    return [px + ox * r, py + oy * r];
+  };
+  const [sx, sy] = bend ? leave(x1, y1, cx, cy) : leave(x1, y1, x2, y2);
+  const [ex, ey] = bend ? leave(x2, y2, cx, cy) : leave(x2, y2, x1, y1);
+  const d = bend ? `M${sx} ${sy} Q${cx} ${cy} ${ex} ${ey}` : `M${sx} ${sy} L${ex} ${ey}`;
+  const [lx, ly] = bend
+    ? [(sx + 2 * cx + ex) / 4, (sy + 2 * cy + ey) / 4]
+    : [(sx + ex) / 2, (sy + ey) / 2];
+  // beside a vertical arrow, above any other
+  const vertical = Math.abs(ux) < 0.3;
+  return { d, label, lx: vertical ? lx + 8 : lx, ly: vertical ? ly + 4 : ly - 8, anchor: vertical ? 'start' : 'middle' };
+});
+
+const icon = (n: number, x: number, y: number) => {
+  const p = pageOf(n);
+  const name = p.data.icon ?? blocksOf(p.slug, 'L0')[0]?.name ?? '';
+  return iconSvg(name).replace('<svg ', `<svg x="${x - ICON_W / 2}" y="${y - ICON_H / 2}" width="${ICON_W}" height="${ICON_H}" `);
+};
+---
+<figure class="cycle-diagram">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={alt}>
+    <defs>
+      <marker id={`head-${loop}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10z" fill="context-stroke" />
+      </marker>
+    </defs>
+    {arrows.map((a) => (
+      <g class="edge">
+        <path d={a.d} marker-end={`url(#head-${loop})`} />
+        {a.label && <text x={a.lx} y={a.ly} text-anchor={a.anchor}>{a.label}</text>}
+      </g>
+    ))}
+    {nodes.map(([n, , , lines]) => {
+      const [x, y] = centre(n);
+      return (
+        <a class="node" href={url(`fuel-cycle/${pageOf(n).slug}/`)}>
+          <rect x={x - CELL_W / 2 + 30} y={y - 46} width={CELL_W - 60} height={120} fill="transparent" />
+          <g class="block-icon" set:html={icon(n, x, y)} />
+          <text class="id" x={x} y={y + 48} text-anchor="middle">FC-{n}</text>
+          {lines.map((line, i) => (
+            <text class="name" x={x} y={y + 66 + i * 17} text-anchor="middle">{line}</text>
+          ))}
+        </a>
+      );
+    })}
+  </svg>
+</figure>
+
+<style>
+  .cycle-diagram {
+    margin: var(--space-lg) 0 0;
+    overflow-x: auto;
+  }
+  svg {
+    display: block;
+    height: auto;
+    max-width: 52rem;
+    min-width: 34rem;
+    width: 100%;
+  }
+  .edge path {
+    fill: none;
+    stroke: var(--color-grey);
+    stroke-width: 1.5;
+  }
+  .edge text {
+    fill: var(--color-muted);
+    font-size: 12px;
+    paint-order: stroke;
+    stroke: var(--color-paper);
+    stroke-width: 4px;
+  }
+  .node {
+    text-decoration: none;
+  }
+  .node .id {
+    fill: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+  .node .name {
+    fill: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .node:is(:hover, :focus-visible) .name {
+    text-decoration: underline;
+  }
+  .node :global(.block-icon) {
+    color: var(--color-grey);
+  }
+</style>

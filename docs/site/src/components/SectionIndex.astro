@@ -1,15 +1,16 @@
 ---
 // The index of a collection of component pages, as ruled rows.
 import Base from '../layouts/Base.astro';
-import { url } from '../lib/url';
+import { url, PDF_COMPONENTS } from '../lib/url';
 import { collection, blocksOf, technologies } from '../lib/content';
 import BlockIcon from './BlockIcon.astro';
+import CycleDiagram from './CycleDiagram.astro';
 
 interface Props {
   name: string;
   title: string;
   lead: string;
-  groups?: { title: string; from: number; to: number }[];
+  groups?: { title: string; from: number; to: number; intro?: string; loop?: 'inner' | 'outer' }[];
 }
 const { name, title, lead, groups = [{ title: '', from: 0, to: 1e9 }] } = Astro.props;
 const pages = await Promise.all(
@@ -26,11 +27,14 @@ const pages = await Promise.all(
     <header>
       <h1>{title}</h1>
       <p class="lead">{lead}</p>
+      <p class="download"><a class="link" href={PDF_COMPONENTS} download>Download all components as one PDF</a></p>
       <slot />
     </header>
     {groups.map((g) => (
       <section>
         {g.title && <h2>{g.title}</h2>}
+        {g.intro && <p class="intro">{g.intro}</p>}
+        {g.loop && <CycleDiagram loop={g.loop} />}
         <ol class="ledger">
           {pages.filter(({ page }) => page.data.order >= g.from && page.data.order < g.to).map(({ page, l0, l1, models }) => (
             <li>
@@ -57,6 +61,15 @@ const pages = await Promise.all(
 </Base>
 
 <style>
+  .intro {
+    color: var(--color-ink-2);
+    margin-top: var(--space-sm);
+    max-width: var(--measure, 44rem);
+  }
+  .download {
+    font-size: var(--text-sm);
+    margin-top: var(--space-md);
+  }
   header {
     padding-top: var(--space-2xl);
   }
