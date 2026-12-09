@@ -31,13 +31,13 @@ class BypassCoolantPurification(DynamicalSystem):
 
         \\Phi = W \\frac{2 \\alpha \\eta}{2 - \\alpha \\eta} C
 
-    which is the L0 residence time model with
-    :math:`\\tau = m_c (2 - \\alpha \\eta) / (2 \\alpha \\eta W)`. With a leak
-    of the coolant and decay:
+    with :math:`C = I / m_c`, which is the L0 residence time model with the
+    removal rate :math:`k_{rem} = 2 \\alpha \\eta W / ((2 - \\alpha \\eta) m_c)`.
+    With a leak of the coolant and decay:
 
     .. math::
 
-        \\frac{dI}{dt} = \\sum_i u_i - \\Phi - (k_{leak} + \\lambda) I
+        \\frac{dI}{dt} = \\sum_i u_i - k_{rem} I - (k_{leak} + \\lambda) I
 
     The partial pressure of the tritium (as HT) in the coolant follows from
     Dalton's law, :math:`p_{HT} = p_c I M_c / m_c`. It drives the permeation
@@ -111,18 +111,19 @@ class BypassCoolantPurification(DynamicalSystem):
 
         # rhs of the inventory ode
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            rate = 1 / self.tau + self.leak_rate + self.decay_constant
-            return np.sum(u) - rate * x
+            (inventory,), inflows = x, u
+            rate = self.removal_rate + self.leak_rate + self.decay_constant
+            return np.array([np.sum(inflows) - rate * inventory])
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            rate = 1 / self.tau + self.leak_rate + self.decay_constant
+            rate = self.removal_rate + self.leak_rate + self.decay_constant
             return np.array([[-rate]])
 
         # output function: inventory, outflow, loss and partial pressure
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            inventory = x[0]
-            outflow = inventory / self.tau
+            (inventory,) = x
+            outflow = self.removal_rate * inventory
             loss = (self.leak_rate + self.decay_constant) * inventory
             moles_coolant = self.coolant_mass / self.coolant_molar_mass
             pressure = self.coolant_pressure * inventory / moles_coolant
@@ -136,7 +137,7 @@ class BypassCoolantPurification(DynamicalSystem):
         )
 
     @property
-    def tau(self) -> float:
-        """Residence time of the tritium in the coolant before removal [s]."""
+    def removal_rate(self) -> float:
+        """Rate at which the purification removes the tritium in the coolant [1/s]."""
         alpha_eta = self.bypass_fraction * self.efficiency
-        return self.coolant_mass * (2 - alpha_eta) / (2 * alpha_eta * self.coolant_flow)
+        return 2 * alpha_eta * self.coolant_flow / ((2 - alpha_eta) * self.coolant_mass)

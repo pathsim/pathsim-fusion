@@ -36,9 +36,14 @@ class RegenerativeSorptionBed(DynamicalSystem):
         \\frac{dq_k}{dt} = k_{LDF} (K c_k - q_k) - \\lambda q_k
 
     The gas leaving node :math:`k` has the concentration
-    :math:`c_k = (c_{k-1} + m_n k_{LDF} q_k / F_b) / (1 + m_n k_{LDF} K / F_b)`,
+
+    .. math::
+
+        c_k = \\frac{F_b c_{k-1} + m_n k_{LDF} q_k}{F_b + m_n k_{LDF} K}
+
     from the node balance with no gas hold-up, where :math:`F_b` is the flow
-    through the bed and :math:`c_0 = I_c / m_c`. A bed that is regenerating
+    through the bed and :math:`c_0 = I_c / m_c`. With no flow,
+    :math:`F_b = 0`, the nodes stay at equilibrium. A bed that is regenerating
     releases its loading to the outflow:
 
     .. math::
@@ -57,6 +62,8 @@ class RegenerativeSorptionBed(DynamicalSystem):
     :math:`T = t_{ads} + t_{reg}`, adsorbs for :math:`t_{ads}` and regenerates
     for :math:`t_{reg}`. Scheduled events switch the phases. The fraction
     regenerated in one phase is :math:`1 - e^{-t_{reg} / \\tau_{rel}}`.
+    Between two switches the balances are linear in the state,
+    :math:`\\dot{x} = A x + b`, and each switch rebuilds the matrix :math:`A`.
 
     Parameters
     ----------
@@ -144,29 +151,35 @@ class RegenerativeSorptionBed(DynamicalSystem):
         self.leak_rate = leak_rate
         self.decay_constant = decay_constant
 
-        # phase of each bed, switched by the events
+        # phase of each bed and the matrix of the balances, switched by the events
         self.adsorbing = self._phases_at_start()
+        self.system_matrix = self._system_matrix()
 
         # rhs of the coolant and bed balances
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            removal, dq = self._bed_rates(x)
-            sink = self.leak_rate + self.decay_constant
-            dx_coolant = np.sum(u) - removal - sink * x[0]
-            return np.concatenate(([dx_coolant], dq.ravel()))
+            inflows = u
+            dx = self.system_matrix @ x
+            dx[0] += np.sum(inflows)
+            return dx
+
+        # jacobian of rhs wrt x
+        def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            return self.system_matrix
 
         # output function: inventory, outflow, loss and bed inventory
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            q = x[1:].reshape(self.n_beds, self.n_nodes)
+            coolant, loading = x[0], x[1:].reshape(self.n_beds, self.n_nodes)
             node_mass = self.bed_mass / self.n_nodes
-            bed_inventory = node_mass * np.sum(q)
+            bed_inventory = node_mass * np.sum(loading)
             regenerating = ~self.adsorbing
-            outflow = node_mass * np.sum(q[regenerating]) / self.release_time
-            loss = (self.leak_rate + self.decay_constant) * x[0]
+            outflow = node_mass * np.sum(loading[regenerating]) / self.release_time
+            loss = (self.leak_rate + self.decay_constant) * coolant
             loss += self.decay_constant * bed_inventory
-            return np.array([x[0] + bed_inventory, outflow, loss, bed_inventory])
+            return np.array([coolant + bed_inventory, outflow, loss, bed_inventory])
 
         super().__init__(
             func_dyn=_fn_d,
+            jac_dyn=_jc_d,
             func_alg=_fn_a,
             initial_value=np.concatenate(
                 ([initial_value], np.zeros(self.n_beds * self.n_nodes))
@@ -201,34 +214,47 @@ class RegenerativeSorptionBed(DynamicalSystem):
 
         def _act(t: float) -> None:
             self.adsorbing[bed] = adsorbing
+            self.system_matrix = self._system_matrix()
 
         return _act
 
-    def _bed_rates(self, x: np.ndarray) -> tuple[float, np.ndarray]:
-        """Removal rate from the coolant [mol/s] and loading rates [mol/kg/s]."""
-        q = x[1:].reshape(self.n_beds, self.n_nodes)
-        dq = -(1 / self.release_time + self.decay_constant) * q
-        n_adsorbing = int(np.sum(self.adsorbing))
-        if n_adsorbing == 0:
-            return 0.0, dq
+    def _system_matrix(self) -> np.ndarray:
+        """Matrix of the coolant and bed balances for the current phases."""
+        N = self.n_nodes
+        node_mass = self.bed_mass / N
+        k, K = self.ldf_coefficient, self.isotherm_constant
+        lam = self.decay_constant
 
-        node_mass = self.bed_mass / self.n_nodes
-        bed_flow = self.bypass_fraction * self.coolant_flow / n_adsorbing
-        k = self.ldf_coefficient
-        c_inlet = x[0] / self.coolant_mass
-        removal = 0.0
-        for j in np.flatnonzero(self.adsorbing):
-            c = c_inlet
-            for n in range(self.n_nodes):
-                c = (c + node_mass * k * q[j, n] / bed_flow) / (
-                    1 + node_mass * k * self.isotherm_constant / bed_flow
-                )
-                dq[j, n] = k * (self.isotherm_constant * c - q[j, n])
-                dq[j, n] -= self.decay_constant * q[j, n]
-            removal += bed_flow * (c_inlet - c)
-        return removal, dq
+        # flow through each adsorbing bed, unused when no bed adsorbs
+        bed_flow = (
+            self.bypass_fraction
+            * self.coolant_flow
+            / max(np.count_nonzero(self.adsorbing), 1)
+        )
+
+        # node balance c_n = r c_{n-1} + s q_n, so c = p c_0 + L q along a bed
+        r = bed_flow / (bed_flow + node_mass * k * K)
+        s = node_mass * k / (bed_flow + node_mass * k * K)
+        p = r ** np.arange(1, N + 1)
+        lag = np.subtract.outer(np.arange(N), np.arange(N))
+        L = np.tril(s * r ** np.maximum(lag, 0))
+
+        A = np.zeros((1 + self.n_beds * N, 1 + self.n_beds * N))
+        A[0, 0] = -(self.leak_rate + lam)
+        for j, adsorbing in enumerate(self.adsorbing):
+            bed = slice(1 + j * N, 1 + (j + 1) * N)
+            if adsorbing:
+                # removal F_b (c_0 - c_N) from the coolant, LDF uptake on the nodes
+                A[0, 0] -= bed_flow * (1 - p[-1]) / self.coolant_mass
+                A[0, bed] = bed_flow * L[-1]
+                A[bed, 0] = k * K * p / self.coolant_mass
+                A[bed, bed] = k * K * L - (k + lam) * np.eye(N)
+            else:
+                A[bed, bed] = -(1 / self.release_time + lam) * np.eye(N)
+        return A
 
     def reset(self) -> None:
         """Reset the state and set the beds back to their phases at t = 0."""
         super().reset()
         self.adsorbing = self._phases_at_start()
+        self.system_matrix = self._system_matrix()
