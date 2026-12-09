@@ -25,9 +25,8 @@ class StackPlumeDose(Function):
 
     The release of each chemical form is turned into an activity rate
     :math:`Q = a_T u` with the specific activity of tritium
-    :math:`a_T = \\lambda_T N_A`, then
-    into an air concentration at the distance :math:`x` downwind, as in IAEA
-    Safety Reports Series No. 19 (2001):
+    :math:`a_T = \\lambda_T N_A`, then into an air concentration at the
+    distance :math:`x` downwind with Eqs. 2 and 3 of Sec. 3.4 of [1]_:
 
     .. math::
 
@@ -36,17 +35,27 @@ class StackPlumeDose(Function):
         \\exp\\left( -\\frac{H^2}{2 \\sigma_z^2} \\right), \\qquad
         \\sigma_z = E x^G
 
-    which is the Gaussian plume averaged over a 30° sector (12 sectors). The
-    inhalation dose rate of each form is
+    which is the Gaussian plume averaged over a 30 degree sector (12
+    sectors). [1]_ gives :math:`E = 0.215`, :math:`G = 0.885` for release
+    heights of 46 to 80 m and :math:`E = 0.265`, :math:`G = 0.818` above
+    80 m (Table I); for lower releases it uses a :math:`\\sigma_z` that is not
+    a power law. The inhalation dose rate of each form is that of Eq. 44 of
+    [1]_,
 
     .. math::
 
         \\dot{D} = B e C_A
 
-    with the breathing rate :math:`B` and the dose coefficient :math:`e` of the
-    form (for example 1.8e-11 Sv/Bq for HTO and 1.8e-15 Sv/Bq for HT). The
-    model is steady: each output follows the release with no delay. Building
-    wake is not modelled, so the receptor must be well away from buildings.
+    with the breathing rate :math:`B` and the dose coefficient :math:`e` of
+    the form, 1.8e-11 Sv/Bq for HTO and 1.8e-15 Sv/Bq for HT for adults
+    ([2]_, Table H.1 of [3]_). :math:`\\dot{D}` is the committed effective
+    dose per time of exposure. Skin absorption of HTO and ingestion are not
+    included. The model is steady, so each output follows the release with
+    no delay, and it applies the annual average dispersion of [1]_ to the
+    instantaneous release. Building wake is not modelled, which requires a
+    release height above 2.5 times the building height (Sec. 3.4 of [1]_).
+    The constant :math:`F` near the source that [1]_ assumes for screening
+    is not applied.
 
     Parameters
     ----------
@@ -85,6 +94,21 @@ class StackPlumeDose(Function):
         Dose rate at the receptor from the HTO [Sv/s].
     air_concentration
         Tritium activity in the air at the receptor [Bq/m3].
+
+    References
+    ----------
+    .. [1] International Atomic Energy Agency (2001). "Generic Models for Use
+           in Assessing the Impact of Discharges of Radioactive Substances to
+           the Environment". Safety Reports Series No. 19, IAEA, Vienna.
+           https://www-pub.iaea.org/MTCD/publications/PDF/Pub1103_scr.pdf
+    .. [2] ICRP (1996). "Age-dependent dose to members of the public from
+           intake of radionuclides: Part 5 compilation of ingestion and
+           inhalation dose coefficients". ICRP Publication 72, Annals of the
+           ICRP, 26(1), 1-91. :doi:`10.1016/S0146-6453(00)89192-7`
+    .. [3] Eckerman, K., Harrison, J., Menzel, H.-G., and Clement, C. H.
+           (2012). "ICRP Publication 119: Compendium of Dose Coefficients
+           based on ICRP Publication 60". Annals of the ICRP, 41, 1-130.
+           :doi:`10.1016/j.icrp.2012.06.038`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

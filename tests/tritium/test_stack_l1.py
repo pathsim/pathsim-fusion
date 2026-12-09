@@ -199,6 +199,38 @@ class TestStackPlumeDose(unittest.TestCase):
                     blk.dilution_factor, plume_concentration(1.0, p), rtol=1e-12
                 )
 
+    def test_iaea_dispersion_factor(self):
+        """Reproduces F of IAEA SRS 19, Table I, for release heights above 80 m.
+
+        With P_p = 1 and u_a = 1 the dilution factor is F. Table I gives F to
+        one significant figure with E = 0.265 and G = 0.818 (its footnote b);
+        the column is reproduced at H = 80 m beyond the screening plateau.
+        """
+        table = {
+            1000: 1e-5,
+            2000: 5e-6,
+            4000: 2e-6,
+            8000: 5e-7,
+            10000: 3e-7,
+            15000: 1e-7,
+            20000: 9e-8,
+        }
+        for distance, f in table.items():
+            with self.subTest(distance=distance):
+                blk = StackPlumeDose(
+                    **{
+                        **SPD,
+                        "stack_height": 80.0,
+                        "distance": float(distance),
+                        "wind_speed": 1.0,
+                        "wind_fraction": 1.0,
+                        "sigma_coefficient": 0.265,
+                        "sigma_exponent": 0.818,
+                    }
+                )
+                digit = 10 ** np.floor(np.log10(f))
+                self.assertLessEqual(abs(blk.dilution_factor - f), 0.5 * digit)
+
     def test_outputs(self):
         """Each form gives its own dose rate; the concentration sums both."""
         blk = StackPlumeDose(**SPD)

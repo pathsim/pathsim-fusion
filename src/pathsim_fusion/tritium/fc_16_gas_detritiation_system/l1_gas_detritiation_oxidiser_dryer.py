@@ -22,10 +22,12 @@ from pathsim.events import Schedule
 class GasDetritiationOxidiserDryer(DynamicalSystem):
     """Gas detritiation by catalytic oxidation and adsorption on swapping dryer beds.
 
-    The catalyst converts HT to HTO with a constant conversion factor
-    :math:`CF` (Longhurst et al., Fusion Technol. 15, 1989). The water is
-    then adsorbed on a molecular sieve dryer with a decontamination factor
-    :math:`DF`. What passes goes to the stack:
+    The catalyst converts HT to HTO with the conversion factor :math:`CF`,
+    the ratio of the unoxidised tritium entering the catalyst bed to that
+    leaving it, as defined in [1]_. The water is then adsorbed on a
+    molecular sieve dryer with the decontamination factor :math:`DF`, HTO
+    in over HTO out (the removal factor of [1]_). What passes goes to the
+    stack:
 
     .. math::
 
@@ -49,6 +51,11 @@ class GasDetritiationOxidiserDryer(DynamicalSystem):
     left of :math:`I_r`, becomes the active bed. The balance and the
     regeneration release are own construction; regeneration should be much
     shorter than the time to fill a bed.
+
+    :math:`CF` is a constant parameter. Eq. 1 of [1]_ gives its dependence on
+    the residence time :math:`V/Q` in the catalyst bed and the bed
+    temperature :math:`T`, :math:`CF = \\exp[K_1 (V/Q) \\exp(K_2 T)]`, with
+    constants fitted to the catalyst, from which it can be computed.
 
     Parameters
     ----------
@@ -86,6 +93,12 @@ class GasDetritiationOxidiserDryer(DynamicalSystem):
         Tritium leaving as HTO, to the stack [mol/s].
     loss
         Radioactive decay [mol/s].
+
+    References
+    ----------
+    .. [1] Longhurst, G. R., Jalbert, R. A., and Rossmassler, R. L. (1989).
+           "Atmospheric Detritiation System Performance". Fusion Technology,
+           15(2P2B), 1331-1336. :doi:`10.13182/fst89-a39873`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

@@ -54,7 +54,8 @@ class IonisationChamber(Function):
         \\end{cases}
 
     For a non-positive flow rate the concentration is taken as zero; a NaN
-    flow rate gives a NaN signal.
+    flow rate gives a NaN signal. The block is an ideal detector response
+    and is own construction; it does not follow a published model.
 
     Parameters
     ----------
