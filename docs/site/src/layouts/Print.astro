@@ -1,0 +1,153 @@
+---
+// One long page meant for paper: no navigation, light theme, page breaks
+// between chapters. scripts/pdf.sh prints these pages to the PDFs of
+// dist/downloads/, so a PDF always has the same content as the site.
+import '../styles/global.css';
+import { url } from '../lib/url';
+
+interface Props {
+  title: string;
+  subtitle: string;
+}
+const { title, subtitle } = Astro.props;
+const date = new Date().toISOString().slice(0, 10);
+---
+<!doctype html>
+<html lang="en-GB" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body>
+    <main class="sheet">
+      <section class="cover">
+        <img src={url('logo.svg')} alt="PathSim-Fusion" width="240" />
+        <h1>{title}</h1>
+        <p class="lead">{subtitle}</p>
+        <p class="meta">
+          Printed from the PathSim-Fusion model documentation, {date}. The website is the current version:
+          <a class="link" href={new URL(url(''), Astro.site).href}>{new URL(url(''), Astro.site).href}</a>
+        </p>
+        <p class="meta">
+          Every equation carries its verification status. A vermilion line under an equation means it has not yet
+          been read in the published source, or that it is our own construction.
+        </p>
+      </section>
+      <slot />
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  @page {
+    margin: 18mm 16mm 20mm;
+    size: A4;
+  }
+  .sheet {
+    margin-inline: auto;
+    max-width: 50rem;
+    padding: var(--space-xl) var(--space-lg);
+  }
+  .sheet .cover {
+    break-after: page;
+    padding-top: 30vh;
+  }
+  .sheet .cover h1 {
+    font-size: var(--text-display, 3rem);
+    margin-top: var(--space-xl);
+  }
+  .sheet .cover .lead {
+    margin-top: var(--space-md);
+  }
+  .sheet .cover .meta {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    margin-top: var(--space-lg);
+    max-width: 34rem;
+  }
+  .sheet .toc {
+    break-after: page;
+  }
+  .sheet .toc ol {
+    columns: 2;
+    list-style: none;
+    margin: var(--space-md) 0 0;
+    padding: 0;
+  }
+  .sheet .toc li {
+    padding: var(--space-2xs) 0;
+  }
+  .sheet .toc h2,
+  .sheet .part > h1 {
+    font-size: var(--text-page);
+  }
+  .sheet .toc h3 {
+    break-after: avoid;
+    font-size: var(--text-title);
+    margin-top: var(--space-lg);
+  }
+  .sheet .chapter {
+    break-before: page;
+  }
+  .sheet .chapter > header {
+    border-bottom: var(--rule-strong, 2px) solid var(--color-ink);
+    margin-bottom: var(--space-lg);
+    padding-bottom: var(--space-md);
+  }
+  .sheet .chapter > header h1 {
+    font-size: var(--text-page);
+  }
+  .sheet .chapter > header .num {
+    color: var(--color-muted);
+    font-weight: 400;
+  }
+  .sheet .chapter > header .lead {
+    margin-top: var(--space-sm);
+  }
+  .sheet .chapter > header dl {
+    font-size: var(--text-sm);
+    margin-top: var(--space-md);
+  }
+  .sheet .chapter > header dt {
+    color: var(--color-muted);
+    float: left;
+    width: 6rem;
+  }
+  .sheet .chapter > header dd {
+    margin: 0 0 var(--space-2xs) 6rem;
+  }
+  @media print {
+    .sheet {
+      max-width: none;
+      padding: 0;
+    }
+    .sheet h2,
+    .sheet h3,
+    .sheet h4 {
+      break-after: avoid;
+    }
+    .sheet figure,
+    .sheet table,
+    .sheet .katex-display,
+    .sheet .block-panel,
+    .sheet pre {
+      break-inside: avoid;
+    }
+    .sheet details > summary {
+      display: none;
+    }
+    .sheet [data-copy] {
+      display: none;
+    }
+    .sheet a {
+      text-decoration: none;
+    }
+  }
+</style>
+<script is:inline>
+  // Paper has no disclosure widgets: open them all.
+  for (const d of document.querySelectorAll('details')) d.open = true;
+</script>

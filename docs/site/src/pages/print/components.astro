@@ -1,0 +1,58 @@
+---
+// Every fuel cycle and balance-of-plant component on one page, for the PDF.
+import Print from '../../layouts/Print.astro';
+import { collection, render } from '../../lib/content';
+
+const parts = await Promise.all(
+  [
+    ['Fuel cycle', 'fuel-cycle'],
+    ['Balance of plant', 'balance-of-plant'],
+  ].map(async ([title, name]) => ({
+    title,
+    name,
+    chapters: await Promise.all(
+      collection(name).map(async (p) => ({ p, id: `${name}-${p.slug}`, ...(await render(p)) })),
+    ),
+  })),
+);
+// Anchors repeat from page to page ("references", "candidate-a"), so each
+// chapter gets its own prefix.
+const scoped = (html: string, id: string) =>
+  html.replace(/\bid="([^"]+)"/g, `id="${id}--$1"`).replace(/href="#([^"]+)"/g, `href="#${id}--$1"`);
+---
+<Print
+  title="PathSim-Fusion component reference"
+  subtitle="The fuel cycle and balance-of-plant components of a fusion power plant: what each does, the models published for it, their equations and sources, and the PathSim blocks."
+>
+  <nav class="toc" aria-label="Contents">
+    <h2>Contents</h2>
+    {parts.map((part) => (
+      <>
+        <h3>{part.title}</h3>
+        <ol>
+          {part.chapters.map(({ p, id }) => (
+            <li><a class="link" href={`#${id}`}><span class="num">{p.data.id}</span> {p.data.title}</a></li>
+          ))}
+        </ol>
+      </>
+    ))}
+  </nav>
+  {parts.map((part) =>
+    part.chapters.map(({ p, id, html }) => (
+      <article class="chapter" id={id}>
+        <header>
+          <h1><span class="num">{p.data.id}</span> {p.data.title}</h1>
+          {p.data.aka && <p class="aka">{p.data.aka}</p>}
+          {p.data.summary && <p class="lead">{p.data.summary}</p>}
+          {(p.data.receives || p.data.sends) && (
+            <dl>
+              {p.data.receives && (<><dt>Receives</dt><dd>{p.data.receives}</dd></>)}
+              {p.data.sends && (<><dt>Sends</dt><dd>{p.data.sends}</dd></>)}
+            </dl>
+          )}
+        </header>
+        <div class="prose" set:html={scoped(html, id)} />
+      </article>
+    )),
+  )}
+</Print>
