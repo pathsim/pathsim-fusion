@@ -11,9 +11,11 @@ import unittest
 
 import numpy as np
 from pathsim import Connection, Simulation
-from pathsim.blocks import Constant, Integrator
+from pathsim.blocks import Constant, Integrator, StepSource
 from pathsim.solvers import ESDIRK43, EUF
+from scipy.constants import N_A
 
+from pathsim_fusion.constants import BOLTZMANN_EV, TRITIUM_DECAY_CONSTANT
 from pathsim_fusion.tritium import (
     PlasmaFacingDelayLag,
     PlasmaFacingImplantation,
@@ -28,7 +30,7 @@ def outputs(blk):
     return np.array([blk.outputs[i] for i in range(len(blk.output_port_labels))])
 
 
-def run(blk, inflow, duration, dt=1.0):
+def run(blk, inflow, duration, dt=1.0, tolerance=1e-4):
     """Feed a constant inflow into the block and return its outputs at the end.
 
     Also integrates the outflow and the loss, so that the mass balance can be
@@ -47,6 +49,7 @@ def run(blk, inflow, duration, dt=1.0):
         Solver=ESDIRK43,
         dt=dt,
         log=False,
+        tolerance_lte_rel=tolerance,
     )
     sim.run(duration)
     return outputs(blk), out_int.outputs[0] + loss_int.outputs[0]
@@ -63,8 +66,6 @@ PFDL = {
     "initial_value": 0.0,
 }
 
-AVOGADRO = 6.02214076e23  # [1/mol]
-
 # 304 stainless steel, INTOR conditions: Brice and Doyle, J. Nucl. Mater. 120,
 # 230 (1984), Table 1, in SI and mol (their K_a / sqrt(T) is k0 sqrt(500 / T))
 PFI = {
@@ -76,14 +77,13 @@ PFI = {
     "coolant_side_temperature": 373.0,
     "diffusivity_prefactor": 3.8e-7,
     "diffusion_energy": 0.56,
-    "recombination_prefactor": 2.14e-26 * AVOGADRO / np.sqrt(500.0),
+    "recombination_prefactor": 2.14e-26 * N_A / np.sqrt(500.0),
     "recombination_energy": 0.34,
     "heat_of_transport": -0.065,
-    "release_order": 2,
 }
 
 # tritium implanted for the INTOR flux of 2.5e16 /cm2/s [mol/s]
-PFI_INFLOW = 2.5e20 / AVOGADRO * PFI["area"] * PFI["tritium_fraction"]
+PFI_INFLOW = 2.5e20 / N_A * PFI["area"] * PFI["tritium_fraction"]
 
 # two trap types with different depths, at 600 K
 PFT = {
@@ -165,6 +165,62 @@ class TestPlasmaFacingDelayLag(unittest.TestCase):
         out, removed = run(blk, 2.0, 400.0)
         self.assertAlmostEqual(out[0] + removed, 2.0 * 400.0, places=3)
 
+    def test_inventory_with_decay(self):
+        """No dead time, f < 1: lag tank and retained pool both decay.
+
+        I(t) = f u / a (1 - e^(-a t)) + (1 - f) u / lambda (1 - e^(-lambda t)),
+        with a = 1 / tau1 + lambda.
+        """
+        lam, f, u, t = 1e-3, 0.6, 2.0, 400.0
+        params = {**PFDL, "n_stages": 0, "steady_fraction": f, "decay_constant": lam}
+        blk = PlasmaFacingDelayLag(**params)
+        out, _ = run(blk, u, t, dt=0.1, tolerance=1e-8)
+        a = 1 / PFDL["lag_time"] + lam
+        lag_tank = f * u / a * (1 - np.exp(-a * t))
+        expected = lag_tank + (1 - f) * u / lam * (1 - np.exp(-lam * t))
+        self.assertAlmostEqual(out[0] / expected, 1.0, places=6)
+        self.assertAlmostEqual(out[1] / (lag_tank / PFDL["lag_time"]), 1.0, places=6)
+
+    def test_steady_inventory_with_decay(self):
+        """Steady state with decay: each tank holds its inflow over its removal rate."""
+        lam, n, u = 1e-3, 4, 2.0
+        blk = PlasmaFacingDelayLag(**{**PFDL, "n_stages": n, "decay_constant": lam})
+        out, _ = run(blk, u, 20000.0, dt=10.0, tolerance=1e-8)
+        rate = n / PFDL["dead_time"]
+        chain = u / (rate + lam) * (rate / (rate + lam)) ** np.arange(n)
+        lag_tank = rate * chain[-1] / (1 / PFDL["lag_time"] + lam)
+        self.assertAlmostEqual(out[0] / (np.sum(chain) + lag_tank), 1.0, places=6)
+        self.assertAlmostEqual(out[1] / (lag_tank / PFDL["lag_time"]), 1.0, places=6)
+
+    def test_pulse_with_tritium_decay(self):
+        """A 1 day pulse of 1 mol/s has left the wall after 1e6 s."""
+        params = {
+            **PFDL,
+            "dead_time": 3600.0,
+            "lag_time": 3600.0,
+            "decay_constant": TRITIUM_DECAY_CONSTANT,
+        }
+        blk = PlasmaFacingDelayLag(**params)
+        src = StepSource(amplitude=[1.0, 0.0], tau=[0.0, 86400.0])
+        sim = Simulation(
+            [src, blk],
+            [Connection(src, blk)],
+            Solver=ESDIRK43,
+            dt=100.0,
+            log=False,
+        )
+        sim.run(1e6)
+        # analytic inventory at 1e6 s is below 1e-100 mol
+        self.assertLess(abs(blk.outputs[0]), 1e-3)
+
+    def test_jacobian(self):
+        """The jacobian is the matrix of the linear balances."""
+        blk = PlasmaFacingDelayLag(**{**PFDL, "n_stages": 3, "decay_constant": 1e-3})
+        x, u = np.arange(1.0, 6.0), np.array([2.0])
+        f0 = blk.func_dyn(np.zeros(5), u, 0.0)
+        numeric = np.column_stack([blk.func_dyn(e, u, 0.0) - f0 for e in np.eye(5)])
+        np.testing.assert_allclose(blk.jac_dyn(x, u, 0.0), numeric, atol=1e-15)
+
 
 class TestPlasmaFacingImplantation(unittest.TestCase):
     """Test the 'PlasmaFacingImplantation' block."""
@@ -216,54 +272,64 @@ class TestPlasmaFacingImplantation(unittest.TestCase):
                 self.assertAlmostEqual(grams_per_day, expected, delta=6e-4)
 
     def test_transport_regimes(self):
-        """Isothermal limits: v^r -> R / x0 for large W, 1/2 for small W."""
-        diffusion = PlasmaFacingImplantation(**{**PFI, "recombination_prefactor": 1e9})
-        self.assertGreater(diffusion.transport_parameter(PFI_INFLOW), 1e4)
-        self.assertAlmostEqual(
-            diffusion.permeated_fraction(PFI_INFLOW) / (5e-9 / 5e-3), 1.0, places=3
-        )
-        recombination = PlasmaFacingImplantation(
-            **{**PFI, "recombination_prefactor": 1e-30}
-        )
-        self.assertLess(recombination.transport_parameter(PFI_INFLOW), 1e-9)
-        self.assertAlmostEqual(recombination.permeated_fraction(PFI_INFLOW), 0.5, 3)
-
-    def reference_mean_concentration(self, blk, inflow):
-        """Average of the profile of Doyle and Brice Eq. 32, by quadrature."""
-        r = blk.release_order
-        t1, t2 = blk.plasma_side_temperature, blk.coolant_side_temperature
-        phi = inflow / (blk.tritium_fraction * blk.area)
-        k1 = blk.recombination_coefficient(t1)
-        w = blk.transport_parameter(inflow)
-        vr = blk.permeated_fraction(inflow)
-        inv_t0 = (t1 - t2) / (8.617333262e-5 * t1 * t2)
-        q = (blk.diffusion_energy - blk.heat_of_transport) * inv_t0
-        s = -blk.heat_of_transport * inv_t0
-        alpha = 5e-9 / 5e-3 * (q / np.expm1(q) if q else 1.0)
-        gamma = np.exp(s) * (k1 / blk.recombination_coefficient(t2)) ** (1 / r)
-        f = w / (w + alpha * (1 + gamma**r))
-        c_r = (phi / k1) ** (1 / r) * (1 - vr) ** (1 / r) * (1 + w)
-        x = np.linspace(0.0, 1.0, 20001)
-        ratio = np.expm1(q * x) / np.expm1(q) if q else x
-        profile = c_r * np.exp(-s * x) * (1 - f * ratio)
-        return np.sum((profile[1:] + profile[:-1]) / 2) * (x[1] - x[0])
+        """Isothermal limits: v^2 -> R / x0 for large W, 1/2 for small W."""
+        for k0, expected in [(1e9, 5e-9 / 5e-3), (1e-30, 0.5)]:
+            with self.subTest(k0=k0):
+                params = {**PFI, "recombination_prefactor": k0}
+                w = reference_parameters(params, PFI_INFLOW)[1]
+                self.assertTrue(w > 1e4 if k0 > 1 else w < 1e-9)
+                blk = PlasmaFacingImplantation(**params)
+                fraction = blk.permeated_fraction(PFI_INFLOW)
+                self.assertAlmostEqual(fraction / expected, 1.0, places=3)
 
     def test_inventory(self):
         """Inventory is F_t A x0 times the average of Eq. 32, with or without gradient."""
         # last case: Q* = E_D, a gradient with x0 / delta = 0
         for t1, q_star in [(373.0, -0.065), (673.0, -0.065), (673.0, 0.56)]:
             with self.subTest(t1=t1, q_star=q_star):
-                blk = PlasmaFacingImplantation(
-                    **{
-                        **PFI,
-                        "plasma_side_temperature": t1,
-                        "heat_of_transport": q_star,
-                    }
-                )
-                out = self.evaluate(blk, PFI_INFLOW)
-                mean = self.reference_mean_concentration(blk, PFI_INFLOW)
+                params = {
+                    **PFI,
+                    "plasma_side_temperature": t1,
+                    "heat_of_transport": q_star,
+                }
+                out = self.evaluate(PlasmaFacingImplantation(**params), PFI_INFLOW)
+                mean = reference_mean_concentration(params, PFI_INFLOW)
                 expected = 0.5 * 400.0 * 5e-3 * mean
                 self.assertAlmostEqual(out[0] / expected, 1.0, places=6)
+
+
+def reference_parameters(p, inflow):
+    """Flux, W, alpha, gamma, q and s of Doyle and Brice 1985 from the parameters."""
+    t1, t2 = p["plasma_side_temperature"], p["coolant_side_temperature"]
+
+    def k(T):
+        k0, e_k = p["recombination_prefactor"], p["recombination_energy"]
+        return k0 * np.sqrt(500 / T) * np.exp(-e_k / (BOLTZMANN_EV * T))
+
+    phi = inflow / (p["tritium_fraction"] * p["area"])
+    d1 = p["diffusivity_prefactor"] * np.exp(
+        -p["diffusion_energy"] / (BOLTZMANN_EV * t1)
+    )
+    inv_t0 = (t1 - t2) / (BOLTZMANN_EV * t1 * t2)
+    q = (p["diffusion_energy"] - p["heat_of_transport"]) * inv_t0
+    s = -p["heat_of_transport"] * inv_t0
+    ratio = p["implantation_depth"] / p["thickness"]
+    alpha = ratio * (q / np.expm1(q) if q else 1.0)
+    gamma = np.exp(s) * np.sqrt(k(t1) / k(t2))
+    w = p["implantation_depth"] / d1 * np.sqrt(phi * k(t1))
+    return phi, w, alpha, gamma, q, s, k(t1)
+
+
+def reference_mean_concentration(p, inflow):
+    """Average of the profile of Doyle and Brice Eq. 32 with Eq. 33, by quadrature."""
+    phi, w, alpha, gamma, q, s, k1 = reference_parameters(p, inflow)
+    v2 = alpha * (1 + w) / (w + alpha * (gamma**2 + 1))
+    f = w / (w + alpha * (1 + gamma**2))
+    c_r = np.sqrt(phi / k1 * (1 - v2)) * (1 + w)
+    x = np.linspace(0.0, 1.0, 20001)
+    ratio = np.expm1(q * x) / np.expm1(q) if q else x
+    profile = c_r * np.exp(-s * x) * (1 - f * ratio)
+    return np.sum((profile[1:] + profile[:-1]) / 2) * (x[1] - x[0])
 
 
 class TestPlasmaFacingTrapping(unittest.TestCase):
@@ -281,7 +347,7 @@ class TestPlasmaFacingTrapping(unittest.TestCase):
     def test_rates(self):
         """Arrhenius trapping and detrapping rates at the wall temperature."""
         blk = PlasmaFacingTrapping(**PFT)
-        kt = 8.617333262e-5 * 600.0
+        kt = BOLTZMANN_EV * 600.0
         np.testing.assert_allclose(blk.trapping_rate, 0.1 * np.exp(-0.2 / kt))
         np.testing.assert_allclose(
             blk.detrapping_rate, 1e13 * np.exp(-np.array([1.5, 1.8]) / kt)

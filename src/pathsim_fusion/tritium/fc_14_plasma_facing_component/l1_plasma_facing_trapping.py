@@ -15,9 +15,7 @@ from typing import ClassVar
 import numpy as np
 from pathsim.blocks import DynamicalSystem
 
-# CONSTANTS =============================================================================
-
-K_BOLTZMANN = 8.617333262e-5  # Boltzmann constant [eV/K]
+from ...constants import BOLTZMANN_EV
 
 # BLOCKS ================================================================================
 
@@ -132,11 +130,12 @@ class PlasmaFacingTrapping(DynamicalSystem):
         # rhs of the mobile and trapped inventories
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
             mobile, trapped = x[0], x[1:]
+            inflows = u
             kappa, rho = self.trapping_rate, self.detrapping_rate
             capacity = np.asarray(self.trap_capacity, dtype=float)
             rate = kappa * mobile * (capacity - trapped) - rho * trapped
             removal = (1 + self.loss_fraction) / self.tau + self.decay_constant
-            d_mobile = np.sum(u) - removal * mobile - np.sum(rate)
+            d_mobile = np.sum(inflows) - removal * mobile - np.sum(rate)
             d_trapped = rate - self.decay_constant * trapped
             return np.concatenate(([d_mobile], d_trapped))
 
@@ -178,7 +177,7 @@ class PlasmaFacingTrapping(DynamicalSystem):
         """Trapping rate constant of each trap type at the wall temperature [1/mol/s]."""
         energy = np.asarray(self.trapping_energy, dtype=float)
         return np.asarray(self.trapping_prefactor, dtype=float) * np.exp(
-            -energy / (K_BOLTZMANN * self.temperature)
+            -energy / (BOLTZMANN_EV * self.temperature)
         )
 
     @property
@@ -186,5 +185,5 @@ class PlasmaFacingTrapping(DynamicalSystem):
         """Detrapping rate of each trap type at the wall temperature [1/s]."""
         energy = np.asarray(self.detrapping_energy, dtype=float)
         return np.asarray(self.detrapping_prefactor, dtype=float) * np.exp(
-            -energy / (K_BOLTZMANN * self.temperature)
+            -energy / (BOLTZMANN_EV * self.temperature)
         )

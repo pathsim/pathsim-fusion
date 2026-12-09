@@ -26,26 +26,32 @@ class PlasmaFacingDelayLag(DynamicalSystem):
     flux to a step of the implantation flux is a dead time :math:`\\tau_0`
     followed by a first-order rise with the time constant :math:`\\tau_1`
     (Yang et al., arXiv:2604.19647 (2026), Eq. 11). As a dynamic model (own
-    construction):
+    construction), the wall is a chain of tanks that hold tritium [mol]. The
+    dead time is a chain of ``n_stages`` tanks :math:`m_k`, each with the
+    outflow :math:`m_k N / \\tau_0` (an Erlang delay, which tends to a pure
+    delay as :math:`N` grows):
 
     .. math::
 
-        \\tau_1 \\frac{dJ}{dt} = f \\, u(t - \\tau_0) - J
+        \\frac{dm_k}{dt} = \\frac{N}{\\tau_0} (m_{k-1} - m_k) - \\lambda m_k,
+        \\qquad \\frac{N}{\\tau_0} m_0 = u
+
+    The share :math:`f` of the delayed flow :math:`D = m_N N / \\tau_0` enters
+    the lag tank :math:`m_J`, which releases the flux :math:`J = m_J / \\tau_1`,
+    and the rest stays in the wall in a retained pool :math:`m_R`:
 
     .. math::
 
-        \\frac{dI}{dt} = u - J - \\lambda I
+        \\frac{dm_J}{dt} = f D - \\frac{m_J}{\\tau_1} - \\lambda m_J, \\qquad
+        \\frac{dm_R}{dt} = (1 - f) D - \\lambda m_R
 
-    with :math:`u = \\sum_i u_i` the inflows, :math:`J` the flux that leaves
-    the wall and :math:`I` the wall inventory. The dead time is approximated
-    by a chain of ``n_stages`` first-order tanks with :math:`\\tau_0 / N`
-    each (an Erlang delay), which tends to a pure delay as :math:`N` grows.
-    ``n_stages = 0`` drops the dead time.
+    with :math:`u = \\sum_i u_i` the inflows. ``n_stages = 0`` drops the
+    dead time, :math:`D = u`. The wall inventory is the sum of all tanks, so
+    :math:`dI/dt = u - J - \\lambda I`.
 
     At steady state :math:`J = f u` and, with :math:`f = 1` and no decay,
-    :math:`I = u (\\tau_0 + \\tau_1)`, against :math:`u \\tau` at L0. With
-    :math:`f < 1` the rest of the inflow stays in the wall. First estimates
-    are :math:`\\tau_1 \\approx L^2 / (\\pi^2 D)` and
+    :math:`I = u (\\tau_0 + \\tau_1)`, against :math:`u \\tau` at L0. First
+    estimates are :math:`\\tau_1 \\approx L^2 / (\\pi^2 D)` and
     :math:`\\tau_0 \\approx x_0^2 / (6 D_{eff})`, with a trap-reduced
     :math:`D_{eff}` (Doyle and Brice 1985).
 
@@ -62,7 +68,8 @@ class PlasmaFacingDelayLag(DynamicalSystem):
     decay_constant : float
         Radioactive decay constant [1/s].
     initial_value : float
-        Initial wall inventory [mol].
+        Initial wall inventory, placed in the first tank of the chain (the lag
+        tank without a chain) [mol].
 
     Inputs
     ------
@@ -100,46 +107,43 @@ class PlasmaFacingDelayLag(DynamicalSystem):
         self.steady_fraction = steady_fraction
         self.decay_constant = decay_constant
 
-        # state: delay chain (n_stages flows), lagged flux J, inventory I
+        # state: delay chain (n_stages tanks), lag tank m_J, retained pool m_R
         n = n_stages
+        f = steady_fraction
 
-        # rhs of the delay chain, the lag and the inventory
+        # the balances are linear, dx/dt = A x + b u
+        self.system_matrix = -decay_constant * np.eye(n + 2)
+        self.system_matrix[n, n] -= 1 / lag_time
+        self.inflow_vector = np.zeros(n + 2)
+        if n > 0:
+            rate = n / dead_time
+            self.system_matrix[:n, :n] += rate * (np.eye(n, k=-1) - np.eye(n))
+            self.system_matrix[n, n - 1] = f * rate
+            self.system_matrix[n + 1, n - 1] = (1 - f) * rate
+            self.inflow_vector[0] = 1.0
+        else:
+            self.inflow_vector[n] = f
+            self.inflow_vector[n + 1] = 1 - f
+
+        # rhs of the tanks
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            inflow = np.sum(u)
-            chain, flux, inventory = x[:n], x[n], x[n + 1]
-            if n > 0:
-                rate = n / self.dead_time
-                upstream = np.concatenate(([inflow], chain[:-1]))
-                d_chain = rate * (upstream - chain)
-                delayed = chain[-1]
-            else:
-                d_chain = np.zeros(0)
-                delayed = inflow
-            d_flux = (self.steady_fraction * delayed - flux) / self.lag_time
-            d_inventory = inflow - flux - self.decay_constant * inventory
-            return np.concatenate((d_chain, [d_flux, d_inventory]))
+            inflows = u
+            return self.system_matrix @ x + self.inflow_vector * np.sum(inflows)
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            jac = np.zeros((n + 2, n + 2))
-            if n > 0:
-                rate = n / self.dead_time
-                jac[:n, :n] = np.diag(np.full(n, -rate)) + np.diag(
-                    np.full(n - 1, rate), k=-1
-                )
-                jac[n, n - 1] = self.steady_fraction / self.lag_time
-            jac[n, n] = -1 / self.lag_time
-            jac[n + 1, n] = -1.0
-            jac[n + 1, n + 1] = -self.decay_constant
-            return jac
+            return self.system_matrix
 
         # output function: inventory, outflow and loss
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            flux, inventory = x[n], x[n + 1]
-            return np.array([inventory, flux, self.decay_constant * inventory])
+            tanks, lag_tank = x, x[n]
+            inventory = np.sum(tanks)
+            return np.array(
+                [inventory, lag_tank / self.lag_time, self.decay_constant * inventory]
+            )
 
         initial = np.zeros(n + 2)
-        initial[n + 1] = initial_value
+        initial[0] = initial_value
 
         super().__init__(
             func_dyn=_fn_d,
