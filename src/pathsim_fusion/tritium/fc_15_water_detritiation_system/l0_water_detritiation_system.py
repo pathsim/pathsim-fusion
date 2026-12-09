@@ -28,16 +28,15 @@ class WaterDetritiationSystem(FuelCycleComponent):
     Parameters
     ----------
     tau : float
-        Residence time [s]. Must be positive. Default 1.0.
+        Residence time [s]. Default 1.0.
     loss_fraction : float
-        Non-radioactive loss as a fraction of the outflow [-]. Must be
-        non-negative. Default 0.0.
+        Non-radioactive loss as a fraction of the outflow [-]. Default 0.0.
     decay_constant : float
-        Radioactive decay constant [1/s]. Must be non-negative. Default 0.0.
+        Radioactive decay constant [1/s]. Default 0.0.
     source_term : float
         Constant generation rate inside the component [unit/s]. Default 0.0.
     initial_value : float
-        Initial inventory [unit]. Must be non-negative. Default 0.0.
+        Initial inventory [unit]. Default 0.0.
 
     Inputs
     ------
