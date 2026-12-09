@@ -43,7 +43,10 @@ class LiquidVacuumContactor(DynamicalSystem):
         J^* = \\frac{\\left( \\sqrt{1 + 4 / C} - 1 \\right)^2}{4 / C}, \\qquad
         C = \\frac{K_t}{K_r c}
 
-    (Alberghi et al., Fusion Eng. Des. 180, 113083 (2022)). With
+    (Alberghi et al., Fusion Eng. Des. 177, 113083 (2022)). The block evaluates
+    it as :math:`K_r c_s^2` with the positive root
+    :math:`c_s = 2 K_t c / (K_t + \\sqrt{K_t^2 + 4 K_r K_t c})`, which has no
+    cancellation when the surface limits. With
     :math:`\\tau = H K_t / (v r)`, the steady efficiency tends, as ``n_cells``
     grows, to :math:`1 - e^{-\\tau}` when the liquid limits
     (:math:`C \\ll 1`) and to :math:`1 - 1 / (\\tau / C(0) + 1)` when the
@@ -117,23 +120,29 @@ class LiquidVacuumContactor(DynamicalSystem):
 
         # rhs of the cell balances
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            c_in = np.sum(u) / self.flow_rate
-            c_upstream = np.concatenate(([c_in], x[:-1]))
-            transport = self.n_cells * self.flow_rate / self.volume * (c_upstream - x)
-            return transport - self.specific_area * self._flux(x)
+            concentration, inflows = x, u
+            c_in = np.sum(inflows) / self.flow_rate
+            c_upstream = np.concatenate(([c_in], concentration[:-1]))
+            transport = self.transport_rate * (c_upstream - concentration)
+            flux, _ = self._flux(concentration)
+            return transport - self.specific_area * flux
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            rate = self.n_cells * self.flow_rate / self.volume
-            diagonal = -rate - self.specific_area * self._flux_derivative(x)
-            return np.diag(diagonal) + np.diag(np.full(self.n_cells - 1, rate), k=-1)
+            concentration = x
+            _, flux_derivative = self._flux(concentration)
+            diagonal = -self.transport_rate - self.specific_area * flux_derivative
+            upstream = np.full(self.n_cells - 1, self.transport_rate)
+            return np.diag(diagonal) + np.diag(upstream, k=-1)
 
         # output function: inventory, extracted, residual and loss
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            concentration = x
             volume_cell = self.volume / self.n_cells
-            inventory = volume_cell * np.sum(x)
-            extracted = volume_cell * self.specific_area * np.sum(self._flux(x))
-            residual = self.flow_rate * x[-1]
+            flux, _ = self._flux(concentration)
+            inventory = volume_cell * np.sum(concentration)
+            extracted = volume_cell * self.specific_area * np.sum(flux)
+            residual = self.flow_rate * concentration[-1]
             return np.array([inventory, extracted, residual, 0.0])
 
         super().__init__(
@@ -144,6 +153,11 @@ class LiquidVacuumContactor(DynamicalSystem):
         )
 
     @property
+    def transport_rate(self) -> float:
+        """Rate at which the liquid moves from one cell to the next [1/s]."""
+        return self.n_cells * self.flow_rate / self.volume
+
+    @property
     def tau(self) -> float:
         """Number of transfer units of the liquid side, H K_t / (v r) [-]."""
         return (
@@ -152,22 +166,17 @@ class LiquidVacuumContactor(DynamicalSystem):
             / (self.velocity * self.film_thickness)
         )
 
-    def _surface_concentration(self, c: np.ndarray) -> np.ndarray:
-        """Concentration at the free surface, from K_t (c - c_s) = K_r c_s^2 [mol/m3]."""
-        a = self.recombination_coefficient / self.mass_transfer_coefficient
-        c = np.maximum(c, 0.0)
-        # rationalised root of a c_s^2 + c_s - c = 0, exact also as a -> 0
-        return 2 * c / (1 + np.sqrt(1 + 4 * a * c))
+    def _flux(self, concentration: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Flux into vacuum [mol/m2/s] and its derivative [m/s] at the concentrations.
 
-    def _flux(self, c: np.ndarray) -> np.ndarray:
-        """Flux from the liquid into vacuum at the concentrations ``c`` [mol/m2/s]."""
-        return self.mass_transfer_coefficient * (
-            np.maximum(c, 0.0) - self._surface_concentration(c)
-        )
-
-    def _flux_derivative(self, c: np.ndarray) -> np.ndarray:
-        """Derivative of the flux with respect to the concentrations ``c`` [m/s]."""
-        a = self.recombination_coefficient / self.mass_transfer_coefficient
-        return self.mass_transfer_coefficient * (
-            1 - 1 / np.sqrt(1 + 4 * a * np.maximum(c, 0.0))
-        )
+        The surface concentration is the positive root of
+        :math:`K_r c_s^2 + K_t c_s - K_t c = 0`, written without cancellation,
+        and the flux is :math:`K_r c_s^2`. A negative concentration gives no flux.
+        """
+        c = np.maximum(concentration, 0.0)
+        k_t = self.mass_transfer_coefficient
+        k_r = self.recombination_coefficient
+        c_s = 2 * k_t * c / (k_t + np.sqrt(k_t**2 + 4 * k_r * k_t * c))
+        flux = k_r * c_s**2
+        derivative = 2 * k_r * k_t * c_s / (k_t + 2 * k_r * c_s)
+        return flux, derivative

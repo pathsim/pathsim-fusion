@@ -290,13 +290,29 @@ class TestLiquidVacuumContactor(unittest.TestCase):
 
     def test_flux_closes_the_series_resistance(self):
         """The flux equals both K_t (c - c_s) and K_r c_s^2, for any concentration."""
-        blk = LiquidVacuumContactor(**{**LVC, "recombination_coefficient": 3e-3})
+        k_t, k_r = 2e-4, 3e-3
+        blk = LiquidVacuumContactor(**{**LVC, "recombination_coefficient": k_r})
         c = np.array([1e-6, 0.1, 1.0, 50.0])
-        c_s = blk._surface_concentration(c)
-        flux = blk._flux(c)
-        np.testing.assert_allclose(flux, 2e-4 * (c - c_s), rtol=1e-12)
-        np.testing.assert_allclose(flux, 3e-3 * c_s**2, rtol=1e-9)
-        self.assertEqual(blk._flux(np.array([-1.0]))[0], 0.0)
+        flux, derivative = blk._flux(c)
+        c_s = np.array(
+            [
+                brentq(lambda s, c=c: k_r * s**2 - k_t * (c - s), 0, c, xtol=1e-30)
+                for c in c
+            ]
+        )
+        np.testing.assert_allclose(flux, k_r * c_s**2, rtol=1e-10)
+        np.testing.assert_allclose(flux, k_t * (c - c_s), rtol=1e-10)
+        h = 1e-7 * c
+        numeric = (blk._flux(c + h)[0] - blk._flux(c - h)[0]) / (2 * h)
+        np.testing.assert_allclose(derivative, numeric, rtol=1e-6)
+        self.assertEqual(blk._flux(np.array([-1.0]))[0][0], 0.0)
+
+    def test_flux_surface_limited(self):
+        """At C >> 1 the flux tends to K_r c^2, also where K_t (c - c_s) cancels."""
+        blk = LiquidVacuumContactor(**{**LVC, "recombination_coefficient": 1e-12})
+        c = np.array([1e-3, 1.0])
+        flux, _ = blk._flux(c)
+        np.testing.assert_allclose(flux, 1e-12 * c**2, rtol=1e-7)
 
     def test_jacobian(self):
         """The analytic jacobian matches central finite differences."""
@@ -320,9 +336,8 @@ class TestLiquidVacuumContactor(unittest.TestCase):
         blk.update(0.0)
         c = 0.02 / blk.volume
         self.assertAlmostEqual(blk.outputs[0], 0.02)
-        self.assertAlmostEqual(
-            blk.outputs[1], blk.volume * blk.specific_area * blk._flux(np.array([c]))[0]
-        )
+        flux, _ = blk._flux(np.array([c]))
+        self.assertAlmostEqual(blk.outputs[1], blk.volume * blk.specific_area * flux[0])
         self.assertAlmostEqual(blk.outputs[2], blk.flow_rate * c)
         self.assertEqual(blk.outputs[3], 0.0)
 
@@ -362,14 +377,16 @@ class TestLiquidVacuumContactor(unittest.TestCase):
         inflow = 1e-3
         out = run_to_steady(blk, inflow, 60.0)
 
+        # flux by hand: positive root of K_r c_s^2 + K_t c_s - K_t c = 0
+        k_t, k_r = LVC["mass_transfer_coefficient"], LVC["recombination_coefficient"]
         rate = blk.n_cells * blk.flow_rate / blk.volume
         c_upstream = inflow / blk.flow_rate
         cells = []
         for _ in range(blk.n_cells):
 
             def balance(c, c_up=c_upstream):
-                flux = blk.specific_area * blk._flux(np.array([c]))[0]
-                return rate * (c_up - c) - flux
+                c_s = (-k_t + np.sqrt(k_t**2 + 4 * k_r * k_t * c)) / (2 * k_r)
+                return rate * (c_up - c) - blk.specific_area * k_r * c_s**2
 
             c_upstream = brentq(balance, 0.0, c_upstream)
             cells.append(c_upstream)
