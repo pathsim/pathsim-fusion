@@ -7,20 +7,33 @@ status: notes
 summary: "The storage and delivery system holds the plant's tritium and deuterium reserve and supplies gas to fuelling on demand. It holds the start-up inventory and the tritium later exported to new plants."
 receives: "Hydrogen isotopes from isotope separation and exhaust processing (FC-6, FC-5)"
 sends: "Gas of set composition and flow rate to fuelling (FC-2)"
+technologies:
+  - key: A
+    name: "Lumped thermal hydride bed"
+    anchor: candidate-a-lumped-thermal-hydride-bed-with-van-t-hoff-equilibrium
+    how: "A getter metal holds the isotopes as a solid hydride; heating raises the equilibrium pressure and drives the gas out."
+    reported: "A full-scale ITER ZrCo bed delivered 10 Pa m3/s on average and 30 Pa m3/s at peak, against a 200 Pa m3/s target (measurement)."
+    blocks: ["HydrideBed"]
+  - key: B
+    name: "First-order delivery lag"
+    anchor: candidate-b-first-order-delivery-lag-with-inventory-integrator
+    how: "The delivered flow follows the demand with a time constant, and the inventory is the integral of what goes in and out."
+    reported: "No measurement found; the time constant is not published."
+    blocks: ["HydrideBedDeliveryLag"]
 ---
 ## What it is
 
-The storage and delivery system holds the plant's tritium and deuterium reserve and supplies gas to fuelling on demand. It holds the start-up inventory and the tritium later exported to new plants [Meschini 2023]. In ITER it receives product from isotope separation and exhaust processing and delivers set compositions and flow rates [ITER PDD 2001].
+The storage and delivery system holds the plant's tritium and deuterium reserve, including the start-up inventory and the tritium later exported to new plants, and supplies gas to fuelling on demand [Meschini 2023]. In ITER it receives product from isotope separation and exhaust processing and delivers set compositions and flow rates [ITER PDD 2001].
 
-Hydrogen isotopes go in as gas and come out as gas. Between those steps they sit as a solid metal hydride at very low pressure [Shugard 2010]. Helium-3 from tritium decay builds up in the beds and must be removed periodically [ITER PDD 2001]. Decay heat allows the stored tritium to be measured by in-bed calorimetry [ITER PDD 2001; Beloglazov 2008].
+Gas goes in and comes out; in between, the isotopes sit as a solid metal hydride at very low pressure [Shugard 2010]. Helium-3 from decay builds up in the beds and must be removed periodically, and decay heat allows the stored tritium to be measured by in-bed calorimetry [ITER PDD 2001; Beloglazov 2008].
 
-The beds contain a getter metal that absorbs hydrogen when cool and releases it when heated. Depleted uranium is the classic choice: below 0.1 Pa at room temperature, above 1 bar at 400-450 C [Shugard 2010]. ZrCo was proposed as a non-nuclear, less pyrophoric substitute and became the ITER reference material [Nagasaki 1986, from abstract; ITER PDD 2001]. ZrCo can disproportionate into ZrCo2 and ZrH2 at high temperature and hydrogen pressure [Konishi 1994, from abstract]. EU-DEMO stores outer-loop product on depleted-uranium beds and keeps the inner loop in gas vessels [Schwenzer 2024].
+The getter absorbs hydrogen when cool and releases it when heated. Depleted uranium is the classic choice: below 0.1 Pa at room temperature, above 1 bar at 400-450 C [Shugard 2010]. ZrCo, non-nuclear and less pyrophoric, became the ITER reference [Nagasaki 1986, from abstract; ITER PDD 2001], but can disproportionate into ZrCo2 and ZrH2 at high temperature and hydrogen pressure [Konishi 1994, from abstract]. EU-DEMO stores outer-loop product on uranium beds and keeps the inner loop in gas vessels [Schwenzer 2024].
 
 ## L1 candidates
 
-Published bed models are 3-D transient heat and mass transfer simulations [Kyoung 2015; Yun 2020, from abstract]. I found no published lumped bed model with a full parameter set. Candidate A assembles one from confirmed relations and is labelled where it is my own construction. Candidate B is a published control-oriented simplification.
+Published bed models are 3-D transient heat and mass transfer simulations [Kyoung 2015; Yun 2020, from abstract]. No published lumped bed model with a full parameter set was found. Candidate A assembles one from confirmed relations and is labelled where it is own construction. Candidate B is a published control-oriented simplification.
 
-### Candidate A: lumped thermal hydride bed with van 't Hoff equilibrium
+### Candidate A: Lumped thermal hydride bed with van 't Hoff equilibrium
 
 Idea: one bed is a solid hold-up, a small gas hold-up and one temperature. The equilibrium pressure follows the van 't Hoff relation, and exchange between gas and solid is first-order in the pressure difference. Heating raises the equilibrium pressure and drives gas out.
 
@@ -74,7 +87,7 @@ $$
 
 ::source[own construction]{status=own}
 
-Gas hold-up in the bed free volume, ideal gas as in the gas-volume model of [Schwenzer 2024, section 4.3.7] (balance is my own):
+Gas hold-up in the bed free volume, ideal gas as in the gas-volume model of [Schwenzer 2024, section 4.3.7] (balance is own construction):
 
 $$
 \frac{V_g}{R T}\,\frac{dp}{dt} = F_{\mathrm{in}} - F_{\mathrm{out}} - \Phi
@@ -114,7 +127,7 @@ $$
 | - | ITER fuelling demand | 200 Pa m^3/s total in the analysed pulse cases | [ITER PDD 2001] |
 | - | long-term storage capacity, ITER | 1000 g, about 200 mol at 90 % tritium | [ITER PDD 2001] |
 | m_U | uranium for a 70 g bed | 1.86 kg depleted uranium in a copper-foam bed | [Yun 2020, from abstract] |
-| q_decay | tritium decay heat | 1.95 W per mol T2 (0.32 W/g and about 23 W for a 70 g bed, my arithmetic) | [Schwenzer 2024] citing [Pillinger 1961] |
+| q_decay | tritium decay heat | 1.95 W per mol T2 (0.32 W/g and about 23 W for a 70 g bed, own arithmetic) | [Schwenzer 2024] citing [Pillinger 1961] |
 | - | calorimetry accuracy | 3 % within a shift, 1 % over longer periods; requirement 1 g | [ITER PDD 2001]; [Beloglazov 2008] |
 | - | isotopic drift during delivery | within about 2 % | [ITER PDD 2001] |
 | f_rel (U) | helium-3 release fraction | below 2 % for the first 280 days, then rising toward the generation rate by about 1000 days | [Shugard 2010] citing Malinowski and Coronado |
@@ -125,7 +138,89 @@ What it shows that a residence time cannot: delivery is limited by heating time 
 
 Main limitation: one temperature for the whole bed. Real beds are limited by internal heat conduction, which is why the published models are 3-D [Kyoung 2015; Yun 2020]. The plateau is taken as flat; ZrCo isotherms slope significantly [Beloglazov 2008]. Hysteresis needs separate absorption and desorption constants. The rate coefficient has to be fitted.
 
-### Candidate B: first-order delivery lag with inventory integrator
+#### The same relations in Python
+
+```python title="Hydride bed relations as functions"
+import numpy as np
+
+R = 8.314  # [J/mol/K]
+PA_M3 = 1 / (R * 273.15)  # 1 Pa m3/s at 273.15 K [mol/s]
+
+def log10_plateau(T, A, B):
+    """Shugard fits, log10(p / Pa) = B - A / T [-]."""
+    return B - A / T
+
+def vant_hoff_pressure(T, dH, dS, p_ref=1e5):
+    """p*(T) from ln(p*/p_ref) = -dH/(R T) + dS/R [Pa]."""
+    return p_ref * np.exp(-dH / (R * T) + dS / R)
+
+def exchange_rate(k, v_bed, p, p_eq):
+    """Phi = k V_bed (p - p*), absorption positive [mol/s]."""
+    return k * v_bed * (p - p_eq)
+
+def bed_temperature_rhs(T, q_heater, dH, phi, q_decay, n_t2, ua, t_amb, c_bed):
+    """dT/dt of the lumped bed [K/s]."""
+    return (q_heater + dH * phi + q_decay * n_t2 - ua * (T - t_amb)) / c_bed
+
+print(f"U, desorption fit, 1 bar at {4216 / (11.08 - 5.0) - 273.15:.0f} C")
+print(f"ZrCo at 673 K: {vant_hoff_pressure(673, 83.7e3, 122) / 1e5:.2f} bar")
+print(f"decay heat of a 70 g bed: {70 / 6.032 * 1.95:.1f} W")
+```
+
+The uranium desorption fit reaches 1 bar at 420 C, inside the 400-450 C of [Shugard 2010]. ZrCo gives 0.75 bar at 673 K, and a full 70 g bed carries 22.6 W of decay heat.
+
+#### As a PathSim block
+
+`HydrideBed` keeps three states: tritium in the solid, bed temperature and helium-3. It differs from the page in four ways. There is no gas hold-up and no exchange rate $\Phi$: the gas is at the equilibrium pressure, and the bed delivers through an outlet conductance, $F_{\mathrm{out}} = d\,C\,\max(p^{*} - p_{\mathrm{down}}, 0)$, so $\Phi$ in the energy balance becomes $F_{\mathrm{in}} - F_{\mathrm{out}}$. Below `plateau_end` the pressure falls in proportion to the inventory (own construction). $\Delta H = A R \ln 10$ comes from the plateau fit. All helium-3 stays in the bed ($f_{\mathrm{rel}} = 0$), and loading is unconditional. The run heats a full 70 g ZrCo bed with 1.2 kW; conductance, heat capacity and heat loss are illustrative.
+
+```python title="Run the block"
+from pathsim import Connection, Simulation
+from pathsim.blocks import Constant, Scope
+from pathsim.solvers import ESDIRK43
+
+from pathsim_fusion import HydrideBed
+from pathsim_fusion.constants import TRITIUM_DECAY_CONSTANT
+
+bed = HydrideBed(
+    plateau_intercept=11.39, plateau_slope=4369.4,  # ZrCo, Jat 2013
+    conductance=1e-6, plateau_end=3.0,
+    heat_capacity=5e3, heat_transfer_coefficient=4.0, ambient_temperature=300.0,
+    decay_constant=TRITIUM_DECAY_CONSTANT, initial_value=70 / 6.032, initial_temperature=300.0,
+)
+sources = [Constant(0.0), Constant(1200.0), Constant(1e3), Constant(1.0)]  # in, heater, p_down, open
+scope = Scope(labels=["inventory", "outflow", "temperature"])
+sim = Simulation(
+    blocks=[*sources, bed, scope],
+    connections=[Connection(src, bed[i]) for i, src in enumerate(sources)]
+    + [Connection(bed[name], scope[i]) for i, name in enumerate(["inventory", "outflow", "temperature"])],
+    Solver=ESDIRK43, dt=10, dt_max=60, log=False,
+)
+sim.run(7200)
+
+time, (inventory, outflow, temperature) = scope.read()
+print(f"{70 - inventory[-1] * 6.032:.0f} g out, peak {outflow.max() / PA_M3:.1f} Pa m3/s, {temperature.max():.0f} K at most")  # 63 g, 5.3 Pa m3/s, 567 K
+```
+
+In 2 h the bed delivers 63 g of its 70 g, at up to 5.3 Pa m³/s. Heat loss and the heat of desorption keep it at or below 567 K (294 C), so the rate is set by how hot the heater can make the bed, and the bed stays under the 350 C limit suggested for ZrCo [Beloglazov 2008].
+
+::block{name=HydrideBed}
+
+#### Built or operated
+
+- A full-scale ITER prototype ZrCo bed was tested at the Tritium Laboratory Karlsruhe. Heated to 350 C, it supplied 10 Pa m³/s on average and 30 Pa m³/s at peak against a 200 Pa m³/s target. In-bed calorimetry reached 1.9 g at 15 NL/min of helium and 0.5 g at 35 NL/min, and limiting the loading to Q/ZrCo of 1.8 leaves 45 g of the 70 g T2 limit [Beloglazov 2008].
+- Small ZrCo beds at KAERI dehydrided faster with more heating area per mass of powder and slower with taller packing; the H/D composition drifted during delivery [Shim 2008, abstract only].
+- The Savannah River tritium facilities store tritium on LaNi4.25Al0.75 beds measured by in-bed calorimetry, and the reversible capacity falls as the alloy ages under tritium [Klein 2015].
+- At JET the gas to be separated is held on uranium beds of the active gas handling system and fed from them to the cryodistillation system [Bainbridge 1999].
+
+#### Further reading
+
+- [Shugard 2010]: uranium hydride properties, isotherms, kinetics and helium-3 release.
+- [Kyoung 2015]: 3-D desorption simulations of uranium and ZrCo beds side by side.
+- [Klein 2015]: palladium, uranium and La-Ni-Al storage compared by the tritium they tie up.
+- [Jat 2013]: ZrCo isotherms and the enthalpy and entropy of desorption.
+- [Beloglazov 2008]: test results of the full-scale ITER bed against its requirements.
+
+### Candidate B: First-order delivery lag with inventory integrator
 
 Idea: the bed answers a flow demand with a first-order lag, because chemisorption is taken to follow first-order kinetics [Gómez-Pérez 2026]. The inventory is the integral of what went in and out. This is the hydride-bed actuator model of a published control study.
 
@@ -149,8 +244,8 @@ $$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
-| kappa | steady-state gain | 1 for a bed that meets its demand (my assumption) | - |
-| tau | delivery time constant | not tabulated in the text I read; identified from [Schwenzer 2024] according to the authors | [Gómez-Pérez 2026] |
+| kappa | steady-state gain | 1 for a bed that meets its demand (own assumption) | - |
+| tau | delivery time constant | not tabulated in the text read; identified from [Schwenzer 2024] according to the authors | [Gómez-Pérez 2026] |
 | F_del,max | saturation of the delivered flow | 20 Pa m^3/s per bed | [ITER PDD 2001] |
 | m_bed | capacity limit per bed | 70 g T2 | [Beloglazov 2008] |
 | - | make-up flow in the EU-DEMO simulator | 0.05 mol/s, on-off between 0.7 bar and the upper threshold | [Schwenzer 2024, Table A.1] |
@@ -158,6 +253,63 @@ $$
 What it shows that a residence time cannot: delivery follows demand rather than inventory, with a finite response time and a rate limit. Number of beds on line and bed switching can be added as logic.
 
 Main limitation: no thermodynamics. It cannot say whether a bed can reach the required pressure, and it has no temperature, no decay heat and no helium-3.
+
+#### The same relations in Python
+
+```python title="Delivery lag as functions"
+def lag_step(t, u, kappa, tau):
+    """Delivered flow after a demand step u, N(s) = kappa U(s) / (tau s + 1) [mol/s]."""
+    return kappa * u * (1 - np.exp(-t / tau))
+
+def inventory_rhs(inventory, m_in, m_del, lam):
+    """dI/dt = m_in - m_del - lambda I [mol/s]."""
+    return m_in - m_del - lam * inventory
+
+# one 70 g bed at the ITER design rate of 20 Pa m3/s of T2
+print(f"a full bed lasts {70 / 6.032 / (20 * PA_M3) / 60:.0f} min")
+```
+
+At the design rate of 20 Pa m³/s one 70 g bed empties in 22 min.
+
+#### As a PathSim block
+
+`HydrideBedDeliveryLag` is this lag and inventory, with two additions: the target flow is clipped to `max_flow`, and below `low_inventory` the delivery falls in proportion to the inventory, so the bed cannot go below empty (own construction). Neither $\kappa$ nor $\tau$ is published; the run takes $\kappa = 1$ and an illustrative $\tau$ of 300 s.
+
+```python title="Run the block"
+from pathsim_fusion import HydrideBedDeliveryLag
+
+demand = 20 * PA_M3  # [mol/s]
+lag = HydrideBedDeliveryLag(
+    time_constant=300.0, gain=1.0, max_flow=demand, low_inventory=1.0,
+    decay_constant=TRITIUM_DECAY_CONSTANT, initial_value=70 / 6.032,
+)
+sources = [Constant(0.0), Constant(demand)]  # inflow, demand
+scope = Scope(labels=["inventory", "outflow"])
+sim = Simulation(
+    blocks=[*sources, lag, scope],
+    connections=[Connection(src, lag[i]) for i, src in enumerate(sources)]
+    + [Connection(lag["inventory"], scope[0]), Connection(lag["outflow"], scope[1])],
+    dt=5, log=False,
+)
+sim.run(2400)
+
+time, (inventory, outflow) = scope.read()
+print(f"{np.interp(691, time, outflow) / demand:.2f} of demand at 691 s, {np.interp(1500, time, inventory) * 6.032:.0f} g left at 1500 s")  # 0.90, 6 g
+```
+
+The delivered flow reaches 90 % of the demand after $\tau \ln 10$ = 691 s. The bed then runs down, with 6 g left at 1500 s, and the flow tapers off once less than `low_inventory` (1 mol, 6 g) remains.
+
+::block{name=HydrideBedDeliveryLag}
+
+#### Built or operated
+
+No hardware is specific to this model. The supply runs of the full-scale ITER bed, a sharp peak followed by a decline [Beloglazov 2008], are the kind of data $\kappa$ and $\tau$ would be fitted to.
+
+#### Further reading
+
+- [Gómez-Pérez 2026]: the lag as the bed actuator in a control design for EU-DEMO gas distribution.
+- [Schwenzer 2024]: the EU-DEMO simulator from which the lag was identified, with its on-off make-up.
+- [Kang 2015]: how pump capacity and pre-heating change the desorption rate of a ZrCo bed.
 
 ### Which to start with
 
@@ -191,3 +343,6 @@ Start with Candidate A, because the van 't Hoff relation and decay heat are the 
 - [Kang 2015] H. G. Kang, S. H. Yun, D. Chung, Y. H. Oh, M. H. Chang, S. Cho, H. Chung, K. M. Song, "Effect of delivery condition on desorption rate of ZrCo metal hydride bed for fusion fuel cycle", Fusion Science and Technology 67(2) (2015). https://doi.org/10.13182/FST14-T38 (abstract only)
 - [Yun 2020] S. Yun, G. Gwak, M. Ghasemi, J. Choi, H. Ju, "Analyzing hydriding performance in full-scale depleted uranium beds", Energy 193 (2020). https://doi.org/10.1016/j.energy.2019.116742 (abstract only)
 - [Pillinger 1961] W. L. Pillinger, J. J. Hentges, J. A. Blair, "Tritium Decay Energy", Physical Review 121, 232 (1961). https://doi.org/10.1103/PhysRev.121.232 (not opened; value as quoted in Schwenzer 2024)
+- [Shim 2008] M. Shim, H. Chung, H. Yoshida, K. Kim, S. Cho, E. Lee, M. Chang, "Experimental study on the delivery rate and recovery rate of ZrCo hydride for ITER application", Fusion Science and Technology 54(1) (2008). https://www.osti.gov/biblio/22109328 (abstract only)
+- [Klein 2015] J. E. Klein, J. Wilson, K. J. Heroux, A. S. Poore, D. W. Babineau, "Design Options to Minimize Tritium Inventories at Savannah River", Savannah River National Laboratory, SRNL-STI-2015-00059 (2015). https://sti.srs.gov/fulltext/SRNL-STI-2015-00059.pdf (full text read)
+- [Bainbridge 1999] N. Bainbridge et al., "Operational Experience with the JET AGHS Cryodistillation System during and after DTE1", JET Joint Undertaking, JET-P(98)87 (1999), preprint submitted to Fusion Engineering and Design. https://scipub.euro-fusion.org/wp-content/uploads/2014/11/JETP98087.pdf (full text read)
