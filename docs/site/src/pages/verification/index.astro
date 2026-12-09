@@ -11,7 +11,7 @@ const SECTIONS = [
   { name: 'fuel-cycle', title: 'Fuel cycle' },
   { name: 'balance-of-plant', title: 'Balance of plant' },
 ];
-const NOT_READ = /\((?:[^()]*\b)?(abstract only|from abstract|search snippet|search result only|not opened|could not be opened|paywall|not verified)[^()]*\)/i;
+const NOT_READ = /\((?:[^()]*\b)?(abstract only|from abstract|search snippet|search result only|not opened|not held|could not be opened|paywall|not verified)[^()]*\)/i;
 
 const rows: { section: string; id: string; title: string; href: string; verified: number; unverified: number; own: number }[] = [];
 const toObtain = new Map<string, { label: string; text: string; note: string; pages: { id: string; href: string }[] }>();

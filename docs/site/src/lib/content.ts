@@ -43,6 +43,9 @@ export const blocksOf = (slug: string, level?: string) =>
 
 // A fuel cycle page without its own L0 section gets one written from the
 // package: the residence time balance and the block that implements it.
+const MESCHINI_2023 =
+  '- [Meschini 2023] S. Meschini, S. E. Ferry, R. Delaporte-Mathurin, D. G. Whyte, "Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants", Nuclear Fusion 63, 126005 (2023). https://doi.org/10.1088/1741-4326/acf3fc (full text read)';
+
 function withL0(p: Page) {
   if (p.collection !== 'fuel-cycle' || /^## L0/m.test(p.body)) return p.body;
   const block = blocksOf(p.slug, 'L0')[0];
@@ -58,6 +61,8 @@ function withL0(p: Page) {
 $$
 \\frac{dI}{dt} = \\sum_i u_i + S - (1 + \\varepsilon) \\frac{I}{\\tau} - \\lambda I
 $$
+
+::source[Meschini 2023, eq. A.1]{status=verified}
 
 :::where
 - $u_i$: the inflows [unit/s]
@@ -82,7 +87,9 @@ block = ${block.name}(${args})
 
 `;
   // a function, because '$$' in a replacement string means a single '$'
-  return p.body.replace(/^## L1 candidates/m, () => l0 + '## L1 candidates');
+  const body = p.body.replace(/^## L1 candidates/m, () => l0 + '## L1 candidates');
+  // the balance cites its source, so the page needs the entry
+  return !residence || body.includes('- [Meschini 2023]') ? body : `${body.trimEnd()}\n${MESCHINI_2023}\n`;
 }
 
 const cache = new Map<string, Awaited<ReturnType<typeof renderMarkdown>>>();
