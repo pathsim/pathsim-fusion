@@ -28,10 +28,9 @@ class Stack(FuelCycleComponent):
     Parameters
     ----------
     decay_constant : float
-        Radioactive decay constant of the released tritium [1/s]. Must be
-        non-negative. Default 0.0.
+        Radioactive decay constant of the released tritium [1/s]. Default 0.0.
     initial_value : float
-        Initial cumulative release [unit]. Must be non-negative. Default 0.0.
+        Initial cumulative release [unit]. Default 0.0.
 
     Inputs
     ------

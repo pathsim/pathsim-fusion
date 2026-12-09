@@ -10,10 +10,10 @@
 import unittest
 
 import numpy as np
+from scipy.constants import g as G
 from scipy.integrate import solve_ivp
 
 from pathsim_fusion.power._pump import (
-    G,
     coastdown_speed,
     pump_head,
     rotor_acceleration,
