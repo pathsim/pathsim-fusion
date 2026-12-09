@@ -26,6 +26,7 @@ when it will; and it is open, so they can run it now.
 | A PathView model for every study and example | `public/models/`, `scripts/pathview_models.py`, `scripts/check_models.py` |
 | State of the art: codes by scale, capability matrix, roadmap | `src/data/codes.json`, `CodeAtlas.astro`, `CapabilityMatrix.astro`, `Survey.astro` |
 | Two PDFs printed from the site in CI | `src/pages/print/`, `scripts/pdf.sh` |
+| Python, block, hardware and further reading per model, FC-1 to FC-18 | `src/content/fuel-cycle/`; snippets run by `check_snippets.py` |
 
 ## Next, in this order
 
@@ -43,11 +44,12 @@ Three kinds of equation are still flagged on the pages:
 - **Verified from a preprint or manuscript.** Equation numbers can differ from the journal
   version. Re-check the numbers when the journal version is in hand.
 
-### 2. Python, block, hardware and further reading on every page
+### 2. Follow-ups from the fuel cycle page completions
 
-FC-11 is the pattern. Each model gets the equations in plain Python and, where a block is
-released, the block with a runnable snippet. Each technology gets "Built or operated" (where
-it exists in real life, cited) and "Further reading". The opening of a page stays short.
+- Trim the pages that ran past about 200 added lines (FC-1 to FC-3 most, then FC-10, FC-13,
+  FC-14).
+- Replace abstract-only hardware sources with the full text where it can be obtained.
+- Balance of plant pages stay bare for now.
 
 ### 3. State of the art, next steps
 
