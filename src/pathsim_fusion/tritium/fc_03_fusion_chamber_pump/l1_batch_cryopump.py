@@ -40,11 +40,14 @@ class BatchCryopump(DynamicalSystem):
 
     The released tritium :math:`R = \\sum_{regen} I_k / \\tau_{rel}` is split
     by the direct internal recycling fraction into ``recycled`` and
-    ``exhaust``, as in the L0 block. The phase switches are scheduled events,
-    so the solver steps exactly onto them. The cycle follows Hauer et al.,
-    Fusion Eng. Des. 82, 2194 (2007); the release law is own construction.
+    ``exhaust``, as in the L0 block. The phase of each pump is block state
+    that scheduled events switch, so the solver steps exactly onto the
+    switches and a step that ends at a switch is computed in the phase before
+    it. The cycle follows Hauer et al., Fusion Eng. Des. 82, 2194 (2007); the
+    release law is own construction.
     ``pumping_time`` must be at least :math:`P / n` so that a pump is always
-    open.
+    open. Otherwise there are intervals without an open pump, in which the
+    inflow has no destination and :math:`n_{open} = 0`.
 
     Parameters
     ----------
@@ -105,34 +108,40 @@ class BatchCryopump(DynamicalSystem):
         self.dir_fraction = dir_fraction
         self.decay_constant = decay_constant
 
-        # cycle of the pumps
+        # cycle of the pumps: pump k pumps from its offset for pumping_time
         self.period = pumping_time + regeneration_time  # [s]
-        self.offsets = np.arange(n_pumps) * self.period / n_pumps  # [s]
+        offsets = np.arange(n_pumps) * self.period / n_pumps  # [s]
+        stops = offsets + pumping_time  # [s]
+
+        # phase at t = 0: pumps whose pumping phase started at or before 0
+        wrapped = stops > self.period
+        self.initial_pumping = (offsets == 0) | wrapped
+        self.pumping = self.initial_pumping.copy()
 
         # rhs of the pump balances
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            pumping = self.pumping(t)
-            share = np.sum(u) / np.count_nonzero(pumping)
-            return (
-                np.where(pumping, share, -x / self.release_time)
-                - self.decay_constant * x
-            )
+            inventories, inflows = x, u
+            share = np.sum(inflows) / np.count_nonzero(self.pumping)
+            transfer = np.where(self.pumping, share, -inventories / self.release_time)
+            return transfer - self.decay_constant * inventories
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            release = np.where(self.pumping(t), 0.0, 1 / self.release_time)
-            return np.diag(-release - self.decay_constant)
+            release_rate = np.where(self.pumping, 0.0, 1 / self.release_time)
+            return np.diag(-release_rate - self.decay_constant)
 
         # output function: inventory, recycled, exhaust, loss, max pump inventory
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            released = np.sum(np.where(self.pumping(t), 0.0, x)) / self.release_time
+            inventories = x
+            inventory = np.sum(inventories)
+            released = np.sum(inventories[~self.pumping]) / self.release_time
             return np.array(
                 [
-                    np.sum(x),
+                    inventory,
                     self.dir_fraction * released,
                     (1 - self.dir_fraction) * released,
-                    self.decay_constant * np.sum(x),
-                    np.max(x),
+                    self.decay_constant * inventory,
+                    np.max(inventories),
                 ]
             )
 
@@ -143,19 +152,23 @@ class BatchCryopump(DynamicalSystem):
             initial_value=np.full(n_pumps, initial_value / n_pumps),
         )
 
-        # event action: nothing to do, the phases are computed from the time
-        def _switch(t: float) -> None:
-            pass
+        # event actions: pump k starts or stops pumping
+        def _set(k: int, pumping: bool):
+            def _act(t: float) -> None:
+                self.pumping[k] = pumping
 
-        # scheduled events at every phase switch, so the solver steps onto them
-        starts = np.concatenate([self.offsets, self.offsets + pumping_time])
+            return _act
+
+        # periodic switches of every pump, first occurrence after t = 0
+        first_starts = np.where(offsets > 0, offsets, self.period)
+        first_stops = np.where(wrapped, stops - self.period, stops)
         self.events = [
-            Schedule(t_start=float(s), t_period=self.period, func_act=_switch)
-            for s in np.unique(np.mod(starts, self.period))
+            Schedule(t_start=float(t0), t_period=self.period, func_act=_set(k, state))
+            for k in range(n_pumps)
+            for t0, state in ((first_starts[k], True), (first_stops[k], False))
         ]
 
-    def pumping(self, t: float) -> np.ndarray:
-        """Which pumps are in their pumping phase at the time ``t`` [-]."""
-        # small shift so that a switch time falls in the phase that starts there
-        phase = np.mod(t - self.offsets + 1e-9 * self.period, self.period)
-        return phase < self.pumping_time
+    def reset(self):
+        """Reset the block and return the pumps to their phases at t = 0."""
+        super().reset()
+        self.pumping = self.initial_pumping.copy()
