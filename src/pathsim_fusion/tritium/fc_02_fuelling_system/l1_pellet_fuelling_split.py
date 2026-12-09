@@ -70,15 +70,21 @@ class PelletFuellingSplit(DynamicalSystem):
 
     Inputs
     ------
-    inflows (0, 1, ...) : tritium fed to the pellet injectors, summed [mol/s]
+    inflows
+        Tritium fed to the pellet injectors, summed [mol/s].
 
     Outputs
     -------
-    inventory (0) : tritium held in the line [mol]
-    outflow (1) : tritium in the pellets that enter the plasma [mol/s]
-    loss (2) : radioactive decay [mol/s]
-    vessel_gas (3) : lost pellets that enter the vacuum vessel as gas [mol/s]
-    recovered (4) : lost pellets recovered by the fuel line pumps [mol/s]
+    inventory
+        Tritium held in the line [mol].
+    outflow
+        Tritium in the pellets that enter the plasma [mol/s].
+    loss
+        Radioactive decay [mol/s].
+    vessel_gas
+        Lost pellets that enter the vacuum vessel as gas [mol/s].
+    recovered
+        Lost pellets recovered by the fuel line pumps [mol/s].
     """
 
     input_port_labels = None

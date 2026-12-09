@@ -106,25 +106,40 @@ class PalladiumSilverPermeator(DynamicalSystem):
 
     Inputs
     ------
-    n_H (0) : protium in the feed [mol/s]
-    n_D (1) : deuterium in the feed [mol/s]
-    n_T (2) : tritium in the feed [mol/s]
-    n_He (3) : helium in the feed [mol/s]
-    n_Z (4) : impurities in the feed [mol/s]
+    n_H
+        Protium in the feed [mol/s].
+    n_D
+        Deuterium in the feed [mol/s].
+    n_T
+        Tritium in the feed [mol/s].
+    n_He
+        Helium in the feed [mol/s].
+    n_Z
+        Impurities in the feed [mol/s].
 
     Outputs
     -------
-    perm_H (0) : protium permeated [mol/s]
-    perm_D (1) : deuterium permeated [mol/s]
-    perm_T (2) : tritium permeated [mol/s]
-    ret_H (3) : protium in the retentate [mol/s]
-    ret_D (4) : deuterium in the retentate [mol/s]
-    ret_T (5) : tritium in the retentate [mol/s]
-    ret_He (6) : helium in the retentate [mol/s]
-    ret_Z (7) : impurities in the retentate [mol/s]
-    efficiency (8) : hydrogen removal efficiency, permeate over permeate plus
-        retentate hydrogen [-]
-    inventory (9) : tritium held in the lumen gas [mol]
+    perm_H
+        Protium permeated [mol/s].
+    perm_D
+        Deuterium permeated [mol/s].
+    perm_T
+        Tritium permeated [mol/s].
+    ret_H
+        Protium in the retentate [mol/s].
+    ret_D
+        Deuterium in the retentate [mol/s].
+    ret_T
+        Tritium in the retentate [mol/s].
+    ret_He
+        Helium in the retentate [mol/s].
+    ret_Z
+        Impurities in the retentate [mol/s].
+    efficiency
+        Hydrogen removal efficiency, permeate over permeate plus retentate hydrogen
+        [-].
+    inventory
+        Tritium held in the lumen gas [mol].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

@@ -71,13 +71,17 @@ class IonisationChamber(Function):
 
     Inputs
     ------
-    flux_in (0) : tritium flux into the chamber [e.g. Bq/s or mol/s]
-    flow_rate (1) : volumetric flow rate through the chamber [m³/s]
+    flux_in
+        Tritium flux into the chamber [e.g. Bq/s or mol/s].
+    flow_rate
+        Volumetric flow rate through the chamber [m³/s].
 
     Outputs
     -------
-    flux_out (0) : tritium flux out of the chamber, equal to ``flux_in``
-    signal (1) : chamber signal, efficiency times concentration
+    flux_out
+        Tritium flux out of the chamber, equal to ``flux_in``.
+    signal
+        Chamber signal, efficiency times concentration.
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

@@ -73,14 +73,19 @@ class LiquidVacuumContactor(DynamicalSystem):
 
     Inputs
     ------
-    inflows (0, 1, ...) : tritium entering with the breeder, summed [mol/s]
+    inflows
+        Tritium entering with the breeder, summed [mol/s].
 
     Outputs
     -------
-    inventory (0) : tritium held in the film [mol]
-    extracted (1) : tritium released into vacuum [mol/s]
-    residual (2) : tritium that leaves with the breeder [mol/s]
-    loss (3) : tritium lost, zero in this model [mol/s]
+    inventory
+        Tritium held in the film [mol].
+    extracted
+        Tritium released into vacuum [mol/s].
+    residual
+        Tritium that leaves with the breeder [mol/s].
+    loss
+        Tritium lost, zero in this model [mol/s].
     """
 
     input_port_labels = None

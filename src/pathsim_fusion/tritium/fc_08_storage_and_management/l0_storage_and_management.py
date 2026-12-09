@@ -37,12 +37,15 @@ class StorageAndManagement(FuelCycleComponent):
 
     Inputs
     ------
-    inflows (0, 1, ...) : any number of inflows, summed, withdrawals negative [unit/s]
+    inflows
+        Any number of inflows, summed, withdrawals negative [unit/s].
 
     Outputs
     -------
-    inventory (0) : inventory of the storage [unit]
-    loss (1) : decay [unit/s]
+    inventory
+        Inventory of the storage [unit].
+    loss
+        Decay [unit/s].
     """
 
     output_port_labels: ClassVar[dict[str, int]] = {

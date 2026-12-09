@@ -80,22 +80,35 @@ class LiquidRingPumpCascade(DynamicalSystem):
 
     Inputs
     ------
-    n_H_in (0) : protium entering the ring line [mol/s]
-    n_D_in (1) : deuterium entering the ring line [mol/s]
-    n_T_in (2) : tritium entering the ring line [mol/s]
-    n_He_in (3) : helium entering the ring line [mol/s]
-    n_Z_in (4) : impurities entering the ring line [mol/s]
+    n_H_in
+        Protium entering the ring line [mol/s].
+    n_D_in
+        Deuterium entering the ring line [mol/s].
+    n_T_in
+        Tritium entering the ring line [mol/s].
+    n_He_in
+        Helium entering the ring line [mol/s].
+    n_Z_in
+        Impurities entering the ring line [mol/s].
 
     Outputs
     -------
-    n_H_out (0) : protium leaving the transfer line [mol/s]
-    n_D_out (1) : deuterium leaving the transfer line [mol/s]
-    n_T_out (2) : tritium leaving the transfer line [mol/s]
-    n_He_out (3) : helium leaving the transfer line [mol/s]
-    n_Z_out (4) : impurities leaving the transfer line [mol/s]
-    p_ring (5) : ring line pressure [Pa]
-    p_transfer (6) : transfer line pressure [Pa]
-    inventory (7) : tritium held in both lines [mol]
+    n_H_out
+        Protium leaving the transfer line [mol/s].
+    n_D_out
+        Deuterium leaving the transfer line [mol/s].
+    n_T_out
+        Tritium leaving the transfer line [mol/s].
+    n_He_out
+        Helium leaving the transfer line [mol/s].
+    n_Z_out
+        Impurities leaving the transfer line [mol/s].
+    p_ring
+        Ring line pressure [Pa].
+    p_transfer
+        Transfer line pressure [Pa].
+    inventory
+        Tritium held in both lines [mol].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

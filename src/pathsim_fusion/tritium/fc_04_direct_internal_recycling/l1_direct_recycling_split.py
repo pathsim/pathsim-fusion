@@ -53,23 +53,37 @@ class DirectRecyclingSplit(Function):
 
     Inputs
     ------
-    n_H_in (0) : protium entering [mol/s]
-    n_D_in (1) : deuterium entering [mol/s]
-    n_T_in (2) : tritium entering [mol/s]
-    n_He_in (3) : helium entering [mol/s]
-    n_Z_in (4) : impurities entering [mol/s]
-    p_in (5) : upstream pressure [Pa]
+    n_H_in
+        Protium entering [mol/s].
+    n_D_in
+        Deuterium entering [mol/s].
+    n_T_in
+        Tritium entering [mol/s].
+    n_He_in
+        Helium entering [mol/s].
+    n_Z_in
+        Impurities entering [mol/s].
+    p_in
+        Upstream pressure [Pa].
 
     Outputs
     -------
-    perm_H (0) : protium permeated, to the direct recycling loop [mol/s]
-    perm_D (1) : deuterium permeated [mol/s]
-    perm_T (2) : tritium permeated [mol/s]
-    ret_H (3) : protium in the retentate, to the exhaust processing [mol/s]
-    ret_D (4) : deuterium in the retentate [mol/s]
-    ret_T (5) : tritium in the retentate [mol/s]
-    ret_He (6) : helium in the retentate [mol/s]
-    ret_Z (7) : impurities in the retentate [mol/s]
+    perm_H
+        Protium permeated, to the direct recycling loop [mol/s].
+    perm_D
+        Deuterium permeated [mol/s].
+    perm_T
+        Tritium permeated [mol/s].
+    ret_H
+        Protium in the retentate, to the exhaust processing [mol/s].
+    ret_D
+        Deuterium in the retentate [mol/s].
+    ret_T
+        Tritium in the retentate [mol/s].
+    ret_He
+        Helium in the retentate [mol/s].
+    ret_Z
+        Impurities in the retentate [mol/s].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

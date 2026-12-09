@@ -75,16 +75,23 @@ class PelletInjectionLine(DynamicalSystem):
 
     Inputs
     ------
-    inflow (0) : tritium fed to the pellet line [mol/s]
-    puff_in (1) : tritium in the gas puff [mol/s]
-    dwell (2) : 0 in burn, 1 in dwell (pellets off) [-]
+    inflow
+        Tritium fed to the pellet line [mol/s].
+    puff_in
+        Tritium in the gas puff [mol/s].
+    dwell
+        0 in burn, 1 in dwell (pellets off) [-].
 
     Outputs
     -------
-    inventory (0) : tritium held in the line [mol]
-    outflow (1) : tritium in the pellets that enter the plasma [mol/s]
-    loss (2) : radioactive decay [mol/s]
-    puff_out (3) : tritium in the gas puff [mol/s]
+    inventory
+        Tritium held in the line [mol].
+    outflow
+        Tritium in the pellets that enter the plasma [mol/s].
+    loss
+        Radioactive decay [mol/s].
+    puff_out
+        Tritium in the gas puff [mol/s].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

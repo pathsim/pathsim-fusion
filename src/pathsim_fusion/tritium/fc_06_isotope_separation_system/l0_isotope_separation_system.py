@@ -51,14 +51,19 @@ class IsotopeSeparationSystem(FuelCycleComponent):
 
     Inputs
     ------
-    inflows (0, 1, ...) : any number of inflows, summed [unit/s]
+    inflows
+        Any number of inflows, summed [unit/s].
 
     Outputs
     -------
-    inventory (0) : inventory of the isotope separation [unit]
-    product (1) : separated fuel to the storage [unit/s]
-    waste (2) : waste stream to the detritiation [unit/s]
-    loss (3) : non-radioactive loss plus decay [unit/s]
+    inventory
+        Inventory of the isotope separation [unit].
+    product
+        Separated fuel to the storage [unit/s].
+    waste
+        Waste stream to the detritiation [unit/s].
+    loss
+        Non-radioactive loss plus decay [unit/s].
     """
 
     output_port_labels: ClassVar[dict[str, int]] = {

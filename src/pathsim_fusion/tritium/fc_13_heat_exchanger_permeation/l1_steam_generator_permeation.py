@@ -139,11 +139,13 @@ class SteamGeneratorPermeation(Function):
 
     Inputs
     ------
-    partial_pressure (0) : tritium partial pressure in the coolant gas [Pa]
+    partial_pressure
+        Tritium partial pressure in the coolant gas [Pa].
 
     Outputs
     -------
-    permeated (0) : tritium permeating into the steam [mol/s]
+    permeated
+        Tritium permeating into the steam [mol/s].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

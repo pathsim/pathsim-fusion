@@ -72,22 +72,35 @@ class ChamberPumpingVolume(DynamicalSystem):
 
     Inputs
     ------
-    n_H_in (0) : protium inflow [mol/s]
-    n_D_in (1) : deuterium inflow [mol/s]
-    n_T_in (2) : tritium inflow [mol/s]
-    n_He_in (3) : helium inflow [mol/s]
-    n_Z_in (4) : impurity inflow [mol/s]
-    q_outgas (5) : outgassing into the volume, as protium [Pa m3/s]
+    n_H_in
+        Protium inflow [mol/s].
+    n_D_in
+        Deuterium inflow [mol/s].
+    n_T_in
+        Tritium inflow [mol/s].
+    n_He_in
+        Helium inflow [mol/s].
+    n_Z_in
+        Impurity inflow [mol/s].
+    q_outgas
+        Outgassing into the volume, as protium [Pa m3/s].
 
     Outputs
     -------
-    n_H_out (0) : pumped protium [mol/s]
-    n_D_out (1) : pumped deuterium [mol/s]
-    n_T_out (2) : pumped tritium [mol/s]
-    n_He_out (3) : pumped helium [mol/s]
-    n_Z_out (4) : pumped impurities [mol/s]
-    pressure (5) : gas pressure [Pa]
-    inventory (6) : tritium in the volume [mol]
+    n_H_out
+        Pumped protium [mol/s].
+    n_D_out
+        Pumped deuterium [mol/s].
+    n_T_out
+        Pumped tritium [mol/s].
+    n_He_out
+        Pumped helium [mol/s].
+    n_Z_out
+        Pumped impurities [mol/s].
+    pressure
+        Gas pressure [Pa].
+    inventory
+        Tritium in the volume [mol].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

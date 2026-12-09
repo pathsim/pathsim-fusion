@@ -73,13 +73,17 @@ class PlasmaFacingDelayLag(DynamicalSystem):
 
     Inputs
     ------
-    inflows (0, 1, ...) : tritium implanted into the wall, summed [mol/s]
+    inflows
+        Tritium implanted into the wall, summed [mol/s].
 
     Outputs
     -------
-    inventory (0) : tritium held in the wall [mol]
-    outflow (1) : tritium leaving the wall, the lagged flux J [mol/s]
-    loss (2) : radioactive decay [mol/s]
+    inventory
+        Tritium held in the wall [mol].
+    outflow
+        Tritium leaving the wall, the lagged flux J [mol/s].
+    loss
+        Radioactive decay [mol/s].
     """
 
     input_port_labels = None

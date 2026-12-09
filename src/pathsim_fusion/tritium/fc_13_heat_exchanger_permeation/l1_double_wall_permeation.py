@@ -123,14 +123,19 @@ class DoubleWallPermeation(DynamicalSystem):
 
     Inputs
     ------
-    inflows (0, 1, ...) : tritium entering with the primary liquid, summed [mol/s]
+    inflows
+        Tritium entering with the primary liquid, summed [mol/s].
 
     Outputs
     -------
-    inventory (0) : tritium in the liquid and in the gap [mol]
-    permeated (1) : tritium carried away by the sweep gas [mol/s]
-    returned (2) : tritium that leaves with the primary liquid [mol/s]
-    loss (3) : tritium permeating the outer wall into the water or steam [mol/s]
+    inventory
+        Tritium in the liquid and in the gap [mol].
+    permeated
+        Tritium carried away by the sweep gas [mol/s].
+    returned
+        Tritium that leaves with the primary liquid [mol/s].
+    loss
+        Tritium permeating the outer wall into the water or steam [mol/s].
     """
 
     input_port_labels = None

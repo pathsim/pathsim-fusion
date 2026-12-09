@@ -93,14 +93,19 @@ class PlasmaFacingImplantation(Function):
 
     Inputs
     ------
-    inflows (0, 1, ...) : tritium implanted into the wall, summed [mol/s]
+    inflows
+        Tritium implanted into the wall, summed [mol/s].
 
     Outputs
     -------
-    inventory (0) : mobile tritium held in the wall [mol]
-    permeation (1) : tritium permeated to the coolant [mol/s]
-    recycled (2) : tritium released back to the plasma [mol/s]
-    loss (3) : tritium lost, zero in this model [mol/s]
+    inventory
+        Mobile tritium held in the wall [mol].
+    permeation
+        Tritium permeated to the coolant [mol/s].
+    recycled
+        Tritium released back to the plasma [mol/s].
+    loss
+        Tritium lost, zero in this model [mol/s].
     """
 
     input_port_labels = None

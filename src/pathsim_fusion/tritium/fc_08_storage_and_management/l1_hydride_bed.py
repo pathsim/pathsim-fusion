@@ -112,19 +112,29 @@ class HydrideBed(DynamicalSystem):
 
     Inputs
     ------
-    inflow (0) : tritium loaded into the bed [mol/s]
-    heater_power (1) : heater power [W]
-    p_down (2) : pressure downstream of the outlet [Pa]
-    deliver (3) : outlet command, 0 closed to 1 open [-]
+    inflow
+        Tritium loaded into the bed [mol/s].
+    heater_power
+        Heater power [W].
+    p_down
+        Pressure downstream of the outlet [Pa].
+    deliver
+        Outlet command, 0 closed to 1 open [-].
 
     Outputs
     -------
-    inventory (0) : tritium in the bed [mol]
-    loss (1) : decay [mol/s]
-    outflow (2) : tritium delivered [mol/s]
-    temperature (3) : bed temperature [K]
-    p_eq (4) : equilibrium pressure over the bed [Pa]
-    helium3 (5) : helium-3 retained in the bed [mol]
+    inventory
+        Tritium in the bed [mol].
+    loss
+        Decay [mol/s].
+    outflow
+        Tritium delivered [mol/s].
+    temperature
+        Bed temperature [K].
+    p_eq
+        Equilibrium pressure over the bed [Pa].
+    helium3
+        Helium-3 retained in the bed [mol].
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {
