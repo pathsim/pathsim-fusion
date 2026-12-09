@@ -73,6 +73,12 @@ from .fc_12_coolant_purification import (
     RegenerativeSorptionBed,
 )
 from .fc_13_heat_exchanger_permeation import HeatExchangerPermeation
+from .fc_12_coolant_purification import CoolantPurification
+from .fc_13_heat_exchanger_permeation import (
+    DoubleWallPermeation,
+    HeatExchangerPermeation,
+    SteamGeneratorPermeation,
+)
 from .fc_14_plasma_facing_component import PlasmaFacingComponent
 from .fc_15_water_detritiation_system import WaterDetritiationSystem
 from .fc_16_gas_detritiation_system import GasDetritiationSystem
@@ -100,6 +106,7 @@ __all__ = [
     "DirectRecyclingSplit",
     "ExhaustDecontaminationChain",
     "FuelBufferVessel",
+    "DoubleWallPermeation",
     "FuelCycleComponent",
     "FuellingSystem",
     "FusionChamberPump",
@@ -125,6 +132,7 @@ __all__ = [
     "RegenerativeSorptionBed",
     "SecondaryPump",
     "Stack",
+    "SteamGeneratorPermeation",
     "StorageAndManagement",
     "TokamakExhaustProcessing",
     "TritiumExtractionSystem",
