@@ -24,14 +24,17 @@ class SteamGeneratorPermeation(Function):
 
     Quasi-steady permeation through the steam generator wall, from the tritium
     partial pressure :math:`p` of the coolant gas into the steam, held at zero
-    partial pressure (Franza 2013). The wall has dissociation and
+    partial pressure as in Sec. 3.3.4 of [1]_. The wall has dissociation and
     recombination at both surfaces and diffusion in between, and the flux
-    :math:`J(p)` is that of :func:`pathsim_fusion.utils.surface_wall_flux`: smooth from the
-    surface-limited :math:`k_r K_S^2 p / 2` to the diffusion-limited
-    :math:`P_m \\sqrt{p} / (\\mathrm{PRF} \\, \\Delta x)`, so no hard regime
-    switch is needed. The permeation reduction factor applies to the
-    diffusion branch only. A rough or oxidised surface is folded into
-    :math:`k_r`.
+    :math:`J(p)` is that of :func:`pathsim_fusion.utils.surface_wall_flux`,
+    the root of the quartic of Eq. 8 of [2]_. Its limits are the two models
+    of [1]_, the diffusion-limited
+    :math:`P_m \\sqrt{p} / (\\mathrm{PRF} \\, \\Delta x)` (Eq. 3.23) and the
+    surface-limited :math:`k_r K_S^2 p / 2` (Eq. 3.24). [1]_ uses one of the two
+    at a time; the flux of the block is smooth between them, so no regime
+    switch is needed. As in [1]_, the permeation reduction factor applies to the
+    diffusion branch only, and a rough or oxidised surface is folded into
+    :math:`k_r`, which is :math:`\\sigma k_2` of Eq. 3.17 of [1]_.
 
     The block has no hold-up, so it does not keep the ports of the L0
     HeatExchangerPermeation. The partial pressure comes from the coolant, for
@@ -61,6 +64,15 @@ class SteamGeneratorPermeation(Function):
     -------
     permeated
         Tritium permeating into the steam [mol/s].
+
+    References
+    ----------
+    .. [1] Franza, F. (2013). "Tritium transport analysis in HCPB DEMO blanket
+           with the FUS-TPC code". KIT Scientific Reports 7642, KIT Scientific
+           Publishing. :doi:`10.5445/KSP/1000034375`
+    .. [2] Alberghi, C., et al. (2022). "Development of new analytical tools for
+           tritium transport modelling". Fusion Engineering and Design, 177,
+           113083. :doi:`10.1016/j.fusengdes.2022.113083`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

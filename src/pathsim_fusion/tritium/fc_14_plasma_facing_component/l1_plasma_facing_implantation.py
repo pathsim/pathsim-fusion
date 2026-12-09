@@ -26,16 +26,15 @@ class PlasmaFacingImplantation(Function):
     Hydrogen from the plasma is implanted at the depth :math:`R` of a wall of
     thickness :math:`x_0`, diffuses, and recombines at the plasma-side surface
     (recycled) or at the coolant-side surface (permeated). The steady
-    solution of Doyle and Brice, Radiat. Eff. 89, 21 (1985), gives the
-    permeated fraction for the second-order release of H2 (Eqs. 29 and 31
-    with :math:`r = 2`, exact for :math:`r = 1` and approximate for
-    :math:`r = 2`):
+    solution of [1]_ gives the permeated fraction for the second-order
+    release of H2 (Eqs. 29 and 31 of [1]_ with :math:`r = 2`, exact for
+    :math:`r = 1` and approximate for :math:`r = 2`):
 
     .. math::
 
         v^2 = \\alpha \\frac{1 + W}{W + \\alpha (\\gamma^2 + 1)}
 
-    with the transport parameter :math:`W`, the effective depth ratio
+    with the transport parameter :math:`W` of [2]_, the effective depth ratio
     :math:`\\alpha` and the surface ratio :math:`\\gamma`:
 
     .. math::
@@ -49,10 +48,10 @@ class PlasmaFacingImplantation(Function):
     fraction of the hydrogen. The temperature falls from :math:`T_1` at the
     plasma side to :math:`T_2` at the coolant side; with
     :math:`T_0 = T_1 T_2 / (T_1 - T_2)` the lengths of Eqs. 17, 22 and 23
-    give :math:`x_0 / \\delta = (E_D - Q^*) / (k_B T_0)` and
+    of [1]_ give :math:`x_0 / \\delta = (E_D - Q^*) / (k_B T_0)` and
     :math:`x_0 / x_s = -Q^* / (k_B T_0)`. The diffusivity is
     :math:`D_1 = D_0 e^{-E_D / k_B T_1}` and the recombination coefficients
-    (Eq. 26, Baskes) are
+    (Eq. 26 of [1]_, after [3]_) are
 
     .. math::
 
@@ -61,9 +60,26 @@ class PlasmaFacingImplantation(Function):
     The tritium permeated is :math:`v^2 u` and the tritium recycled
     :math:`(1 - v^2) u`. The inventory is the mobile tritium in the wall,
     :math:`F_t A x_0 \\bar{C}`, with :math:`\\bar{C}` the average over the
-    wall of the profile of Eq. 32 and :math:`C_R` from Eq. 33. Trapping is not
-    included (see ``PlasmaFacingTrapping``). The model is algebraic: the
-    inventory follows the inflow at once.
+    wall of the profile of Eq. 32 of [1]_ and :math:`C_R` from Eq. 33. Trapping
+    is not included (see ``PlasmaFacingTrapping``). The model is algebraic: the
+    inventory follows the inflow at once, which is an own construction on top
+    of the steady solution of [1]_, as is the inventory from the average of
+    the profile.
+
+    The formula for :math:`v^2` has three limits, which are the transport
+    regimes DD, RD and RR of [2]_: :math:`v^2 \\to \\alpha` for
+    :math:`W \\gg 1` (diffusion limited at both surfaces),
+    :math:`v^2 \\to \\alpha / W` for
+    :math:`\\alpha (1 + \\gamma^2) \\ll W \\ll 1` (recombination limited at
+    the front, diffusion limited at the back) and
+    :math:`v^2 \\to 1 / (1 + \\gamma^2)` for
+    :math:`W \\ll \\alpha (1 + \\gamma^2)` (recombination limited at both).
+    For a DEMO first wall, [4]_ uses a mean implantation depth of 3.8 nm
+    (100 eV tritium in tungsten) and fluxes of :math:`10^{18}` to
+    :math:`10^{20}` m-2 s-1, and
+    notes that ion-driven permeation in the diffusion-limited regime does not
+    depend on temperature, which is the isothermal limit
+    :math:`v^2 \\to R / x_0` here.
 
     Parameters
     ----------
@@ -85,7 +101,7 @@ class PlasmaFacingImplantation(Function):
         Activation energy of the diffusivity [eV].
     recombination_prefactor : float
         Recombination coefficient at 500 K without the activation term, k0
-        of Doyle and Brice Eq. 26 [m4/mol/s].
+        of Eq. 26 of [1]_ [m4/mol/s].
     recombination_energy : float
         Activation energy of the recombination coefficient [eV].
     heat_of_transport : float
@@ -106,6 +122,23 @@ class PlasmaFacingImplantation(Function):
         Tritium released back to the plasma [mol/s].
     loss
         Tritium lost, zero in this model [mol/s].
+
+    References
+    ----------
+    .. [1] Doyle, B. L., & Brice, D. K. (1985). "Steady state hydrogen
+           transport in solids". Radiation Effects, 89(1-2), 21-48.
+           :doi:`10.1080/00337578508220694`
+    .. [2] Brice, D. K., & Doyle, B. L. (1984). "Steady state hydrogen
+           transport in solids exposed to fusion reactor plasmas". Journal of
+           Nuclear Materials, 120(2-3), 230-244.
+           :doi:`10.1016/0022-3115(84)90061-8`
+    .. [3] Baskes, M. I. (1980). "A calculation of the surface recombination
+           rate constant for hydrogen isotopes on metals". Journal of Nuclear
+           Materials, 92(2-3), 318-324. :doi:`10.1016/0022-3115(80)90117-8`
+    .. [4] Arredondo, R., et al. (2021). "Preliminary estimates of tritium
+           permeation and retention in the first wall of DEMO due to ion
+           bombardment". Nuclear Materials and Energy, 28, 101039.
+           :doi:`10.1016/j.nme.2021.101039`
     """
 
     input_port_labels = None
