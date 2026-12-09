@@ -25,8 +25,10 @@ class BubbleColumnStaged(SemiExplicitDAE):
     gas flows up, entering the bottom free of tritium. The liquid
     concentrations :math:`c_k` are differential states. The gas holds little
     tritium and crosses the column quickly, so its balances are algebraic, in
-    the unknowns :math:`w_k = \\sqrt{p_g y_k}` (Malara, Fusion Technol. 28,
-    693 (1995), Eqs. 1, 2 and 8 without dispersion):
+    the unknowns :math:`w_k = \\sqrt{p_g y_k}`. The balances are Eqs. 1, 2
+    and 8 of [1]_ (Eqs. 2, 3 and 5 of [2]_) without axial dispersion and
+    without the hydrostatic head, at the constant gas pressure :math:`p_g`
+    and in stages (own construction):
 
     .. math::
 
@@ -84,6 +86,15 @@ class BubbleColumnStaged(SemiExplicitDAE):
         Tritium lost, zero in this model [mol/s].
     y_T2_out
         Mole fraction of T2 in the gas leaving the top [-].
+
+    References
+    ----------
+    .. [1] Malara, C. (1995). "Tritium Extraction from Pb-17Li by Bubble
+           Columns". Fusion Technology, 28(3P1), 693-699.
+           :doi:`10.13182/FST95-A30485`
+    .. [2] Delaporte-Mathurin, R., et al. (2026). "Physics-informed tritium
+           fuel cycle modelling workflow for fusion reactors". arXiv preprint.
+           https://arxiv.org/abs/2603.25751
     """
 
     input_port_labels = None

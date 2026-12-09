@@ -26,8 +26,8 @@ class HydrideBed(DynamicalSystem):
     The states are the tritium in the solid :math:`n` [mol T2], the bed
     temperature :math:`T` and the retained helium-3 :math:`n_{He}`. The gas
     over the hydride sits at the equilibrium pressure, and the bed delivers
-    through an outlet conductance :math:`C` to the downstream pressure
-    (Beloglazov et al. 2008):
+    through a linear outlet conductance :math:`C` to the downstream pressure
+    (own construction):
 
     .. math::
 
@@ -62,26 +62,31 @@ class HydrideBed(DynamicalSystem):
     with the heat of desorption :math:`\\Delta H = A R \\ln 10` from the
     plateau fit and the decay heat
     :math:`q_{decay} = 2 \\lambda N_A \\bar{E}_\\beta`, about
-    1.96 W/mol T2. All helium-3 stays in the bed (for uranium less than 2 %
-    is released in the first 280 days). Loading and delivery modes come from
-    the ``heater_power`` and ``deliver`` inputs, for example from a
-    ``Schedule``.
+    1.96 W/mol T2. All helium-3 stays in the bed (for uranium less than
+    2 % is released in the first 280 days, Sec. IV.B of [2]_). Loading and
+    delivery modes come from the ``heater_power`` and ``deliver`` inputs, for
+    example from a ``Schedule``. Delivery with the heater off cools the bed
+    at the rate :math:`\\Delta H F_{out} / C_{bed}`. [4]_ compares the
+    desorption of uranium and ZrCo beds with a detailed bed model.
 
     Plateau constants of two storage materials:
 
-    - Uranium, desorption fit of Shugard et al. (2010): :math:`B = 11.08`,
-      :math:`A = 4216` K, :math:`\\Delta H \\approx 80.7` kJ/mol T2. The fit
-      of DOE-HDBK-1129, :math:`11.586 - 4471 / T`, gives 88 kPa at 673 K
-      where this fit gives 65 kPa.
-    - ZrCo, as in the ITER storage and delivery system, fit of Jat et al.
-      (2013): :math:`B = 11.39`, :math:`A = 4369.4` K,
-      :math:`\\Delta H \\approx 83.7` kJ/mol. The fit was measured with
-      protium and is used for T2 without an isotope correction. A loading
-      below :math:`x = 0.5` is not deliverable at reasonable rates, so
-      :math:`n_{end} \\approx 0.25 \\, n_{ZrCo}`. The slope of the plateau
-      with loading, the hysteresis below 400 °C and the disproportionation
-      above about 350 °C are not modelled: keep the bed below that
-      temperature.
+    - Uranium, the least-squares desorption fit of [2]_ (Sec. III, Fig. 1b):
+      :math:`B = 11.08`, :math:`A = 4216` K,
+      :math:`\\Delta H \\approx 80.7` kJ/mol T2. The UT3 fit of Flotow and
+      Abraham in Table 2-3 of [5]_, :math:`\\log_{10} p = 9.461 - 4471 / T`
+      with :math:`p` in mmHg, is :math:`11.586 - 4471 / T` in Pa and gives
+      88 kPa at 673 K where the fit of [2]_ gives 65 kPa.
+    - ZrCo, as in the ITER storage and delivery system [1]_, fit of [3]_ to
+      desorption isotherms between 524 and 624 K: :math:`B = 11.39`,
+      :math:`A = 4369.4` K, which is the desorption enthalpy
+      :math:`\\Delta H \\approx 83.7` kJ/mol H2 of [3]_. The fit was measured
+      with protium and is used for T2 without an isotope correction. A
+      loading below :math:`x = 0.5` is not deliverable at reasonable rates,
+      so :math:`n_{end} \\approx 0.25 \\, n_{ZrCo}`. The slope of the plateau
+      with loading (the steep isotherm of ZrCo noted in [1]_), the
+      hysteresis below 673 K and the disproportionation above about 623 K
+      are not modelled: keep the bed below that temperature.
 
     Loading is unconditional: the bed absorbs the inflow even when
     :math:`p^*` is above the supply pressure, and it has no upper capacity
@@ -135,6 +140,26 @@ class HydrideBed(DynamicalSystem):
         Equilibrium pressure over the bed [Pa].
     helium3
         Helium-3 retained in the bed [mol].
+
+    References
+    ----------
+    .. [1] Beloglazov, S., et al. (2008). "Performance of a Full-Scale ITER
+           Metal Hydride Storage Bed in Comparison with Requirements". Fusion
+           Science and Technology, 54(1), 22-26. :doi:`10.13182/FST08-A1757`
+    .. [2] Kolasinski, R. D., Shugard, A. D., Tewell, C. R., and Cowgill,
+           D. F. (2010). "Uranium for hydrogen storage applications: A
+           materials science perspective". Sandia National Laboratories,
+           SAND2010-5195. :doi:`10.2172/993617`
+    .. [3] Jat, R. A., et al. (2013). "Hydrogen sorption-desorption studies
+           on ZrCo-hydrogen system". Journal of Thermal Analysis and
+           Calorimetry, 112(1), 37-43. :doi:`10.1007/s10973-012-2783-7`
+    .. [4] Kyoung, S., Yoo, H., and Ju, H. (2015). "Numerical Comparison of
+           Hydrogen Desorption Behaviors of Metal Hydride Beds Based on
+           Uranium and on Zirconium-Cobalt". Fusion Science and Technology,
+           67(2), 394-399. :doi:`10.13182/FST14-T37`
+    .. [5] U.S. Department of Energy (1999). "Tritium Handling and Safe
+           Storage". DOE-HDBK-1129-99, Sec. 2.5.2.
+           https://www.energy.gov/documents/doe-hdbk-1129-99pdf
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

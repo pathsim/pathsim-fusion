@@ -13,7 +13,8 @@ import numpy as np
 from pathsim import Connection, Simulation
 from pathsim.blocks import Constant
 from pathsim.solvers import ESDIRK43, EUF
-from scipy.constants import g
+from scipy.constants import R, g
+from scipy.integrate import solve_bvp
 from scipy.optimize import brentq
 from scipy.special import lambertw
 
@@ -38,9 +39,25 @@ def run_to_steady(blk, inflow, duration):
     return np.array([blk.outputs[i] for i in range(len(blk.output_port_labels))])
 
 
+def steady_efficiency(blk, c_in):
+    """Steady efficiency of a cell chain, solved cell by cell from the inlet."""
+    rate, area = blk.transport_rate, blk.specific_area
+    c_up = c_in
+    for _ in range(blk.n_cells):
+
+        def balance(c, c_up=c_up):
+            return rate * (c_up - c) - area * blk._flux(np.array([c]))[0][0]
+
+        c_up = brentq(balance, 0.0, c_up, xtol=1e-14 * c_in, rtol=1e-14)
+    return 1 - c_up / c_in
+
+
 TES_PORTS = {"inventory": 0, "extracted": 1, "residual": 2, "loss": 3}
 
-# nickel tube of Rader et al. (2018)
+# FLiBe in a nickel tube at 973.15 K, Tables I to III of Rader et al. (2018).
+# The nickel solubility 953 exp(-10.7 kJ/mol / RT) is in mol/m3/MPa^0.5, the
+# unit with which xi = 174 of Table III follows at C0 = 1 mol/m3.
+T_FLIBE = 973.15
 PAV = {
     "length": 50.0,
     "inner_diameter": 0.0254,
@@ -48,11 +65,25 @@ PAV = {
     "velocity": 2.5,
     "n_tubes": 1,
     "mass_transfer_coefficient": 1.71e-4,
-    "permeability": 4.3e-10,
+    "permeability": 7.43e-7 * 0.953 * np.exp(-(44.1e3 + 10.7e3) / (R * T_FLIBE)),
     "solubility_law": "henry",
-    "solubility": 5.3e-7,
+    "solubility": 8.27e-9 * np.exp(4.27e-3 * T_FLIBE),
     "n_cells": 20,
     "initial_value": 0.0,
+}
+
+# Pb-17Li in a RAFM tube at 743.15 K, Tables I to III of Rader et al. (2018)
+T_PBLI = 743.15
+PAV_PBLI = {
+    **PAV,
+    "length": 37.3,
+    "inner_diameter": 0.010,
+    "outer_diameter": 0.011,
+    "velocity": 1.768,
+    "mass_transfer_coefficient": 4.14e-4,
+    "permeability": 1e-7 * 0.872 * np.exp(-(13.2e3 + 28.6e3) / (R * T_PBLI)),
+    "solubility_law": "sieverts",
+    "solubility": 1.26e-3 * np.exp(-1.35e3 / (R * T_PBLI)),
 }
 
 VST = {
@@ -189,6 +220,21 @@ class TestPermeatorAgainstVacuum(unittest.TestCase):
         self.assertAlmostEqual(out[1] / inflow, expected, places=3)
         self.assertAlmostEqual((out[1] + out[2]) / inflow, 1.0, places=5)
 
+    def test_rader_efficiencies(self):
+        """Steady efficiencies of Table III of Rader et al. (2018), 0.690 and 0.415.
+
+        Table III gives the efficiencies and the mass-transfer coefficients to
+        three digits. The rounding of K_T moves the efficiency by up to 1e-3,
+        that of the efficiency by 5e-4. 2000 cells are within 2e-4 of the
+        continuous tube.
+        """
+        for params, c_in, expected in [(PAV_PBLI, 1.0, 0.690), (PAV, 1.0, 0.415)]:
+            with self.subTest(liquid=params["solubility_law"]):
+                blk = PermeatorAgainstVacuum(**{**params, "n_cells": 2000})
+                self.assertAlmostEqual(
+                    steady_efficiency(blk, c_in), expected, delta=1.5e-3
+                )
+
 
 class TestVacuumSieveTray(unittest.TestCase):
     """Test the 'VacuumSieveTray' block."""
@@ -205,6 +251,19 @@ class TestVacuumSieveTray(unittest.TestCase):
         tiny = VacuumSieveTray(**{**VST, "droplet_diameter": 1e-5})
         self.assertLess(large.efficiency, 1e-2)
         self.assertGreater(tiny.efficiency, 0.999)
+
+    def test_efficiency_short_times(self):
+        """Release from a sphere of radius a at short times (Crank, Eq. 6.20).
+
+        For D t / a^2 << 1 the released fraction is
+        6 sqrt(D t / (pi a^2)) - 3 D t / a^2, up to terms of order
+        exp(-a^2 / (D t)). The droplet diameter is d = 2 a.
+        """
+        blk = VacuumSieveTray(**{**VST, "droplet_diameter": 3e-3})
+        x = blk.diffusivity * blk.fall_time / (blk.droplet_diameter / 2) ** 2
+        self.assertLess(x, 0.02)
+        expected = 6 * np.sqrt(x / np.pi) - 3 * x
+        self.assertAlmostEqual(blk.efficiency / expected, 1.0, places=9)
 
     def test_outputs(self):
         blk = VacuumSieveTray(**{**VST, "initial_value": 3.0})
@@ -230,6 +289,34 @@ class TestBubbleColumnExtractor(unittest.TestCase):
         blk = BubbleColumnExtractor(**BCE)
         ntu = blk.volumetric_transfer_coefficient * blk.tau
         self.assertAlmostEqual(blk.efficiency, 1 - np.exp(-ntu))
+
+    def test_dispersion_closed_form(self):
+        """The closed form solves the axial dispersion model with closed ends.
+
+        Liquid balance in z / H from the inlet, (1/Bo) c'' - c' - N_TU c = 0,
+        with c - c' / Bo = 1 at the inlet and c' = 0 at the outlet, solved
+        numerically.
+        """
+        for dispersion in (1e-2, 0.1, 1.0):
+            with self.subTest(dispersion=dispersion):
+                blk = BubbleColumnExtractor(
+                    **{**BCE, "dispersion_coefficient": dispersion}
+                )
+                ntu = blk.volumetric_transfer_coefficient * blk.tau
+                u_l = blk.flow_rate / (np.pi * blk.diameter**2 / 4)
+                bo = u_l * blk.height / ((1 - blk.gas_holdup) * dispersion)
+
+                def rhs(z, y, bo=bo, ntu=ntu):
+                    return np.vstack((y[1], bo * (y[1] + ntu * y[0])))
+
+                def bc(inlet, outlet, bo=bo):
+                    return np.array([inlet[0] - inlet[1] / bo - 1, outlet[1]])
+
+                z = np.linspace(0, 1, 101)
+                guess = np.vstack((np.exp(-ntu * z), -ntu * np.exp(-ntu * z)))
+                sol = solve_bvp(rhs, bc, z, guess, tol=1e-10, max_nodes=100000)
+                self.assertEqual(sol.status, 0)
+                self.assertAlmostEqual(blk.efficiency, 1 - sol.sol(1.0)[0], places=9)
 
     def test_dispersion_limits(self):
         """Small dispersion tends to plug flow; dispersion lowers the efficiency."""

@@ -78,7 +78,7 @@ BED_OUTPUTS = {
 
 DECAY = TRITIUM_DECAY_CONSTANT
 
-# uranium, Shugard et al. (2010)
+# uranium, desorption fit of Kolasinski, Shugard et al. (2010), SAND2010-5195
 UHB = {
     "plateau_intercept": 11.08,
     "plateau_slope": 4216.0,

@@ -32,16 +32,15 @@ class PermeatorAgainstVacuum(CellChain):
 
     with :math:`\\tau = L / v`, the inlet concentration
     :math:`c_0 = \\sum_i u_i / Q` and the flux :math:`J` through the wall. For
-    a Sieverts liquid such as PbLi with a diffusion-limited wall
-    (Humrickhouse and Merrill, Fusion Sci. Technol. 68, 295 (2015)):
+    a Sieverts liquid such as PbLi with a diffusion-limited wall (Eqs. 8 and
+    9 of [1]_):
 
     .. math::
 
         J = k_l c \\frac{\\zeta}{1 + \\zeta}, \\qquad
         \\zeta = \\frac{P_m}{k_l K_S \\delta}
 
-    and for a Henry liquid such as FLiBe (Rader et al., Nucl. Technol. 203, 58
-    (2018)):
+    and for a Henry liquid such as FLiBe (Eqs. 9 to 11 of [2]_):
 
     .. math::
 
@@ -49,8 +48,9 @@ class PermeatorAgainstVacuum(CellChain):
         b = \\frac{P_m}{\\delta \\sqrt{K_H}}
 
     with the effective wall thickness
-    :math:`\\delta = (d_i / 2) \\ln(d_o / d_i)`. As ``n_cells`` grows, the
-    steady efficiency tends to the closed forms of these papers.
+    :math:`\\delta = (d_i / 2) \\ln(d_o / d_i)`. The chain of cells is own
+    construction. As ``n_cells`` grows, the steady efficiency tends to the
+    closed forms of the axial balance, Eq. 19 of [1]_ and Eq. 17 of [2]_.
 
     Parameters
     ----------
@@ -93,6 +93,16 @@ class PermeatorAgainstVacuum(CellChain):
         Tritium that leaves with the breeder [mol/s].
     loss
         Tritium lost, zero in this model [mol/s].
+
+    References
+    ----------
+    .. [1] Humrickhouse, P. W., and Merrill, B. J. (2015). "Vacuum Permeator
+           Analysis for Extraction of Tritium from DCLL Blankets". Fusion
+           Science and Technology, 68(2), 295-302. :doi:`10.13182/FST14-941`
+    .. [2] Rader, J. D., Greenwood, M. S., and Humrickhouse, P. W. (2018).
+           "Verification of Modelica-Based Models with Analytical Solutions for
+           Tritium Diffusion". Nuclear Technology, 203(1), 58-65.
+           :doi:`10.1080/00295450.2018.1431505`
     """
 
     def __init__(

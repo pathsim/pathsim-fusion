@@ -35,26 +35,27 @@ class WellMixedBlanket(DynamicalSystem):
 
     The wall flux :math:`J` crosses the liquid film and the wall into a
     coolant at zero partial pressure. For a Sieverts liquid such as PbLi with
-    a diffusion-limited wall (Humrickhouse and Merrill, Fusion Sci. Technol.
-    68, 295 (2015)):
+    a diffusion-limited wall (Eqs. 8 and 9 of [1]_):
 
     .. math::
 
         J = k_l c \\frac{\\zeta}{1 + \\zeta}, \\qquad
         \\zeta = \\frac{P_m}{k_l K_S \\delta}
 
-    and for a Henry liquid such as FLiBe (Rader et al., Nucl. Technol. 203, 58
-    (2018)):
+    and for a Henry liquid such as FLiBe (Eqs. 9 to 11 of [2]_, Henry's law
+    as in the FLiBe model of [3]_):
 
     .. math::
 
         J = \\frac{2 k_l b c}{b + \\sqrt{b^2 + 4 k_l^2 c}}, \\qquad
         b = \\frac{P_m}{\\delta \\sqrt{K_H}}
 
-    with the wall thickness :math:`\\delta`. The balance follows
-    Delaporte-Mathurin et al. (2025), Eqs. 5-8. With a very large wall
-    permeability the flux is limited by the liquid film only, which is the
-    BABY model.
+    with the wall thickness :math:`\\delta`, for a tube the effective
+    thickness :math:`(d_i / 2) \\ln(d_o / d_i)` of [1]_. The balance is
+    Eqs. 5 to 8 of [4]_ with the outflow to the extraction, the decay and the
+    wall resistance added (own construction). With a very large wall
+    permeability the flux is limited by the liquid film only,
+    :math:`J = k_l c`, which is Eq. 8 of [4]_ (the BABY model).
 
     Parameters
     ----------
@@ -95,6 +96,25 @@ class WellMixedBlanket(DynamicalSystem):
         Radioactive decay [mol/s].
     permeated
         Tritium that permeates through the wall to the coolant [mol/s].
+
+    References
+    ----------
+    .. [1] Humrickhouse, P. W., and Merrill, B. J. (2015). "Vacuum Permeator
+           Analysis for Extraction of Tritium from DCLL Blankets". Fusion
+           Science and Technology, 68(2), 295-302. :doi:`10.13182/FST14-941`
+    .. [2] Rader, J. D., Greenwood, M. S., and Humrickhouse, P. W. (2018).
+           "Verification of Modelica-Based Models with Analytical Solutions for
+           Tritium Diffusion". Nuclear Technology, 203(1), 58-65.
+           :doi:`10.1080/00295450.2018.1431505`
+    .. [3] Stempien, J. D., Ballinger, R. G., and Forsberg, C. W. (2016). "An
+           integrated model of tritium transport and corrosion in Fluoride
+           Salt-Cooled High-Temperature Reactors (FHRs) - Part I: Theory and
+           benchmarking". Nuclear Engineering and Design, 310, 258-272.
+           :doi:`10.1016/j.nucengdes.2016.10.051`
+    .. [4] Delaporte-Mathurin, R., et al. (2025). "Advancing tritium
+           self-sufficiency in fusion power plants: insights from the BABY
+           experiment". Nuclear Fusion, 65(2), 026037.
+           :doi:`10.1088/1741-4326/ada2ab`
     """
 
     input_port_labels = None

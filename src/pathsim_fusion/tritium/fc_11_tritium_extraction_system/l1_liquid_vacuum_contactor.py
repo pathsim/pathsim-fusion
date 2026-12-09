@@ -42,14 +42,16 @@ class LiquidVacuumContactor(CellChain):
         J^* = \\frac{\\left( \\sqrt{1 + 4 / C} - 1 \\right)^2}{4 / C}, \\qquad
         C = \\frac{K_t}{K_r c}
 
-    (Alberghi et al., Fusion Eng. Des. 177, 113083 (2022)). The block evaluates
-    it as :math:`K_r c_s^2` with the positive root
+    (Eqs. 11 to 18 of [1]_). The block evaluates it as :math:`K_r c_s^2` with
+    the positive root
     :math:`c_s = 2 K_t c / (K_t + \\sqrt{K_t^2 + 4 K_r K_t c})`, which has no
-    cancellation when the surface limits. With
-    :math:`\\tau = H K_t / (v r)`, the steady efficiency tends, as ``n_cells``
-    grows, to :math:`1 - e^{-\\tau}` when the liquid limits
-    (:math:`C \\ll 1`) and to :math:`1 - 1 / (\\tau / C(0) + 1)` when the
-    surface limits (:math:`C \\gg 1`).
+    cancellation when the surface limits. The film has one free surface, as
+    the channel of Eqs. 40 and 41 of [1]_. The chain of cells is own
+    construction. With :math:`\\tau = H K_t / (v r)`, the steady efficiency
+    tends, as ``n_cells`` grows, to :math:`1 - e^{-\\tau}` when the liquid
+    limits (:math:`C \\ll 1`, Eq. 51 of [1]_) and to
+    :math:`1 - 1 / (\\tau / C(0) + 1)` when the surface limits
+    (:math:`C \\gg 1`, Eq. 52 of [1]_).
 
     Parameters
     ----------
@@ -85,6 +87,13 @@ class LiquidVacuumContactor(CellChain):
         Tritium that leaves with the breeder [mol/s].
     loss
         Tritium lost, zero in this model [mol/s].
+
+    References
+    ----------
+    .. [1] Alberghi, C., Candido, L., Utili, M., and Zucchetti, M. (2022).
+           "Development of new analytical tools for tritium transport
+           modelling". Fusion Engineering and Design, 177, 113083.
+           :doi:`10.1016/j.fusengdes.2022.113083`
     """
 
     def __init__(
