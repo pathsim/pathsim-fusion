@@ -76,41 +76,41 @@
   "inputs": [
    {
     "name": "source_ht",
-    "description": "HT released into the room [mol/s]"
+    "description": "HT released into the room [mol/s]."
    },
    {
     "name": "source_hto",
-    "description": "HTO released into the room [mol/s]"
+    "description": "HTO released into the room [mol/s]."
    },
    {
     "name": "cleanup_flow",
-    "description": "air flow drawn by the clean-up unit [m3/s]"
+    "description": "Air flow drawn by the clean-up unit [m3/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium in the air and the walls [mol]"
+    "description": "Tritium in the air and the walls [mol]."
    },
    {
     "name": "outflow",
-    "description": "tritium recovered by the clean-up unit [mol/s]"
+    "description": "Tritium recovered by the clean-up unit [mol/s]."
    },
    {
     "name": "release_ht",
-    "description": "HT exhausted to the stack [mol/s]"
+    "description": "HT exhausted to the stack [mol/s]."
    },
    {
     "name": "release_hto",
-    "description": "HTO exhausted to the stack [mol/s]"
+    "description": "HTO exhausted to the stack [mol/s]."
    },
    {
     "name": "loss",
-    "description": "leak plus decay [mol/s]"
+    "description": "Leak plus decay [mol/s]."
    },
    {
     "name": "concentration_hto",
-    "description": "HTO concentration in the air [mol/m3]"
+    "description": "HTO concentration in the air [mol/m3]."
    }
   ]
  },
@@ -151,21 +151,21 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed [unit/s]"
+    "description": "Any number of inflows, summed [unit/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "inventory of the air detritiation system [unit]"
+    "description": "Inventory of the air detritiation system [unit]."
    },
    {
     "name": "outflow",
-    "description": "recovered tritium, `inventory / tau` [unit/s]"
+    "description": "Recovered tritium, `inventory / tau` [unit/s]."
    },
    {
     "name": "loss",
-    "description": "non-radioactive loss plus decay [unit/s]"
+    "description": "Non-radioactive loss plus decay [unit/s]."
    }
   ]
  },
@@ -216,29 +216,29 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "tritium pumped from the chamber, summed [mol/s]"
+    "description": "Tritium pumped from the chamber, summed [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium held by all pumps [mol]"
+    "description": "Tritium held by all pumps [mol]."
    },
    {
     "name": "recycled",
-    "description": "released tritium recycled directly [mol/s]"
+    "description": "Released tritium recycled directly [mol/s]."
    },
    {
     "name": "exhaust",
-    "description": "released tritium sent to the exhaust processing [mol/s]"
+    "description": "Released tritium sent to the exhaust processing [mol/s]."
    },
    {
     "name": "loss",
-    "description": "decay [mol/s]"
+    "description": "Decay [mol/s]."
    },
    {
     "name": "max_pump_inventory",
-    "description": "largest inventory of a single pump [mol]"
+    "description": "Largest inventory of a single pump [mol]."
    }
   ]
  },
@@ -279,21 +279,21 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed [unit/s]"
+    "description": "Any number of inflows, summed [unit/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "inventory of the blanket [unit]"
+    "description": "Inventory of the blanket [unit]."
    },
    {
     "name": "outflow",
-    "description": "flow to the tritium extraction, `inventory / tau` [unit/s]"
+    "description": "Flow to the tritium extraction, `inventory / tau` [unit/s]."
    },
    {
     "name": "loss",
-    "description": "non-radioactive loss plus decay [unit/s]"
+    "description": "Non-radioactive loss plus decay [unit/s]."
    }
   ]
  },
@@ -344,25 +344,25 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "tritium entering with the breeder, summed [mol/s]"
+    "description": "Tritium entering with the breeder, summed [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium held in the liquid [mol]"
+    "description": "Tritium held in the liquid [mol]."
    },
    {
     "name": "extracted",
-    "description": "tritium carried away by the purge gas [mol/s]"
+    "description": "Tritium carried away by the purge gas [mol/s]."
    },
    {
     "name": "residual",
-    "description": "tritium that leaves with the breeder [mol/s]"
+    "description": "Tritium that leaves with the breeder [mol/s]."
    },
    {
     "name": "loss",
-    "description": "tritium lost, zero in this model [mol/s]"
+    "description": "Tritium lost, zero in this model [mol/s]."
    }
   ]
  },
@@ -428,29 +428,29 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "tritium entering with the breeder, summed [mol/s]"
+    "description": "Tritium entering with the breeder, summed [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium held in the liquid [mol]"
+    "description": "Tritium held in the liquid [mol]."
    },
    {
     "name": "extracted",
-    "description": "tritium carried out of the top by the purge gas [mol/s]"
+    "description": "Tritium carried out of the top by the purge gas [mol/s]."
    },
    {
     "name": "residual",
-    "description": "tritium that leaves with the breeder [mol/s]"
+    "description": "Tritium that leaves with the breeder [mol/s]."
    },
    {
     "name": "loss",
-    "description": "tritium lost, zero in this model [mol/s]"
+    "description": "Tritium lost, zero in this model [mol/s]."
    },
    {
     "name": "y_T2_out",
-    "description": "mole fraction of T2 in the gas leaving the top [-]"
+    "description": "Mole fraction of T2 in the gas leaving the top [-]."
    }
   ]
  },
@@ -481,33 +481,33 @@
   "inputs": [
    {
     "name": "sample_in_soluble",
-    "description": "soluble tritium flow rate into the bubbler"
+    "description": "Soluble tritium flow rate into the bubbler."
    },
    {
     "name": "sample_in_insoluble",
-    "description": "insoluble tritium flow rate into the bubbler"
+    "description": "Insoluble tritium flow rate into the bubbler."
    }
   ],
   "outputs": [
    {
     "name": "vial1",
-    "description": "tritium inventory in vial 1"
+    "description": "Tritium inventory in vial 1."
    },
    {
     "name": "vial2",
-    "description": "tritium inventory in vial 2"
+    "description": "Tritium inventory in vial 2."
    },
    {
     "name": "vial3",
-    "description": "tritium inventory in vial 3"
+    "description": "Tritium inventory in vial 3."
    },
    {
     "name": "vial4",
-    "description": "tritium inventory in vial 4"
+    "description": "Tritium inventory in vial 4."
    },
    {
     "name": "sample_out",
-    "description": "uncaptured tritium flow rate leaving the bubbler"
+    "description": "Uncaptured tritium flow rate leaving the bubbler."
    }
   ]
  },
@@ -568,25 +568,25 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "tritium entering the coolant, summed [mol/s]"
+    "description": "Tritium entering the coolant, summed [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium held in the coolant [mol]"
+    "description": "Tritium held in the coolant [mol]."
    },
    {
     "name": "outflow",
-    "description": "tritium recovered by the purification system [mol/s]"
+    "description": "Tritium recovered by the purification system [mol/s]."
    },
    {
     "name": "loss",
-    "description": "tritium leaked plus decayed [mol/s]"
+    "description": "Tritium leaked plus decayed [mol/s]."
    },
    {
     "name": "partial_pressure",
-    "description": "partial pressure of HT in the coolant [Pa]"
+    "description": "Partial pressure of HT in the coolant [Pa]."
    }
   ]
  },
@@ -627,57 +627,57 @@
   "inputs": [
    {
     "name": "n_H_in",
-    "description": "protium inflow [mol/s]"
+    "description": "Protium inflow [mol/s]."
    },
    {
     "name": "n_D_in",
-    "description": "deuterium inflow [mol/s]"
+    "description": "Deuterium inflow [mol/s]."
    },
    {
     "name": "n_T_in",
-    "description": "tritium inflow [mol/s]"
+    "description": "Tritium inflow [mol/s]."
    },
    {
     "name": "n_He_in",
-    "description": "helium inflow [mol/s]"
+    "description": "Helium inflow [mol/s]."
    },
    {
     "name": "n_Z_in",
-    "description": "impurity inflow [mol/s]"
+    "description": "Impurity inflow [mol/s]."
    },
    {
     "name": "q_outgas",
-    "description": "outgassing into the volume, as protium [Pa m3/s]"
+    "description": "Outgassing into the volume, as protium [Pa m3/s]."
    }
   ],
   "outputs": [
    {
     "name": "n_H_out",
-    "description": "pumped protium [mol/s]"
+    "description": "Pumped protium [mol/s]."
    },
    {
     "name": "n_D_out",
-    "description": "pumped deuterium [mol/s]"
+    "description": "Pumped deuterium [mol/s]."
    },
    {
     "name": "n_T_out",
-    "description": "pumped tritium [mol/s]"
+    "description": "Pumped tritium [mol/s]."
    },
    {
     "name": "n_He_out",
-    "description": "pumped helium [mol/s]"
+    "description": "Pumped helium [mol/s]."
    },
    {
     "name": "n_Z_out",
-    "description": "pumped impurities [mol/s]"
+    "description": "Pumped impurities [mol/s]."
    },
    {
     "name": "pressure",
-    "description": "gas pressure [Pa]"
+    "description": "Gas pressure [Pa]."
    },
    {
     "name": "inventory",
-    "description": "tritium in the volume [mol]"
+    "description": "Tritium in the volume [mol]."
    }
   ]
  },
@@ -718,21 +718,21 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed [unit/s]"
+    "description": "Any number of inflows, summed [unit/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "inventory of the coolant purification [unit]"
+    "description": "Inventory of the coolant purification [unit]."
    },
    {
     "name": "outflow",
-    "description": "recovered tritium, `inventory / tau` [unit/s]"
+    "description": "Recovered tritium, `inventory / tau` [unit/s]."
    },
    {
     "name": "loss",
-    "description": "non-radioactive loss plus decay [unit/s]"
+    "description": "Non-radioactive loss plus decay [unit/s]."
    }
   ]
  },
@@ -783,61 +783,61 @@
   "inputs": [
    {
     "name": "n_H_in",
-    "description": "protium reaching the core [mol/s]"
+    "description": "Protium reaching the core [mol/s]."
    },
    {
     "name": "n_D_in",
-    "description": "deuterium reaching the core [mol/s]"
+    "description": "Deuterium reaching the core [mol/s]."
    },
    {
     "name": "n_T_in",
-    "description": "tritium reaching the core [mol/s]"
+    "description": "Tritium reaching the core [mol/s]."
    },
    {
     "name": "n_He_in",
-    "description": "helium reaching the core [mol/s]"
+    "description": "Helium reaching the core [mol/s]."
    },
    {
     "name": "n_Z_in",
-    "description": "impurities reaching the core [mol/s]"
+    "description": "Impurities reaching the core [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "n_H_out",
-    "description": "protium leaving the core [mol/s]"
+    "description": "Protium leaving the core [mol/s]."
    },
    {
     "name": "n_D_out",
-    "description": "deuterium leaving the core [mol/s]"
+    "description": "Deuterium leaving the core [mol/s]."
    },
    {
     "name": "n_T_out",
-    "description": "tritium leaving the core [mol/s]"
+    "description": "Tritium leaving the core [mol/s]."
    },
    {
     "name": "n_He_out",
-    "description": "helium leaving the core [mol/s]"
+    "description": "Helium leaving the core [mol/s]."
    },
    {
     "name": "n_Z_out",
-    "description": "impurities leaving the core [mol/s]"
+    "description": "Impurities leaving the core [mol/s]."
    },
    {
     "name": "burn_rate",
-    "description": "fusion reactions per second [mol/s]"
+    "description": "Fusion reactions per second [mol/s]."
    },
    {
     "name": "p_fus",
-    "description": "fusion power [W]"
+    "description": "Fusion power [W]."
    },
    {
     "name": "f_dil",
-    "description": "helium ash dilution, n_He / n_e [-]"
+    "description": "Helium ash dilution, n_He / n_e [-]."
    },
    {
     "name": "inventory",
-    "description": "tritium in the core plasma [mol]"
+    "description": "Tritium in the core plasma [mol]."
    }
   ]
  },
@@ -898,45 +898,45 @@
   "inputs": [
    {
     "name": "n_H_in",
-    "description": "protium feed [mol/s]"
+    "description": "Protium feed [mol/s]."
    },
    {
     "name": "n_D_in",
-    "description": "deuterium feed [mol/s]"
+    "description": "Deuterium feed [mol/s]."
    },
    {
     "name": "n_T_in",
-    "description": "tritium feed [mol/s]"
+    "description": "Tritium feed [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "n_H_top",
-    "description": "protium in the distillate [mol/s]"
+    "description": "Protium in the distillate [mol/s]."
    },
    {
     "name": "n_D_top",
-    "description": "deuterium in the distillate [mol/s]"
+    "description": "Deuterium in the distillate [mol/s]."
    },
    {
     "name": "n_T_top",
-    "description": "tritium in the distillate [mol/s]"
+    "description": "Tritium in the distillate [mol/s]."
    },
    {
     "name": "n_H_bottom",
-    "description": "protium in the bottom product [mol/s]"
+    "description": "Protium in the bottom product [mol/s]."
    },
    {
     "name": "n_D_bottom",
-    "description": "deuterium in the bottom product [mol/s]"
+    "description": "Deuterium in the bottom product [mol/s]."
    },
    {
     "name": "n_T_bottom",
-    "description": "tritium in the bottom product [mol/s]"
+    "description": "Tritium in the bottom product [mol/s]."
    },
    {
     "name": "inventory",
-    "description": "tritium held in the column [mol]"
+    "description": "Tritium held in the column [mol]."
    }
   ]
  },
@@ -982,45 +982,45 @@
   "inputs": [
    {
     "name": "n_H_in",
-    "description": "protium feed [mol/s]"
+    "description": "Protium feed [mol/s]."
    },
    {
     "name": "n_D_in",
-    "description": "deuterium feed [mol/s]"
+    "description": "Deuterium feed [mol/s]."
    },
    {
     "name": "n_T_in",
-    "description": "tritium feed [mol/s]"
+    "description": "Tritium feed [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "n_H_top",
-    "description": "protium in the top product [mol/s]"
+    "description": "Protium in the top product [mol/s]."
    },
    {
     "name": "n_D_top",
-    "description": "deuterium in the top product [mol/s]"
+    "description": "Deuterium in the top product [mol/s]."
    },
    {
     "name": "n_T_top",
-    "description": "tritium in the top product [mol/s]"
+    "description": "Tritium in the top product [mol/s]."
    },
    {
     "name": "n_H_bottom",
-    "description": "protium in the bottom product [mol/s]"
+    "description": "Protium in the bottom product [mol/s]."
    },
    {
     "name": "n_D_bottom",
-    "description": "deuterium in the bottom product [mol/s]"
+    "description": "Deuterium in the bottom product [mol/s]."
    },
    {
     "name": "n_T_bottom",
-    "description": "tritium in the bottom product [mol/s]"
+    "description": "Tritium in the bottom product [mol/s]."
    },
    {
     "name": "inventory",
-    "description": "tritium held in the column [mol]"
+    "description": "Tritium held in the column [mol]."
    }
   ]
  },
@@ -1061,21 +1061,21 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed [unit/s]"
+    "description": "Any number of inflows, summed [unit/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "inventory of the detritiation system [unit]"
+    "description": "Inventory of the detritiation system [unit]."
    },
    {
     "name": "outflow",
-    "description": "recovered tritium, `inventory / tau` [unit/s]"
+    "description": "Recovered tritium, `inventory / tau` [unit/s]."
    },
    {
     "name": "loss",
-    "description": "non-radioactive loss plus decay [unit/s]"
+    "description": "Non-radioactive loss plus decay [unit/s]."
    }
   ]
  },
@@ -1116,21 +1116,21 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed [unit/s]"
+    "description": "Any number of inflows, summed [unit/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "inventory of the direct internal recycling [unit]"
+    "description": "Inventory of the direct internal recycling [unit]."
    },
    {
     "name": "outflow",
-    "description": "recycled fuel, `inventory / tau` [unit/s]"
+    "description": "Recycled fuel, `inventory / tau` [unit/s]."
    },
    {
     "name": "loss",
-    "description": "non-radioactive loss plus decay [unit/s]"
+    "description": "Non-radioactive loss plus decay [unit/s]."
    }
   ]
  },
@@ -1156,61 +1156,61 @@
   "inputs": [
    {
     "name": "n_H_in",
-    "description": "protium entering [mol/s]"
+    "description": "Protium entering [mol/s]."
    },
    {
     "name": "n_D_in",
-    "description": "deuterium entering [mol/s]"
+    "description": "Deuterium entering [mol/s]."
    },
    {
     "name": "n_T_in",
-    "description": "tritium entering [mol/s]"
+    "description": "Tritium entering [mol/s]."
    },
    {
     "name": "n_He_in",
-    "description": "helium entering [mol/s]"
+    "description": "Helium entering [mol/s]."
    },
    {
     "name": "n_Z_in",
-    "description": "impurities entering [mol/s]"
+    "description": "Impurities entering [mol/s]."
    },
    {
     "name": "p_in",
-    "description": "upstream pressure [Pa]"
+    "description": "Upstream pressure [Pa]."
    }
   ],
   "outputs": [
    {
     "name": "perm_H",
-    "description": "protium permeated, to the direct recycling loop [mol/s]"
+    "description": "Protium permeated, to the direct recycling loop [mol/s]."
    },
    {
     "name": "perm_D",
-    "description": "deuterium permeated [mol/s]"
+    "description": "Deuterium permeated [mol/s]."
    },
    {
     "name": "perm_T",
-    "description": "tritium permeated [mol/s]"
+    "description": "Tritium permeated [mol/s]."
    },
    {
     "name": "ret_H",
-    "description": "protium in the retentate, to the exhaust processing [mol/s]"
+    "description": "Protium in the retentate, to the exhaust processing [mol/s]."
    },
    {
     "name": "ret_D",
-    "description": "deuterium in the retentate [mol/s]"
+    "description": "Deuterium in the retentate [mol/s]."
    },
    {
     "name": "ret_T",
-    "description": "tritium in the retentate [mol/s]"
+    "description": "Tritium in the retentate [mol/s]."
    },
    {
     "name": "ret_He",
-    "description": "helium in the retentate [mol/s]"
+    "description": "Helium in the retentate [mol/s]."
    },
    {
     "name": "ret_Z",
-    "description": "impurities in the retentate [mol/s]"
+    "description": "Impurities in the retentate [mol/s]."
    }
   ]
  },
@@ -1331,25 +1331,25 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "tritium entering with the primary liquid, summed [mol/s]"
+    "description": "Tritium entering with the primary liquid, summed [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium in the liquid and in the gap [mol]"
+    "description": "Tritium in the liquid and in the gap [mol]."
    },
    {
     "name": "permeated",
-    "description": "tritium carried away by the sweep gas [mol/s]"
+    "description": "Tritium carried away by the sweep gas [mol/s]."
    },
    {
     "name": "returned",
-    "description": "tritium that leaves with the primary liquid [mol/s]"
+    "description": "Tritium that leaves with the primary liquid [mol/s]."
    },
    {
     "name": "loss",
-    "description": "tritium permeating the outer wall into the water or steam [mol/s]"
+    "description": "Tritium permeating the outer wall into the water or steam [mol/s]."
    }
   ]
  },
@@ -1385,25 +1385,25 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "tritium in the exhaust, summed [mol/s]"
+    "description": "Tritium in the exhaust, summed [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium held in all steps [mol]"
+    "description": "Tritium held in all steps [mol]."
    },
    {
     "name": "outflow",
-    "description": "tritium recovered as product, to the isotope separation [mol/s]"
+    "description": "Tritium recovered as product, to the isotope separation [mol/s]."
    },
    {
     "name": "loss",
-    "description": "tritium lost by decay [mol/s]"
+    "description": "Tritium lost by decay [mol/s]."
    },
    {
     "name": "waste",
-    "description": "tritium left in the waste after the last step [mol/s]"
+    "description": "Tritium left in the waste after the last step [mol/s]."
    }
   ]
  },
@@ -1474,93 +1474,93 @@
   "inputs": [
    {
     "name": "n_H_in",
-    "description": "protium atoms entering [mol/s]"
+    "description": "Protium atoms entering [mol/s]."
    },
    {
     "name": "n_D_in",
-    "description": "deuterium atoms entering [mol/s]"
+    "description": "Deuterium atoms entering [mol/s]."
    },
    {
     "name": "n_T_in",
-    "description": "tritium atoms entering [mol/s]"
+    "description": "Tritium atoms entering [mol/s]."
    },
    {
     "name": "n_He_in",
-    "description": "helium entering [mol/s]"
+    "description": "Helium entering [mol/s]."
    },
    {
     "name": "n_Z_in",
-    "description": "impurities entering [mol/s]"
+    "description": "Impurities entering [mol/s]."
    },
    {
     "name": "demand",
-    "description": "total flow of atoms drawn as fuel [mol/s]"
+    "description": "Total flow of atoms drawn as fuel [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "n_H_out",
-    "description": "protium in the fuel drawn [mol/s]"
+    "description": "Protium in the fuel drawn [mol/s]."
    },
    {
     "name": "n_D_out",
-    "description": "deuterium in the fuel drawn [mol/s]"
+    "description": "Deuterium in the fuel drawn [mol/s]."
    },
    {
     "name": "n_T_out",
-    "description": "tritium in the fuel drawn [mol/s]"
+    "description": "Tritium in the fuel drawn [mol/s]."
    },
    {
     "name": "n_He_out",
-    "description": "helium in the fuel drawn [mol/s]"
+    "description": "Helium in the fuel drawn [mol/s]."
    },
    {
     "name": "n_Z_out",
-    "description": "impurities in the fuel drawn [mol/s]"
+    "description": "Impurities in the fuel drawn [mol/s]."
    },
    {
     "name": "makeup_D",
-    "description": "deuterium drawn from storage [mol/s]"
+    "description": "Deuterium drawn from storage [mol/s]."
    },
    {
     "name": "makeup_T",
-    "description": "tritium drawn from storage [mol/s]"
+    "description": "Tritium drawn from storage [mol/s]."
    },
    {
     "name": "discharge_H",
-    "description": "protium discharged [mol/s]"
+    "description": "Protium discharged [mol/s]."
    },
    {
     "name": "discharge_D",
-    "description": "deuterium discharged [mol/s]"
+    "description": "Deuterium discharged [mol/s]."
    },
    {
     "name": "discharge_T",
-    "description": "tritium discharged [mol/s]"
+    "description": "Tritium discharged [mol/s]."
    },
    {
     "name": "discharge_He",
-    "description": "helium discharged [mol/s]"
+    "description": "Helium discharged [mol/s]."
    },
    {
     "name": "discharge_Z",
-    "description": "impurities discharged [mol/s]"
+    "description": "Impurities discharged [mol/s]."
    },
    {
     "name": "pressure",
-    "description": "vessel pressure [Pa]"
+    "description": "Vessel pressure [Pa]."
    },
    {
     "name": "isotope_ratio",
-    "description": "T/D atom ratio in the vessel [-]"
+    "description": "T/D atom ratio in the vessel [-]."
    },
    {
     "name": "inventory",
-    "description": "tritium in the vessel [mol]"
+    "description": "Tritium in the vessel [mol]."
    },
    {
     "name": "loss",
-    "description": "tritium lost to decay [mol/s]"
+    "description": "Tritium lost to decay [mol/s]."
    }
   ]
  },
@@ -1601,21 +1601,21 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed [unit/s]"
+    "description": "Any number of inflows, summed [unit/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "inventory of the component [unit]"
+    "description": "Inventory of the component [unit]."
    },
    {
     "name": "outflow",
-    "description": "flow to the next component, `inventory / tau` [unit/s]"
+    "description": "Flow to the next component, `inventory / tau` [unit/s]."
    },
    {
     "name": "loss",
-    "description": "non-radioactive loss plus decay [unit/s]"
+    "description": "Non-radioactive loss plus decay [unit/s]."
    }
   ]
  },
@@ -1656,21 +1656,21 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed [unit/s]"
+    "description": "Any number of inflows, summed [unit/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "inventory of the fuelling system [unit]"
+    "description": "Inventory of the fuelling system [unit]."
    },
    {
     "name": "outflow",
-    "description": "flow to the plasma, `inventory / tau` [unit/s]"
+    "description": "Flow to the plasma, `inventory / tau` [unit/s]."
    },
    {
     "name": "loss",
-    "description": "non-radioactive loss plus decay [unit/s]"
+    "description": "Non-radioactive loss plus decay [unit/s]."
    }
   ]
  },
@@ -1716,25 +1716,25 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed [unit/s]"
+    "description": "Any number of inflows, summed [unit/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "inventory of the pump [unit]"
+    "description": "Inventory of the pump [unit]."
    },
    {
     "name": "recycled",
-    "description": "directly recycled fuel, `dir_fraction * inventory / tau` [unit/s]"
+    "description": "Directly recycled fuel, `dir_fraction * inventory / tau` [unit/s]."
    },
    {
     "name": "exhaust",
-    "description": "flow to the exhaust processing [unit/s]"
+    "description": "Flow to the exhaust processing [unit/s]."
    },
    {
     "name": "loss",
-    "description": "non-radioactive loss plus decay [unit/s]"
+    "description": "Non-radioactive loss plus decay [unit/s]."
    }
   ]
  },
@@ -1785,33 +1785,33 @@
   "inputs": [
    {
     "name": "inflow_ht",
-    "description": "tritium entering as HT [mol/s]"
+    "description": "Tritium entering as HT [mol/s]."
    },
    {
     "name": "inflow_hto",
-    "description": "tritium entering as HTO [mol/s]"
+    "description": "Tritium entering as HTO [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium held on both dryer beds [mol]"
+    "description": "Tritium held on both dryer beds [mol]."
    },
    {
     "name": "outflow",
-    "description": "tritium released by the regenerating bed, to WDS [mol/s]"
+    "description": "Tritium released by the regenerating bed, to WDS [mol/s]."
    },
    {
     "name": "release_ht",
-    "description": "tritium leaving as HT, to the stack [mol/s]"
+    "description": "Tritium leaving as HT, to the stack [mol/s]."
    },
    {
     "name": "release_hto",
-    "description": "tritium leaving as HTO, to the stack [mol/s]"
+    "description": "Tritium leaving as HTO, to the stack [mol/s]."
    },
    {
     "name": "loss",
-    "description": "radioactive decay [mol/s]"
+    "description": "Radioactive decay [mol/s]."
    }
   ]
  },
@@ -1852,21 +1852,21 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed [unit/s]"
+    "description": "Any number of inflows, summed [unit/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "inventory of the gas detritiation system [unit]"
+    "description": "Inventory of the gas detritiation system [unit]."
    },
    {
     "name": "outflow",
-    "description": "recovered tritium, `inventory / tau` [unit/s]"
+    "description": "Recovered tritium, `inventory / tau` [unit/s]."
    },
    {
     "name": "loss",
-    "description": "non-radioactive loss plus decay [unit/s]"
+    "description": "Non-radioactive loss plus decay [unit/s]."
    }
   ]
  },
@@ -1917,33 +1917,33 @@
   "inputs": [
    {
     "name": "inflow_ht",
-    "description": "tritium entering as HT [mol/s]"
+    "description": "Tritium entering as HT [mol/s]."
    },
    {
     "name": "inflow_hto",
-    "description": "tritium entering as HTO [mol/s]"
+    "description": "Tritium entering as HTO [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium in the liquid hold-up [mol]"
+    "description": "Tritium in the liquid hold-up [mol]."
    },
    {
     "name": "outflow",
-    "description": "tritium leaving with the water, to WDS [mol/s]"
+    "description": "Tritium leaving with the water, to WDS [mol/s]."
    },
    {
     "name": "release_ht",
-    "description": "tritium leaving as HT, to the stack [mol/s]"
+    "description": "Tritium leaving as HT, to the stack [mol/s]."
    },
    {
     "name": "release_hto",
-    "description": "tritium leaving as HTO, to the stack [mol/s]"
+    "description": "Tritium leaving as HTO, to the stack [mol/s]."
    },
    {
     "name": "loss",
-    "description": "radioactive decay [mol/s]"
+    "description": "Radioactive decay [mol/s]."
    }
   ]
  },
@@ -2046,25 +2046,25 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed [unit/s]"
+    "description": "Any number of inflows, summed [unit/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "inventory of the heat exchanger [unit]"
+    "description": "Inventory of the heat exchanger [unit]."
    },
    {
     "name": "permeated",
-    "description": "tritium permeating through the wall [unit/s]"
+    "description": "Tritium permeating through the wall [unit/s]."
    },
    {
     "name": "returned",
-    "description": "tritium returning with the fluid [unit/s]"
+    "description": "Tritium returning with the fluid [unit/s]."
    },
    {
     "name": "loss",
-    "description": "non-radioactive loss plus decay [unit/s]"
+    "description": "Non-radioactive loss plus decay [unit/s]."
    }
   ]
  },
@@ -2130,45 +2130,45 @@
   "inputs": [
    {
     "name": "inflow",
-    "description": "tritium loaded into the bed [mol/s]"
+    "description": "Tritium loaded into the bed [mol/s]."
    },
    {
     "name": "heater_power",
-    "description": "heater power [W]"
+    "description": "Heater power [W]."
    },
    {
     "name": "p_down",
-    "description": "pressure downstream of the outlet [Pa]"
+    "description": "Pressure downstream of the outlet [Pa]."
    },
    {
     "name": "deliver",
-    "description": "outlet command, 0 closed to 1 open [-]"
+    "description": "Outlet command, 0 closed to 1 open [-]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium in the bed [mol]"
+    "description": "Tritium in the bed [mol]."
    },
    {
     "name": "loss",
-    "description": "decay [mol/s]"
+    "description": "Decay [mol/s]."
    },
    {
     "name": "outflow",
-    "description": "tritium delivered [mol/s]"
+    "description": "Tritium delivered [mol/s]."
    },
    {
     "name": "temperature",
-    "description": "bed temperature [K]"
+    "description": "Bed temperature [K]."
    },
    {
     "name": "p_eq",
-    "description": "equilibrium pressure over the bed [Pa]"
+    "description": "Equilibrium pressure over the bed [Pa]."
    },
    {
     "name": "helium3",
-    "description": "helium-3 retained in the bed [mol]"
+    "description": "Helium-3 retained in the bed [mol]."
    }
   ]
  },
@@ -2214,25 +2214,25 @@
   "inputs": [
    {
     "name": "inflow",
-    "description": "tritium loaded into the bed [mol/s]"
+    "description": "Tritium loaded into the bed [mol/s]."
    },
    {
     "name": "demand",
-    "description": "demanded delivery [-, or mol/s with gain 1]"
+    "description": "Demanded delivery [-, or mol/s with gain 1]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium in the bed [mol]"
+    "description": "Tritium in the bed [mol]."
    },
    {
     "name": "loss",
-    "description": "decay [mol/s]"
+    "description": "Decay [mol/s]."
    },
    {
     "name": "outflow",
-    "description": "tritium delivered [mol/s]"
+    "description": "Tritium delivered [mol/s]."
    }
   ]
  },
@@ -2263,21 +2263,21 @@
   "inputs": [
    {
     "name": "flux_in",
-    "description": "tritium flux into the chamber [e.g. Bq/s or mol/s]"
+    "description": "Tritium flux into the chamber [e.g. Bq/s or mol/s]."
    },
    {
     "name": "flow_rate",
-    "description": "volumetric flow rate through the chamber [m\u00b3/s]"
+    "description": "Volumetric flow rate through the chamber [m\u00b3/s]."
    }
   ],
   "outputs": [
    {
     "name": "flux_out",
-    "description": "tritium flux out of the chamber, equal to `flux_in`"
+    "description": "Tritium flux out of the chamber, equal to `flux_in`."
    },
    {
     "name": "signal",
-    "description": "chamber signal, efficiency times concentration"
+    "description": "Chamber signal, efficiency times concentration."
    }
   ]
  },
@@ -2318,21 +2318,21 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed [unit/s]"
+    "description": "Any number of inflows, summed [unit/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "inventory of the isotope adjustment system [unit]"
+    "description": "Inventory of the isotope adjustment system [unit]."
    },
    {
     "name": "outflow",
-    "description": "blended fuel, `inventory / tau` [unit/s]"
+    "description": "Blended fuel, `inventory / tau` [unit/s]."
    },
    {
     "name": "loss",
-    "description": "non-radioactive loss plus decay [unit/s]"
+    "description": "Non-radioactive loss plus decay [unit/s]."
    }
   ]
  },
@@ -2373,49 +2373,49 @@
   "inputs": [
    {
     "name": "n_H_in",
-    "description": "protium atoms entering [mol/s]"
+    "description": "Protium atoms entering [mol/s]."
    },
    {
     "name": "n_D_in",
-    "description": "deuterium atoms entering [mol/s]"
+    "description": "Deuterium atoms entering [mol/s]."
    },
    {
     "name": "n_T_in",
-    "description": "tritium atoms entering [mol/s]"
+    "description": "Tritium atoms entering [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "heavy_H",
-    "description": "protium in the heavy product [mol/s]"
+    "description": "Protium in the heavy product [mol/s]."
    },
    {
     "name": "heavy_D",
-    "description": "deuterium in the heavy product [mol/s]"
+    "description": "Deuterium in the heavy product [mol/s]."
    },
    {
     "name": "heavy_T",
-    "description": "tritium in the heavy product [mol/s]"
+    "description": "Tritium in the heavy product [mol/s]."
    },
    {
     "name": "light_H",
-    "description": "protium in the light product [mol/s]"
+    "description": "Protium in the light product [mol/s]."
    },
    {
     "name": "light_D",
-    "description": "deuterium in the light product [mol/s]"
+    "description": "Deuterium in the light product [mol/s]."
    },
    {
     "name": "light_T",
-    "description": "tritium in the light product [mol/s]"
+    "description": "Tritium in the light product [mol/s]."
    },
    {
     "name": "inventory",
-    "description": "tritium held in the columns [mol]"
+    "description": "Tritium held in the columns [mol]."
    },
    {
     "name": "loss",
-    "description": "tritium lost to decay [mol/s]"
+    "description": "Tritium lost to decay [mol/s]."
    }
   ]
  },
@@ -2461,25 +2461,25 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed [unit/s]"
+    "description": "Any number of inflows, summed [unit/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "inventory of the isotope separation [unit]"
+    "description": "Inventory of the isotope separation [unit]."
    },
    {
     "name": "product",
-    "description": "separated fuel to the storage [unit/s]"
+    "description": "Separated fuel to the storage [unit/s]."
    },
    {
     "name": "waste",
-    "description": "waste stream to the detritiation [unit/s]"
+    "description": "Waste stream to the detritiation [unit/s]."
    },
    {
     "name": "loss",
-    "description": "non-radioactive loss plus decay [unit/s]"
+    "description": "Non-radioactive loss plus decay [unit/s]."
    }
   ]
  },
@@ -2530,57 +2530,57 @@
   "inputs": [
    {
     "name": "n_H_in",
-    "description": "protium entering the ring line [mol/s]"
+    "description": "Protium entering the ring line [mol/s]."
    },
    {
     "name": "n_D_in",
-    "description": "deuterium entering the ring line [mol/s]"
+    "description": "Deuterium entering the ring line [mol/s]."
    },
    {
     "name": "n_T_in",
-    "description": "tritium entering the ring line [mol/s]"
+    "description": "Tritium entering the ring line [mol/s]."
    },
    {
     "name": "n_He_in",
-    "description": "helium entering the ring line [mol/s]"
+    "description": "Helium entering the ring line [mol/s]."
    },
    {
     "name": "n_Z_in",
-    "description": "impurities entering the ring line [mol/s]"
+    "description": "Impurities entering the ring line [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "n_H_out",
-    "description": "protium leaving the transfer line [mol/s]"
+    "description": "Protium leaving the transfer line [mol/s]."
    },
    {
     "name": "n_D_out",
-    "description": "deuterium leaving the transfer line [mol/s]"
+    "description": "Deuterium leaving the transfer line [mol/s]."
    },
    {
     "name": "n_T_out",
-    "description": "tritium leaving the transfer line [mol/s]"
+    "description": "Tritium leaving the transfer line [mol/s]."
    },
    {
     "name": "n_He_out",
-    "description": "helium leaving the transfer line [mol/s]"
+    "description": "Helium leaving the transfer line [mol/s]."
    },
    {
     "name": "n_Z_out",
-    "description": "impurities leaving the transfer line [mol/s]"
+    "description": "Impurities leaving the transfer line [mol/s]."
    },
    {
     "name": "p_ring",
-    "description": "ring line pressure [Pa]"
+    "description": "Ring line pressure [Pa]."
    },
    {
     "name": "p_transfer",
-    "description": "transfer line pressure [Pa]"
+    "description": "Transfer line pressure [Pa]."
    },
    {
     "name": "inventory",
-    "description": "tritium held in both lines [mol]"
+    "description": "Tritium held in both lines [mol]."
    }
   ]
  },
@@ -2636,25 +2636,25 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "tritium entering with the breeder, summed [mol/s]"
+    "description": "Tritium entering with the breeder, summed [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium held in the film [mol]"
+    "description": "Tritium held in the film [mol]."
    },
    {
     "name": "extracted",
-    "description": "tritium released into vacuum [mol/s]"
+    "description": "Tritium released into vacuum [mol/s]."
    },
    {
     "name": "residual",
-    "description": "tritium that leaves with the breeder [mol/s]"
+    "description": "Tritium that leaves with the breeder [mol/s]."
    },
    {
     "name": "loss",
-    "description": "tritium lost, zero in this model [mol/s]"
+    "description": "Tritium lost, zero in this model [mol/s]."
    }
   ]
  },
@@ -2720,69 +2720,69 @@
   "inputs": [
    {
     "name": "n_H_in",
-    "description": "protium entering [mol/s]"
+    "description": "Protium entering [mol/s]."
    },
    {
     "name": "n_D_in",
-    "description": "deuterium entering [mol/s]"
+    "description": "Deuterium entering [mol/s]."
    },
    {
     "name": "n_T_in",
-    "description": "tritium entering [mol/s]"
+    "description": "Tritium entering [mol/s]."
    },
    {
     "name": "n_He_in",
-    "description": "helium entering [mol/s]"
+    "description": "Helium entering [mol/s]."
    },
    {
     "name": "n_Z_in",
-    "description": "impurities entering [mol/s]"
+    "description": "Impurities entering [mol/s]."
    },
    {
     "name": "p_in",
-    "description": "upstream pressure [Pa]"
+    "description": "Upstream pressure [Pa]."
    }
   ],
   "outputs": [
    {
     "name": "perm_H",
-    "description": "protium pumped from the downstream volume [mol/s]"
+    "description": "Protium pumped from the downstream volume [mol/s]."
    },
    {
     "name": "perm_D",
-    "description": "deuterium pumped from the downstream volume [mol/s]"
+    "description": "Deuterium pumped from the downstream volume [mol/s]."
    },
    {
     "name": "perm_T",
-    "description": "tritium pumped from the downstream volume [mol/s]"
+    "description": "Tritium pumped from the downstream volume [mol/s]."
    },
    {
     "name": "ret_H",
-    "description": "protium in the retentate [mol/s]"
+    "description": "Protium in the retentate [mol/s]."
    },
    {
     "name": "ret_D",
-    "description": "deuterium in the retentate [mol/s]"
+    "description": "Deuterium in the retentate [mol/s]."
    },
    {
     "name": "ret_T",
-    "description": "tritium in the retentate [mol/s]"
+    "description": "Tritium in the retentate [mol/s]."
    },
    {
     "name": "ret_He",
-    "description": "helium in the retentate [mol/s]"
+    "description": "Helium in the retentate [mol/s]."
    },
    {
     "name": "ret_Z",
-    "description": "impurities in the retentate [mol/s]"
+    "description": "Impurities in the retentate [mol/s]."
    },
    {
     "name": "p_d",
-    "description": "downstream pressure [Pa]"
+    "description": "Downstream pressure [Pa]."
    },
    {
     "name": "inventory",
-    "description": "tritium in the downstream volume [mol]"
+    "description": "Tritium in the downstream volume [mol]."
    }
   ]
  },
@@ -2863,65 +2863,65 @@
   "inputs": [
    {
     "name": "n_H",
-    "description": "protium in the feed [mol/s]"
+    "description": "Protium in the feed [mol/s]."
    },
    {
     "name": "n_D",
-    "description": "deuterium in the feed [mol/s]"
+    "description": "Deuterium in the feed [mol/s]."
    },
    {
     "name": "n_T",
-    "description": "tritium in the feed [mol/s]"
+    "description": "Tritium in the feed [mol/s]."
    },
    {
     "name": "n_He",
-    "description": "helium in the feed [mol/s]"
+    "description": "Helium in the feed [mol/s]."
    },
    {
     "name": "n_Z",
-    "description": "impurities in the feed [mol/s]"
+    "description": "Impurities in the feed [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "perm_H",
-    "description": "protium permeated [mol/s]"
+    "description": "Protium permeated [mol/s]."
    },
    {
     "name": "perm_D",
-    "description": "deuterium permeated [mol/s]"
+    "description": "Deuterium permeated [mol/s]."
    },
    {
     "name": "perm_T",
-    "description": "tritium permeated [mol/s]"
+    "description": "Tritium permeated [mol/s]."
    },
    {
     "name": "ret_H",
-    "description": "protium in the retentate [mol/s]"
+    "description": "Protium in the retentate [mol/s]."
    },
    {
     "name": "ret_D",
-    "description": "deuterium in the retentate [mol/s]"
+    "description": "Deuterium in the retentate [mol/s]."
    },
    {
     "name": "ret_T",
-    "description": "tritium in the retentate [mol/s]"
+    "description": "Tritium in the retentate [mol/s]."
    },
    {
     "name": "ret_He",
-    "description": "helium in the retentate [mol/s]"
+    "description": "Helium in the retentate [mol/s]."
    },
    {
     "name": "ret_Z",
-    "description": "impurities in the retentate [mol/s]"
+    "description": "Impurities in the retentate [mol/s]."
    },
    {
     "name": "efficiency",
-    "description": "hydrogen removal efficiency, permeate over permeate plus retentate hydrogen [-]"
+    "description": "Hydrogen removal efficiency, permeate over permeate plus retentate hydrogen [-]."
    },
    {
     "name": "inventory",
-    "description": "tritium held in the lumen gas [mol]"
+    "description": "Tritium held in the lumen gas [mol]."
    }
   ]
  },
@@ -2967,29 +2967,29 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "tritium fed to the pellet injectors, summed [mol/s]"
+    "description": "Tritium fed to the pellet injectors, summed [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium held in the line [mol]"
+    "description": "Tritium held in the line [mol]."
    },
    {
     "name": "outflow",
-    "description": "tritium in the pellets that enter the plasma [mol/s]"
+    "description": "Tritium in the pellets that enter the plasma [mol/s]."
    },
    {
     "name": "loss",
-    "description": "radioactive decay [mol/s]"
+    "description": "Radioactive decay [mol/s]."
    },
    {
     "name": "vessel_gas",
-    "description": "lost pellets that enter the vacuum vessel as gas [mol/s]"
+    "description": "Lost pellets that enter the vacuum vessel as gas [mol/s]."
    },
    {
     "name": "recovered",
-    "description": "lost pellets recovered by the fuel line pumps [mol/s]"
+    "description": "Lost pellets recovered by the fuel line pumps [mol/s]."
    }
   ]
  },
@@ -3040,33 +3040,33 @@
   "inputs": [
    {
     "name": "inflow",
-    "description": "tritium fed to the pellet line [mol/s]"
+    "description": "Tritium fed to the pellet line [mol/s]."
    },
    {
     "name": "puff_in",
-    "description": "tritium in the gas puff [mol/s]"
+    "description": "Tritium in the gas puff [mol/s]."
    },
    {
     "name": "dwell",
-    "description": "0 in burn, 1 in dwell (pellets off) [-]"
+    "description": "0 in burn, 1 in dwell (pellets off) [-]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium held in the line [mol]"
+    "description": "Tritium held in the line [mol]."
    },
    {
     "name": "outflow",
-    "description": "tritium in the pellets that enter the plasma [mol/s]"
+    "description": "Tritium in the pellets that enter the plasma [mol/s]."
    },
    {
     "name": "loss",
-    "description": "radioactive decay [mol/s]"
+    "description": "Radioactive decay [mol/s]."
    },
    {
     "name": "puff_out",
-    "description": "tritium in the gas puff [mol/s]"
+    "description": "Tritium in the gas puff [mol/s]."
    }
   ]
  },
@@ -3137,25 +3137,25 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "tritium entering with the breeder, summed [mol/s]"
+    "description": "Tritium entering with the breeder, summed [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium held in the liquid [mol]"
+    "description": "Tritium held in the liquid [mol]."
    },
    {
     "name": "extracted",
-    "description": "tritium permeated into vacuum [mol/s]"
+    "description": "Tritium permeated into vacuum [mol/s]."
    },
    {
     "name": "residual",
-    "description": "tritium that leaves with the breeder [mol/s]"
+    "description": "Tritium that leaves with the breeder [mol/s]."
    },
    {
     "name": "loss",
-    "description": "tritium lost, zero in this model [mol/s]"
+    "description": "Tritium lost, zero in this model [mol/s]."
    }
   ]
  },
@@ -3196,21 +3196,21 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed [unit/s]"
+    "description": "Any number of inflows, summed [unit/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "inventory of the plasma [unit]"
+    "description": "Inventory of the plasma [unit]."
    },
    {
     "name": "outflow",
-    "description": "flow to the fusion chamber pump, `inventory / tau` [unit/s]"
+    "description": "Flow to the fusion chamber pump, `inventory / tau` [unit/s]."
    },
    {
     "name": "loss",
-    "description": "non-radioactive loss plus decay [unit/s]"
+    "description": "Non-radioactive loss plus decay [unit/s]."
    }
   ]
  },
@@ -3241,29 +3241,29 @@
   "inputs": [
    {
     "name": "t_injected",
-    "description": "tritium injected into the vacuum chamber [mol/s]"
+    "description": "Tritium injected into the vacuum chamber [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "burn_rate",
-    "description": "tritium burned, equal to the fusion reaction rate [mol/s]"
+    "description": "Tritium burned, equal to the fusion reaction rate [mol/s]."
    },
    {
     "name": "exhaust_t",
-    "description": "unburned tritium leaving with the divertor exhaust [mol/s]"
+    "description": "Unburned tritium leaving with the divertor exhaust [mol/s]."
    },
    {
     "name": "exhaust_he",
-    "description": "helium ash leaving with the divertor exhaust [mol/s]"
+    "description": "Helium ash leaving with the divertor exhaust [mol/s]."
    },
    {
     "name": "first_wall",
-    "description": "tritium implanted in the first wall [mol/s]"
+    "description": "Tritium implanted in the first wall [mol/s]."
    },
    {
     "name": "divertor",
-    "description": "tritium implanted in the divertor [mol/s]"
+    "description": "Tritium implanted in the divertor [mol/s]."
    }
   ]
  },
@@ -3304,21 +3304,21 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed [unit/s]"
+    "description": "Any number of inflows, summed [unit/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "inventory of the component [unit]"
+    "description": "Inventory of the component [unit]."
    },
    {
     "name": "outflow",
-    "description": "flow leaving the component, `inventory / tau` [unit/s]"
+    "description": "Flow leaving the component, `inventory / tau` [unit/s]."
    },
    {
     "name": "loss",
-    "description": "non-radioactive loss plus decay [unit/s]"
+    "description": "Non-radioactive loss plus decay [unit/s]."
    }
   ]
  },
@@ -3364,21 +3364,21 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "tritium implanted into the wall, summed [mol/s]"
+    "description": "Tritium implanted into the wall, summed [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium held in the wall [mol]"
+    "description": "Tritium held in the wall [mol]."
    },
    {
     "name": "outflow",
-    "description": "tritium leaving the wall, the lagged flux J [mol/s]"
+    "description": "Tritium leaving the wall, the lagged flux J [mol/s]."
    },
    {
     "name": "loss",
-    "description": "radioactive decay [mol/s]"
+    "description": "Radioactive decay [mol/s]."
    }
   ]
  },
@@ -3449,25 +3449,25 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "tritium implanted into the wall, summed [mol/s]"
+    "description": "Tritium implanted into the wall, summed [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "mobile tritium held in the wall [mol]"
+    "description": "Mobile tritium held in the wall [mol]."
    },
    {
     "name": "permeation",
-    "description": "tritium permeated to the coolant [mol/s]"
+    "description": "Tritium permeated to the coolant [mol/s]."
    },
    {
     "name": "recycled",
-    "description": "tritium released back to the plasma [mol/s]"
+    "description": "Tritium released back to the plasma [mol/s]."
    },
    {
     "name": "loss",
-    "description": "tritium lost, zero in this model [mol/s]"
+    "description": "Tritium lost, zero in this model [mol/s]."
    }
   ]
  },
@@ -3533,29 +3533,29 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed [mol/s]"
+    "description": "Any number of inflows, summed [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "mobile plus trapped tritium [mol]"
+    "description": "Mobile plus trapped tritium [mol]."
    },
    {
     "name": "outflow",
-    "description": "flow leaving the component, `mobile_inventory / tau` [mol/s]"
+    "description": "Flow leaving the component, `mobile_inventory / tau` [mol/s]."
    },
    {
     "name": "loss",
-    "description": "non-radioactive loss plus decay [mol/s]"
+    "description": "Non-radioactive loss plus decay [mol/s]."
    },
    {
     "name": "mobile_inventory",
-    "description": "mobile tritium [mol]"
+    "description": "Mobile tritium [mol]."
    },
    {
     "name": "trapped_inventory",
-    "description": "tritium in all the traps [mol]"
+    "description": "Tritium in all the traps [mol]."
    }
   ]
  },
@@ -3607,11 +3607,11 @@
   "outputs": [
    {
     "name": "P",
-    "description": "thermal power [W]"
+    "description": "Thermal power [W]."
    },
    {
     "name": "burn",
-    "description": "plasma state, 1 in the burn, 0 in the dwell, linear in the ramps [-]"
+    "description": "Plasma state, 1 in the burn, 0 in the dwell, linear in the ramps [-]."
    }
   ]
  },
@@ -3697,25 +3697,25 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "tritium entering the coolant, summed [mol/s]"
+    "description": "Tritium entering the coolant, summed [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium in the coolant and on the beds [mol]"
+    "description": "Tritium in the coolant and on the beds [mol]."
    },
    {
     "name": "outflow",
-    "description": "tritium released by the regenerating beds [mol/s]"
+    "description": "Tritium released by the regenerating beds [mol/s]."
    },
    {
     "name": "loss",
-    "description": "tritium leaked plus decayed [mol/s]"
+    "description": "Tritium leaked plus decayed [mol/s]."
    },
    {
     "name": "bed_inventory",
-    "description": "tritium on the beds [mol]"
+    "description": "Tritium on the beds [mol]."
    }
   ]
  },
@@ -3756,21 +3756,21 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed [unit/s]"
+    "description": "Any number of inflows, summed [unit/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "inventory of the pump [unit]"
+    "description": "Inventory of the pump [unit]."
    },
    {
     "name": "outflow",
-    "description": "flow leaving the pump, `inventory / tau` [unit/s]"
+    "description": "Flow leaving the pump, `inventory / tau` [unit/s]."
    },
    {
     "name": "loss",
-    "description": "non-radioactive loss plus decay [unit/s]"
+    "description": "Non-radioactive loss plus decay [unit/s]."
    }
   ]
  },
@@ -3811,21 +3811,21 @@
   "inputs": [
    {
     "name": "P_m",
-    "description": "mechanical power from the turbine [W]"
+    "description": "Mechanical power from the turbine [W]."
    },
    {
     "name": "P_e",
-    "description": "electrical power drawn by the grid and house load [W]"
+    "description": "Electrical power drawn by the grid and house load [W]."
    }
   ],
   "outputs": [
    {
     "name": "omega",
-    "description": "shaft speed in per unit of the synchronous speed [-]"
+    "description": "Shaft speed in per unit of the synchronous speed [-]."
    },
    {
     "name": "f",
-    "description": "electrical frequency [Hz]"
+    "description": "Electrical frequency [Hz]."
    }
   ]
  },
@@ -3851,17 +3851,17 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed [unit/s]"
+    "description": "Any number of inflows, summed [unit/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "cumulative release [unit]"
+    "description": "Cumulative release [unit]."
    },
    {
     "name": "loss",
-    "description": "decay [unit/s]"
+    "description": "Decay [unit/s]."
    }
   ]
  },
@@ -3922,25 +3922,25 @@
   "inputs": [
    {
     "name": "release_ht",
-    "description": "tritium released as HT [mol/s]"
+    "description": "Tritium released as HT [mol/s]."
    },
    {
     "name": "release_hto",
-    "description": "tritium released as HTO [mol/s]"
+    "description": "Tritium released as HTO [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "dose_rate_ht",
-    "description": "dose rate at the receptor from the HT [Sv/s]"
+    "description": "Dose rate at the receptor from the HT [Sv/s]."
    },
    {
     "name": "dose_rate_hto",
-    "description": "dose rate at the receptor from the HTO [Sv/s]"
+    "description": "Dose rate at the receptor from the HTO [Sv/s]."
    },
    {
     "name": "air_concentration",
-    "description": "tritium activity in the air at the receptor [Bq/m3]"
+    "description": "Tritium activity in the air at the receptor [Bq/m3]."
    }
   ]
  },
@@ -3981,33 +3981,33 @@
   "inputs": [
    {
     "name": "release_ht",
-    "description": "tritium released as HT [mol/s]"
+    "description": "Tritium released as HT [mol/s]."
    },
    {
     "name": "release_hto",
-    "description": "tritium released as HTO [mol/s]"
+    "description": "Tritium released as HTO [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "cumulative release since the start, with decay [mol]"
+    "description": "Cumulative release since the start, with decay [mol]."
    },
    {
     "name": "loss",
-    "description": "decay of the released tritium [mol/s]"
+    "description": "Decay of the released tritium [mol/s]."
    },
    {
     "name": "cumulative_ht",
-    "description": "HT released since the start of the current period [mol]"
+    "description": "HT released since the start of the current period [mol]."
    },
    {
     "name": "cumulative_hto",
-    "description": "HTO released since the start of the current period [mol]"
+    "description": "HTO released since the start of the current period [mol]."
    },
    {
     "name": "dose",
-    "description": "dose from the release in the current period [Sv]"
+    "description": "Dose from the release in the current period [Sv]."
    }
   ]
  },
@@ -4053,13 +4053,13 @@
   "inputs": [
    {
     "name": "partial_pressure",
-    "description": "tritium partial pressure in the coolant gas [Pa]"
+    "description": "Tritium partial pressure in the coolant gas [Pa]."
    }
   ],
   "outputs": [
    {
     "name": "permeated",
-    "description": "tritium permeating into the steam [mol/s]"
+    "description": "Tritium permeating into the steam [mol/s]."
    }
   ]
  },
@@ -4090,17 +4090,17 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed, withdrawals negative [unit/s]"
+    "description": "Any number of inflows, summed, withdrawals negative [unit/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "inventory of the storage [unit]"
+    "description": "Inventory of the storage [unit]."
    },
    {
     "name": "loss",
-    "description": "decay [unit/s]"
+    "description": "Decay [unit/s]."
    }
   ]
  },
@@ -4141,21 +4141,21 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed [unit/s]"
+    "description": "Any number of inflows, summed [unit/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "inventory of the exhaust processing [unit]"
+    "description": "Inventory of the exhaust processing [unit]."
    },
    {
     "name": "outflow",
-    "description": "flow to the isotope separation, `inventory / tau` [unit/s]"
+    "description": "Flow to the isotope separation, `inventory / tau` [unit/s]."
    },
    {
     "name": "loss",
-    "description": "non-radioactive loss plus decay [unit/s]"
+    "description": "Non-radioactive loss plus decay [unit/s]."
    }
   ]
  },
@@ -4201,25 +4201,25 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed [unit/s]"
+    "description": "Any number of inflows, summed [unit/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "inventory of the extraction system [unit]"
+    "description": "Inventory of the extraction system [unit]."
    },
    {
     "name": "extracted",
-    "description": "extracted tritium, `efficiency * inventory / tau` [unit/s]"
+    "description": "Extracted tritium, `efficiency * inventory / tau` [unit/s]."
    },
    {
     "name": "residual",
-    "description": "tritium that stays in the breeder [unit/s]"
+    "description": "Tritium that stays in the breeder [unit/s]."
    },
    {
     "name": "loss",
-    "description": "non-radioactive loss plus decay [unit/s]"
+    "description": "Non-radioactive loss plus decay [unit/s]."
    }
   ]
  },
@@ -4280,21 +4280,21 @@
   "inputs": [
    {
     "name": "omega",
-    "description": "shaft speed in per unit of the synchronous speed [-]"
+    "description": "Shaft speed in per unit of the synchronous speed [-]."
    },
    {
     "name": "P_ref",
-    "description": "load reference, the power at synchronous speed [W]"
+    "description": "Load reference, the power at synchronous speed [W]."
    }
   ],
   "outputs": [
    {
     "name": "P_m",
-    "description": "mechanical power to the shaft [W]"
+    "description": "Mechanical power to the shaft [W]."
    },
    {
     "name": "valve",
-    "description": "valve position [pu of `P_base`]"
+    "description": "Valve position [pu of `P_base`]."
    }
   ]
  },
@@ -4340,25 +4340,25 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "tritium entering with the breeder, summed [mol/s]"
+    "description": "Tritium entering with the breeder, summed [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium in the falling droplets [mol]"
+    "description": "Tritium in the falling droplets [mol]."
    },
    {
     "name": "extracted",
-    "description": "tritium released into vacuum [mol/s]"
+    "description": "Tritium released into vacuum [mol/s]."
    },
    {
     "name": "residual",
-    "description": "tritium that leaves with the breeder [mol/s]"
+    "description": "Tritium that leaves with the breeder [mol/s]."
    },
    {
     "name": "loss",
-    "description": "tritium lost, zero in this model [mol/s]"
+    "description": "Tritium lost, zero in this model [mol/s]."
    }
   ]
  },
@@ -4419,25 +4419,25 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "tritium in the water fed to the electrolyser, summed [mol/s]"
+    "description": "Tritium in the water fed to the electrolyser, summed [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium in the electrolyser water [mol]"
+    "description": "Tritium in the electrolyser water [mol]."
    },
    {
     "name": "outflow",
-    "description": "tritium in the hydrogen sent to the ISS [mol/s]"
+    "description": "Tritium in the hydrogen sent to the ISS [mol/s]."
    },
    {
     "name": "loss",
-    "description": "radioactive decay [mol/s]"
+    "description": "Radioactive decay [mol/s]."
    },
    {
     "name": "release",
-    "description": "tritium in the hydrogen vented at the top of the column [mol/s]"
+    "description": "Tritium in the hydrogen vented at the top of the column [mol/s]."
    }
   ]
  },
@@ -4503,25 +4503,25 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "tritium in the water fed to the electrolyser, summed [mol/s]"
+    "description": "Tritium in the water fed to the electrolyser, summed [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium in the column and the electrolyser water [mol]"
+    "description": "Tritium in the column and the electrolyser water [mol]."
    },
    {
     "name": "outflow",
-    "description": "tritium in the hydrogen sent to the ISS [mol/s]"
+    "description": "Tritium in the hydrogen sent to the ISS [mol/s]."
    },
    {
     "name": "loss",
-    "description": "radioactive decay [mol/s]"
+    "description": "Radioactive decay [mol/s]."
    },
    {
     "name": "release",
-    "description": "tritium in the hydrogen vented at the top of the column [mol/s]"
+    "description": "Tritium in the hydrogen vented at the top of the column [mol/s]."
    }
   ]
  },
@@ -4562,21 +4562,21 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "any number of inflows, summed [unit/s]"
+    "description": "Any number of inflows, summed [unit/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "inventory of the water detritiation system [unit]"
+    "description": "Inventory of the water detritiation system [unit]."
    },
    {
     "name": "outflow",
-    "description": "recovered tritium, `inventory / tau` [unit/s]"
+    "description": "Recovered tritium, `inventory / tau` [unit/s]."
    },
    {
     "name": "loss",
-    "description": "non-radioactive loss plus decay [unit/s]"
+    "description": "Non-radioactive loss plus decay [unit/s]."
    }
   ]
  },
@@ -4642,25 +4642,25 @@
   "inputs": [
    {
     "name": "inflows",
-    "description": "tritium bred in or returned to the blanket, summed [mol/s]"
+    "description": "Tritium bred in or returned to the blanket, summed [mol/s]."
    }
   ],
   "outputs": [
    {
     "name": "inventory",
-    "description": "tritium in the breeder [mol]"
+    "description": "Tritium in the breeder [mol]."
    },
    {
     "name": "outflow",
-    "description": "tritium that leaves with the breeder to the extraction [mol/s]"
+    "description": "Tritium that leaves with the breeder to the extraction [mol/s]."
    },
    {
     "name": "loss",
-    "description": "radioactive decay [mol/s]"
+    "description": "Radioactive decay [mol/s]."
    },
    {
     "name": "permeated",
-    "description": "tritium that permeates through the wall to the coolant [mol/s]"
+    "description": "Tritium that permeates through the wall to the coolant [mol/s]."
    }
   ]
  }

@@ -2331,8 +2331,8 @@
         "label": "Water/steam and molten-salt properties",
         "cells": {
           "pathsim_fusion": {
-            "value": "partial",
-            "basis": "IAPWS-IF97 water and steam through an optional extra, in a provisional internal module. Molten salt properties (BoP-19) and a public water block (BoP-18) are unticked on the scope issue.",
+            "value": "planned",
+            "basis": "None today. Water and steam (BoP-18) and molten salt properties (BoP-19) are unticked on the scope issue.",
             "url": "https://github.com/pathsim/pathsim-fusion/issues/25",
             "evidence": "repo"
           },

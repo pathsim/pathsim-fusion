@@ -17,6 +17,15 @@ import pathsim_fusion
 OUT = Path(__file__).parent.parent / "src" / "data" / "blocks.json"
 PARAMETER = re.compile(r"^(\w+) : [^\n]+\n((?:    .+\n?)+)", re.MULTILINE)
 PORT = re.compile(r"^(\w+)(?: \([^)]*\))? : (.+(?:\n    .+)*)", re.MULTILINE)
+# ports are definition lists: the name on one line, the text indented under it
+PORT_LIST = re.compile(r"^(\w+)\n((?:    .+\n?)+)", re.MULTILINE)
+
+
+def ports(text):
+    return [
+        {"name": name, "description": one_line(body)}
+        for name, body in PORT_LIST.findall(text) or PORT.findall(text)
+    ]
 
 
 def section(doc, name):
@@ -64,14 +73,8 @@ def describe(cls):
         "component": folder.group(1).replace("_", "-") if folder else None,
         "summary": one_line(doc.split("\n\n")[0]),
         "parameters": parameters,
-        "inputs": [
-            {"name": name, "description": one_line(text)}
-            for name, text in PORT.findall(section(doc, "Inputs"))
-        ],
-        "outputs": [
-            {"name": name, "description": one_line(text)}
-            for name, text in PORT.findall(section(doc, "Outputs"))
-        ],
+        "inputs": ports(section(doc, "Inputs")),
+        "outputs": ports(section(doc, "Outputs")),
     }
 
 
