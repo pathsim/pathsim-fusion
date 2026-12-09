@@ -25,9 +25,7 @@ decided at the hackathon.
 
 import numpy as np
 
-# CONSTANTS =============================================================================
-
-G = 9.80665  # standard gravity [m/s²]
+from ..constants import GRAVITY
 
 # FUNCTIONS =============================================================================
 
@@ -118,7 +116,7 @@ def shaft_power(Q, H, rho, eta=0.8):
         raise ValueError(f"'rho' must be positive but is {rho}")
     if not np.all((np.asarray(eta) > 0) & (np.asarray(eta) <= 1)):
         raise ValueError(f"'eta' must be in (0, 1] but is {eta}")
-    return rho * G * H * Q / eta
+    return rho * GRAVITY * H * Q / eta
 
 
 def rotor_acceleration(omega, T_motor, W, I, T_f=0.0):
