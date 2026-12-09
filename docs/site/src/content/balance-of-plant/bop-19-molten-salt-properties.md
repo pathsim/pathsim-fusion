@@ -51,25 +51,25 @@ $$
 \rho = 2413 - 0.488\,T \quad [\mathrm{kg/m^3}], \qquad 800 \le T \le 1080\ \mathrm{K}
 $$
 
-::source[Sohal 2013, not read]{status=unverified}
+::source[Sohal 2013, eq. 2.13]{status=verified}
 
 $$
 \mu = 0.000116\,\exp(3755/T) \quad [\mathrm{Pa\,s}], \qquad 873 \le T \le 1073\ \mathrm{K}
 $$
 
-::source[Sohal 2013, not read]{status=unverified}
+::source[Sohal 2013, eq. 2.18]{status=verified}
 
 $$
 k = 0.629697 + 0.0005\,T \quad [\mathrm{W/m/K}]
 $$
 
-::source[Sohal 2013, not read]{status=unverified}
+::source[Sohal 2013, eq. 2.21]{status=verified}
 
 $$
 c_p \approx 2350\text{ to }2416 \quad [\mathrm{J/kg/K}], \ \text{taken constant}
 $$
 
-::source[Sohal 2013, not read]{status=unverified}
+::source[Sohal 2013, Sec. 2.1.2, values in the text (no equation); taking it constant is our choice]{status=verified}
 
 Eqs. 2.13, 2.18 and 2.21 and the heat-capacity discussion of [Sohal 2013, Sec. 2.1.2]. Alternative density fits listed there: 2415.6 - 0.49072 T (Zaghloul, fitted from melting to critical point) and a two-slope fit from Ignat'ev (2518 - 0.406 T below 973 K).
 
@@ -99,38 +99,38 @@ $$
 \rho = 10520.35 - 1.19051\,T \quad [\mathrm{kg/m^3}], \qquad 508\text{-}880\ \mathrm{K}
 $$
 
-::source[Martelli 2019, not read]{status=unverified}
+::source[Martelli 2019, eq. 3 and Table 1]{status=verified}
 
 $$
 c_p = 0.195 - 9.116\times10^{-6}\,T \quad [\mathrm{J/g/K}], \qquad 508\text{-}800\ \mathrm{K}
 $$
 
-::source[Martelli 2019, not read]{status=unverified}
+::source[Martelli 2019, eq. 4 and Table 1]{status=verified}
 
 $$
 \lambda = 0.1451 + 1.9631\times10^{-4}\,T_{[^\circ\mathrm{C}]} \quad [\mathrm{W/cm/K}], \qquad 508\text{-}873\ \mathrm{K}
 $$
 
-::source[Martelli 2019, not read]{status=unverified}
+::source[Martelli 2019, eq. 7 and Table 1]{status=verified}
 
 $$
-\mu = 0.187\,\exp\!\left(\frac{11640}{R\,T}\right) \quad [\mathrm{mPa\,s}], \qquad 508\text{-}625\ \mathrm{K}
+\mu = 0.0061091 - 2.2574\times10^{-5}\,T + 3.766\times10^{-8}\,T^{2} - 2.2887\times10^{-11}\,T^{3} \quad [\mathrm{Pa\,s}], \qquad 508\text{-}873\ \mathrm{K}
 $$
 
-::source[Martelli 2019, not read]{status=unverified}
+::source[Martelli 2019, eq. 9 and Table 1]{status=verified}
 
-All from Table 1 of [Martelli 2019] (preprint); T in K unless marked, R the gas constant in J/mol/K.
+All from Table 1 of [Martelli 2019] (published version); T in K unless marked. The viscosity is the Mogahed polynomial the published review selects as reference (its Eq. 9, "valid up to 600 °C"). The Arrhenius fit of Schulz, μ = 0.187 exp(11640/(R T)) mPa s for 16.8 at.% Li (its Eq. 8), which this page gave before from the preprint, is printed but is not the selected correlation.
 
 | Property | Error of chosen fit | Scatter between literature fits | Source |
 |---|---|---|---|
 | ρ | 0.3 % | 4.39 % | [Martelli 2019] Table 1 |
 | c_p | ±3 % | 31.39 % | [Martelli 2019] |
 | λ | not given | 37.72 % | [Martelli 2019] |
-| μ | not given (±7 % test repeatability) | 14.75 % | [Martelli 2019] |
+| μ | not given | 12 % | [Martelli 2019] Table 1 |
 | eutectic | 15.7 at.% Li, 235 C | - | [Martelli 2019] |
 
 Adds: lets the same blocks model PbLi loops.
-Limitation: viscosity fit range ends at 625 K, far below blanket outlet temperatures; large scatter in c_p and λ.
+Limitation: all fits end at 800 to 880 K; large scatter in c_p and λ.
 
 ### L1-C: Helium ideal-gas-plus-correction correlations
 
@@ -140,27 +140,27 @@ $$
 c_p = 5195\ \mathrm{J/kg/K}, \qquad c_v = 3117\ \mathrm{J/kg/K}, \qquad \gamma = 1.6667
 $$
 
-::source[Petersen 1970, not read]{status=unverified}
+::source[Petersen 1970, eqs. 4-4 to 4-6]{status=verified}
 
 $$
-\rho \approx 48.14\,\frac{P}{T} \quad [\mathrm{kg/m^3}],\ P\ \text{in bar (first-order form)}
+\rho = 48.14\,\frac{P}{T}\left[1 + 0.4446\,\frac{P}{T^{1.2}}\right]^{-1} \quad [\mathrm{kg/m^3}],\ P\ \text{in bar}
 $$
 
-::source[Petersen 1970, not read]{status=unverified}
+::source[Petersen 1970, eq. 3-19]{status=verified}
 
 $$
 \mu = 3.674\times10^{-7}\,T^{0.7} \quad [\mathrm{kg/m/s}]
 $$
 
-::source[Petersen 1970, not read]{status=unverified}
+::source[Petersen 1970, eq. 6-1]{status=verified}
 
 $$
 k = 2.682\times10^{-3}\,(1 + 1.123\times10^{-3}P)\,T^{\,0.71\,(1 - 2\times10^{-4}P)} \quad [\mathrm{W/m/K}]
 $$
 
-::source[Petersen 1970, not read]{status=unverified}
+::source[Petersen 1970, eq. 7-1]{status=verified}
 
-Summary equations (3-19 first-order term, 4-4 to 4-6, 6-1, 7-1) of [Petersen 1970].
+Summary equations (3-19, 4-4 to 4-6, 6-1, 7-1) of [Petersen 1970]; dropping the bracket of 3-19 gives the first-order form ρ = 48.14 P/T.
 
 | Property | Stated standard deviation | Source |
 |---|---|---|
@@ -192,8 +192,8 @@ Start with L1-A, with an explicit uncertainty multiplier on μ and k so that sen
 - [Sohal 2013] M. S. Sohal, M. A. Ebner, P. Sabharwall, P. Sharpe, "Engineering Database of Liquid Salt Thermophysical and Thermochemical Properties", INL/EXT-10-18297 Rev. 1, Idaho National Laboratory, 2013. https://doi.org/10.2172/1086824 (PDF opened at https://www.osti.gov/servlets/purl/1086824)
 - [Williams 2006] D. F. Williams, L. M. Toth, K. T. Clarno, "Assessment of Candidate Molten Salt Coolants for the Advanced High-Temperature Reactor (AHTR)", ORNL/TM-2006/12, 2006. https://info.ornl.gov/sites/publications/Files/Pub57476.pdf (OSTI DOI 10.2172/885975)
 - [Romatoski 2017] R. R. Romatoski, L.-W. Hu, "Fluoride salt coolant properties for nuclear reactor applications: A review", Annals of Nuclear Energy 109 (2017) 635-647. DOI 10.1016/j.anucene.2017.05.036. Record and abstract opened at https://dspace.mit.edu/handle/1721.1/123988 ; full text not opened (repository returned HTTP 429).
-- [Martelli 2019] D. Martelli, A. Venturini, M. Utili, "Literature review of lead-lithium thermophysical properties", Fusion Eng. Des. 138 (2019) 183-195. EUROfusion preprint opened at https://scipub.euro-fusion.org/wp-content/uploads/eurofusion/WPEDUPR18_21061_submitted.pdf
-- [Petersen 1970] H. Petersen, "The properties of helium: Density, specific heats, viscosity, and thermal conductivity at pressures from 1 to 100 bar and from room temperature to about 1800 K", Risø Report 224, Danish Atomic Energy Commission, 1970. https://backend.orbit.dtu.dk/ws/portalfiles/portal/52768509/ris_224.pdf
+- [Martelli 2019] D. Martelli, A. Venturini, M. Utili, "Literature review of lead-lithium thermophysical properties", Fusion Eng. Des. 138 (2019) 183-195. Published open-access version read (https://arpi.unipi.it); the EUROfusion preprint read earlier (https://scipub.euro-fusion.org/wp-content/uploads/eurofusion/WPEDUPR18_21061_submitted.pdf) gives a different viscosity correlation in its Table 1.
+- [Petersen 1970] H. Petersen, "The properties of helium: Density, specific heats, viscosity, and thermal conductivity at pressures from 1 to 100 bar and from room temperature to about 1800 K", Risø Report 224, Danish Atomic Energy Commission, 1970. https://backend.orbit.dtu.dk/ws/files/52768509/ris_224.pdf (full text read)
 - [Britsch 2019] K. Britsch, M. Anderson, "A Critical Review of Fluoride Salt Heat Transfer", Nuclear Technology 206(11) (2020) 1625-1641. https://www.osti.gov/servlets/purl/1579204
 - [Sorbom 2015] B. N. Sorbom et al., Fusion Eng. Des. 100 (2015) 378-405. https://ar5iv.labs.arxiv.org/html/1409.3540
 - [Kuang 2018] A. Q. Kuang et al., Fusion Eng. Des. 137 (2018) 221-242. https://arxiv.org/pdf/1809.10555

@@ -40,18 +40,18 @@ Idea: one rotating mass; imbalance between mechanical and electrical power chang
 State: speed deviation `Δω` (pu).
 
 $$
-2H\,\frac{d\,\Delta\omega_r}{dt} = \Delta P_m - \Delta P_e - D\,\Delta\omega_r
+2H\,\frac{d\,\Delta\omega_r}{dt} = \Delta P_m - \Delta P_L - D\,\Delta\omega_r
 $$
 
-::source[Fernández-Guillamón 2019, not read]{status=unverified}
+::source[Fernández-Guillamón 2019, eqs. 3 and 5 combined, time-domain form of eq. 6 (arXiv version)]{status=verified}
 
 $$
 H = \frac{1}{2}\,\frac{J\,\omega_{base}^{2}}{S_{base}}
 $$
 
-::source[Fernández-Guillamón 2019, not read]{status=unverified}
+::source[Fernández-Guillamón 2019, eq. 2 (arXiv version)]{status=verified}
 
-[Fernández-Guillamón 2019, eqs. 1-6]; the same integrator `1/(2H)` with damping gain appears in the Dynawo SFR model source [Dynawo SFR].
+[Fernández-Guillamón 2019, eqs. 1-6]: the paper writes ΔP_e = ΔP_L + D Δω_r (eq. 5), with P_L the load independent of frequency, and gives the result in Laplace form (eq. 6); the line above is its time-domain form. The same integrator `1/(2H)` with damping gain appears in the Dynawo SFR model source [Dynawo SFR].
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -74,7 +74,7 @@ $$
 \frac{2H}{\omega_R}\,\ddot\delta + \frac{D}{\omega_R}\,\dot\delta = P_m - P_e
 $$
 
-::source[Nishikawa 2015, not read]{status=unverified}
+::source[Nishikawa 2015, eq. 8 (arXiv version)]{status=verified}
 
 $$
 P_e = \frac{E'\,V}{X'_d + X_e}\,\sin\delta
@@ -82,7 +82,7 @@ $$
 
 ::source[standard relation, no source read]{status=unverified}
 
-First line: [Nishikawa 2015] (form quoted from the paper's summary of the classical model; `ω_R` reference angular frequency). Second line: standard power-angle relation, source not opened in clean form (it is the two-node case of the network power equation, eq. 3 of [Nishikawa 2015]). Parameter set as in the PowerWorld `GENCLS` model: `H`, `D`, `Ra`, `Xdp` [PowerWorld GENCLS].
+First line: [Nishikawa 2015, eq. 8] (`ω_R` reference angular frequency). Second line: standard power-angle relation, source not opened in clean form (it is the two-node case of the network power equation, eq. 3 of [Nishikawa 2015]). Parameter set as in the PowerWorld `GENCLS` model: `H`, `D`, `Ra`, `Xdp` [PowerWorld GENCLS].
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

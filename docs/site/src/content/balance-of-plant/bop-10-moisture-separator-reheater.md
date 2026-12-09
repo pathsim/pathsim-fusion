@@ -26,13 +26,13 @@ $$
 \dot m_{v} = \dot m_{in}\,\bigl(1 - \eta\,(1 - x_{in})\bigr), \qquad \dot m_{l} = \dot m_{in} - \dot m_{v}
 $$
 
-::source[ThermoSysPro SteamDryer, not read]{status=unverified}
+::source[ThermoSysPro SteamDryer, not held (library documentation, not a publication)]{status=unverified}
 
 $$
 0 = \dot m_{in} h_{in} - \dot m_{l}\, h_l^{sat}(p) - \dot m_{v}\, h_{v}
 $$
 
-::source[ThermoSysPro SteamDryer, not read]{status=unverified}
+::source[ThermoSysPro SteamDryer, not held (library documentation, not a publication)]{status=unverified}
 
 Reheater (energy balance; standard relation, own arrangement):
 
@@ -58,21 +58,21 @@ $$
 \dot m_{MS,out} = \frac{x_{in}}{x_{out}}\,\dot m_{MS,in}
 $$
 
-::source[Kulkowski 2015, not read]{status=unverified}
+::source[Kulkowski 2015, eq. 10]{status=verified}
 
 $$
 \tau_p \frac{d}{dt}\left(\frac{p_p}{p_{p,n}}\right) = \frac{\dot m_{p1}}{\dot m_{p,n}} - \frac{\dot m_{p2}}{\dot m_{p,n}}, \qquad
 \tau_p = \frac{V_p}{\kappa_{p}\,\dot m_{p,n}\,v_{p}}
 $$
 
-::source[Kulkowski 2015, not read]{status=unverified}
+::source[Kulkowski 2015, eqs. 45 and 46]{status=verified}
 
 $$
 \frac{\dot m_{p2}}{\dot m_{p,n}} = \frac{p_p}{p_{p,n}}\sqrt{\frac{T_{p,n}}{T_p}}, \qquad
 \frac{T_p}{T_{p,n}} = A_{Tp} + B_{Tp}\frac{p_p}{p_{p,n}} - C_{Tp}\left(\frac{p_p}{p_{p,n}}\right)^{2}
 $$
 
-::source[Kulkowski 2015, not read]{status=unverified}
+::source[Kulkowski 2015, eqs. 48 and 50]{status=verified}
 
 [Kulkowski 2015, eqs. 10, 45, 46, 48, 50].
 
@@ -133,7 +133,7 @@ Start with L1-B without the separator for the ARC-class supercritical cycle, bec
 
 ## References
 
-- [ThermoSysPro SteamDryer] B. El Hefni, D. Bouskela, ThermoSysPro 4.2 documentation, `WaterSteam.Junctions.SteamDryer` (book sect. 14.9). https://build.openmodelica.org/Documentation/ThermoSysPro.WaterSteam.Junctions.SteamDryer.html
+- [ThermoSysPro SteamDryer] B. El Hefni, D. Bouskela, ThermoSysPro 4.2 documentation, `WaterSteam.Junctions.SteamDryer` (book sect. 14.9). https://build.openmodelica.org/Documentation/ThermoSysPro.WaterSteam.Junctions.SteamDryer.html (library documentation, not a publication; not held. Published equivalent: B. El Hefni, D. Bouskela, "Modeling and Simulation of Thermal Power Plants with ThermoSysPro", Springer, 2019, paywalled)
 - [ThermoSysPro TwoPhaseCavity] ThermoSysPro 4.2 documentation, `WaterSteam.Volumes.TwoPhaseCavity`. https://build.openmodelica.org/Documentation/ThermoSysPro.WaterSteam.Volumes.TwoPhaseCavity.html
 - [Kulkowski 2015] K. Kulkowski, A. Kobylarz, M. Grochowski, K. Duzinkiewicz, "Dynamic model of nuclear power plant steam turbine", Archives of Control Sciences 25(1), 65-86, 2015. https://doi.org/10.1515/acsc-2015-0005
 - [Bubelis 2017] E. Bubelis, W. Hering, S. Perez-Martin, "Conceptual Designs of PHTS, ESS and PCS Components for DEMO BoP with Helium Cooled BB Concept", EUROfusion preprint WPBOP-CPR(17) 17230 (ISFNT-13). https://scipub.euro-fusion.org/wp-content/uploads/eurofusion/WPBOPCPR17_17230_submitted-4.pdf

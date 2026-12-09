@@ -44,13 +44,13 @@ Structure [IF97 2007]:
 - Region 1 (liquid) and region 2 (vapour): Gibbs free energy `g(p,T)`. Region 3 (near-critical and dense supercritical): Helmholtz free energy `f(rho,T)`. Region 4: saturation-pressure equation `p_s(T)`. Region 5 (high temperature): `g(p,T)`.
 - Backward equations `T(p,h)` and `T(p,s)` for regions 1 and 2, and `T_s(p)` for region 4, avoid iteration.
 
-Region boundaries: region 1/3 at the isotherm 623.15 K; region 2/3 along the B23 curve, which CoolProp's documentation quotes as [CoolProp IF97]:
+Region boundaries: region 1/3 at the isotherm 623.15 K; region 2/3 along the B23 curve. The release gives it as π = n1 + n2 θ + n3 θ² (Eq. 5) and θ = n4 + [(π - n5)/n3]^(1/2) (Eq. 6), valid from 623.15 K at 16.5292 MPa to 863.15 K at 100 MPa; Eq. 6 solved for pressure, with n3, n4, n5 of its Table 1 rounded, reads [IF97 2007]:
 
 $$
 p_{B23}(T) = 1.0193\times10^{-3}\,(T - 572.545)^{2} + 13.919 \ \ \text{MPa}, \quad 623.15 \le T \le 863.15\ \text{K}
 $$
 
-::source[CoolProp IF97, not read]{status=unverified}
+::source[IF97 2007, eq. 6 solved for pressure, coefficients of Table 1 rounded]{status=verified}
 
 Consequence for the reference plant (own calculation from the formula above): at 25 MPa the boundary is at about 676.8 K (404 C). Feedwater heated from 320 C to 540 C at 250 bar therefore passes region 1 up to 350 C, region 3 from 350 C to about 404 C, then region 2. Region 3 is unavoidable, and it is the one region written in (rho, T), so (p, h) calls there need iteration or the supplementary backward equations.
 

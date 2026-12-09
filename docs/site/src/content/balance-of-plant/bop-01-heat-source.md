@@ -25,7 +25,7 @@ $$
 P_{th}(t) = P_{nuclear} + P_{FLiBe} + P_{\alpha} + P_{aux}
 $$
 
-::source[Kuang 2018, not read]{status=unverified}
+::source[Kuang 2018, Table 8 (arXiv version)]{status=verified}
 
 $$
 h_{out} = h_{in} + \frac{P_{th}(t)}{\dot{m}}, \qquad p_{out} = p_{in} - \Delta p_{nom}
@@ -162,7 +162,7 @@ Start with L1-B: it matches the published ARC flow scheme, reproduces the 908 K 
 
 ## Unverified leads
 
-- Szogradi and Norrman, "Model Development and Transient Analysis of the HCPB BB BOP DEMO Configuration Using the Apros System Code", Energies 14 (2021) 7214, DOI 10.3390/en14217214. Only the search abstract was seen (publisher page returned HTTP 403). It reports an Apros blanket model and two pulse-dwell cycles.
+- Szogradi and Norrman, "Model Development and Transient Analysis of the HCPB BB BOP DEMO Configuration Using the Apros System Code", Energies 14 (2021) 7214, DOI 10.3390/en14217214. Full text now held and pp. 1-2 and 9 read: the blanket is remodelled by separate Apros process components for the first wall and breeding zone, and the transient covers two consecutive pulse-dwell cycles (pulse 7200 s including the two plasma ramps, dwell 600 s, fusion power 1 % in dwell). The blanket model equations were not extracted.
 - Decay-heat curves after plasma shutdown (time dependence beyond the single 1-2 % figures above) were not found in an opened source.
 - Wall material heat capacities (tungsten, Inconel 718, beryllium) are needed for M_w c_p and were not sourced in this session.
 

@@ -24,13 +24,13 @@ $$
 \dot{m} = \theta\,A_v\,\sqrt{\rho}\,\sqrt{\Delta p}, \qquad h_{out} = h_{in}
 $$
 
-::source[MSL source, not read]{status=unverified}
+::source[MSL source, not held (source code, not a publication)]{status=unverified}
 
 $$
 A_v = 27.7\times10^{-6}\,K_v = 24.0\times10^{-6}\,C_v
 $$
 
-::source[MSL source, not read]{status=unverified}
+::source[MSL source, not held (source code, not a publication)]{status=unverified}
 
 Flow equation and conversion constants (Av in m2, Kv in m3/h, Cv in US gal/min) from `ValveIncompressible` and `PartialValve` in [MSL source], which follow IEC 534 / ISA S.75.
 
@@ -54,25 +54,25 @@ $$
 \dot{m} = \phi(\theta)\,A_v\,\sqrt{\rho}\,\sqrt{\Delta p_{eff}}
 $$
 
-::source[MSL source, not read]{status=unverified}
+::source[MSL source, not held (source code, not a publication)]{status=unverified}
 
 $$
 \phi_{lin} = \theta, \qquad \phi_{quad} = \theta^2, \qquad \phi_{eq\%} = R^{\,\theta - 1}
 $$
 
-::source[MSL source, not read]{status=unverified}
+::source[MSL source, not held (source code, not a publication)]{status=unverified}
 
 $$
 F_F = 0.96 - 0.28\sqrt{p_{sat}/p_{crit}}
 $$
 
-::source[MSL source, not read]{status=unverified}
+::source[MSL source, not held (source code, not a publication)]{status=unverified}
 
 $$
 \Delta p_{eff} = \begin{cases} F_L^2\,(p_{in} - F_F\,p_{sat}), & p_{out} < (1 - F_L^2)\,p_{in} + F_F F_L^2\,p_{sat} \\ p_{in} - p_{out}, & \text{otherwise} \end{cases}
 $$
 
-::source[MSL source, not read]{status=unverified}
+::source[MSL source, not held (source code, not a publication)]{status=unverified}
 
 All from `ValveVaporizing` and `ValveCharacteristics` in [MSL source]. Below a small opening the library closes the equal-percentage curve linearly. The opening filter there is a 2nd-order critical-damping filter whose rise time is the time to reach 99.6 % of a step. A critically damped second-order lag has the form below (standard form, source not opened; the mapping from rise time to τ_a is not given here):
 
@@ -102,13 +102,13 @@ $$
 x = \frac{p_{in} - p_{out}}{p_{in}}, \qquad x_s = \min(x,\;F_{xt}), \qquad Y = 1 - \frac{|x_s|}{3\,F_{xt}}
 $$
 
-::source[MSL source, not read]{status=unverified}
+::source[MSL source, not held (source code, not a publication)]{status=unverified}
 
 $$
 \dot{m} = \phi(\theta)\,A_v\,Y\,\sqrt{\rho_{in}}\,\sqrt{p_{in}\,x_s}
 $$
 
-::source[MSL source, not read]{status=unverified}
+::source[MSL source, not held (source code, not a publication)]{status=unverified}
 
 From `ValveCompressible` in [MSL source]; F_xt = F_k x_t, the critical pressure-drop ratio. When x exceeds F_xt the flow no longer depends on outlet pressure (choked) and Y = 2/3.
 
@@ -154,7 +154,7 @@ Start with L1-B for steam and gas valves and L1-A for feedwater; both are closed
 
 ## References
 
-- [MSL source] Modelica Association, Modelica Standard Library, `Modelica/Fluid/Valves.mo` (`ValveIncompressible`, `ValveVaporizing`, `ValveCompressible`, `BaseClasses.PartialValve`, `ValveCharacteristics`). https://github.com/modelica/ModelicaStandardLibrary (raw source opened); documentation pages at https://build.openmodelica.org/Documentation/Modelica.Fluid.Valves.ValveIncompressible.html
+- [MSL source] Modelica Association, Modelica Standard Library, `Modelica/Fluid/Valves.mo` (`ValveIncompressible`, `ValveVaporizing`, `ValveCompressible`, `BaseClasses.PartialValve`, `ValveCharacteristics`). https://github.com/modelica/ModelicaStandardLibrary (raw source opened); documentation pages at https://build.openmodelica.org/Documentation/Modelica.Fluid.Valves.ValveIncompressible.html (source code, not a publication; not held)
 - [ThermoPower source] F. Casella et al., ThermoPower, `ThermoPower/Water.mo`. https://github.com/casella/ThermoPower
 - [Barucca 2022] L. Barucca et al., "Maturation of critical technologies for the DEMO balance of plant systems", Fusion Eng. Des. 179 (2022) 113096. https://doi.org/10.1016/j.fusengdes.2022.113096
 - [Colliva 2025] F. Colliva, PhD thesis, Sapienza University of Rome, 2025. https://hdl.handle.net/11573/1739987

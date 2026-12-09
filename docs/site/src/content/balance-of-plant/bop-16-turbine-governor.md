@@ -25,9 +25,9 @@ $$
 P_v = P_{ref} - \frac{\Delta\omega}{R}
 $$
 
-::source[Overbye 2023, not read]{status=unverified}
+::source[Fernández-Guillamón 2019, eq. 10 (arXiv version), printed there as ΔP = -Δf/R for wind-turbine droop control that emulates a governor]{status=verified}
 
-Worked check from [Overbye 2023]: loss of 42 MW on 1132 MVA of responding machines with `R = 0.05` gives `Δf = -0.05 x 42/1132 = -0.00186` pu, i.e. -0.111 Hz on 60 Hz.
+The droop law is printed as ΔP = -Δf/R in [Fernández-Guillamón 2019, eq. 10]; the form with a load reference follows the lecture notes [Overbye 2023]. Worked check from [Overbye 2023]: loss of 42 MW on 1132 MVA of responding machines with `R = 0.05` gives `Δf = -0.05 x 42/1132 = -0.00186` pu, i.e. -0.111 Hz on 60 Hz.
 
 Parameters: `R` = 0.05 (5 % droop) [Overbye 2023]; a field-tested large unit also showed 5 % [PES-TR1 2013, sec. 2.3]. ERCOT's maximum droop setting is 5 % (4 % for combined-cycle gas turbines) [Overbye 2023].
 
@@ -37,7 +37,7 @@ Leaves out: valve servo lag, rate limits, deadband, turbine lags, steam pressure
 
 ### L1-A: TGOV1 (droop, valve lag with limits, one lead-lag)
 
-Idea: droop `R`; main control valve as a first-order lag `T1` with position limits; one lead-lag `T2/T3` for the reheater, where `T2/T3` is the HP power fraction and `T3` the reheater time constant; turbine damping `Dt` [PES-TR1 2013, sec. 2.2]. Equations below are written from that text description (the block diagram is a figure).
+Idea: droop `R`; main control valve as a first-order lag `T1` with position limits; one lead-lag `T2/T3` for the reheater, where `T2/T3` is the HP power fraction and `T3` the reheater time constant; turbine damping `Dt` [PES-TR1 2013, sec. 2.2]. Equations below are a state-space form of the block diagram of Fig. 2-1, which was read; the report prints block diagrams, not equations.
 
 States: valve position `x_1`, lead-lag state `x_2`.
 
@@ -45,14 +45,14 @@ $$
 T_1 \frac{dx_1}{dt} = \frac{1}{R}\,(P_{ref} - \Delta\omega) - x_1, \qquad V_{min} \le x_1 \le V_{max}
 $$
 
-::source[own construction, built on PES-TR1 2013 sec. 2.2]{status=own}
+::source[own construction: state-space form of the TGOV1 block diagram, PES-TR1 2013 Fig. 2-1 (the report prints diagrams, not equations)]{status=own}
 
 $$
 T_3 \frac{dx_2}{dt} = x_1 - x_2, \qquad
 P_m = \frac{T_2}{T_3}\,x_1 + \left(1 - \frac{T_2}{T_3}\right) x_2 - D_t\,\Delta\omega
 $$
 
-::source[own construction, built on PES-TR1 2013 sec. 2.2]{status=own}
+::source[own construction: state-space form of the TGOV1 block diagram, PES-TR1 2013 Fig. 2-1 (the report prints diagrams, not equations)]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -146,5 +146,6 @@ Start with L1-B (IEEEG1) using one HP and one reheat lag: it is the model the IE
 ## References
 
 - [PES-TR1 2013] IEEE PES Power System Dynamic Performance Committee, Task Force on Turbine-Governor Modeling (chair P. Pourbeik), "Dynamic Models for Turbine-Governors in Power System Studies", Technical Report PES-TR1, January 2013. https://site.ieee.org/fw-pes/files/2013/01/PES_TR1.pdf
+- [Fernández-Guillamón 2019] A. Fernández-Guillamón, E. Gómez-Lázaro, E. Muljadi, Á. Molina-García, "Power systems with high renewable energy sources: a review of inertia and frequency control strategies over time", Renewable and Sustainable Energy Reviews 115 (2019) 109369. arXiv:2004.02951 (arXiv version read; equation numbers may differ from the journal version).
 - [Overbye 2023] T. Overbye, ECEN 667 Power System Stability, Lecture 13 "Governors", Texas A&M University, Fall 2023. https://overbye.engr.tamu.edu/wp-content/uploads/sites/146/2023/10/ECEN667_Fall2023_Lect13.pdf
 - [IEEE 1973] IEEE Committee Report, "Dynamic Models for Steam and Hydro Turbines in Power System Studies", IEEE Trans. Power Apparatus and Systems PAS-92(6), 1904-1915, 1973. https://doi.org/10.1109/TPAS.1973.293570 (Crossref record and abstract confirmed; full text not opened).

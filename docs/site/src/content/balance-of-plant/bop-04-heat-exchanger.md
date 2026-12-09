@@ -24,13 +24,19 @@ $$
 \varepsilon = \frac{C_h (T_{h,in}-T_{h,out})}{C_{min}(T_{h,in}-T_{c,in})} = \frac{C_c (T_{c,out}-T_{c,in})}{C_{min}(T_{h,in}-T_{c,in})}
 $$
 
-::source[Lienhard 2024, not read]{status=unverified}
+::source[Lienhard 2024, eq. 3.16]{status=verified}
 
 $$
-Q = \varepsilon\, C_{min}\,(T_{h,in} - T_{c,in}), \qquad h_{h,out} = h_{h,in} - \frac{Q}{\dot{m}_h}, \qquad h_{c,out} = h_{c,in} + \frac{Q}{\dot{m}_c}
+Q = \varepsilon\, C_{min}\,(T_{h,in} - T_{c,in})
 $$
 
-::source[Lienhard 2024, not read]{status=unverified}
+::source[Lienhard 2024, eq. 3.17]{status=verified}
+
+$$
+h_{h,out} = h_{h,in} - \frac{Q}{\dot{m}_h}, \qquad h_{c,out} = h_{c,in} + \frac{Q}{\dot{m}_c}
+$$
+
+::source[own construction]{status=own}
 
 Eqs. 3.16 and 3.17 of [Lienhard 2024]; C = m_dot c_p and C_min is the smaller of the two. For fluids with strongly varying c_p, write the same thing with enthalpies (my restatement).
 
@@ -56,33 +62,33 @@ $$
 NTU \equiv \frac{UA}{C_{min}}, \qquad \varepsilon = \frac{1 - \exp[-(1 - C_{min}/C_{max})\,NTU]}{1 - (C_{min}/C_{max})\exp[-(1 - C_{min}/C_{max})\,NTU]}
 $$
 
-::source[Lienhard 2024, not read]{status=unverified}
+::source[Lienhard 2024, eqs. 3.18 and 3.21]{status=verified}
 
 $$
 Q = UA\,\frac{\Delta T_a - \Delta T_b}{\ln(\Delta T_a/\Delta T_b)}
 $$
 
-::source[Lienhard 2024, not read]{status=unverified}
+::source[Lienhard 2024, eq. 3.12]{status=verified}
 
 $$
 \frac{1}{UA} = \frac{1}{h_h A_h} + R_{wall} + R_{gap} + \frac{1}{h_c A_c}, \qquad \tau\,\frac{dQ_{lag}}{dt} = Q - Q_{lag}
 $$
 
-::source[standard relation, no source read]{status=unverified}
+::source[own construction, built on Lienhard 2024 Sec. 2.4 (UA = 1/R_t,equiv, resistances in series); the lag is added]{status=own}
 
-NTU definition and counterflow formula are Eqs. 3.18 and 3.21, LMTD is Eq. 3.13 of [Lienhard 2024]. The resistance sum is the standard series form (source not opened for this exact expression). Film coefficients:
+NTU definition and counterflow formula are Eqs. 3.18 and 3.21, the duty is Eq. 3.12 with the LMTD defined in Eq. 3.13 of [Lienhard 2024]. The resistance sum applies UA = 1/R_t,equiv for resistances in series [Lienhard 2024, Sec. 2.4] to this wall; the expression with a gap resistance is not printed there. Film coefficients:
 
 $$
 Nu_D = 0.023\,Re_D^{0.8} Pr^{1/3}\left(\frac{\mu_b}{\mu_w}\right)^{0.14}
 $$
 
-::source[Lienhard 2024, not read]{status=unverified}
+::source[Lienhard 2024, eq. 7.40]{status=verified}
 
 $$
 Nu_D = \frac{(f/8)(Re_D - 1000)\,Pr}{1 + 12.7\sqrt{f/8}\,(Pr^{2/3}-1)}, \qquad f = \frac{1}{(1.82\log_{10}Re_D - 1.64)^2}
 $$
 
-::source[Lienhard 2024, not read]{status=unverified}
+::source[Lienhard 2024, eqs. 7.41 and 7.42]{status=verified}
 
 Sieder-Tate (Eq. 7.40) and Gnielinski with Filonenko friction (Eqs. 7.41, 7.42), the latter valid for 2300 <= Re <= 5e6 and 0.6 <= Pr <= 1e5 and reproducing over 90 % of liquid data within ±20 % [Lienhard 2024].
 
@@ -142,7 +148,7 @@ $$
 A\,l\,\bar{\rho}_j \frac{d\tilde{h}_j}{dt} + \bar{w}_j (h_{j+1}-h_j) - A\,l\,\frac{dp}{dt} = Q_j
 $$
 
-::source[ThermoPower source, not read]{status=unverified}
+::source[ThermoPower source, not held (source code, not a publication)]{status=unverified}
 
 $$
 Q_j = \gamma_j\,\omega\,l\,(T_{wall,j} - \bar{T}_j)
@@ -168,16 +174,16 @@ Start with L1-B (three to five lumps per side): it is the form validated in MSR 
 ## Unverified leads
 
 - Colliva et al., "Conceptual design and supporting analysis of a double wall heat exchanger for an ARC-class fusion reactor primary cooling system", Fusion Eng. Des. 201 (2024) 114261, DOI 10.1016/j.fusengdes.2024.114261: the journal version of the thesis chapter; listed in the thesis, not opened.
-- The thesis prints its salt/helium correlation as Nu = 0.012 (Re^0.87 - 280) Pr^0.4 (mu_b/mu_w)^0.11 and calls it Gnielinski; this differs from the textbook form above and should be checked against Gnielinski (1976) before use.
+- The thesis prints its salt/helium correlation as Nu = 0.012 (Re^0.87 - 280) Pr^0.4 (mu_b/mu_w)^0.11 and calls it Gnielinski; [Lienhard 2024] Eq. 7.43b prints Nu_D = 0.012 (Re_D^0.87 - 280) Pr^0.4 as Gnielinski's simpler fit for 1.5 <= Pr <= 500, in good agreement with Eq. 7.41 for 2300 <= Re_D <= 5e6, so the attribution holds; the (mu_b/mu_w)^0.11 factor is the liquid property correction for T_w > T_b [Lienhard 2024, Sec. 7.3].
 - Kerlin, Ball and Steffy, MSRE dynamics reports (ORNL-TM-1070, ORNL-TM-2571): the scanned ORNL-TM-2571 PDF was downloaded but its text could not be read.
 - Tritium permeation correlations for Hastelloy N / Inconel walls: not covered here.
 
 ## References
 
-- [Lienhard 2024] J. H. Lienhard IV, J. H. Lienhard V, "A Heat Transfer Textbook", 6th ed., v6.00, 2024. https://ahtt.mit.edu/wp-content/uploads/2024/04/AHTTv600.pdf
+- [Lienhard 2024] J. H. Lienhard IV, J. H. Lienhard V, "A Heat Transfer Textbook", 6th ed., v6.00, 2024. https://ahtt.mit.edu/wp-content/uploads/2024/04/AHTTv600.pdf (full text read; equation numbers are those of v6.00)
 - [Colliva 2025] F. Colliva, "Balance of plant design and optimization for Tokamak fusion power plants: applications to ARC-like and EU-DEMO reactors", PhD thesis, Sapienza University of Rome, 2025. https://hdl.handle.net/11573/1739987
 - [Britsch 2019] K. Britsch, M. Anderson, "A Critical Review of Fluoride Salt Heat Transfer", Nuclear Technology 206(11) (2020) 1625-1641, DOI 10.1080/00295450.2019.1682418. Accepted manuscript opened at https://www.osti.gov/servlets/purl/1579204
 - [Singh 2017] V. Singh, M. R. Lish, O. Chvála, B. R. Upadhyaya, "Dynamics and control of molten-salt breeder reactor", Nuclear Engineering and Technology 49 (2017) 887-895. http://dx.doi.org/10.1016/j.net.2017.06.003
-- [ThermoPower source] F. Casella et al., ThermoPower, `ThermoPower/Water.mo`. https://github.com/casella/ThermoPower
+- [ThermoPower source] F. Casella et al., ThermoPower, `ThermoPower/Water.mo`. https://github.com/casella/ThermoPower (source code, not a publication; not held. Published equivalent: F. Casella, A. Leva, Math. Comput. Model. Dyn. Syst. 12(1) (2006) 19-33, paywalled; their 2003 Modelica conference paper is held and prints only the continuous 1-D balances and a non-equilibrium drum)
 - [Sohal 2013] M. S. Sohal et al., "Engineering Database of Liquid Salt Thermophysical and Thermochemical Properties", INL/EXT-10-18297 Rev. 1, 2013. https://doi.org/10.2172/1086824
 - [Williams 2006] D. F. Williams, L. M. Toth, K. T. Clarno, "Assessment of Candidate Molten Salt Coolants for the Advanced High-Temperature Reactor (AHTR)", ORNL/TM-2006/12. https://info.ornl.gov/sites/publications/Files/Pub57476.pdf

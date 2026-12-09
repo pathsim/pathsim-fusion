@@ -30,7 +30,7 @@ $$
 T_{cw} = T_{b} + \frac{q''}{h_{eff}}, \qquad p_{out} = p_{in} - \left(\frac{dP}{dx}\right) L
 $$
 
-::source[Kuang 2018, not read]{status=unverified}
+::source[own construction, built on the definition h_eff = q/ΔT of Kuang 2018 Sec. 5.3]{status=own}
 
 h_eff = q/ΔT is the definition used in [Kuang 2018, Sec. 5.3].
 
@@ -64,19 +64,19 @@ $$
 T_{channel,outlet} = T_{channel,inlet} + \frac{\tfrac{1}{2}P_{tot}}{\dot{m} C_p}
 $$
 
-::source[Sorbom 2015, not read]{status=unverified}
+::source[Sorbom 2015, eq. 30 (arXiv version)]{status=verified}
 
 $$
 Nu = 0.023\,Re^{0.8} Pr^{0.4}, \qquad \Delta T_{interface} = \frac{(2\Delta t)\,\dot{q}}{\kappa_{channel}\,Nu}
 $$
 
-::source[Sorbom 2015, not read]{status=unverified}
+::source[Sorbom 2015, eqs. 32 and 33 (arXiv version)]{status=verified}
 
 $$
 T_{VV,outlet} = T_{channel,outlet} + \Delta T_{interface} + \dot{q}\,\frac{\Delta t}{\kappa_{VV}}
 $$
 
-::source[Sorbom 2015, not read]{status=unverified}
+::source[Sorbom 2015, eq. 31 (arXiv version)]{status=verified}
 
 All three are quoted from [Sorbom 2015] Sec. 5.4. For a swirl tube in a magnetic field, multiply the film coefficient by an MHD factor:
 
@@ -165,7 +165,7 @@ Start with L1-B using h_eff and MHD derating from [Kuang 2018]; it is two states
 - Raffray et al., "Critical heat flux analysis and R&D for the design of the ITER divertor", Fusion Eng. Des. (1999): search snippet reports a CHF margin of about 1.4 or more for the ITER reference design. Not opened.
 - Modified Tong-75 CHF correlation for swirl tubes, and the Manglik-Bergles twisted-tape heat transfer and friction correlations: known to exist, coefficients not confirmed.
 - Nakaharai et al., Exp. Therm. Fluid Sci. 32 (2007) 23, on MHD heat transfer reduction in a FLiBe simulant: cited by [Kuang 2018], not opened.
-- The sentence in the ar5iv rendering of [Sorbom 2015] giving the vacuum-vessel channel velocity limit reads "22 m/s", probably a rendering duplication of 2 m/s; check the journal version.
+- Resolved: the arXiv PDF of [Sorbom 2015] (v2, Sec. 5.4) reads that the channel velocity "was limited to be 2 m/s"; the "22 m/s" of the ar5iv rendering was a duplication.
 
 ## References
 

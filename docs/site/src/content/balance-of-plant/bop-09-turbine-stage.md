@@ -25,19 +25,19 @@ $$
 h_{is} = h(p_{out},\, s(p_{in}, h_{in}))
 $$
 
-::source[ThermoPower Water.mo, not read]{status=unverified}
+::source[ThermoPower Water.mo, not held (source code, not a publication)]{status=unverified}
 
 $$
 h_{out} = h_{in} - \eta_{is}\,(h_{in} - h_{is})
 $$
 
-::source[ThermoPower Water.mo, not read]{status=unverified}
+::source[ThermoPower Water.mo, not held (source code, not a publication)]{status=unverified}
 
 $$
 P_m = \eta_{mech}\, \dot m \,(h_{in} - h_{out})
 $$
 
-::source[ThermoPower Water.mo, not read]{status=unverified}
+::source[ThermoPower Water.mo, not held (source code, not a publication)]{status=unverified}
 
 These three relations are exactly the ones coded in ThermoPower `SteamTurbineUnit` (`hin - hout = eta_iso*(hin - hiso)`, `Pm = eta_mech*w*(hin - hout)`) [ThermoPower Water.mo].
 
@@ -59,7 +59,7 @@ $$
 \dot m = K_t\,\theta\,\sqrt{p_{in}\,\rho_{in}}\;\sqrt{1 - \left(\frac{p_{out}}{p_{in}}\right)^{2}}
 $$
 
-::source[ThermoPower Water.mo, not read]{status=unverified}
+::source[ThermoPower Water.mo, not held (source code, not a publication)]{status=unverified}
 
 Equivalent temperature form as coded in ThermoSysPro (`x_i` is inlet steam quality, used for wet inlet) [ThermoSysPro StodolaTurbine]:
 
@@ -67,7 +67,7 @@ $$
 \dot m = C_s\,\sqrt{\frac{p_{in}^{2} - p_{out}^{2}}{x_i\,T_{in}}}
 $$
 
-::source[ThermoSysPro StodolaTurbine, not read]{status=unverified}
+::source[ThermoSysPro StodolaTurbine, not held (library documentation, not a publication)]{status=unverified}
 
 Ratio form referenced to a design point (subscript n), as used per stage by [Kulkowski 2015, eq. 4] and stated as Flügel's simplified form in [Wikipedia Stodola]:
 
@@ -75,7 +75,7 @@ $$
 \frac{\dot m}{\dot m_n} = \sqrt{\frac{T_{in,n}}{T_{in}}}\;\sqrt{\frac{p_{in}^{2} - p_{out}^{2}}{p_{in,n}^{2} - p_{out,n}^{2}}}
 $$
 
-::source[Kulkowski 2015, not read]{status=unverified}
+::source[Kulkowski 2015, eq. 4]{status=verified}
 
 For a condensing section with very low back pressure this reduces to flow proportional to inlet pressure [Wikipedia Stodola]; ThermoPower `SteamTurbineUnit` uses exactly that: `w = Kv*inlet.p` with `Kv = partialArc*wnom/pnom` [ThermoPower Water.mo].
 
@@ -85,7 +85,7 @@ $$
 \eta_{is} = a\,q^{2} + b\,q + c
 $$
 
-::source[ThermoSysPro StodolaTurbine, not read]{status=unverified}
+::source[ThermoSysPro StodolaTurbine, not held (library documentation, not a publication)]{status=unverified}
 
 Wet-steam outlet enthalpy and power as given by ThermoSysPro (`x_m` mean steam quality, last term is leaving kinetic energy) [ThermoSysPro StodolaTurbine]:
 
@@ -93,13 +93,13 @@ $$
 h_{out} = h_{in} + \eta_{is}\,x_m\,(h_{is} - h_{in}) + \frac{(1-\eta_{nz})\,v_{out}^{2}}{2}
 $$
 
-::source[ThermoSysPro StodolaTurbine, not read]{status=unverified}
+::source[ThermoSysPro StodolaTurbine, not held (library documentation, not a publication)]{status=unverified}
 
 $$
 W = \eta_{sta}\,\dot m\,(h_{in} - h_{out})\left(1 - \frac{W_{fric}}{100}\right)
 $$
 
-::source[ThermoSysPro StodolaTurbine, not read]{status=unverified}
+::source[ThermoSysPro StodolaTurbine, not held (library documentation, not a publication)]{status=unverified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -125,13 +125,13 @@ $$
 \tau_i \frac{d}{dt}\left(\frac{p_i}{p_{i,n}}\right) = \frac{\dot m_{in}}{\dot m_{in,n}} - \frac{\dot m_{out}}{\dot m_{out,n}}
 $$
 
-::source[Kulkowski 2015, not read]{status=unverified}
+::source[Kulkowski 2015, eq. 20]{status=verified}
 
 $$
 \tau_i = \frac{V_i}{\kappa_i\, \dot m_{n}\, v_i}
 $$
 
-::source[Kulkowski 2015, not read]{status=unverified}
+::source[Kulkowski 2015, eq. 21]{status=verified}
 
 [Kulkowski 2015, eqs. 20-21 and 45-46]. `V` is the accumulation volume, `v` the specific volume, `kappa` the adiabatic exponent. The same paper reports that the time constant stays constant from 43 to 100 % of turbine power. Downstream of each volume the flow follows the cone law of L1-A [Kulkowski 2015, eq. 22].
 
@@ -156,7 +156,7 @@ T_{HP}\,\frac{dP_{HP}}{dt} = f_{HP}\,P_m - P_{HP}, \qquad
 T_{LP}\,\frac{dP_{LP}}{dt} = (1-f_{HP})\,P_m - P_{LP}
 $$
 
-::source[ThermoPower Water.mo, not read]{status=unverified}
+::source[ThermoPower Water.mo, not held (source code, not a publication)]{status=unverified}
 
 [ThermoPower Water.mo, `SteamTurbineUnit`]. In TGOV1 the same idea is one lead-lag `(1+sT2)/(1+sT3)`, where `T2/T3` is the HP power fraction and `T3` the reheater time constant [PES-TR1 2013, sec. 2.2]. IEEEG1 allows four steam stages with fractions K1..K8 and time constants T4..T7 [PES-TR1 2013, App. A].
 
@@ -184,8 +184,8 @@ Start with L1-A plus L1-B volumes only at the reheater and HP inlet: it keeps en
 
 ## References
 
-- [ThermoPower Water.mo] F. Casella et al., ThermoPower Modelica library, `ThermoPower/Water.mo` (models `SteamTurbineStodola`, `SteamTurbineUnit`). Source read at https://raw.githubusercontent.com/casella/ThermoPower/master/ThermoPower/Water.mo (repository https://github.com/casella/ThermoPower).
-- [ThermoSysPro StodolaTurbine] B. El Hefni, D. Bouskela, ThermoSysPro 4.2 documentation, `WaterSteam.Machines.StodolaTurbine`. https://build.openmodelica.org/Documentation/ThermoSysPro.WaterSteam.Machines.StodolaTurbine.html (documents sect. 10.2 of the ThermoSysPro book, Springer 2019, https://doi.org/10.1007/978-3-030-05105-1).
+- [ThermoPower Water.mo] F. Casella et al., ThermoPower Modelica library, `ThermoPower/Water.mo` (models `SteamTurbineStodola`, `SteamTurbineUnit`). Source read at https://raw.githubusercontent.com/casella/ThermoPower/master/ThermoPower/Water.mo (repository https://github.com/casella/ThermoPower). (source code, not a publication; not held. Published equivalent: F. Casella, A. Leva, Math. Comput. Model. Dyn. Syst. 12(1) (2006) 19-33, paywalled; their 2003 Modelica conference paper is held and prints only the continuous 1-D balances and a non-equilibrium drum)
+- [ThermoSysPro StodolaTurbine] B. El Hefni, D. Bouskela, ThermoSysPro 4.2 documentation, `WaterSteam.Machines.StodolaTurbine`. https://build.openmodelica.org/Documentation/ThermoSysPro.WaterSteam.Machines.StodolaTurbine.html (documents sect. 10.2 of the ThermoSysPro book, Springer 2019, https://doi.org/10.1007/978-3-030-05105-1). (library documentation, not a publication; not held. Published equivalent: B. El Hefni, D. Bouskela, "Modeling and Simulation of Thermal Power Plants with ThermoSysPro", Springer, 2019, paywalled)
 - [Kulkowski 2015] K. Kulkowski, A. Kobylarz, M. Grochowski, K. Duzinkiewicz, "Dynamic model of nuclear power plant steam turbine", Archives of Control Sciences 25(1), 65-86, 2015. https://doi.org/10.1515/acsc-2015-0005 (PDF read at https://journals.pan.pl/Content/84355/PDF/5.pdf).
 - [Wikipedia Stodola] "Stodola's cone law", https://en.wikipedia.org/wiki/Stodola%27s_cone_law (opened; square roots restored from context because the page extraction dropped them).
 - [Cooke 1985] D. H. Cooke, "On Prediction of Off-Design Multistage Turbine Pressures by Stodola's Ellipse", J. Eng. Gas Turbines Power 107(3), 596-606, 1985. https://doi.org/10.1115/1.3239778 (Crossref record confirmed; full text not opened, not used for any number).

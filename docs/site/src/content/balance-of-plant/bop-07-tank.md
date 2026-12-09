@@ -54,25 +54,25 @@ $$
 \rho A \frac{dz_l}{dt} = w_{l,in} + w_{l,out}, \qquad V_l = V_{l0} + A z_l, \qquad V_g = V - V_l
 $$
 
-::source[ThermoPower source, not read]{status=unverified}
+::source[ThermoPower source, not held (source code, not a publication)]{status=unverified}
 
 $$
 p_g = \rho_g R^{*} T_g, \qquad M_g = V_g\,\rho_g, \qquad \frac{dM_g}{dt} = w_{g,in} + w_{g,out}
 $$
 
-::source[ThermoPower source, not read]{status=unverified}
+::source[ThermoPower source, not held (source code, not a publication)]{status=unverified}
 
 $$
 \rho_g V_g c_{p,g} \frac{dT_g}{dt} = w_{g,in}\,c_{p,g}(T_{g,in} - T_g) + V_g\frac{dp_g}{dt} + Q_p, \qquad Q_p = \gamma_{ex} A\,(T_l - T_g)
 $$
 
-::source[ThermoPower source, not read]{status=unverified}
+::source[ThermoPower source, not held (source code, not a publication)]{status=unverified}
 
 $$
 p_f = p_g + \rho g\,(z_l + z_{l0}), \qquad w_{g,out} = -\,\theta\,K\,p_g\sqrt{T_g}
 $$
 
-::source[ThermoPower source, not read]{status=unverified}
+::source[ThermoPower source, not held (source code, not a publication)]{status=unverified}
 
 All from the `Accumulator` equation section [ThermoPower source]; flows are positive into the component, θ is the vent-valve opening. The liquid energy balance in that model has the form ρ V_l dh_l/dt - V_l dp_g/dt - p_g dV_l/dt = (inflow enthalpy terms); its right-hand side was truncated in my extract.
 
@@ -139,7 +139,7 @@ Start with L1-A: its equations are fully documented in open source and it matche
 ## References
 
 - [Colliva 2025] F. Colliva, "Balance of plant design and optimization for Tokamak fusion power plants: applications to ARC-like and EU-DEMO reactors", PhD thesis, Sapienza University of Rome, 2025. https://hdl.handle.net/11573/1739987
-- [ThermoPower source] F. Casella et al., ThermoPower, `ThermoPower/Water.mo` (`Accumulator`, `ExpansionTankIdeal`). https://github.com/casella/ThermoPower
+- [ThermoPower source] F. Casella et al., ThermoPower, `ThermoPower/Water.mo` (`Accumulator`, `ExpansionTankIdeal`). https://github.com/casella/ThermoPower (source code, not a publication; not held. Published equivalent: F. Casella, A. Leva, Math. Comput. Model. Dyn. Syst. 12(1) (2006) 19-33, paywalled; their 2003 Modelica conference paper is held and prints only the continuous 1-D balances and a non-equilibrium drum)
 - [Lappalainen 2019] J. Lappalainen, E. Hakkarainen, T. Sihvonen, M. M. Rodríguez-García, V. Alopaeus, "Modelling a molten salt thermal energy system - A validation study", Applied Energy (2019). https://doi.org/10.1016/j.apenergy.2018.10.009 (open copy: https://acris.aalto.fi/ws/portalfiles/portal/32305295/CHEM_Lappalainen_et_al_Modelling_a_molten_salt_Applied_energy_2019.pdf)
 - [Sohal 2013] M. S. Sohal et al., INL/EXT-10-18297 Rev. 1, 2013. https://doi.org/10.2172/1086824
 - [Robb 2016] K. R. Robb et al., ORNL/TM-2016/199. https://info.ornl.gov/sites/publications/files/Pub62809.pdf

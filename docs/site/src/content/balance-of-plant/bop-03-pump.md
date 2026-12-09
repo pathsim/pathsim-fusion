@@ -24,7 +24,7 @@ $$
 P_{hyd} = \dot{V}\,\Delta p = \frac{\dot{m}\,\Delta p}{\rho}, \qquad P_{el} = \frac{P_{hyd}}{\eta}, \qquad h_{out} = h_{in} + \frac{P_{el}}{\dot{m}}
 $$
 
-::source[Kuang 2018 and MSL source, not read]{status=unverified}
+::source[own construction, built on Kuang 2018 Sec. 5.5 (pumping power as flow times pressure differential, stated in words)]{status=own}
 
 Pumping power as the product of volumetric flow and pressure differential is the form used in [Kuang 2018, Sec. 5.5]; efficiency as hydraulic power over shaft power is `eta = dp_pump*V_flow_single/W_single` in [MSL source]. Putting all pump power into the fluid is my simplification.
 
@@ -47,13 +47,13 @@ $$
 H = \left(\frac{N}{N_0}\right)^2 f_H\!\left(\dot{V}\,\frac{N_0}{N}\right), \qquad \Delta p = \rho\,g\,H
 $$
 
-::source[MSL source, not read]{status=unverified}
+::source[MSL source, not held (source code, not a publication)]{status=unverified}
 
 $$
 W = \left(\frac{N}{N_0}\right)^3 \frac{\rho}{\rho_0}\; f_W\!\left(\dot{V}\,\frac{N_0}{N}\right), \qquad \eta = \frac{\Delta p\,\dot{V}}{W}
 $$
 
-::source[MSL source, not read]{status=unverified}
+::source[MSL source, not held (source code, not a publication)]{status=unverified}
 
 These are the `PartialPump` equations of [MSL source]; ThermoPower `PumpBase` uses the same head relation [ThermoPower source]. The two-point form used for a salt pump [Robb 2016, Eq. 11]:
 
@@ -61,7 +61,7 @@ $$
 Q_2 = Q_1\,\frac{rpm_2}{rpm_1}, \qquad \Delta H_2 = \Delta H_1 \left(\frac{rpm_2}{rpm_1}\right)^2
 $$
 
-::source[Robb 2016, not read]{status=unverified}
+::source[Robb 2016, eq. 11 and the line under it]{status=verified}
 
 A simple curve shape (quadratic, used for pumps in EPANET with relative speed omega) [EPANET manual]:
 
@@ -69,7 +69,7 @@ $$
 h = \omega^2\left(h_0 - r\left(\frac{Q}{\omega}\right)^{n}\right)
 $$
 
-::source[EPANET manual, not read]{status=unverified}
+::source[EPANET manual, eq. 12.2, written as head gain]{status=verified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -93,15 +93,21 @@ $$
 I\,\frac{d\omega}{dt} = T_{motor} - T_h - T_f
 $$
 
-::source[own construction, built on Wang 2020]{status=own}
+::source[own construction, built on Wang 2020 eq. 1 (T_h + T_f + I dω/dt = 0, unpowered)]{status=own}
 
 ([Wang 2020] writes T_h + T_f + I dω/dt = 0 for the unpowered case.)
 
 $$
-T_h = \frac{W}{\omega}, \qquad E = \tfrac{1}{2} I \omega^2
+T_h = \frac{W}{\omega}
 $$
 
-::source[MSL source and Wang 2020, not read]{status=unverified}
+::source[MSL source, not held (source code)]{status=unverified}
+
+$$
+E = \tfrac{1}{2} I \omega^2
+$$
+
+::source[Wang 2020, eq. 2]{status=verified}
 
 The first follows from shaft power `W_single = omega*shaft.tau` in [MSL source]; the stored energy is Eq. 2 of [Wang 2020]. If hydraulic torque scales as ω² and friction is neglected, the speed decays hyperbolically. This closed form is my own derivation from the two equations above:
 
@@ -149,11 +155,11 @@ Start with L1-B: one state, physical parameters, and it is the only candidate th
 
 ## References
 
-- [MSL source] Modelica Association, Modelica Standard Library, `Modelica/Fluid/Machines.mo` (`PartialPump`). https://github.com/modelica/ModelicaStandardLibrary (raw source opened).
+- [MSL source] Modelica Association, Modelica Standard Library, `Modelica/Fluid/Machines.mo` (`PartialPump`). https://github.com/modelica/ModelicaStandardLibrary (raw source opened). (source code, not a publication; not held)
 - [ThermoPower source] F. Casella et al., ThermoPower, `ThermoPower/Water.mo` (`PumpBase`, `PumpMech`). https://github.com/casella/ThermoPower
 - [Robb 2016] K. R. Robb, P. K. Jain, T. J. Hazelwood, "High-Temperature Salt Pump Review and Guidelines - Phase I Report", ORNL/TM-2016/199, 2016. https://info.ornl.gov/sites/publications/files/Pub62809.pdf
 - [Wang 2020] X. Wang et al., "An Experimental Study on Transient Characteristics of a Nuclear Reactor Coolant Pump in Coast-Down Process Under Power Failure Condition", Frontiers in Energy Research (2020). https://doi.org/10.3389/fenrg.2020.579291
-- [EPANET manual] US EPA, EPANET 2.2 User Manual, "Analysis Algorithms". https://epanet-manual.readthedocs.io/en/latest/analysis_algorithms.html
+- [EPANET manual] L. A. Rossman, H. Woo, M. Tryby, F. Shang, R. Janke, T. Haxton, "EPANET 2.2 User Manual", US EPA, EPA/600/R-20/133, 2020, chapter 12 "Analysis Algorithms" (PDF read; equation numbers are those of the PDF). Online copy: https://epanet-manual.readthedocs.io/en/latest/analysis_algorithms.html
 - [Kuang 2018] A. Q. Kuang et al., Fusion Eng. Des. 137 (2018) 221-242. https://arxiv.org/pdf/1809.10555
 - [Sorbom 2015] B. N. Sorbom et al., Fusion Eng. Des. 100 (2015) 378-405. https://ar5iv.labs.arxiv.org/html/1409.3540
 - [Colliva 2025] F. Colliva, PhD thesis, Sapienza University of Rome, 2025. https://hdl.handle.net/11573/1739987

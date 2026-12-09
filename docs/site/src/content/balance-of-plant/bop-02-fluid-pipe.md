@@ -50,19 +50,19 @@ $$
 T_{out} = T_b + (T_{in} - T_b)\,\exp\!\left(-\frac{t_{out}-t_{in}}{R\,C}\right)
 $$
 
-::source[van der Heijde 2017, not read]{status=unverified}
+::source[van der Heijde 2017, eq. 5]{status=verified}
 
 $$
 C = c_v\,\rho\,A
 $$
 
-::source[van der Heijde 2017, not read]{status=unverified}
+::source[van der Heijde 2017, Sec. 2.1, text above eq. 3]{status=verified}
 
 $$
 \frac{\partial z(x,t)}{\partial t} + v(t)\,\frac{\partial z(x,t)}{\partial x} = 0
 $$
 
-::source[van der Heijde 2017, not read]{status=unverified}
+::source[van der Heijde 2017, eq. 6]{status=verified}
 
 The first is Eq. 5, the second the heat capacity per metre, the third the advection equation (Eq. 6) of [van der Heijde 2017]. The wall is "represented as an equivalent water mixing volume" located at the pipe outlet in that paper; written out (my transcription of that sentence):
 
@@ -92,19 +92,19 @@ $$
 A\,l\,\bar{\rho}_j \frac{d\tilde{h}_j}{dt} + \bar{w}_j (h_{j+1}-h_j) - A\,l\,\frac{dp}{dt} = Q_j
 $$
 
-::source[ThermoPower source, not read]{status=unverified}
+::source[ThermoPower source, not held (source code, not a publication)]{status=unverified}
 
 $$
 \frac{L}{A}\frac{dw}{dt} + (p_{out} - p_{in}) + \Delta p_{stat} + \Delta p_{fric} = 0
 $$
 
-::source[ThermoPower source, not read]{status=unverified}
+::source[ThermoPower source, not held (source code, not a publication)]{status=unverified}
 
 $$
 \Delta p_{fric} = K_f\, w^2\, \bar{v}, \qquad K_f = C_f\,\frac{\omega_{hyd} L}{2A^3}
 $$
 
-::source[ThermoPower source, not read]{status=unverified}
+::source[ThermoPower source, not held (source code, not a publication)]{status=unverified}
 
 All from the `Flow1DFV` equation section [ThermoPower source]; C_f is the Fanning friction factor, omega_hyd the wetted perimeter, v-bar the mean specific volume. Friction factor (Darcy f) from Haaland, valid for 0 <= eps/D <= 0.05 and 4000 <= Re <= 1e8 [Lienhard 2024, Eq. 7.50]:
 
@@ -112,7 +112,7 @@ $$
 f = \left\{ 1.8 \log_{10}\!\left[ \frac{6.9}{Re_D} + \left(\frac{\varepsilon/D}{3.7}\right)^{1.11} \right] \right\}^{-2}
 $$
 
-::source[Lienhard 2024, not read]{status=unverified}
+::source[Lienhard 2024, eq. 7.50]{status=verified}
 
 ARC pipe losses were computed as [Kuang 2018, Sec. 5.5]:
 
@@ -120,7 +120,7 @@ $$
 \Delta p = k\,\rho v^2/2
 $$
 
-::source[Kuang 2018, not read]{status=unverified}
+::source[Kuang 2018, Sec. 5.5 (arXiv version, p. 37)]{status=verified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -160,7 +160,7 @@ Start with L1-A: it gives the variable delay and wall inertia exactly with one e
 ## References
 
 - [van der Heijde 2017] B. van der Heijde et al., "Dynamic equation-based thermo-hydraulic pipe model for district heating and cooling systems", Energy Conversion and Management 151 (2017) 158-169. DOI 10.1016/j.enconman.2017.08.072. PDF opened at https://lirias.kuleuven.be/retrieve/466206
-- [ThermoPower source] F. Casella et al., ThermoPower Modelica library, `ThermoPower/Water.mo`, model `Flow1DFV`. https://github.com/casella/ThermoPower
+- [ThermoPower source] F. Casella et al., ThermoPower Modelica library, `ThermoPower/Water.mo`, model `Flow1DFV`. https://github.com/casella/ThermoPower (source code, not a publication; not held. Published equivalent: F. Casella, A. Leva, Math. Comput. Model. Dyn. Syst. 12(1) (2006) 19-33, paywalled; their 2003 Modelica conference paper is held and prints only the continuous 1-D balances and a non-equilibrium drum)
 - [Greenwood 2020] M. S. Greenwood et al., "Demonstration of the Advanced Dynamic System Modeling Tool TRANSFORM in a Molten Salt Reactor Application via a Model of the Molten Salt Demonstration Reactor", Nuclear Technology 206(3) (2020). Accepted manuscript opened at https://www.osti.gov/servlets/purl/1543221
 - [de Wet 2019] D. de Wet, M. S. Greenwood, ORNL/TM-2019/1359. https://info.ornl.gov/sites/publications/Files/Pub133245.pdf
 - [Lienhard 2024] J. H. Lienhard IV, J. H. Lienhard V, "A Heat Transfer Textbook", 6th ed., v6.00, 2024. https://ahtt.mit.edu/wp-content/uploads/2024/04/AHTTv600.pdf

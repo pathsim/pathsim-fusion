@@ -25,13 +25,13 @@ $$
 T_{fw,out} = T_{sat}(p_s) - \mathrm{TTD}
 $$
 
-::source[le Grange 2018, not read]{status=unverified}
+::source[le Grange 2018, eq. 2.1, rearranged]{status=verified}
 
 $$
 T_{drain,out} = T_{fw,in} + |\mathrm{DCA}|
 $$
 
-::source[le Grange 2018, not read]{status=unverified}
+::source[le Grange 2018, eq. 2.2, rearranged (DCA is negative in the thesis convention)]{status=verified}
 
 $$
 \dot m_{ex}\,(h_{ex} - h_{drain,out}) + \dot m_{d,in}\,(h_{d,in} - h_{drain,out}) = \dot m_{fw}\,(h_{fw,out} - h_{fw,in})
@@ -64,7 +64,7 @@ $$
 M = \rho_l V_l + \rho_v V_v, \quad E = \rho_l V_l h_l + \rho_v V_v h_v - pV + M_m c_m T_s
 $$
 
-::source[ThermoPower Water.mo, not read]{status=unverified}
+::source[ThermoPower Water.mo, not held (source code, not a publication)]{status=unverified}
 
 $$
 Q = \dot m_{fw} c_p \left(T_s - T_{fw,in}\right)\left(1 - e^{-UA/(\dot m_{fw} c_p)}\right)
@@ -95,16 +95,16 @@ $$
 h_{cond} = 0.728\,\mathrm{COP_v}\left[\frac{g\,\rho_l(\rho_l - \rho_v)\,\lambda_l^{3}\,h_{fg}}{N_{tn}\,\mu_l\,(T_{sat} - T_w)\,D_e}\right]^{0.25} \quad\text{(horizontal)}
 $$
 
-::source[ThermoSysPro TwoPhaseCavity, not read]{status=unverified}
+::source[ThermoSysPro TwoPhaseCavity, not held (library documentation); El Hefni 2012 names the Nusselt correlation without printing it]{status=unverified}
 
 $$
 \dot m_{cond} = \max\bigl(C_{cond}\rho_v V_v (X_{vo} - x_v), 0\bigr), \qquad
 \dot m_{evap} = \max\bigl(C_{evap}\rho_l V_l (x_l - X_{lo}), 0\bigr)
 $$
 
-::source[ThermoSysPro TwoPhaseCavity, not read]{status=unverified}
+::source[El Hefni 2012, p. 750]{status=verified}
 
-[ThermoSysPro TwoPhaseCavity]; vertical heaters use the factor 1.13 with zone length. Architecture and validation against measured feedwater temperature in [El Hefni 2012].
+Condensation coefficient from [ThermoSysPro TwoPhaseCavity] ([El Hefni 2012] names the Nusselt correlation without printing it); phase-change rates as printed in [El Hefni 2012] (p. 750). Vertical heaters use the factor 1.13 with zone length. Architecture and validation against measured feedwater temperature in [El Hefni 2012].
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -135,7 +135,7 @@ Start with L1-A: two states per shell capture level and pressure, it shares the 
 
 - [le Grange 2018] W. le Grange, "Component development for a high fidelity transient simulation of a coal-fired power plant using Flownex SE", MSc dissertation, University of Cape Town, January 2018. https://open.uct.ac.za/bitstreams/c7658b2d-86d6-401c-b771-d0550ce12a6d/download
 - [El Hefni 2012] B. El Hefni, D. Bouskela, G. Gentilini, "Dynamic modelling of a Condenser/Water Heater with the ThermoSysPro Library", Proc. 9th Int. Modelica Conference, 745-758, 2012. https://doi.org/10.3384/ecp12076745
-- [ThermoSysPro TwoPhaseCavity] ThermoSysPro 4.2 documentation, `WaterSteam.Volumes.TwoPhaseCavity`. https://build.openmodelica.org/Documentation/ThermoSysPro.WaterSteam.Volumes.TwoPhaseCavity.html
+- [ThermoSysPro TwoPhaseCavity] ThermoSysPro 4.2 documentation, `WaterSteam.Volumes.TwoPhaseCavity`. https://build.openmodelica.org/Documentation/ThermoSysPro.WaterSteam.Volumes.TwoPhaseCavity.html (library documentation, not a publication; not held. Published equivalent: B. El Hefni, D. Bouskela, "Modeling and Simulation of Thermal Power Plants with ThermoSysPro", Springer, 2019, paywalled)
 - [ThermoSysPro StaticCondenser] ThermoSysPro 4.2 documentation. https://build.openmodelica.org/Documentation/ThermoSysPro.WaterSteam.HeatExchangers.StaticCondenser.html
-- [ThermoPower Water.mo] F. Casella et al., ThermoPower library, model `DrumEquilibrium`. https://raw.githubusercontent.com/casella/ThermoPower/master/ThermoPower/Water.mo
+- [ThermoPower Water.mo] F. Casella et al., ThermoPower library, model `DrumEquilibrium`. https://raw.githubusercontent.com/casella/ThermoPower/master/ThermoPower/Water.mo (source code, not a publication; not held. Published equivalent: F. Casella, A. Leva, Math. Comput. Model. Dyn. Syst. 12(1) (2006) 19-33, paywalled; their 2003 Modelica conference paper is held and prints only the continuous 1-D balances and a non-equilibrium drum)
 - [Bubelis 2017] E. Bubelis, W. Hering, S. Perez-Martin, EUROfusion preprint WPBOP-CPR(17) 17230. https://scipub.euro-fusion.org/wp-content/uploads/eurofusion/WPBOPCPR17_17230_submitted-4.pdf

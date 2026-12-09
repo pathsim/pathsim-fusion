@@ -50,7 +50,7 @@ $$
 \frac{2H}{\omega_R}\,\ddot\delta + \frac{D}{\omega_R}\,\dot\delta = P_m - P_e
 $$
 
-::source[Nishikawa 2015, not read]{status=unverified}
+::source[Nishikawa 2015, eq. 8 (arXiv version)]{status=verified}
 
 Second line from [Nishikawa 2015]; the first is the standard two-node power-angle relation (source not opened in this exact form; it is the special case of the network power-flow sum in [Nishikawa 2015, eq. 3]).
 
@@ -73,19 +73,19 @@ $$
 T_R\,\frac{dx}{dt} = (1 - F_H)\,u - x, \qquad u = P_{sp} - \frac{\Delta\omega}{R}
 $$
 
-::source[Dynawo SFR, not read]{status=unverified}
+::source[Dynawo SFR, not held (source code, not a publication)]{status=unverified}
 
 $$
 P_m = K_m\,(F_H\,u + x)
 $$
 
-::source[Dynawo SFR, not read]{status=unverified}
+::source[Dynawo SFR, not held (source code, not a publication)]{status=unverified}
 
 $$
 2H\,\frac{d\,\Delta\omega}{dt} = P_m - P_e - D\,\Delta\omega, \qquad f = f_0\,(1 + \Delta\omega)
 $$
 
-::source[Dynawo SFR, not read]{status=unverified}
+::source[Dynawo SFR, not held (source code, not a publication)]{status=unverified}
 
 [Dynawo SFR] (blocks: gain `1/R`, gain `Fh` in parallel with first-order lag of gain `1-Fh` and time constant `Tr`, gain `Km`, integrator `1/(2H)`, damping gain `DPu`). The sign convention for `P_e` follows the swing equation of BoP-15.
 
@@ -137,7 +137,7 @@ Start with L1-B: two states turn the electrical stream (P, Q, f) into a closed l
 ## References
 
 - [Anderson 1990] P. M. Anderson, M. Mirheydar, "A low-order system frequency response model", IEEE Trans. Power Systems 5(3), 720-729, 1990. https://doi.org/10.1109/59.65898 (Crossref record and abstract confirmed; full text not opened).
-- [Dynawo SFR] RTE, Dynawo, `ReducedOrderSFR.mo` ("based on the proposition by Anderson in 1990"). https://raw.githubusercontent.com/dynawo/dynawo/master/dynawo/sources/Models/Modelica/Dynawo/Electrical/Controls/Frequency/SystemFrequencyResponse/ReducedOrderSFR.mo ; documentation https://build.openmodelica.org/Documentation/Dynawo.Electrical.Controls.Frequency.SystemFrequencyResponse.ReducedOrderSFR.html
+- [Dynawo SFR] RTE, Dynawo, `ReducedOrderSFR.mo` ("based on the proposition by Anderson in 1990"). https://raw.githubusercontent.com/dynawo/dynawo/master/dynawo/sources/Models/Modelica/Dynawo/Electrical/Controls/Frequency/SystemFrequencyResponse/ReducedOrderSFR.mo ; documentation https://build.openmodelica.org/Documentation/Dynawo.Electrical.Controls.Frequency.SystemFrequencyResponse.ReducedOrderSFR.html (source code, not a publication; not held)
 - [Nishikawa 2015] T. Nishikawa, A. E. Motter, New Journal of Physics 17, 015012, 2015. https://doi.org/10.1088/1367-2630/17/1/015012
 - [Fernández-Guillamón 2019] A. Fernández-Guillamón et al., Renewable and Sustainable Energy Reviews 115, 109369, 2019. https://doi.org/10.1016/j.rser.2019.109369 (https://arxiv.org/pdf/2004.02951)
 - [PES-TR1 2013] IEEE PES Technical Report PES-TR1, 2013. https://site.ieee.org/fw-pes/files/2013/01/PES_TR1.pdf

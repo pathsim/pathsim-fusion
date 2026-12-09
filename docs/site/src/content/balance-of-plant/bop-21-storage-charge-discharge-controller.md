@@ -85,14 +85,14 @@ $$
 V_{active} = \left(1 - \frac{2 H_{min}}{H_{tank}}\right) V_{tot}
 $$
 
-::source[SAM manual, not read]{status=unverified}
+::source[SAM manual, eq. 4.42]{status=verified}
 
 $$
 \dot m_{A,dis} = \bigl(V_{hot} - V_{active}\,f_{tou}\bigr)\frac{\rho_{hot}}{\Delta t}, \qquad
 \dot m_{A,chg} = V_{cold}\,\frac{\rho_{cold}}{\Delta t}
 $$
 
-::source[SAM manual, not read]{status=unverified}
+::source[SAM manual, eqs. 4.43 and 4.44]{status=verified}
 
 [SAM manual, eqs. 4.40-4.44], where `V_hot`, `V_cold` are tank volumes above minimum level and `f_tou` is a dispatch fraction reserved by schedule.
 
@@ -143,7 +143,7 @@ Start with L1-A: it matches the molten-salt intermediate loop of the reference p
 
 ## Unverified leads
 
-- M. Szogradi, S. Norrman, "Model Development and Transient Analysis of the HCPB BB BOP DEMO Configuration Using the Apros System Code", Energies 14(21), 7214, 2021, https://doi.org/10.3390/en14217214 (Crossref record confirmed; MDPI returned HTTP 403). A search summary reports a 7200 s pulse followed by a dwell with fusion power at 1 %, molten-salt electrical heater power at 38 % and steam generator power at 100 %. Treat as snippet-level only.
+- M. Szogradi, S. Norrman, "Model Development and Transient Analysis of the HCPB BB BOP DEMO Configuration Using the Apros System Code", Energies 14(21), 7214, 2021, https://doi.org/10.3390/en14217214 (full text now held, p. 2 read). Two consecutive pulse-dwell phases: pulse 7200 s with fusion power 100 %, molten-salt electrical heater 100 % and molten-salt steam generator about 5 %; dwell 600 s with fusion power 1 %, heater about 38 % and steam generator 100 %. Plasma ramps run between 1 % and 100 % in under 100 s, and turbine unloading starts 500 s before the ramp-down at -10 %/min. The control logic was not extracted.
 - Colliva et al., Sustainability 16(17), 7480, 2024 (https://doi.org/10.3390/su16177480): abstract read via RePEc only; a related PhD thesis abstract (Colliva, Sapienza 2025) mentions pulse-dwell transient assessment of a double-wall heat exchanger for ARC. No controller details seen.
 - Controller gains and turbine ramp-rate limits (%/min) for commercial units: not sourced.
 - Malinowski et al. and Lewandowska et al. on DEMO pulsed-operation storage and turbine studies: recalled; not searched.

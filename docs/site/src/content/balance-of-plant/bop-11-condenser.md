@@ -24,19 +24,19 @@ $$
 W = \sum_k \dot m_k\,(h_k - h_l^{sat}), \qquad W = \dot m_c\,(h_{c,out} - h_{c,in})
 $$
 
-::source[ThermoSysPro StaticCondenser, not read]{status=unverified}
+::source[ThermoSysPro StaticCondenser, not held (library documentation, not a publication)]{status=unverified}
 
 $$
 T^{sat} - T_{c,out} = (T^{sat} - T_{c,in})\,\exp\!\left(\frac{h_{cond} A\,(T_{c,in} - T_{c,out})}{W}\right)
 $$
 
-::source[ThermoSysPro StaticCondenser, not read]{status=unverified}
+::source[ThermoSysPro StaticCondenser, not held (library documentation, not a publication)]{status=unverified}
 
 $$
 p_{cond} = p_{sat}(T^{sat})
 $$
 
-::source[ThermoSysPro StaticCondenser, not read]{status=unverified}
+::source[ThermoSysPro StaticCondenser, not held (library documentation, not a publication)]{status=unverified}
 
 [ThermoSysPro StaticCondenser]. The exponential relation is the constant-temperature-condensing form of the log-mean temperature difference; equivalently `U_eff = Q / (A LMTD)` with `LMTD = (T_out - T_in)/ln((T_v - T_in)/(T_v - T_out))` [EPRI 2000, eq. 2-1].
 
@@ -56,13 +56,13 @@ $$
 M = \rho_l V_l + \rho_v V_v, \qquad V_l + V_v = V
 $$
 
-::source[ThermoPower Water.mo, not read]{status=unverified}
+::source[ThermoPower Water.mo, not held (source code, not a publication)]{status=unverified}
 
 $$
 E = \rho_l V_l h_l + \rho_v V_v h_v - p V + M_m c_m T_s
 $$
 
-::source[ThermoPower Water.mo, not read]{status=unverified}
+::source[ThermoPower Water.mo, not held (source code, not a publication)]{status=unverified}
 
 $$
 \frac{dM}{dt} = \sum \dot m_{in} - \dot m_{cond,out}, \qquad
@@ -93,21 +93,27 @@ $$
 \rho_l \frac{dV_l}{dt} + V_l\left[\left(\frac{\partial \rho_l}{\partial P}\right)_h \frac{dP}{dt} + \left(\frac{\partial \rho_l}{\partial h_l}\right)_P \frac{dh_l}{dt}\right] = \dot m_{cond} - \dot m_{evap} - \dot m_{l,o}
 $$
 
-::source[ThermoSysPro SimpleDynamicCondenser, not read]{status=unverified}
+::source[ThermoSysPro SimpleDynamicCondenser, not held (library documentation); El Hefni 2012 p. 749 prints the unexpanded balance d(ρ_l V_l)/dt]{status=unverified}
 
 $$
-W_{vl} = K_{vl} A_{vl}\,(T_v - T_l), \qquad W_{out} = \dot m_{v,i}\,(h_{v,i} - h_l)
+W_{vl} = K_{vl} A_{vl}\,(T_v - T_l)
 $$
 
-::source[ThermoSysPro SimpleDynamicCondenser, not read]{status=unverified}
+::source[El Hefni 2012, p. 750]{status=verified}
+
+$$
+W_{out} = \dot m_{v,i}\,(h_{v,i} - h_l)
+$$
+
+::source[ThermoSysPro SimpleDynamicCondenser, not held (library documentation)]{status=unverified}
 
 $$
 \dot m_{cond} = \max\bigl(C_{cond}\,\rho_v V_v\,(X_{vo} - x_v),\,0\bigr)
 $$
 
-::source[ThermoSysPro TwoPhaseCavity, not read]{status=unverified}
+::source[El Hefni 2012, p. 750]{status=verified}
 
-[ThermoSysPro SimpleDynamicCondenser] for the balances; the condensation-rate closure is given in [ThermoSysPro TwoPhaseCavity]. The simple model assumes 100 % of incoming steam is condensed and neglects energy storage in the tubes.
+[ThermoSysPro SimpleDynamicCondenser] for the balances; the condensation-rate closure and the phase-to-phase heat flow W_vl are printed in [El Hefni 2012] (p. 750), which writes the liquid mass balance as d(ρ_l V_l)/dt without expanding it. The simple model assumes 100 % of incoming steam is condensed and neglects energy storage in the tubes.
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -152,9 +158,9 @@ Start with L1-A: two states give the pressure and hotwell-level behaviour the re
 
 ## References
 
-- [ThermoSysPro StaticCondenser] B. El Hefni, D. Bouskela, ThermoSysPro 4.2 documentation, `WaterSteam.HeatExchangers.StaticCondenser` (book sect. 9.7.1). https://build.openmodelica.org/Documentation/ThermoSysPro.WaterSteam.HeatExchangers.StaticCondenser.html
-- [ThermoSysPro SimpleDynamicCondenser] same documentation, `WaterSteam.HeatExchangers.SimpleDynamicCondenser` (book sect. 9.5.3). https://build.openmodelica.org/Documentation/ThermoSysPro.WaterSteam.HeatExchangers.SimpleDynamicCondenser.html
+- [ThermoSysPro StaticCondenser] B. El Hefni, D. Bouskela, ThermoSysPro 4.2 documentation, `WaterSteam.HeatExchangers.StaticCondenser` (book sect. 9.7.1). https://build.openmodelica.org/Documentation/ThermoSysPro.WaterSteam.HeatExchangers.StaticCondenser.html (library documentation, not a publication; not held. Published equivalent: B. El Hefni, D. Bouskela, "Modeling and Simulation of Thermal Power Plants with ThermoSysPro", Springer, 2019, paywalled)
+- [ThermoSysPro SimpleDynamicCondenser] same documentation, `WaterSteam.HeatExchangers.SimpleDynamicCondenser` (book sect. 9.5.3). https://build.openmodelica.org/Documentation/ThermoSysPro.WaterSteam.HeatExchangers.SimpleDynamicCondenser.html (library documentation, not a publication; not held. Published equivalent: B. El Hefni, D. Bouskela, "Modeling and Simulation of Thermal Power Plants with ThermoSysPro", Springer, 2019, paywalled)
 - [ThermoSysPro TwoPhaseCavity] same documentation, `WaterSteam.Volumes.TwoPhaseCavity`. https://build.openmodelica.org/Documentation/ThermoSysPro.WaterSteam.Volumes.TwoPhaseCavity.html
 - [El Hefni 2012] B. El Hefni, D. Bouskela, G. Gentilini, "Dynamic modelling of a Condenser/Water Heater with the ThermoSysPro Library", Proc. 9th Int. Modelica Conference, 745-758, 2012. https://doi.org/10.3384/ecp12076745
-- [ThermoPower Water.mo] F. Casella et al., ThermoPower library, model `DrumEquilibrium`. https://raw.githubusercontent.com/casella/ThermoPower/master/ThermoPower/Water.mo
+- [ThermoPower Water.mo] F. Casella et al., ThermoPower library, model `DrumEquilibrium`. https://raw.githubusercontent.com/casella/ThermoPower/master/ThermoPower/Water.mo (source code, not a publication; not held. Published equivalent: F. Casella, A. Leva, Math. Comput. Model. Dyn. Syst. 12(1) (2006) 19-33, paywalled; their 2003 Modelica conference paper is held and prints only the continuous 1-D balances and a non-equilibrium drum)
 - [EPRI 2000] "Condenser In-Leakage Guideline", EPRI, Palo Alto, CA, TR-112819, January 2000 (public). https://restservice.epri.com/publicdownload/TR-112819/0/Product

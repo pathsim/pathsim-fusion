@@ -45,30 +45,30 @@ Idea: at each time step solve the steady hydraulic equations for all junction he
 States: none (algebraic unknowns H_i, Q_ij).
 
 $$
-H_i - H_j = h_{ij} = r\,Q_{ij}^{\,n} + m\,Q_{ij}^{2}
+H_i - H_j = h_{ij} = r\,Q_{ij}\,|Q_{ij}|^{\,n-1} + m\,Q_{ij}\,|Q_{ij}|
 $$
 
-::source[EPANET manual, not read]{status=unverified}
+::source[EPANET manual, eqs. 12.1 and 12.3]{status=verified}
 
 $$
 \sum_j Q_{ij} - D_i = 0, \quad i = 1,\dots,N
 $$
 
-::source[EPANET manual, not read]{status=unverified}
+::source[EPANET manual, eq. 12.4]{status=verified}
 
 $$
-\mathbf{A}\,\mathbf{H} = \mathbf{F}, \qquad A_{ii} = \sum_j \frac{1}{g_{ij}}, \quad A_{ij} = -\frac{1}{g_{ij}}, \qquad g_{ij} = n\,r\,|Q_{ij}|^{n-1} + 2m\,|Q_{ij}|
+\mathbf{A}\,\mathbf{H} = \mathbf{F}, \qquad A_{ii} = \sum_j \frac{1}{g_{ij}}, \quad A_{ij} = -\frac{1}{g_{ij}}, \qquad g_{ij} = n\,r\,|Q_{ij}|^{n-1} + \frac{\partial r}{\partial Q_{ij}}\,|Q_{ij}|^{n} + 2m\,|Q_{ij}|
 $$
 
-::source[EPANET manual, not read]{status=unverified}
+::source[EPANET manual, eqs. 12.5 to 12.8]{status=verified}
 
 $$
 Q_{ij} \leftarrow Q_{ij} - \frac{1}{g_{ij}}\big(y_{ij} - (H_i - H_j)\big), \qquad y_{ij} = \big(r|Q_{ij}|^{n} + m|Q_{ij}|^2\big)\,\mathrm{sgn}(Q_{ij})
 $$
 
-::source[own construction, built on EPANET manual]{status=own}
+::source[EPANET manual, eqs. 12.11 and 12.12 with 12.1]{status=verified}
 
-From [EPANET manual], "Analysis Algorithms". The manual page prints H_i + H_j in the flow update; the difference form above is the one consistent with the head-loss equation. Pumps enter as branches with negative head loss, h = -ω²(h_0 - r(Q/ω)^n). Near zero flow the manual caps the gradient with a linear relation.
+From [EPANET manual], chapter 12 "Analysis Algorithms", Eqs. 12.1 to 12.12; the term with ∂r/∂Q vanishes for a constant resistance coefficient. The PDF manual prints the flow update as Δq_ij = (h_Lij - h_i + h_j)/g_ij (Eq. 12.12), which is the difference form above; the H_i + H_j read on the online documentation page in an earlier session is not in the PDF. Pumps enter as branches with negative head loss, h = -ω²(h_0 - r(Q/ω)^n). Near zero flow the manual caps the gradient with a linear relation.
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -89,7 +89,7 @@ $$
 V_i\left(\frac{\partial\rho}{\partial p}\frac{dp_i}{dt} + \frac{\partial\rho}{\partial h}\frac{dh_i}{dt}\right) = \sum_j \dot{m}_{ji}
 $$
 
-::source[ThermoPower source, not read]{status=unverified}
+::source[ThermoPower source, not held (source code, not a publication)]{status=unverified}
 
 $$
 \frac{L_{ij}}{A_{ij}}\frac{dw_{ij}}{dt} = p_i - p_j - \Delta p_{stat,ij} - \Delta p_{fric,ij}(w_{ij}) + \Delta p_{pump,ij}
@@ -153,9 +153,9 @@ Start with L1-C for the FLiBe loops and L1-B (momentum term off) for the steam s
 
 ## References
 
-- [EPANET manual] US EPA, EPANET 2.2 User Manual (online), chapter "Analysis Algorithms". https://epanet-manual.readthedocs.io/en/latest/analysis_algorithms.html
+- [EPANET manual] L. A. Rossman, H. Woo, M. Tryby, F. Shang, R. Janke, T. Haxton, "EPANET 2.2 User Manual", US EPA, EPA/600/R-20/133, 2020, chapter 12 "Analysis Algorithms" (PDF read; equation numbers are those of the PDF). Online copy: https://epanet-manual.readthedocs.io/en/latest/analysis_algorithms.html
 - [Hänninen 2008] M. Hänninen, J. Ylijoki, "The one-dimensional separate two-phase flow model of APROS", VTT Research Notes 2443, Espoo, 2008. https://sarjaweb.vtt.fi/pdf/tiedotteet/2008/T2443.pdf
 - [Greenwood 2020] M. S. Greenwood, B. R. Betzler, A. L. Qualls, J. Yoo, C. Rabiti, "Demonstration of the Advanced Dynamic System Modeling Tool TRANSFORM in a Molten Salt Reactor Application via a Model of the Molten Salt Demonstration Reactor", Nuclear Technology 206(3) (2020). https://www.osti.gov/servlets/purl/1543221 ; library at https://github.com/ORNL-Modelica/TRANSFORM-Library
-- [ThermoPower source] F. Casella et al., ThermoPower, `ThermoPower/Water.mo`, `Flow1DFV`. https://github.com/casella/ThermoPower
+- [ThermoPower source] F. Casella et al., ThermoPower, `ThermoPower/Water.mo`, `Flow1DFV`. https://github.com/casella/ThermoPower (source code, not a publication; not held. Published equivalent: F. Casella, A. Leva, Math. Comput. Model. Dyn. Syst. 12(1) (2006) 19-33, paywalled; their 2003 Modelica conference paper is held and prints only the continuous 1-D balances and a non-equilibrium drum)
 - [Colliva 2025] F. Colliva, PhD thesis, Sapienza University of Rome, 2025. https://hdl.handle.net/11573/1739987
 - [Kuang 2018] A. Q. Kuang et al., Fusion Eng. Des. 137 (2018) 221-242. https://arxiv.org/pdf/1809.10555

@@ -49,7 +49,7 @@ $$
 \varepsilon = \frac{1 - \exp[-(1 - C_r)\,NTU]}{1 - C_r\exp[-(1 - C_r)\,NTU]}, \qquad NTU = \frac{UA}{C_{min}}
 $$
 
-::source[Lienhard 2024, not read]{status=unverified}
+::source[Lienhard 2024, eqs. 3.21 and 3.18]{status=verified}
 
 $$
 M_w c_w \frac{dT_{wall}}{dt} = (hA)_{hot}(\bar{T}_{hot} - T_{wall}) - (hA)_{rh}(T_{wall} - \bar{T}_{rh})
@@ -61,7 +61,7 @@ $$
 Nu_D = \frac{(f/8)(Re_D - 1000)\,Pr}{1 + 12.7\sqrt{f/8}\,(Pr^{2/3}-1)}
 $$
 
-::source[Lienhard 2024, not read]{status=unverified}
+::source[Lienhard 2024, eq. 7.41]{status=verified}
 
 ε-NTU counterflow (Eq. 3.21) and Gnielinski (Eq. 7.41; stated as "even more accurate for gases") from [Lienhard 2024]. For gases a temperature-ratio property correction (T_b/T_w)^n replaces the viscosity ratio [Lienhard 2024, Sec. 7.3]. Flow scaling of the gas-side coefficient at part load (follows from Re^0.8 in the Dittus-Boelter form, my statement):
 
@@ -90,13 +90,13 @@ $$
 A\,l\,\bar{\rho}_j \frac{d\tilde{h}_j}{dt} + \bar{w}_j (h_{j+1}-h_j) - A\,l\,\frac{dp}{dt} = Q_j, \qquad \frac{dM_j}{dt} = A\,l\left(\overline{\rho_h}\,\frac{d\tilde{h}_j}{dt} + \overline{\rho_p}\,\frac{dp}{dt}\right)
 $$
 
-::source[ThermoPower source, not read]{status=unverified}
+::source[ThermoPower source, not held (source code, not a publication)]{status=unverified}
 
 $$
 \Delta p_{fric} = K_f\,w^2\,\bar{v}
 $$
 
-::source[ThermoPower source, not read]{status=unverified}
+::source[ThermoPower source, not held (source code, not a publication)]{status=unverified}
 
 From [ThermoPower source]; ρ_h and ρ_p are the density derivatives with respect to enthalpy and pressure.
 
@@ -138,4 +138,4 @@ Start with L1-A, and add the single volume of L1-C when turbine dynamics are mod
 - [Colliva 2025] F. Colliva, "Balance of plant design and optimization for Tokamak fusion power plants: applications to ARC-like and EU-DEMO reactors", PhD thesis, Sapienza University of Rome, 2025. https://hdl.handle.net/11573/1739987
 - [Maioli 2015] T. Maioli, "Dynamic analysis and control of a once through steam generator for a concentrated solar power plant", MSc thesis, Politecnico di Milano, 2014-2015. https://www.politesi.polimi.it/retrieve/a81cb05b-c37d-616b-e053-1605fe0a889a/Dyn_sim_and_contr_of_a_OTSG_for_CSP_Maioli.pdf
 - [Lienhard 2024] J. H. Lienhard IV, J. H. Lienhard V, "A Heat Transfer Textbook", v6.00, 2024. https://ahtt.mit.edu/wp-content/uploads/2024/04/AHTTv600.pdf
-- [ThermoPower source] F. Casella et al., ThermoPower, `ThermoPower/Water.mo`. https://github.com/casella/ThermoPower
+- [ThermoPower source] F. Casella et al., ThermoPower, `ThermoPower/Water.mo`. https://github.com/casella/ThermoPower (source code, not a publication; not held. Published equivalent: F. Casella, A. Leva, Math. Comput. Model. Dyn. Syst. 12(1) (2006) 19-33, paywalled; their 2003 Modelica conference paper is held and prints only the continuous 1-D balances and a non-equilibrium drum)

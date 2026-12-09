@@ -40,7 +40,7 @@ $$
 \rho = 2090 - 0.636\,T \ \ [\mathrm{kg/m^3}], \qquad c_p = 1443 + 0.172\,T \ \ [\mathrm{J/(kg\,K)}]
 $$
 
-::source[Zavoico 2001, not read]{status=unverified}
+::source[Zavoico 2001, Sec. 1.6.3]{status=verified}
 
 Usable range 260 C to about 621 C; solidifies at 221 C, starts to crystallise at 238 C [Zavoico 2001].
 
@@ -60,19 +60,19 @@ $$
 \frac{dm}{dt} = \dot m_{in} - \dot m_{out}
 $$
 
-::source[SAM manual, not read]{status=unverified}
+::source[SAM manual, eqs. 4.6 and 4.9, printed in integrated form]{status=verified}
 
 $$
 \frac{d\,(m\,u)}{dt} = \dot m_{in}\,h(T_{in}) - \dot m_{out}\,h(T) - UA\,(T - T_{amb}), \qquad u = h = c_{htf}\,(T - T_{ref})
 $$
 
-::source[SAM manual, not read]{status=unverified}
+::source[SAM manual, eqs. 4.7, 4.8, 4.10 and 4.11]{status=verified}
 
 $$
 UA = \gamma_{tank}\left(\frac{V_{tes}}{H\,n_{pairs}} + \pi D H\right) n_{pairs}
 $$
 
-::source[SAM manual, not read]{status=unverified}
+::source[SAM manual, unnumbered expression under eq. 4.16]{status=verified}
 
 [SAM manual, eqs. 4.6-4.12, 4.16]. SAM also gives the closed-form solution over a time step for constant flows (eqs. 4.13-4.15), handy for verification. Level: `H_liq = m / (ρ(T) A)`.
 
@@ -101,19 +101,19 @@ $$
 \frac{\partial}{\partial t}(\varepsilon \rho_f c_{p,f} T_f) + \frac{\partial}{\partial x}(\rho_f u\, c_{p,f} T_f) = \frac{\partial}{\partial x}\!\left(k_{f,x}\frac{\partial T_f}{\partial x}\right) + h_i a_p (T_s - T_f) + h_w a_w (T_w - T_f)
 $$
 
-::source[Fernández-Torrijos 2017, not read]{status=unverified}
+::source[Fernández-Torrijos 2017, eq. 4 (postprint)]{status=verified}
 
 $$
 \frac{\partial}{\partial t}\bigl(\rho_s (1-\varepsilon) c_{p,s} T_s\bigr) = \frac{\partial}{\partial x}\!\left(k_{s,x}\frac{\partial T_s}{\partial x}\right) - h_i a_p (T_s - T_f)
 $$
 
-::source[Fernández-Torrijos 2017, not read]{status=unverified}
+::source[Fernández-Torrijos 2017, eq. 5 (postprint)]{status=verified}
 
 $$
 a_p = \frac{6(1-\varepsilon)}{d_p}, \qquad Nu = 2 + 1.1\,Pr^{1/3} Re^{0.6}
 $$
 
-::source[Fernández-Torrijos 2017, not read]{status=unverified}
+::source[Fernández-Torrijos 2017, eq. 9 and the text under eq. 5 (postprint)]{status=verified}
 
 [Fernández-Torrijos 2017, eqs. 4, 5, 9]; the Nusselt correlation is Wakao and Kaguei (1982) as used there.
 
@@ -136,7 +136,7 @@ $$
 f_{hx} = 1 - \frac{\Delta T_{hx,top} + \Delta T_{hx,bot}}{T_{sf,out} - T_{sf,in}}
 $$
 
-::source[SAM manual, not read]{status=unverified}
+::source[SAM manual, eq. 4.3]{status=verified}
 
 States: as L1-A. Adds: realistic loss of temperature level on charge and discharge. Limitation: quasi-static exchanger; approach temperatures are inputs.
 

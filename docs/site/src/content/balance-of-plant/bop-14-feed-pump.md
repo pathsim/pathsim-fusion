@@ -24,7 +24,7 @@ $$
 W = \frac{\Delta p\; q}{\eta}, \qquad q = \frac{\dot m}{\rho}
 $$
 
-::source[ThermoPower Water.mo, not read]{status=unverified}
+::source[ThermoPower Water.mo, not held (source code, not a publication)]{status=unverified}
 
 $$
 h_{out} = h_{in} + \frac{W}{\dot m}
@@ -50,7 +50,7 @@ $$
 H = \left(\frac{n}{n_0}\right)^{2} f_H\!\left(q\,\frac{n_0}{n}\right), \qquad H = \frac{\Delta p}{\rho g}
 $$
 
-::source[ThermoPower Water.mo, not read]{status=unverified}
+::source[ThermoPower Water.mo, not held (source code, not a publication)]{status=unverified}
 
 $$
 W = \left(\frac{n}{n_0}\right)^{3}\frac{\rho}{\rho_0}\, f_W\!\left(q\,\frac{n_0}{n}\right)
@@ -58,7 +58,7 @@ W = \left(\frac{n}{n_0}\right)^{3}\frac{\rho}{\rho_0}\, f_W\!\left(q\,\frac{n_0}
 W = \frac{\Delta p\,q}{\eta\!\left(q\,n_0/n\right)}
 $$
 
-::source[ThermoPower Water.mo, not read]{status=unverified}
+::source[ThermoPower Water.mo, not held (source code, not a publication)]{status=unverified}
 
 [ThermoPower Water.mo, `PumpBase`]. With `Np` identical pumps in parallel, total flow is `Np` times the single-pump flow. A check-valve option sets flow to zero when the head curve cannot overcome back pressure.
 
@@ -82,7 +82,7 @@ h_n = a_1 q^{2} + a_2 q R + a_3 R^{2}, \qquad
 r_h = b_1 \frac{q^{2}}{R^{2}} + b_2 \frac{q}{R} + b_3
 $$
 
-::source[ThermoSysPro StaticCentrifugalPump, not read]{status=unverified}
+::source[ThermoSysPro StaticCentrifugalPump, not held (library documentation, not a publication)]{status=unverified}
 
 The coefficient names, units and defaults are from [ThermoSysPro StaticCentrifugalPump]; the placement of `R` in the two polynomials is written here from the affinity laws (the page equations did not extract), so treat the exact form as "standard relation, source form not confirmed".
 
@@ -124,6 +124,6 @@ Start with L1-A: it is algebraic, makes feed flow a result of speed and system p
 
 ## References
 
-- [ThermoPower Water.mo] F. Casella et al., ThermoPower library, models `PumpBase`, `Pump`, `PumpMech`, `PumpNPSH`. https://raw.githubusercontent.com/casella/ThermoPower/master/ThermoPower/Water.mo
-- [ThermoSysPro StaticCentrifugalPump] B. El Hefni, D. Bouskela, ThermoSysPro 4.2 documentation, `WaterSteam.Machines.StaticCentrifugalPump`. https://build.openmodelica.org/Documentation/ThermoSysPro.WaterSteam.Machines.StaticCentrifugalPump.html
+- [ThermoPower Water.mo] F. Casella et al., ThermoPower library, models `PumpBase`, `Pump`, `PumpMech`, `PumpNPSH`. https://raw.githubusercontent.com/casella/ThermoPower/master/ThermoPower/Water.mo (source code, not a publication; not held. Published equivalent: F. Casella, A. Leva, Math. Comput. Model. Dyn. Syst. 12(1) (2006) 19-33, paywalled; their 2003 Modelica conference paper is held and prints only the continuous 1-D balances and a non-equilibrium drum)
+- [ThermoSysPro StaticCentrifugalPump] B. El Hefni, D. Bouskela, ThermoSysPro 4.2 documentation, `WaterSteam.Machines.StaticCentrifugalPump`. https://build.openmodelica.org/Documentation/ThermoSysPro.WaterSteam.Machines.StaticCentrifugalPump.html (library documentation, not a publication; not held. Published equivalent: B. El Hefni, D. Bouskela, "Modeling and Simulation of Thermal Power Plants with ThermoSysPro", Springer, 2019, paywalled)
 - [Colliva 2024] F. Colliva, C. Ciurluini, A. Iaboni, G.V. Centomani, A. Trotta, F. Giannetti. Analysis of Power Conversion System Options for ARC-like Tokamak Fusion Reactor Balance of Plant. Sustainability 16, 7480 (2024). https://doi.org/10.3390/su16177480

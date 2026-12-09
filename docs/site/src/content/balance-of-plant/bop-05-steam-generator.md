@@ -53,13 +53,13 @@ $$
 A\,l\,\bar{\rho}_j \frac{d\tilde{h}_j}{dt} + \bar{w}_j (h_{j+1}-h_j) - A\,l\,\frac{dp}{dt} = Q_j
 $$
 
-::source[ThermoPower source, not read]{status=unverified}
+::source[ThermoPower source, not held (source code, not a publication)]{status=unverified}
 
 $$
 \frac{dM_j}{dt} = A\,l\left(\overline{\frac{\partial\rho}{\partial h}}\bigg|_j \frac{d\tilde{h}_j}{dt} + \overline{\frac{\partial\rho}{\partial p}}\bigg|_j \frac{dp}{dt}\right), \qquad \sum_j \frac{dM_j}{dt} = \dot{m}_{in} - \dot{m}_{out}
 $$
 
-::source[ThermoPower source, not read]{status=unverified}
+::source[ThermoPower source, not held (source code, not a publication)]{status=unverified}
 
 Both from the `Flow1DFV` equation section [ThermoPower source]. Water-side heat transfer at supercritical pressure:
 
@@ -73,7 +73,7 @@ $$
 Nu_b = 0.0069\,Re_b^{0.9}\,\overline{Pr}_b^{0.66}\left(\frac{\rho_w}{\rho_b}\right)^{0.43}\left(1 + 2.4\,\frac{D}{x}\right)
 $$
 
-::source[Mokry 2010, not read]{status=unverified}
+::source[Mokry 2010, eq. 3]{status=verified}
 
 Dittus-Boelter form and the Bishop et al. correlation as printed in [Mokry 2010] (Eqs. 2 and 3); the Dittus-Boelter form was read as Eq. 3.7 of [Colliva 2025]. Bishop: fit ±15 %, obtained at 22.8-27.6 MPa, bulk temperature 282-527 C, mass flux 651-3662 kg/m2/s, heat flux 0.31-3.46 MW/m2. [Mokry 2010] states that Dittus-Boelter can give unrealistic results near the critical and pseudo-critical points.
 
@@ -137,7 +137,7 @@ Start with L1-A at modest N: it is directly documented in an open library and ha
 ## References
 
 - [Colliva 2025] F. Colliva, PhD thesis, Sapienza University of Rome, 2025. https://hdl.handle.net/11573/1739987
-- [ThermoPower source] F. Casella et al., ThermoPower, `ThermoPower/Water.mo`, `Flow1DFV`. https://github.com/casella/ThermoPower
+- [ThermoPower source] F. Casella et al., ThermoPower, `ThermoPower/Water.mo`, `Flow1DFV`. https://github.com/casella/ThermoPower (source code, not a publication; not held. Published equivalent: F. Casella, A. Leva, Math. Comput. Model. Dyn. Syst. 12(1) (2006) 19-33, paywalled; their 2003 Modelica conference paper is held and prints only the continuous 1-D balances and a non-equilibrium drum)
 - [Maioli 2015] T. Maioli, "Dynamic analysis and control of a once through steam generator for a concentrated solar power plant", MSc thesis, Politecnico di Milano, 2014-2015 (supervisor F. Casella). https://www.politesi.polimi.it/retrieve/a81cb05b-c37d-616b-e053-1605fe0a889a/Dyn_sim_and_contr_of_a_OTSG_for_CSP_Maioli.pdf
 - [Mokry 2010] S. Mokry, A. Farah, S. Gupta, K. King, I. Pioro, "Comparative study and advancement on a supercritical-water heat-transfer correlation for vertical bare tubes", 2nd Canada-China Joint Workshop on Supercritical Water-Cooled Reactors (CCSC-2010), Toronto, 2010. https://proceedings.cns-snc.ca/index.php/pcns/article/download/4222/4221/4257
 - [Jensen 2002] J. M. Jensen, H. Tummescheit, "Moving boundary models for dynamic simulations of two-phase flows", Proc. 2nd Int. Modelica Conference, 2002, pp. 235-244. Record: https://lup.lub.lu.se/record/537723 (PDF downloaded, text not extractable).

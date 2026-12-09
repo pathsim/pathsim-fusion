@@ -62,7 +62,7 @@ $$
 M = \rho_l V_l + \rho_v (V - V_l), \qquad E = \rho_l V_l h_l + \rho_v (V - V_l) h_v - pV + M_m c_m T_s
 $$
 
-::source[ThermoPower Water.mo, not read]{status=unverified}
+::source[ThermoPower Water.mo, not held (source code, not a publication)]{status=unverified}
 
 [ThermoPower Water.mo, `DrumEquilibrium`]. Steam inflow from the extraction line can be driven by the pressure difference to the turbine port (own choice), which makes the tank self-regulating: more cold condensate lowers `p` and draws more steam.
 
@@ -119,6 +119,6 @@ Start with L1-A: it is two states, reuses the equilibrium-vessel block, and alre
 ## References
 
 - [Banda 2015] R. B. Banda, "Modelling of the deaerator system in Flownex", MSc dissertation, University of Cape Town, December 2015. https://open.uct.ac.za/bitstreams/b486729d-a379-47d6-a795-5932571adeb3/download
-- [ThermoPower Water.mo] F. Casella et al., ThermoPower library, model `DrumEquilibrium` ("two state variables the pressure p and the liquid volume Vl"). https://raw.githubusercontent.com/casella/ThermoPower/master/ThermoPower/Water.mo
+- [ThermoPower Water.mo] F. Casella et al., ThermoPower library, model `DrumEquilibrium` ("two state variables the pressure p and the liquid volume Vl"). https://raw.githubusercontent.com/casella/ThermoPower/master/ThermoPower/Water.mo (source code, not a publication; not held. Published equivalent: F. Casella, A. Leva, Math. Comput. Model. Dyn. Syst. 12(1) (2006) 19-33, paywalled; their 2003 Modelica conference paper is held and prints only the continuous 1-D balances and a non-equilibrium drum)
 - [ThermoSysPro Degasifier] ThermoSysPro 4.2 documentation, `WaterSteam.Volumes.Degasifier`. https://build.openmodelica.org/Documentation/ThermoSysPro.WaterSteam.Volumes.Degasifier.html
 - [Bubelis 2017] E. Bubelis, W. Hering, S. Perez-Martin, EUROfusion preprint WPBOP-CPR(17) 17230. https://scipub.euro-fusion.org/wp-content/uploads/eurofusion/WPBOPCPR17_17230_submitted-4.pdf
