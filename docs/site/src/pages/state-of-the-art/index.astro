@@ -1,0 +1,279 @@
+---
+// What the fuel cycle modelling literature covers, and where it has nothing.
+// Figures come from docs: the 80 tabulated papers (src/data/papers.json) and
+// the counts of the literature synthesis.
+import Doc from '../../layouts/Doc.astro';
+import Bars from '../../components/Bars.astro';
+import PaperExplorer from '../../components/PaperExplorer.astro';
+import papers from '../../data/papers.json';
+import { url } from '../../lib/url';
+
+const share = (n: number, of: number) => Math.round((100 * n) / of);
+const questions = [
+  ['Inventory size or minimisation', 31, 20],
+  ['Permeation, losses, release (safety)', 26, 13],
+  ['Required TBR or self-sufficiency', 19, 12],
+  ['Operational dynamics (pulsed, transient)', 14, 12],
+  ['Start-up inventory', 9, 8],
+  ['Doubling time', 8, 5],
+  ['Control or optimisation of operation', 8, 7],
+  ['Accountancy', 1, 3],
+].map(([label, top, recent]) => ({ label: label as string, values: [share(top as number, 50), share(recent as number, 30)] }));
+
+const modelTypes = [
+  { label: 'Method not stated in the abstract', values: [27] },
+  { label: 'Equilibrium-stage or process-engineering model', values: [12] },
+  { label: 'Lumped physics-based ODE model', values: [10] },
+  { label: 'Residence time, named as such', values: [7] },
+  { label: 'Spatial transport coupled to a system model', values: [6] },
+  { label: 'Steady-state balance or spreadsheet', values: [3] },
+  { label: 'Surrogate', values: [2] },
+];
+
+const decades = [1970, 1980, 1990, 2000, 2010, 2020].map((d) => ({
+  label: `${d}s`,
+  values: [papers.filter((p) => p.group === 'top' && p.year >= d && p.year < d + 10).length],
+}));
+const eras = [
+  ['1970s to 1980s', 'Analytic and first-order models link breeding ratio, inventory and doubling time. Process simulators for cryogenic distillation appear in parallel.'],
+  ['1990s', 'ITER drives dynamic plant simulators (Kuan 1995, CFTSIM) and dynamic isotope separation models with control.'],
+  ['2000s', 'Work narrows to ITER inventory tracking and accountancy (TRIMO) and detritiation design. Few plant-level studies.'],
+  ['2010s', 'DEMO shifts attention to the outer cycle: blanket, extraction and coolant permeation at system level. Direct internal recycling and the three-loop architecture reshape the inner cycle.'],
+  ['2020s', 'Self-sufficiency studies return for DEMO, ARC, STEP and private designs. Residence time models are reused widely. Open-source tools, trapping physics, plasma coupling, control and surrogates arrive after 2023.'],
+];
+
+const fc = (slug: string) => url(`fuel-cycle/${slug}/`);
+const components = [
+  ['Plasma and burn', fc('fc-01-plasma'), 'A burn fraction as a parameter in most system models; analytic particle balance; 0-D multispecies balance; plasma codes coupled to a flow code', 'Abdou 2021; Whyte 2023; Jackson 2013; Morandi 2026; Parisi 2024'],
+  ['Fuelling', fc('fc-02-fuelling-system'), 'A fuelling efficiency as a parameter; puffing against core fuelling flows in a system model', 'Abdou 2021; Meschini 2026; Chang 2014'],
+  ['Vacuum pumping and direct recycling', fc('fc-03-fusion-chamber-pump'), 'Spreadsheet or steady flow split; residence time with a recycled fraction; simplified pump-train model; control-oriented ODE', 'Day 2013; Coleman 2019; Flynn 2022; Teichmann 2023; Hattab 2026'],
+  ['Exhaust processing', fc('fc-05-tokamak-exhaust-processing'), 'Residence time or hold-up inside system codes; multi-component mass balance', 'Kuan 1995; Busigin 1998'],
+  ['Isotope separation', fc('fc-06-isotope-separation-system'), 'Equilibrium-stage, steady and dynamic; rigorous dynamic packed column with optimal control; Aspen Plus; Gaussian-process surrogate', 'Kinoshita 1981; Busigin 1988, 1995; Iwai 2002; Park 2021; Wang 2022'],
+  ['Storage', fc('fc-08-storage-and-management'), 'A reserve time as a parameter; hold-up in system codes; bed and tank scenario analysis', 'Abdou 2021; Cristescu 2007; Chang 2014'],
+  ['Breeding blanket', fc('fc-10-breeding-blanket'), 'Residence time; lumped physics-based ODE; multi-dimensional finite elements coupled to a system model; neutronics with control', 'Vogelsang 1972; Carella 2017; Urgorri 2017; Ying 2018; Dark 2021'],
+  ['Tritium extraction', fc('fc-11-tritium-extraction-system'), 'An efficiency as a parameter; analytical mass transfer; Modelica lumped model with uncertainty propagation; 1-D bubble column', 'Humrickhouse 2015; Alberghi 2022; Bonifetto 2023; Delaporte-Mathurin 2026'],
+  ['Coolant purification', fc('fc-12-coolant-purification'), 'Bypass fraction and efficiency in system permeation codes', 'Franza 2013; Demange 2014; Santucci 2020'],
+  ['Heat exchanger permeation', fc('fc-13-heat-exchanger-permeation'), 'System permeation code, surface or diffusion limited; 2-D finite elements; 1-D permeation in a thermal-hydraulic code', 'Franza 2012; Farabolini 2006; Wang 2024'],
+  ['Plasma-facing components', fc('fc-14-plasma-facing-component'), 'Loss fraction; steady particle balance; 1-D diffusion and trapping; trapping ODE inside a system model; surrogate', 'Doerner 2018; Arredondo 2021; Meschini 2025; Schmid 2025; Yang 2026'],
+  ['Detritiation', fc('fc-15-water-detritiation-system'), 'Equilibrium-stage column design; hold-up in TRIMO', 'Iwai 1996; Boniface 2017; Cristescu 2005'],
+  ['Stack and release', fc('fc-18-stack'), 'Loss terms in system permeation codes; room and coolant-loop activity model', 'Franza 2013; Farabolini 2006'],
+];
+
+const tools = [
+  ['TMAP8', 'INL', 'Open source', 'MOOSE multiphysics with a 0-D fuel cycle model; surrogates'],
+  ['FESTIM', 'CEA, CNRS', 'Open source', 'Finite element diffusion and trapping'],
+  ['PathSim and PathView', 'MIT, UKAEA', 'Open source', 'Block-diagram dynamic simulation coupling 0-D, 1-D and FESTIM blocks'],
+  ['EcosimPro models', 'CIEMAT; Kyoto Fusioneering', 'Commercial platform', 'Object-oriented lumped physics'],
+  ['Aspen Plus, CODFISH', 'USTC; Surrey and UKAEA; SRNL', 'Commercial platform', 'Distillation cascades'],
+  ['STELLA model', 'Kyoto University, JAEA', 'Commercial platform', 'System dynamics, stock and flow'],
+  ['TMAP4, TMAP7, MELCOR-TMAP', 'INL', 'Owned by INL', '1-D transport; coupled to safety thermal-hydraulics'],
+  ['Abdou-family model', 'UCLA', 'Not stated', 'Modular dynamic system model'],
+  ['Meschini 2023 model', 'MIT', 'Not stated in the abstract; the repository is open (see code availability)', 'Time-dependent system model in Simulink'],
+  ['FLOSHEET, DYNSIM, CFTSIM', 'Ontario Hydro', 'Not stated', 'Process flowsheet simulators; dynamic ITER cycle with detailed isotope separation'],
+  ['TRIMO', 'EU ITER participating team', 'Not stated', 'Dynamic hold-up per ITER sub-system'],
+  ['KATRIM', 'Not stated', 'Not stated', 'Deterministic and stochastic availability model'],
+  ['FUS-TPC', 'ENEA, Politecnico di Torino', 'Not stated', 'System-level blanket and coolant permeation'],
+  ['GETTHEM', 'Politecnico di Torino', 'Not stated', 'Modelica lumped thermal-hydraulics with tritium'],
+  ['TRANSFORM', 'ORNL', 'Not stated', 'Modelica system library with trace transport'],
+  ['FFC Sim', 'Kyoto Fusioneering, CNL', 'Not stated', 'Dynamic physics-based process simulation'],
+  ['MINERVA', 'Sapienza, KIT, ENEA', 'Not stated', 'Dynamic inner fuel cycle with direct recycling, in Julia'],
+  ['FC-FNS', 'Kurchatov Institute', 'Not stated', 'Flow and inventory model for DEMO-FNS, in Excel'],
+];
+
+const gaps = [
+  ['Two separate traditions', 'Inner-cycle process models and outer-cycle permeation models rarely share one framework. TMAP8 and PathSim are the first stated attempts.'],
+  ['Fuelling systems', 'Pellet and gas injection appear only as an efficiency. No tabulated paper models injector hold-up or dynamics.'],
+  ['Storage and delivery', 'Beds and buffers are a reserve time or a scenario count. Bed kinetics are not modelled dynamically.'],
+  ['Detritiation and stack release', 'Water and atmosphere detritiation are designed at steady state. Dynamic release to the stack is absent.'],
+  ['Heat exchanger and steam generator', 'Treated as a permeation area in steady or quasi-steady codes. Coupled thermal transients are rare.'],
+  ['Isotopic composition', 'Most system models track tritium only. Protium build-up and the D:T balance appear from 2025.'],
+  ['Plasma coupling', 'Burn fraction is usually an input. Self-consistent plasma and fuel cycle models are new and few.'],
+  ['Uncertainty and validation', 'One paper states uncertainty propagation (Bonifetto 2023). Validation against plant data is limited to isotope separation columns and water detritiation.'],
+  ['Availability and failures', 'Stochastic outage models date from the 1980s and were not continued.'],
+  ['Control', 'Closed-loop control exists for isotope separation columns and, since 2026, the direct recycling storage loop. Plant-wide control is not modelled.'],
+  ['Method transparency', 'A third of abstracts do not name the model type. Model equations have to be taken from full texts.'],
+];
+
+const spreads = [
+  ['3 % to 70 %', 'permeator efficiency across the published solubilities of tritium in PbLi, same geometry and equations.', fc('fc-11-tritium-extraction-system'), 'FC-11'],
+  ['About 2000 times', 'between the published Henry constants of tritium in FLiBe.', fc('fc-13-heat-exchanger-permeation'), 'FC-13'],
+  ['About 100 times', 'between sources for the flux through a metal foil pump.', fc('fc-04-direct-internal-recycling'), 'FC-4'],
+  ['60 times or more', 'between predicted and measured efficiency of a vacuum sieve tray.', fc('fc-11-tritium-extraction-system'), 'FC-11'],
+  ['Three definitions', 'of fuelling efficiency (Abdou, Coleman, Peters). A comparison has to match them.', fc('fc-02-fuelling-system'), 'FC-2'],
+];
+
+const headings = [
+  { depth: 2, id: 'questions', text: 'What the field asks' },
+  { depth: 2, id: 'methods', text: 'How the models are built' },
+  { depth: 2, id: 'history', text: 'How the field moved' },
+  { depth: 2, id: 'components', text: 'Component by component' },
+  { depth: 2, id: 'tools', text: 'Codes and tools' },
+  { depth: 2, id: 'gaps', text: 'Where the field has nothing' },
+  { depth: 2, id: 'data', text: 'Material data limit accuracy' },
+  { depth: 2, id: 'papers', text: 'The 80 papers' },
+];
+---
+<Doc
+  title="State of the art"
+  description="What fusion tritium fuel cycle modelling covers, how the models are built, which codes are open, and where the field has nothing."
+  headings={headings}
+>
+  <header>
+    <h1>State of the art</h1>
+    <p class="lead">
+      What fifty years of fusion tritium fuel cycle modelling cover, how the models are built, which codes are open,
+      and where the field has nothing. It is the survey the blocks of PathSim-Fusion were designed from.
+    </p>
+  </header>
+
+  <div class="prose">
+    <aside class="callout">
+      <p class="callout-title">How this survey was made, and what it cannot say</p>
+      <p>
+        Eighty papers are tabulated: the fifty most cited in scope and thirty recent ones (2021 to 2026). Citation
+        counts are from OpenAlex, retrieved 25 November 2026, and run lower than Google Scholar for this field. About
+        930 titles and 180 abstracts were read after 36 keyword searches. Every classification below comes from the
+        abstract only; no full text was opened for the survey. Conference reports, theses and papers without "tritium"
+        or "fuel cycle" in the title or abstract may be missing.
+      </p>
+    </aside>
+
+    <h2 id="questions"><a class="heading-link" href="#questions">The field asks about inventory first</a></h2>
+    <p>
+      Five questions recur: can the plant breed enough, how much tritium does it need to start and how fast can it
+      double, where does the inventory sit, how much reaches the coolant and the environment, and how does a
+      sub-system behave in operation. Counted by keyword in title and abstract, inventory comes first in both the
+      classic and the recent papers. A paper can count under more than one question.
+    </p>
+    <Bars
+      rows={questions}
+      series={['50 most cited', '30 recent (2021 to 2026)']}
+      unit=" %"
+      max={70}
+      caption="Share of papers whose title or abstract addresses each question."
+    />
+
+    <h2 id="methods"><a class="heading-link" href="#methods">A third of the abstracts do not say how</a></h2>
+    <p>
+      Of the eighty papers, 27 do not name their method in the abstract. Several of the most used system models are
+      in that group (Abdou 2021, Meschini 2023, Coleman 2019); later papers call that family residence time models.
+      Where a method is stated, process-engineering models of separation columns are the largest group.
+    </p>
+    <Bars rows={modelTypes} max={30} caption="Number of the 80 papers by model type, as stated in the abstract. Counts for lumped and coupled-transport models are approximate." />
+
+    <h2 id="history"><a class="heading-link" href="#history">How the field moved</a></h2>
+    <p>
+      Each decade followed the machine of its time: reactor studies, then ITER, then DEMO, then the private and
+      national pilot plants.
+    </p>
+    <div class="two">
+      <Bars rows={decades} labelWidth="4rem" caption="The 50 most cited papers by decade of publication." />
+      <ol class="ledger eras">
+        {eras.map(([when, what]) => (<li><strong>{when}.</strong> {what}</li>))}
+      </ol>
+    </div>
+
+    <h2 id="components"><a class="heading-link" href="#components">Component by component</a></h2>
+    <p>
+      The inner cycle (pumping, exhaust processing, isotope separation) is modelled by process engineers, the outer
+      cycle (blanket, extraction, coolant) by permeation codes. The two are rarely in one model. Each component name
+      links to its page, where the candidate models are worked through.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Component</th><th>Model types seen</th><th>Representative papers</th></tr></thead>
+        <tbody>
+          {components.map(([name, href, types, who]) => (
+            <tr><td><a href={href}>{name}</a></td><td>{types}</td><td>{who}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="tools"><a class="heading-link" href="#tools">Codes and tools: eighteen found, three open</a></h2>
+    <p>
+      Availability is as stated in an abstract or title. What can actually be downloaded and run, with licences and
+      the data sets behind published figures, is on the <a href={url('state-of-the-art/code-availability/')}>code availability</a> page.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tool</th><th>Group</th><th>Availability</th><th>Approach</th></tr></thead>
+        <tbody>
+          {tools.map(([name, group, availability, approach]) => (
+            <tr><td><strong>{name}</strong></td><td>{group}</td><td class:list={{ open: availability === 'Open source' }}>{availability}</td><td>{approach}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="gaps"><a class="heading-link" href="#gaps">Where the field has nothing</a></h2>
+    <p>A gap here means that none of the eighty tabulated papers does it.</p>
+    <ul class="ledger gaps">
+      {gaps.map(([what, why]) => (<li><strong>{what}.</strong> {why}</li>))}
+    </ul>
+
+    <h2 id="data"><a class="heading-link" href="#data">Material data, not equations, limit accuracy</a></h2>
+    <p>
+      Working through the models component by component, the largest uncertainties were not in the model equations
+      but in the property data and definitions they take. Blocks therefore take named property sets as inputs, and
+      studies sample the spread.
+    </p>
+    <ul class="ledger spreads">
+      {spreads.map(([number, what, href, id]) => (
+        <li><strong>{number}</strong> {what} <a href={href}>{id}</a></li>
+      ))}
+    </ul>
+
+    <h2 id="papers"><a class="heading-link" href="#papers">The 80 papers</a></h2>
+    <p>
+      Search and filter the tabulated papers. Component tags are matched by keyword from the abstract-based
+      "components included" entry, so they are a search aid, not a classification. The
+      <a href={url('state-of-the-art/papers/')}>full lists</a> also give the borderline papers and near misses.
+    </p>
+  </div>
+  <PaperExplorer papers={papers} />
+</Doc>
+
+<style>
+  header {
+    margin-bottom: var(--space-xl);
+  }
+  h1 {
+    font-size: var(--text-page);
+  }
+  .lead {
+    margin-top: var(--space-md);
+  }
+  .two {
+    align-items: start;
+    display: grid;
+    gap: var(--space-xl);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .prose .ledger {
+    list-style: none;
+    padding: 0;
+  }
+  .prose .ledger li {
+    margin: 0;
+    padding: var(--space-sm) 0;
+  }
+  .eras {
+    font-size: var(--text-sm);
+    margin-block: var(--space-lg);
+  }
+  .spreads strong {
+    color: var(--color-accent);
+    display: inline-block;
+    font-size: 1.25rem;
+    min-width: 11rem;
+  }
+  td.open {
+    font-weight: 700;
+  }
+  @media (max-width: 900px) {
+    .two {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

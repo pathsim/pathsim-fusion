@@ -1,6 +1,6 @@
 # Code and data availability for code-to-code comparison
 
-Checked 2026-11-30. Sources: every code named in [the paper lists](landscape-papers.md) and [the synthesis](synthesis.md), plus balance-of-plant and property tools.
+Checked 2026-11-30. Sources: every code named in [the paper lists](/state-of-the-art/papers/) and [the synthesis](/state-of-the-art/), plus balance-of-plant and property tools.
 
 ## Method and caveats
 

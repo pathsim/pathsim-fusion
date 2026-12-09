@@ -8,7 +8,6 @@ and how good that reference is.
 
 ## Completed
 
-{.psf-ledger}
 - **ARC fuel cycle, residence time model.** The model of Meschini 2023 built
   from the L0 blocks, with the inventories checked against the published
   model output. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/fuel_cycle_arc.ipynb).
@@ -40,7 +39,7 @@ The Reference column says what there is to compare against.
 
 Numbers quoted in the tables come from the literature review. Each is checked
 against the source before it becomes a test target. Which codes and data sets
-are open is detailed under [code availability](../literature/code-availability.md).
+are open is detailed under [code availability](/state-of-the-art/code-availability/).
 
 ## A. Whole fuel cycle on the L0 blocks
 

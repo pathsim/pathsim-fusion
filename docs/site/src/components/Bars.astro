@@ -1,0 +1,117 @@
+---
+// Horizontal bars, one row per item, one or two series. Values are printed at
+// the end of every bar, so the chart reads without colour.
+interface Row {
+  label: string;
+  values: number[];
+  note?: string;
+}
+interface Props {
+  rows: Row[];
+  series?: string[];
+  max?: number;
+  unit?: string;
+  caption?: string;
+  labelWidth?: string;
+}
+const { rows, series = [], unit = '', caption, labelWidth = 'minmax(9rem, 17rem)' } = Astro.props;
+const max = Astro.props.max ?? Math.max(...rows.flatMap((r) => r.values));
+---
+<figure class="bars">
+  {series.length > 1 && (
+    <ul class="legend">
+      {series.map((s, i) => (<li><span class={`swatch s${i}`}></span>{s}</li>))}
+    </ul>
+  )}
+  <div class="rows" role="table" style={`--label:${labelWidth}`}>
+    {rows.map((r) => (
+      <div class="row" role="row">
+        <span class="label" role="rowheader">{r.label}</span>
+        <span class="tracks">
+          {r.values.map((v, i) => (
+            <span class="track" role="cell" title={`${r.label}${series[i] ? `, ${series[i]}` : ''}: ${v}${unit}`}>
+              <span class={`bar s${i}`} style={`width:calc(${v / max} * (100% - 4.5rem))`}></span>
+              <span class="value num">{v}{unit}</span>
+            </span>
+          ))}
+        </span>
+      </div>
+    ))}
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .bars {
+    margin-block: var(--space-lg);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--text-sm);
+    gap: var(--space-lg);
+    list-style: none;
+    margin: 0 0 var(--space-sm);
+    padding: 0;
+  }
+  .legend li {
+    align-items: center;
+    display: flex;
+    gap: var(--space-xs);
+  }
+  .swatch {
+    display: inline-block;
+    height: 12px;
+    width: 12px;
+  }
+  .row {
+    align-items: center;
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+    display: grid;
+    gap: var(--space-md);
+    grid-template-columns: var(--label) minmax(0, 1fr);
+    padding: 7px 0;
+  }
+  .row:first-child {
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+  .row:hover {
+    background: var(--color-paper-2);
+  }
+  .label {
+    font-size: var(--text-sm);
+    line-height: 1.3;
+  }
+  .tracks {
+    display: grid;
+    gap: 2px;
+  }
+  .track {
+    align-items: center;
+    display: flex;
+    gap: var(--space-xs);
+  }
+  .bar {
+    display: block;
+    height: 12px;
+    min-width: 2px;
+  }
+  .s0 {
+    background: var(--color-accent);
+  }
+  /* the second series is the accent, edged so it holds against the paper */
+  .s1 {
+    background: var(--color-signal);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+  }
+  .value {
+    white-space: nowrap;
+    color: var(--color-ink-2);
+    font-size: 0.8125rem;
+  }
+  figcaption {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    margin-top: var(--space-sm);
+  }
+</style>
