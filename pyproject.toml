@@ -44,15 +44,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# IAPWS-IF97 water and steam properties (pure Python, MIT); optional because
-# it pulls in pandas, which PathView would otherwise load on every start
-water = [
-    "chemicals>=1.1",
-]
 test = [
     "pytest>=7.0",
     "pytest-cov>=4.0",
-    "chemicals>=1.1",
 ]
 # Pinned so local runs and CI apply the same default rule set
 lint = [
