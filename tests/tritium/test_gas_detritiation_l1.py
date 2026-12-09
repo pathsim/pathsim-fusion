@@ -125,6 +125,13 @@ class TestGasDetritiationOxidiserDryer(unittest.TestCase):
         self.assertEqual(blk.engine.get()[1], 0.0)
         self.assertEqual(totals[0], 0.0)
 
+    def test_no_water(self):
+        """Without water inflow the active bed never fills and the beds never swap."""
+        blk = GasDetritiationOxidiserDryer(**{**GOD, "water_inflow": 0.0})
+        totals = run_with_totals(blk, 1.0, 2.0, 3500.0)
+        self.assertEqual(blk.engine.get()[1], 0.0)
+        self.assertEqual(totals[0], 0.0)
+
     def test_mass_balance(self):
         """Over several swaps, with decay: inflow = inventory + all outflows."""
         blk = GasDetritiationOxidiserDryer(
