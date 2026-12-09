@@ -22,9 +22,10 @@ class BubbleColumnExtractor(DynamicalSystem):
     """Bubble column: purge gas bubbled through the breeder, closed-form efficiency.
 
     Gas rises through a column of liquid breeder and carries the tritium
-    away. With tritium dilute in the gas, the efficiency of a column with
-    axial dispersion in the liquid is (Malara, Fusion Technol. 28, 693 (1995),
-    Eq. 34):
+    away. With tritium dilute in the gas, the flux into the gas is
+    :math:`k_l c` (Eq. 5 of [2]_ at zero T2 pressure), the liquid balance of
+    [1]_ (Eq. 2 of [2]_) is linear, and the efficiency of a column with axial
+    dispersion in the liquid and closed ends is (Eq. 34 of [1]_):
 
     .. math::
 
@@ -34,10 +35,10 @@ class BubbleColumnExtractor(DynamicalSystem):
 
     with :math:`N_{TU} = a k_l \\tau` and the Bodenstein number
     :math:`Bo = u_l H / ((1 - \\varepsilon_g) D_l)`. Without dispersion
-    (plug flow, Eq. 26) it is :math:`\\eta = 1 - e^{-N_{TU}}`. The efficiency
-    does not depend on the concentration. The state is the tritium held in
-    the liquid, :math:`I`, with residence time
-    :math:`\\tau = (1 - \\varepsilon_g) A H / Q`:
+    (plug flow, Eq. 26 of [1]_) it is :math:`\\eta = 1 - e^{-N_{TU}}`. The
+    efficiency does not depend on the concentration. The state is the tritium
+    held in the liquid, :math:`I`, with residence time
+    :math:`\\tau = (1 - \\varepsilon_g) A H / Q` (own construction):
 
     .. math::
 
@@ -80,6 +81,15 @@ class BubbleColumnExtractor(DynamicalSystem):
         Tritium that leaves with the breeder [mol/s].
     loss
         Tritium lost, zero in this model [mol/s].
+
+    References
+    ----------
+    .. [1] Malara, C. (1995). "Tritium Extraction from Pb-17Li by Bubble
+           Columns". Fusion Technology, 28(3P1), 693-699.
+           :doi:`10.13182/FST95-A30485`
+    .. [2] Delaporte-Mathurin, R., et al. (2026). "Physics-informed tritium
+           fuel cycle modelling workflow for fusion reactors". arXiv preprint.
+           https://arxiv.org/abs/2603.25751
     """
 
     input_port_labels = None
