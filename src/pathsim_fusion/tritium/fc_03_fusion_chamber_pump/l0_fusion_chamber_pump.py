@@ -31,8 +31,9 @@ class FusionChamberPump(FuelCycleComponent):
         y_{exhaust} = (1 - f_{DIR}) \\frac{I}{\\tau}
 
     The inventory follows the residence time model of
-    :class:`FuelCycleComponent`. The defaults are those of the ARC case of
-    Meschini et al., Nucl. Fusion 63, 126005 (2023).
+    :class:`FuelCycleComponent`. The default residence time is that of the
+    vacuum pump in Table 4 of [1]_ (600 s), the default DIR fraction that of
+    Table 3 (0.3). In [1]_ the recycled fuel goes to the storage (Eq. A.11).
 
     Parameters
     ----------
@@ -64,6 +65,12 @@ class FusionChamberPump(FuelCycleComponent):
         Flow to the exhaust processing [unit/s].
     loss
         Non-radioactive loss plus decay [unit/s].
+
+    References
+    ----------
+    .. [1] Meschini, S., et al. (2023). "Modeling and analysis of the tritium
+           fuel cycle for ARC- and STEP-class D-T fusion power plants".
+           Nuclear Fusion, 63(12), 126005. :doi:`10.1088/1741-4326/acf3fc`
     """
 
     output_port_labels: ClassVar[dict[str, int]] = {

@@ -31,9 +31,12 @@ class HeatExchangerPermeation(FuelCycleComponent):
         y_{returned} = (1 - f_p) \\frac{I}{\\tau}
 
     The inventory follows the residence time model of
-    :class:`FuelCycleComponent`. The defaults are those of the ARC case of
-    Meschini et al., Nucl. Fusion 63, 126005 (2023), where the permeated
-    tritium goes to the detritiation system.
+    :class:`FuelCycleComponent`. The default residence time is that of
+    Table 4 of [1]_ (1000 s), the default permeation fraction is
+    :math:`f_{5 \\to 6}` of Table A.13 (1e-4), where the permeated tritium
+    goes to the detritiation system. In [1]_ the returned tritium is split
+    further, 0.33 each to the blanket and the first wall and the rest to the
+    divertor (Table A.13).
 
     Parameters
     ----------
@@ -66,6 +69,12 @@ class HeatExchangerPermeation(FuelCycleComponent):
         Tritium returning with the fluid [unit/s].
     loss
         Non-radioactive loss plus decay [unit/s].
+
+    References
+    ----------
+    .. [1] Meschini, S., et al. (2023). "Modeling and analysis of the tritium
+           fuel cycle for ARC- and STEP-class D-T fusion power plants".
+           Nuclear Fusion, 63(12), 126005. :doi:`10.1088/1741-4326/acf3fc`
     """
 
     output_port_labels: ClassVar[dict[str, int]] = {

@@ -31,8 +31,10 @@ class TritiumExtractionSystem(FuelCycleComponent):
         y_{residual} = (1 - \\eta) \\frac{I}{\\tau}
 
     The inventory follows the residence time model of
-    :class:`FuelCycleComponent`. The defaults are those of the ARC case of
-    Meschini et al., Nucl. Fusion 63, 126005 (2023).
+    :class:`FuelCycleComponent`. The default residence time is that of
+    Table 4 of [1]_ (24 h). The paper sets no baseline efficiency (Sec. 3.5)
+    and varies it from 0.4 to 1 (Table 5); the default 0.95 is that of the
+    published model of [1]_ (``eta2`` in ``inputData.m`` of [2]_).
 
     Parameters
     ----------
@@ -64,6 +66,14 @@ class TritiumExtractionSystem(FuelCycleComponent):
         Tritium that stays in the breeder [unit/s].
     loss
         Non-radioactive loss plus decay [unit/s].
+
+    References
+    ----------
+    .. [1] Meschini, S., et al. (2023). "Modeling and analysis of the tritium
+           fuel cycle for ARC- and STEP-class D-T fusion power plants".
+           Nuclear Fusion, 63(12), 126005. :doi:`10.1088/1741-4326/acf3fc`
+    .. [2] Meschini, S. (2022). "fuel-cycle", MATLAB Simulink model of [1]_,
+           commit ece6a72. https://github.com/SamueleMeschini/fuel-cycle
     """
 
     output_port_labels: ClassVar[dict[str, int]] = {
