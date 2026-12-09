@@ -7,22 +7,35 @@ status: notes
 summary: "The exhaust processing system receives the pumped torus exhaust that is not recycled directly. Its job is to recover every hydrogen isotope and release an almost tritium-free waste gas."
 receives: "Pumped torus exhaust that is not recycled directly: D-T, helium, seeding gases, tritiated impurities"
 sends: "Pure hydrogen isotopes to isotope separation or rebalancing (FC-6, FC-7); detritiated waste gas to gas detritiation (FC-16)"
+technologies:
+  - key: A
+    name: "Lumped Pd-Ag permeator stage"
+    anchor: candidate-a-lumped-pd-ag-permeator-stage-rate-based-0-d-or-few-node
+    how: "Hydrogen isotopes cross a hot Pd-Ag membrane by Sieverts-law permeation into a pumped permeate; helium and impurities stay in the retentate."
+    reported: "Above 95 % hydrogen removal per stage and 99.76 % for two stages in EU-DEMO models; front-end permeators run in tritium at CAPER since 2002."
+    blocks: ["PalladiumSilverPermeator"]
+  - key: B
+    name: "Decontamination-factor chain"
+    anchor: candidate-b-decontamination-factor-chain-with-first-order-stages-own-construction
+    how: "Each process step holds tritium for a residence time and passes a share 1/DF on to the next step."
+    reported: "An overall decontamination factor of 10^8 measured in the CAPER facility with more than 300 g of tritium."
+    blocks: ["ExhaustDecontaminationChain"]
 ---
 ## What it is
 
-The exhaust processing system receives the pumped torus exhaust that is not recycled directly. Its job is to recover every hydrogen isotope and release an almost tritium-free waste gas. In ITER the required overall detritiation factor is at least 10^8 [ITER PDD 2001]. Tritium loss to the vent detritiation system must stay below about 10^-5 g/h [Bornschein 2005].
+The exhaust processing system receives the pumped torus exhaust that is not recycled directly. It recovers every hydrogen isotope and releases an almost tritium-free waste gas. ITER requires an overall detritiation factor of at least 10^8 [ITER PDD 2001], and tritium loss to the vent detritiation system must stay below about 10^-5 g/h [Bornschein 2005].
 
-The feed is unburnt D-T with some protium, helium ash, plasma enhancement gases (Ar, Xe, Ne, N2) and tritiated impurities such as water and hydrocarbons [Schwenzer 2024; ITER PDD 2001]. One product is a pure hydrogen-isotope stream (Q2), sent to isotope separation or rebalancing. The other is a detritiated waste gas sent to exhaust detritiation [Day 2022]. EU-DEMO also returns the plasma enhancement gases for re-use [Day 2022].
+The feed is unburnt D-T with some protium, helium ash, plasma enhancement gases (Ar, Xe, Ne, N2) and tritiated impurities such as water and hydrocarbons [Schwenzer 2024; ITER PDD 2001]. A pure hydrogen-isotope stream (Q2) goes to isotope separation or rebalancing; a detritiated waste gas goes to exhaust detritiation [Day 2022].
 
-All designs start with Pd-Ag permeators: hot palladium-silver membranes that only hydrogen can cross [ITER PDD 2001; Day 2022]. Catalytic reactors then crack water and hydrocarbons, and a second permeator recovers the freed hydrogen [ITER PDD 2001; Schwenzer 2024]. ITER adds a final counter-current membrane reactor (PERMCAT) that swaps residual tritium for protium [ITER PDD 2001; Munakata 2005]. This three-step process is the CAPER process, tested at Tritium Laboratory Karlsruhe with more than 300 g of tritium [Bornschein 2005]. EU-DEMO replaces the last step with getter beds and a third permeator [Schwenzer 2024].
+All designs start with Pd-Ag permeators, hot membranes that only hydrogen can cross [ITER PDD 2001; Day 2022]. Catalytic reactors then crack water and hydrocarbons, and a second permeator recovers the freed hydrogen [ITER PDD 2001; Schwenzer 2024]. ITER adds a counter-current membrane reactor (PERMCAT) that swaps residual tritium for protium [ITER PDD 2001; Munakata 2005]. This three-step CAPER process was tested at Tritium Laboratory Karlsruhe with more than 300 g of tritium [Bornschein 2005]. EU-DEMO replaces the last step with getter beds and a third permeator, and returns the plasma enhancement gases for re-use [Schwenzer 2024; Day 2022].
 
 ## L1 candidates
 
-The literature does not offer a ready 0-D model of the whole TEP. Published models are 1-D: a finite-volume permeator model in Aspen Custom Modeler [Hörstensmeyer 2020; Schwenzer 2024] and a 1-D counter-current PERMCAT model [Munakata 2005]. Both candidates below are lumped reductions and are labelled where they are my own construction.
+The literature does not offer a ready 0-D model of the whole TEP. Published models are 1-D: a finite-volume permeator model in Aspen Custom Modeler [Hörstensmeyer 2020; Schwenzer 2024] and a 1-D counter-current PERMCAT model [Munakata 2005]. Both candidates below are lumped reductions and are labelled where they are own construction.
 
-### Candidate A: lumped Pd-Ag permeator stage (rate-based, 0-D or few-node)
+### Candidate A: Lumped Pd-Ag permeator stage (rate-based, 0-D or few-node)
 
-Idea: each permeator stage is one well-mixed retentate gas volume that loses hydrogen through the membrane by Sieverts-law permeation. This is the 1-D retentate model of [Schwenzer 2024, section 4.3.1] collapsed to a single node; the lumping is my own. Use two or three nodes in series if the single node is too pessimistic.
+Idea: each permeator stage is one well-mixed retentate gas volume that loses hydrogen through the membrane by Sieverts-law permeation. This is the 1-D retentate model of [Schwenzer 2024, section 4.3.1] collapsed to a single node; the lumping is own construction. Use two or three nodes in series if the single node is too pessimistic.
 
 State variables: retentate atomic hold-ups N_H, N_D, N_T and inert hold-up N_inert per stage (mol); optionally permeate-side hold-ups.
 
@@ -84,11 +97,129 @@ $$
 
 What it shows that a residence time cannot: recovery depends on feed pressure, inert content and membrane area. Reducing helium in the feed raises the permeated flow and the permeate pressure [Schwenzer 2024, section 5.2.4]. Overloading gives "break-through", where H, D and T separate between permeate and retentate [Schwenzer 2024, section 5.2.4]. The model also gives the foil and gas inventories separately.
 
-Main limitation: a single mixed node under-predicts recovery compared with the plug-flow tube, so the node count needs a quick convergence check. Surface poisoning and coking are ignored; ITER reports CO poisoning as reversible [ITER PDD 2001]. I could not confirm whether the Table B.9 permeability refers to moles of atoms or molecules.
+Main limitation: a single mixed node under-predicts recovery compared with the plug-flow tube, so the node count needs a quick convergence check. Surface poisoning and coking are ignored; ITER reports CO poisoning as reversible [ITER PDD 2001]. Whether the Table B.9 permeability refers to moles of atoms or of molecules is not confirmed.
 
-### Candidate B: decontamination-factor chain with first-order stages (own construction)
+#### The same relations in Python
 
-Idea: represent the three (ITER) or four (EU-DEMO) process steps as tanks in series. Each tank has a time constant and sends a fraction 1/DF of its tritium onward to the next step and the rest to the product line. It is the L0 model with physically anchored parameters and an explicit loss path. No paper writes TEP this way; the structure is mine and the numbers are published.
+```python title="Permeator stage relations as functions"
+import numpy as np
+
+R = 8.314  # gas constant [J/mol/K]
+
+
+def permeability(a, b, temperature):
+    """Pe = a exp(b / RT) [mol/m/s/Pa^0.5]."""
+    return a * np.exp(b / (R * temperature))
+
+
+def flux(pe, thickness, z_ret, p_q2_ret, z_perm, p_q2_perm):
+    """Sieverts-law flux of one isotope through the membrane [mol/m2/s]."""
+    return pe / thickness * (z_ret * np.sqrt(p_q2_ret) - z_perm * np.sqrt(p_q2_perm))
+
+
+def retentate_rate(f_feed, z_feed, f_bleed, z_ret, area, j):
+    """dN_i/dt of the lumped retentate [mol/s]."""
+    return f_feed * z_feed - f_bleed * z_ret - area * j
+
+
+def retentate_pressure(n_inert, n_isotopes, volume, temperature):
+    """Ideal-gas pressure, hydrogen counted as molecules [Pa]."""
+    return (n_inert + 0.5 * np.sum(n_isotopes)) * R * temperature / volume
+
+
+def foil_tritium(v_foil, k_s, p_t2_lumen, p_t2_perm):
+    """Tritium dissolved in the foil, linear profile [mol]."""
+    return 0.5 * v_foil * k_s * (np.sqrt(p_t2_lumen) + np.sqrt(p_t2_perm))
+
+# Pd-Ag at 723.15 K, Schwenzer 2024 Table B.9
+T = 723.15
+pe_h = permeability(5.58e-8, -6304, T)
+pe_d = permeability(3.43e-8, -6156, T)
+print(f"{pe_h:.2e} {pe_d:.2e} {pe_h / 2.1:.2e}")  # H, D, T
+
+# pure D2 at 2e5 Pa against 1e3 Pa through 125 um of foil
+j_d = flux(pe_d, 125e-6, 1.0, 2e5, 1.0, 1e3)
+print(f"{j_d:.3f} mol/m2/s")
+```
+
+At 723.15 K the Table B.9 data give permeabilities of 1.96e-8 (H), 1.23e-8 (D) and 9.3e-9 (T) mol m⁻¹ s⁻¹ Pa⁻⁰·⁵. Pure D2 at 2e5 Pa against 1e3 Pa then crosses 125 µm of foil at about 0.041 mol m⁻² s⁻¹.
+
+#### As a PathSim block
+
+`PalladiumSilverPermeator` follows the 1-D model of [Hörstensmeyer 2020] rather than the single node above. It splits the tubes into $N$ well-mixed nodes along their length; the states are the hold-ups of H, D, T, He and impurities in each node. It differs from the equations above in four ways:
+
+- the flux of each isotope is its share of the hydrogen partial pressure times $\sqrt{p_{Q_2,\mathrm{ret}}} - \sqrt{p_{\mathrm{perm}}}$, so the permeate side is treated as having the composition of the node, and there is no back-permeation;
+- gas leaves each node through an outflow conductance in proportion to its overpressure above the feed pressure (own construction in the block), in place of the bleed flow $F_{\mathrm{bleed}}$;
+- the permeabilities are parameters per mole of molecules; the run below uses Table II of [Hörstensmeyer 2020], not Table B.9 of [Schwenzer 2024];
+- the tritium dissolved in the foil is not modelled; the inventory output is the lumen gas only.
+
+The run is the first stage of [Hörstensmeyer 2020]: 40 tubes and a feed of 0.048 mol/s. With Table II as printed the block removes 53 % of the hydrogen, where Table III of the paper gives 95.06 %. A plug-flow march of the same equations also gives about 53 %, so the gap comes from the parameters as printed, not from the node count.
+
+```python title="Run the block"
+from pathsim import Connection, Simulation
+from pathsim.blocks import Constant, Scope
+from pathsim.solvers import ESDIRK43
+from pathsim_fusion import PalladiumSilverPermeator
+
+# first stage of Hoerstensmeyer 2020: 40 tubes, Table II permeabilities at 723.15 K
+lumen_he = 2e5 * 40 * np.pi * 0.01**2 / 4 * 0.5 / (R * T)  # lumen full of He [mol]
+psp = PalladiumSilverPermeator(
+    length=0.5,
+    diameter=0.01,
+    thickness=125e-6,
+    n_tubes=40,
+    temperature=T,
+    feed_pressure=2e5,
+    permeate_pressure=1e3,
+    permeability_h=7.73e-8 * np.exp(-6600 / (R * T)),
+    permeability_d=3.37e-8 * np.exp(-3980 / (R * T)),
+    permeability_t=6.6e-9,
+    outflow_conductance=1e-2,
+    n_cells=20,
+    initial_value=[0.0, 0.0, 0.0, lumen_he, 0.0],
+)
+# 0.048 mol/s of molecules: 1 % H2, 41.2 % D2, 37.3 % T2, 20.5 % He
+molecules = 0.048 * np.array([0.01, 0.412, 0.373, 0.205])
+feed = [*(2 * molecules[:3]), molecules[3], 0.0]  # atoms of H, D, T; He; Z [mol/s]
+sources = [Constant(value) for value in feed]
+scope = Scope(labels=["efficiency"])
+
+sim = Simulation(
+    blocks=[*sources, psp, scope],
+    connections=[
+        *[Connection(src, psp[i]) for i, src in enumerate(sources)],
+        Connection(psp["efficiency"], scope[0]),
+    ],
+    Solver=ESDIRK43,
+    dt=0.01,
+    log=False,
+)
+sim.run(10)
+
+time, (efficiency,) = scope.read()
+print(f"{efficiency[-1]:.3f}")
+```
+
+::block{name=PalladiumSilverPermeator}
+
+#### Built or operated
+
+- CAPRICE and CAPER at the Tritium Laboratory Karlsruhe: Pd/Ag front-end and impurity-loop permeators in tritium operation since 1995 (CAPRICE) and in integral operation since 2002 (CAPER), with a typical tritium inventory of about 3 g. The break-through behaviour of the front-end permeator was measured there [Bornschein 2005].
+- Single Pd-Ag permeator: the model of [Hörstensmeyer 2020, Sec. IV] was compared with an experiment with a 113 µm membrane and a 3.52e-4 mol/s feed of helium and protium (15:1), over a range of temperatures and feed pressures, with good agreement.
+- Pd-25Ag membranes: permeation, diffusion and solubility of H and D measured in the laboratory [Serra 1998].
+- ITER: front-end permeators are the first step of the tokamak exhaust processing design [ITER PDD 2001]; not yet operated.
+
+#### Further reading
+
+- [Hörstensmeyer 2020]: the 1-D EU-DEMO permeator model, its experimental check and the two-stage layout.
+- [Serra 1998]: Pd-25Ag permeation, diffusion, solubility and surface reaction data for H and D.
+- [Bornschein 2005]: CAPER results, including the break-through of the front-end permeator.
+- [Schwenzer 2022]: permeator tritium inventories in the EU-DEMO fuel cycle.
+- [Day 2022]: the EU-DEMO exhaust processing layout and its permeator design.
+
+### Candidate B: Decontamination-factor chain with first-order stages (own construction)
+
+Idea: represent the three (ITER) or four (EU-DEMO) process steps as tanks in series. Each tank has a time constant and sends a fraction 1/DF of its tritium onward to the next step and the rest to the product line. It is the L0 model with physically anchored parameters and an explicit loss path. No paper writes TEP this way; the structure is own construction and the numbers are published.
 
 State variables: tritium inventory I_k of each step k.
 
@@ -129,7 +260,83 @@ $$
 
 What it shows that a residence time cannot: the tritium that leaves the inner loop toward detritiation, and how it responds if one step degrades. It also separates the fast permeator path from the slower impurity loop.
 
-Main limitation: the DF values are fixed inputs. In reality they depend on flow, composition and membrane condition, and the PERMCAT factor depends on the protium swamping ratio. I found no closed-form relation for that dependence.
+Main limitation: the DF values are fixed inputs. In reality they depend on flow, composition and membrane condition, and the PERMCAT factor depends on the protium swamping ratio. No closed-form relation for that dependence was found.
+
+#### The same relations in Python
+
+```python title="Decontamination chain as functions"
+def chain_rates(inventories, inflow, taus, dfs, decay=0.0):
+    """dI_k/dt of the steps in series [mol/s]."""
+    inventories, taus, dfs = map(np.asarray, (inventories, taus, dfs))
+    leaving = inventories / taus
+    arriving = np.concatenate(([inflow], leaving[:-1] / dfs[:-1]))
+    return arriving - leaving - decay * inventories
+
+
+def split(inventory, tau, df):
+    """Outflow of one step: (to the next step, to product) [mol/s]."""
+    leaving = inventory / tau
+    return leaving / df, (1 - 1 / df) * leaving
+
+
+def overall_df(dfs):
+    return np.prod(dfs)
+
+# EU-DEMO converter: 17.5 min residence time at 0.34 g/min of tritium
+inventory = 0.34 * 17.5  # steady state of one step without decay, I = m tau [g]
+print(f"{inventory:.1f} g")  # 6.0 g
+```
+
+One step at steady state holds the inflow times its residence time: the EU-DEMO converter, at 0.34 g/min and 17.5 min, holds 6.0 g, as in [Schwenzer 2022].
+
+#### As a PathSim block
+
+`ExhaustDecontaminationChain` is the chain above: one inventory per step, the share $1/DF_k$ of each outflow passed on, the rest summed into the product, and the share leaving the last step reported as waste. The equations are the same. The run takes the impurity-processing step alone, with $\tau$ = 1.6 min and DF = 1000; at steady state the waste is the inflow divided by DF.
+
+```python title="Run the block"
+from pathsim_fusion import ExhaustDecontaminationChain
+
+# impurity processing alone: tau = 1.6 min, DF = 1000
+chain = ExhaustDecontaminationChain(
+    residence_times=[96.0],
+    decontamination_factors=[1000.0],
+    decay_constant=0.0,
+    initial_value=[0.0],
+)
+inflow = Constant(1e-3)  # tritium in the exhaust [mol/s]
+scope = Scope(labels=["outflow", "waste"])
+
+sim = Simulation(
+    blocks=[inflow, chain, scope],
+    connections=[
+        Connection(inflow, chain),
+        Connection(chain["outflow"], scope[0]),
+        Connection(chain["waste"], scope[1]),
+    ],
+    dt=1.0,
+    log=False,
+)
+sim.run(1500)
+
+time, (outflow, waste) = scope.read()
+print(f"{waste[-1] / 1e-3:.1e}")  # 1.0e-03, the inflow over DF
+```
+
+::block{name=ExhaustDecontaminationChain}
+
+#### Built or operated
+
+- CAPER at the Tritium Laboratory Karlsruhe ran the three-step ITER process with more than 300 g of tritium and showed decontamination factors beyond the design values for each step and the required 10^8 overall [Bornschein 2005].
+- PERMCAT: laboratory-scale reactors reached decontamination factors up to 10^5 at 1 % tritium inlet; an experimental run was simulated with a 1-D counter-current PERMCAT model [Munakata 2005].
+- Impurity processing in CAPER: detritiation factors above 1000, sustained only with repeated permeator regeneration; a performance-monitoring method was tested there [Bornschein 2007].
+- JET Active Gas Handling System, during and after DTE1: batch impurity processing by catalytic oxidation and uranium beds, without permeators. Methane decontamination reached about 300, and iron beds gave less than 200 [Perevezentsev 1999].
+
+#### Further reading
+
+- [Bornschein 2007]: time constants and decontamination factors of the impurity-processing step, before and after regeneration.
+- [Munakata 2005]: counter-current PERMCAT model with isotope exchange and permeation.
+- [Perevezentsev 1999]: amounts and compositions of tritiated impurities processed at JET during and after DTE1.
+- [ITER PDD 2001]: the ITER tritium plant design and the 10^8 requirement.
 
 ### Which to start with
 
@@ -137,12 +344,12 @@ Start with Candidate A for the front-end permeator, because it is the only step 
 
 ## Unverified leads
 
-- B. Bornschein, M. Glugla, K. Günther, R. Lässer, T. L. Le, K. H. Simon, S. Welte, "Tritium tests with a technical PERMCAT for final clean-up of ITER exhaust gases", Fusion Engineering and Design (2003), pp. 51-56. An index record and search snippet state laboratory PERMCAT decontamination factors up to 10^5. I could not confirm the volume number or a DOI, and did not see the publisher page.
-- A 2-D PERMCAT model with axial dispersion by Munakata and Demange was listed as a SOFT 2010 abstract (P3-157). I did not open it and found no journal version.
-- I recall papers by Demange, Glugla and Welte on PERMCAT parametric studies and on the swamping-ratio dependence of the decontamination factor. I could not confirm any of them in this session, so no relation is given.
-- I recall that isotope effects in Pd-Ag permeation are often approximated by an inverse square-root mass scaling. The only confirmed statement here is the tritium factor in [Schwenzer 2024, Table B.9], attributed there to Fujita et al., J. Nucl. Sci. Technol. 17, 436 (1980), which I did not open.
+- B. Bornschein, M. Glugla, K. Günther, R. Lässer, T. L. Le, K. H. Simon, S. Welte, "Tritium tests with a technical PERMCAT for final clean-up of ITER exhaust gases", Fusion Engineering and Design (2003), pp. 51-56. An index record and search snippet state laboratory PERMCAT decontamination factors up to 10^5. The volume number and DOI are not confirmed, and the publisher page was not seen.
+- A 2-D PERMCAT model with axial dispersion by Munakata and Demange was listed as a SOFT 2010 abstract (P3-157). Not opened; no journal version found.
+- Papers by Demange, Glugla and Welte on PERMCAT parametric studies and on the swamping-ratio dependence of the decontamination factor are recalled but not confirmed, so no relation is given.
+- Isotope effects in Pd-Ag permeation are often approximated by an inverse square-root mass scaling (recalled, not confirmed). The only confirmed statement here is the tritium factor in [Schwenzer 2024, Table B.9], attributed there to Fujita et al., J. Nucl. Sci. Technol. 17, 436 (1980), not opened.
 - H. Yoshida et al., "ITER R&D: Auxiliary Systems", Fusion Engineering and Design 55, 313-323 (2001), is cited by [ITER PDD 2001] for the 10^8 factor. Not opened.
-- Tritium decay constant lambda: no source opened in this session printed the half-life (I recall about 12.3 years). Take it from the existing L0 library.
+- Tritium decay constant lambda: no source opened for this page printed the half-life. Take it from `pathsim_fusion.constants.TRITIUM_DECAY_CONSTANT`.
 
 ## References
 
@@ -157,3 +364,4 @@ Start with Candidate A for the front-end permeator, because it is the only step 
 - [Bornschein 2007] B. Bornschein, D. Corneli, M. Glugla, K. Günther, T. L. Le, K. H. Simon, "Experimental validation of a method for performance monitoring of the impurity processing stage in the TEP system of ITER", Fusion Engineering and Design 82(15-24), 2133 (2007). https://doi.org/10.1016/j.fusengdes.2006.12.010 (full text read)
 - [ITER PDD 2001] ITER Final Design Report, Plant Description Document, Chapter 3.1 "Tritium Plant and Detritiation", G A0 FDR 1 01-07-13 R1.0 (2001). https://www.fusion.qst.go.jp/ITER/FDR/PDD/PDD_3_1_Tritium.pdf (full text read)
 - [Glugla 2007] M. Glugla, A. Antipenkov, S. Beloglazov, C. Caldwell-Nichols et al., "The ITER tritium systems", Fusion Engineering and Design 82(5-14), 472-487 (2007). Record seen at https://scholarhub.vn/publication/The-ITER-tritium-systems/01c25ff9-c164-42d2-9834-ae165de63e6e (background only; no number taken from it; DOI not seen)
+- [Perevezentsev 1999] A. Perevezentsev, A. Bell, J. L. Hemmerich, N. Bainbridge, D. Brennan, A. Grieveson, R. Lasser, J. Lupo, S. Knipe, R. Stagg, J. Yorkshades, "Operational Experience with the JET Impurity Processing System During and After DTE1", preprint JET-P(99)02, JET Joint Undertaking (1999). https://scipub.euro-fusion.org/wp-content/uploads/2014/11/JETP99002.pdf (full text read)
