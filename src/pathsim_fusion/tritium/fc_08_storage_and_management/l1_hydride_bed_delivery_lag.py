@@ -122,7 +122,7 @@ class HydrideBedDeliveryLag(DynamicalSystem):
 
         # output function: inventory, loss, outflow
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            inventory = x[1]
+            _, inventory = x
             return np.array(
                 [inventory, self.decay_constant * inventory, self._outflow(x)]
             )
@@ -140,4 +140,5 @@ class HydrideBedDeliveryLag(DynamicalSystem):
 
     def _outflow(self, x: np.ndarray) -> float:
         """Flow delivered by the bed [mol/s]."""
-        return x[0] * self._fraction(x[1])
+        flow, inventory = x
+        return flow * self._fraction(inventory)

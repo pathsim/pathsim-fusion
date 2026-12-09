@@ -29,6 +29,7 @@ from .tritium import (
     GasDetritiationSystem,
     GasLiquidContactor,
     HeatExchangerPermeation,
+    HydrideBed,
     HydrideBedDeliveryLag,
     IonisationChamber,
     IsotopeAdjustmentSystem,
@@ -41,10 +42,8 @@ from .tritium import (
     StorageAndManagement,
     TokamakExhaustProcessing,
     TritiumExtractionSystem,
-    UraniumHydrideBed,
     VacuumSieveTray,
     WaterDetritiationSystem,
-    ZirconiumCobaltHydrideBed,
 )
 
 __all__ = [
@@ -63,6 +62,7 @@ __all__ = [
     "GasDetritiationSystem",
     "GasLiquidContactor",
     "HeatExchangerPermeation",
+    "HydrideBed",
     "HydrideBedDeliveryLag",
     "IonisationChamber",
     "IsotopeAdjustmentSystem",
@@ -78,10 +78,8 @@ __all__ = [
     "TokamakExhaustProcessing",
     "TritiumExtractionSystem",
     "TurbineGovernor",
-    "UraniumHydrideBed",
     "VacuumSieveTray",
     "WaterDetritiationSystem",
-    "ZirconiumCobaltHydrideBed",
     "__version__",
 ]
 

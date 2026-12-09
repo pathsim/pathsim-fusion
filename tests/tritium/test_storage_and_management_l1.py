@@ -13,12 +13,13 @@ import numpy as np
 from pathsim import Connection, Simulation
 from pathsim.blocks import Constant, Integrator
 from pathsim.solvers import ESDIRK43, EUF
+from scipy.constants import N_A, R
 
-from pathsim_fusion.tritium import (
-    HydrideBedDeliveryLag,
-    UraniumHydrideBed,
-    ZirconiumCobaltHydrideBed,
+from pathsim_fusion.constants import (
+    TRITIUM_DECAY_CONSTANT,
+    TRITIUM_MEAN_BETA_ENERGY,
 )
+from pathsim_fusion.tritium import HydrideBed, HydrideBedDeliveryLag
 
 # HELPERS ==============================================================================
 
@@ -75,9 +76,12 @@ BED_OUTPUTS = {
     "helium3": 5,
 }
 
-DECAY = np.log(2) / (12.32 * 365.25 * 86400)
+DECAY = TRITIUM_DECAY_CONSTANT
 
+# uranium, Shugard et al. (2010)
 UHB = {
+    "plateau_intercept": 11.08,
+    "plateau_slope": 4216.0,
     "conductance": 1e-7,
     "plateau_end": 1.0,
     "heat_capacity": 5e4,
@@ -87,6 +91,9 @@ UHB = {
     "initial_value": 2.0,
     "initial_temperature": 650.0,
 }
+
+# ZrCo, Jat et al. (2013)
+ZRCO = {**UHB, "plateau_intercept": 11.39, "plateau_slope": 4369.4}
 
 HBL = {
     "time_constant": 50.0,
@@ -100,28 +107,21 @@ HBL = {
 # TESTS ================================================================================
 
 
-class TestUraniumHydrideBed(unittest.TestCase):
-    """Test the 'UraniumHydrideBed' block."""
+class TestHydrideBed(unittest.TestCase):
+    """Test the 'HydrideBed' block."""
 
     def test_ports(self):
-        self.assertEqual(UraniumHydrideBed.input_port_labels, BED_INPUTS)
-        self.assertEqual(UraniumHydrideBed.output_port_labels, BED_OUTPUTS)
+        self.assertEqual(HydrideBed.input_port_labels, BED_INPUTS)
+        self.assertEqual(HydrideBed.output_port_labels, BED_OUTPUTS)
 
     def test_passthrough(self):
         """The delivered flow depends on the inputs p_down and deliver."""
-        self.assertEqual(len(UraniumHydrideBed(**UHB)), 1)
-
-    def test_material(self):
-        """Shugard desorption plateau, heat of desorption and decay heat."""
-        blk = UraniumHydrideBed(**UHB)
-        self.assertAlmostEqual(blk.plateau_pressure(703.0), 10 ** (11.08 - 4216 / 703))
-        self.assertAlmostEqual(blk.desorption_enthalpy / 1e3, 80.7, places=1)
-        self.assertAlmostEqual(blk.decay_heat, 1.95, delta=0.01)
+        self.assertEqual(len(HydrideBed(**UHB)), 1)
 
     def test_bed_pressure(self):
         """Plateau above the plateau end, proportional to the inventory below it."""
-        blk = UraniumHydrideBed(**UHB)
-        p = blk.plateau_pressure(650.0)
+        blk = HydrideBed(**UHB)
+        p = 10 ** (11.08 - 4216 / 650.0)
         self.assertAlmostEqual(blk.bed_pressure(5.0, 650.0), p)
         self.assertAlmostEqual(blk.bed_pressure(0.25, 650.0), 0.25 * p)
         self.assertEqual(blk.bed_pressure(0.0, 650.0), 0.0)
@@ -129,18 +129,20 @@ class TestUraniumHydrideBed(unittest.TestCase):
 
     def test_initial_outputs(self):
         """Distinct values on every input catch a swapped port."""
-        blk = UraniumHydrideBed(**UHB)
-        blk.set_solver(EUF, parent=None)
-        for i, value in enumerate([1e-3, 50.0, 1e4, 0.5]):
-            blk.inputs[i] = value
-        blk.update(0.0)
-        p = blk.plateau_pressure(650.0)
-        expected = [2.0, DECAY * 2.0, 0.5 * 1e-7 * (p - 1e4), 650.0, p, 0.0]
-        np.testing.assert_allclose(outputs(blk), expected, rtol=1e-12)
+        for params, (B, A) in [(UHB, (11.08, 4216.0)), (ZRCO, (11.39, 4369.4))]:
+            with self.subTest(plateau=(B, A)):
+                blk = HydrideBed(**params)
+                blk.set_solver(EUF, parent=None)
+                for i, value in enumerate([1e-3, 50.0, 1e4, 0.5]):
+                    blk.inputs[i] = value
+                blk.update(0.0)
+                p = 10 ** (B - A / 650.0)
+                expected = [2.0, DECAY * 2.0, 0.5 * 1e-7 * (p - 1e4), 650.0, p, 0.0]
+                np.testing.assert_allclose(outputs(blk), expected, rtol=1e-12)
 
     def test_jacobian(self):
         """Analytic jacobian matches finite differences, also with no outflow."""
-        blk = UraniumHydrideBed(**{**UHB, "decay_constant": 1e-3})
+        blk = HydrideBed(**{**UHB, "decay_constant": 1e-3})
         for n, p_down in [(0.5, 1e3), (2.0, 1e3), (2.0, 1e6)]:
             with self.subTest(n=n, p_down=p_down):
                 x = np.array([n, 650.0, 0.1])
@@ -149,7 +151,7 @@ class TestUraniumHydrideBed(unittest.TestCase):
 
     def test_no_backflow(self):
         """Nothing is delivered when the downstream pressure is above the bed."""
-        blk = UraniumHydrideBed(**UHB)
+        blk = HydrideBed(**UHB)
         blk.set_solver(EUF, parent=None)
         blk.inputs[2] = 2 * blk.plateau_pressure(650.0)
         blk.inputs[3] = 1.0
@@ -164,31 +166,38 @@ class TestUraniumHydrideBed(unittest.TestCase):
         params["conductance"] = rate / 10 ** (11.08 - 4216 / 650.0)
         for duration, expected in [(150.0, 3.0 - 150.0 * rate), (300.0, np.exp(-1))]:
             with self.subTest(duration=duration):
-                blk = UraniumHydrideBed(**params)
+                blk = HydrideBed(**params)
                 run(blk, [0.0, 0.0, 0.0, 1.0], duration)
                 self.assertAlmostEqual(blk.outputs[0], expected, places=5)
 
     def test_heat_of_absorption(self):
-        """Loading an insulated bed heats it by dH per mol absorbed."""
-        params = {**UHB, "heat_transfer_coefficient": 0.0, "decay_constant": 0.0}
-        blk = UraniumHydrideBed(**params)
+        """Loading an insulated bed releases the van 't Hoff enthalpy of the plateau."""
+        params = {**ZRCO, "heat_transfer_coefficient": 0.0, "decay_constant": 0.0}
+        blk = HydrideBed(**params)
+
+        # van 't Hoff: d ln p / d(1/T) = -dH / R, from the pressure over the bed
+        T1, T2 = 600.0, 700.0
+        ratio = blk.bed_pressure(2.0, T2) / blk.bed_pressure(2.0, T1)
+        enthalpy = R * np.log(ratio) / (1 / T1 - 1 / T2)
+
         run(blk, [1e-3, 0.0, 0.0, 0.0], 100.0)
-        expected = 650.0 + blk.desorption_enthalpy * 1e-3 * 100.0 / 5e4
+        expected = 650.0 + enthalpy * 1e-3 * 100.0 / 5e4
         self.assertAlmostEqual(blk.outputs[3], expected, places=6)
         self.assertAlmostEqual(blk.outputs[0], 2.1, places=9)
 
     def test_thermal_steady_state(self):
         """Closed bed: heater and decay heat balance the losses to the surroundings."""
         params = {**UHB, "heat_capacity": 1e3}
-        blk = UraniumHydrideBed(**params)
+        blk = HydrideBed(**params)
         run(blk, [0.0, 100.0, 0.0, 0.0], 3000.0, dt=10.0)
-        expected = 300.0 + (100.0 + blk.decay_heat * 2.0) / 10.0
+        decay_heat = 2 * DECAY * N_A * TRITIUM_MEAN_BETA_ENERGY  # [W/mol T2]
+        expected = 300.0 + (100.0 + decay_heat * 2.0) / 10.0
         self.assertAlmostEqual(blk.outputs[3], expected, places=4)
 
     def test_decay_and_helium3(self):
         """Closed bed: tritium decays, each T2 molecule leaves two helium-3 atoms."""
         params = {**UHB, "decay_constant": 1e-3, "heat_capacity": 1e30}
-        blk = UraniumHydrideBed(**params)
+        blk = HydrideBed(**params)
         run(blk, [0.0, 0.0, 0.0, 0.0], 1000.0)
         n = 2.0 * np.exp(-1.0)
         self.assertAlmostEqual(blk.outputs[0], n, places=6)
@@ -197,52 +206,20 @@ class TestUraniumHydrideBed(unittest.TestCase):
 
     def test_mass_balance(self):
         """Inventory change equals loading minus delivery and decay."""
-        params = {**UHB, "decay_constant": 1e-4, "initial_temperature": 700.0}
-        blk = UraniumHydrideBed(**params)
-        delivered, decayed = run(
-            blk, [1e-4, 2000.0, 1e3, 1.0], 2000.0, integrate=(2, 1)
-        )
-        balance = 2.0 + 1e-4 * 2000.0 - delivered.outputs[0] - decayed.outputs[0]
-        self.assertGreater(delivered.outputs[0], 0.5)
-        self.assertAlmostEqual(blk.outputs[0], balance, places=6)
-
-
-class TestZirconiumCobaltHydrideBed(unittest.TestCase):
-    """Test the 'ZirconiumCobaltHydrideBed' block."""
-
-    def test_ports(self):
-        self.assertEqual(ZirconiumCobaltHydrideBed.input_port_labels, BED_INPUTS)
-        self.assertEqual(ZirconiumCobaltHydrideBed.output_port_labels, BED_OUTPUTS)
-        self.assertEqual(len(ZirconiumCobaltHydrideBed(**UHB)), 1)
-
-    def test_material(self):
-        """Jat plateau and the heat of desorption."""
-        blk = ZirconiumCobaltHydrideBed(**UHB)
-        p = 10 ** (11.39 - 4369.4 / 623.0)
-        self.assertAlmostEqual(blk.plateau_pressure(623.0), p)
-        self.assertAlmostEqual(blk.desorption_enthalpy / 1e3, 83.7, places=1)
-
-    def test_initial_outputs(self):
-        """The ZrCo plateau sets the delivered flow and p_eq."""
-        blk = ZirconiumCobaltHydrideBed(**UHB)
-        blk.set_solver(EUF, parent=None)
-        for i, value in enumerate([1e-3, 50.0, 1e3, 0.5]):
-            blk.inputs[i] = value
-        blk.update(0.0)
-        p = 10 ** (11.39 - 4369.4 / 650.0)
-        expected = [2.0, DECAY * 2.0, 0.5 * 1e-7 * (p - 1e3), 650.0, p, 0.0]
-        np.testing.assert_allclose(outputs(blk), expected, rtol=1e-12)
-
-    def test_mass_balance(self):
-        """Inventory change equals loading minus delivery and decay."""
-        params = {**UHB, "decay_constant": 1e-4, "conductance": 1e-6}
-        blk = ZirconiumCobaltHydrideBed(**params)
-        delivered, decayed = run(
-            blk, [1e-4, 2000.0, 1e3, 1.0], 2000.0, integrate=(2, 1)
-        )
-        balance = 2.0 + 1e-4 * 2000.0 - delivered.outputs[0] - decayed.outputs[0]
-        self.assertGreater(delivered.outputs[0], 0.5)
-        self.assertAlmostEqual(blk.outputs[0], balance, places=6)
+        for params in [
+            {**UHB, "initial_temperature": 700.0},
+            {**ZRCO, "conductance": 1e-6},
+        ]:
+            with self.subTest(plateau=params["plateau_intercept"]):
+                blk = HydrideBed(**{**params, "decay_constant": 1e-4})
+                delivered, decayed = run(
+                    blk, [1e-4, 2000.0, 1e3, 1.0], 2000.0, integrate=(2, 1)
+                )
+                balance = (
+                    2.0 + 1e-4 * 2000.0 - delivered.outputs[0] - decayed.outputs[0]
+                )
+                self.assertGreater(delivered.outputs[0], 0.5)
+                self.assertAlmostEqual(blk.outputs[0], balance, places=6)
 
 
 class TestHydrideBedDeliveryLag(unittest.TestCase):

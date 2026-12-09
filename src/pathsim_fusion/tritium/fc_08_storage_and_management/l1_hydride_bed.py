@@ -1,10 +1,10 @@
 #########################################################################################
 ##
-##                          L1 Metal Hydride Storage Bed Base
+##                          L1 Metal Hydride Storage Bed Block
 ##           (tritium/fc_08_storage_and_management/l1_hydride_bed.py)
 ##
-##        Shared equations of the level 1 hydride storage beds (FC-8). The beds
-##          differ only in the equilibrium pressure of the hydride material.
+##        Level 1 tritium storage (FC-8): a metal hydride bed with an energy
+##              balance and delivery through an outlet conductance.
 ##
 #########################################################################################
 
@@ -15,29 +15,117 @@ from typing import ClassVar
 import numpy as np
 from pathsim.blocks import DynamicalSystem
 
-# CONSTANTS =============================================================================
-
-R_GAS = 8.314462618  # universal gas constant [J/(mol K)]
-AVOGADRO = 6.02214076e23  # Avogadro constant [1/mol]
-MEAN_BETA_ENERGY = 5.69e3 * 1.602176634e-19  # mean beta energy of tritium [J]
+from ...constants import AVOGADRO, GAS_CONSTANT, TRITIUM_MEAN_BETA_ENERGY
 
 # BLOCKS ================================================================================
 
 
-class _HydrideBed(DynamicalSystem):
-    """Metal hydride storage bed with an energy balance and conductance-limited delivery.
+class HydrideBed(DynamicalSystem):
+    """Metal hydride storage bed: tritium held in the solid, delivered by heating the bed.
 
-    Private base class, see ``UraniumHydrideBed`` and
-    ``ZirconiumCobaltHydrideBed``. A subclass sets the plateau of the
-    equilibrium pressure, :math:`\\log_{10} p^* = B - A / T` with
-    :math:`p^*` in Pa, and :math:`\\Delta H = A R \\ln 10`.
+    The states are the tritium in the solid :math:`n` [mol T2], the bed
+    temperature :math:`T` and the retained helium-3 :math:`n_{He}`. The gas
+    over the hydride sits at the equilibrium pressure, and the bed delivers
+    through an outlet conductance :math:`C` to the downstream pressure
+    (Beloglazov et al. 2008):
 
-    The inventory is counted in mol of T2 molecules.
+    .. math::
+
+        F_{out} = d \\, C \\, \\max(p^* - p_{down}, 0)
+
+    with the command :math:`d` (0 closed, 1 open). The plateau pressure of
+    the hydride is a van 't Hoff fit,
+    :math:`\\log_{10} p_{plateau} \\mathrm{[Pa]} = B - A / T`, flat in the
+    loading. Below the end of the plateau :math:`n_{end}` the pressure falls
+    in proportion to the inventory, so the bed empties smoothly (own
+    construction):
+
+    .. math::
+
+        p^* = p_{plateau}(T) \\, \\min(1, n / n_{end})
+
+    The balances are (energy balance own construction):
+
+    .. math::
+
+        \\frac{dn}{dt} = F_{in} - F_{out} - \\lambda n
+
+    .. math::
+
+        C_{bed} \\frac{dT}{dt} = Q_h - \\Delta H (F_{out} - F_{in})
+        + q_{decay} n - UA (T - T_{amb})
+
+    .. math::
+
+        \\frac{dn_{He}}{dt} = 2 \\lambda n
+
+    with the heat of desorption :math:`\\Delta H = A R \\ln 10` from the
+    plateau fit and the decay heat
+    :math:`q_{decay} = 2 \\lambda N_A \\bar{E}_\\beta`, about
+    1.96 W/mol T2. All helium-3 stays in the bed (for uranium less than 2 %
+    is released in the first 280 days). Loading and delivery modes come from
+    the ``heater_power`` and ``deliver`` inputs, for example from a
+    ``Schedule``.
+
+    Plateau constants of two storage materials:
+
+    - Uranium, desorption fit of Shugard et al. (2010): :math:`B = 11.08`,
+      :math:`A = 4216` K, :math:`\\Delta H \\approx 80.7` kJ/mol T2. The fit
+      of DOE-HDBK-1129, :math:`11.586 - 4471 / T`, gives 88 kPa at 673 K
+      where this fit gives 65 kPa.
+    - ZrCo, as in the ITER storage and delivery system, fit of Jat et al.
+      (2013): :math:`B = 11.39`, :math:`A = 4369.4` K,
+      :math:`\\Delta H \\approx 83.7` kJ/mol. The fit was measured with
+      protium and is used for T2 without an isotope correction. A loading
+      below :math:`x = 0.5` is not deliverable at reasonable rates, so
+      :math:`n_{end} \\approx 0.25 \\, n_{ZrCo}`. The slope of the plateau
+      with loading, the hysteresis below 400 °C and the disproportionation
+      above about 350 °C are not modelled: keep the bed below that
+      temperature.
+
+    Loading is unconditional: the bed absorbs the inflow even when
+    :math:`p^*` is above the supply pressure, and it has no upper capacity
+    (own construction).
+
+    Parameters
+    ----------
+    plateau_intercept : float
+        Intercept :math:`B` of the plateau fit [log10 Pa].
+    plateau_slope : float
+        Slope :math:`A` of the plateau fit [K].
+    conductance : float
+        Outlet conductance [mol/s/Pa].
+    plateau_end : float
+        Inventory below which the pressure falls under the plateau [mol].
+    heat_capacity : float
+        Heat capacity of the bed [J/K].
+    heat_transfer_coefficient : float
+        Heat transfer coefficient times area to the surroundings [W/K].
+    ambient_temperature : float
+        Temperature of the surroundings [K].
+    decay_constant : float
+        Radioactive decay constant of tritium [1/s].
+    initial_value : float
+        Initial inventory [mol].
+    initial_temperature : float
+        Initial bed temperature [K].
+
+    Inputs
+    ------
+    inflow (0) : tritium loaded into the bed [mol/s]
+    heater_power (1) : heater power [W]
+    p_down (2) : pressure downstream of the outlet [Pa]
+    deliver (3) : outlet command, 0 closed to 1 open [-]
+
+    Outputs
+    -------
+    inventory (0) : tritium in the bed [mol]
+    loss (1) : decay [mol/s]
+    outflow (2) : tritium delivered [mol/s]
+    temperature (3) : bed temperature [K]
+    p_eq (4) : equilibrium pressure over the bed [Pa]
+    helium3 (5) : helium-3 retained in the bed [mol]
     """
-
-    # plateau constants of the hydride, log10 p (Pa) = B - A / T
-    plateau_slope: ClassVar[float]
-    plateau_intercept: ClassVar[float]
 
     input_port_labels: ClassVar[dict[str, int]] = {
         "inflow": 0,
@@ -57,6 +145,8 @@ class _HydrideBed(DynamicalSystem):
 
     def __init__(
         self,
+        plateau_intercept: float,
+        plateau_slope: float,
         conductance: float,
         plateau_end: float,
         heat_capacity: float,
@@ -68,6 +158,8 @@ class _HydrideBed(DynamicalSystem):
     ):
 
         # store parameters
+        self.plateau_intercept = plateau_intercept
+        self.plateau_slope = plateau_slope
         self.conductance = conductance
         self.plateau_end = plateau_end
         self.heat_capacity = heat_capacity
@@ -76,8 +168,8 @@ class _HydrideBed(DynamicalSystem):
         self.decay_constant = decay_constant
 
         # heat of desorption [J/mol T2] and decay heat [W/mol T2]
-        self.desorption_enthalpy = self.plateau_slope * R_GAS * np.log(10)
-        self.decay_heat = 2 * decay_constant * AVOGADRO * MEAN_BETA_ENERGY
+        self.desorption_enthalpy = plateau_slope * GAS_CONSTANT * np.log(10)
+        self.decay_heat = 2 * decay_constant * AVOGADRO * TRITIUM_MEAN_BETA_ENERGY
 
         # rhs: solid tritium, bed temperature, helium-3
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:

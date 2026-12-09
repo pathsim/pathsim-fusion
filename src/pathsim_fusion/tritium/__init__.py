@@ -7,10 +7,9 @@ from .fc_05_tokamak_exhaust_processing import TokamakExhaustProcessing
 from .fc_06_isotope_separation_system import IsotopeSeparationSystem
 from .fc_07_isotope_adjustment_system import IsotopeAdjustmentSystem
 from .fc_08_storage_and_management import (
+    HydrideBed,
     HydrideBedDeliveryLag,
     StorageAndManagement,
-    UraniumHydrideBed,
-    ZirconiumCobaltHydrideBed,
 )
 from .fc_09_secondary_pump import SecondaryPump
 from .fc_10_breeding_blanket import BreedingBlanket
@@ -49,6 +48,7 @@ __all__ = [
     "GasDetritiationSystem",
     "GasLiquidContactor",
     "HeatExchangerPermeation",
+    "HydrideBed",
     "HydrideBedDeliveryLag",
     "IonisationChamber",
     "IsotopeAdjustmentSystem",
@@ -61,8 +61,6 @@ __all__ = [
     "StorageAndManagement",
     "TokamakExhaustProcessing",
     "TritiumExtractionSystem",
-    "UraniumHydrideBed",
     "VacuumSieveTray",
     "WaterDetritiationSystem",
-    "ZirconiumCobaltHydrideBed",
 ]

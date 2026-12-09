@@ -45,8 +45,7 @@ PathSim block interface and can be connected into simulation diagrams.
 | `FusionChamberPump` | Fusion chamber vacuum pump with direct internal recycling (outlets `recycled`, `exhaust`) | `tau`, `dir_fraction` |
 | `IsotopeSeparationSystem` | Isotope separation, residence time model with a waste fraction (outlets `product`, `waste`) | `tau`, `waste_fraction` |
 | `StorageAndManagement` | Fuel storage: accumulates its inflows, withdrawals are negative inflows, decays | `decay_constant`, `initial_value` |
-| `UraniumHydrideBed` | L1 tritium storage: uranium bed with an energy balance, Shugard plateau and delivery through an outlet conductance; inputs `inflow`, `heater_power`, `p_down`, `deliver` | `conductance`, `plateau_end`, `heat_capacity`, `heat_transfer_coefficient` |
-| `ZirconiumCobaltHydrideBed` | L1 tritium storage: ZrCo bed, as `UraniumHydrideBed` with the Jat plateau | `conductance`, `plateau_end`, `heat_capacity`, `heat_transfer_coefficient` |
+| `HydrideBed` | L1 tritium storage: metal hydride bed (uranium, ZrCo) with an energy balance, van 't Hoff plateau and delivery through an outlet conductance; inputs `inflow`, `heater_power`, `p_down`, `deliver` | `plateau_intercept`, `plateau_slope`, `conductance`, `plateau_end`, `heat_capacity`, `heat_transfer_coefficient` |
 | `HydrideBedDeliveryLag` | L1 tritium storage: delivered flow follows the demand through a first-order lag with saturation (Gómez-Pérez 2026) | `time_constant`, `gain`, `max_flow`, `low_inventory` |
 | `Plasma` | Plasma fuel holdup, residence time model | `tau` |
 | `FuellingSystem` | Fuelling system, residence time model | `tau` |
