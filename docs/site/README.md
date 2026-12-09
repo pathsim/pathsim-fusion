@@ -11,6 +11,9 @@ It is separate from the API reference and notebooks on
 Built with [Astro](https://astro.build). The output is a plain static site in
 `dist/`, published to GitHub Pages by the `Docs site` workflow.
 
+The design rules are in [DESIGN.md](DESIGN.md), the rules for marking where an equation
+comes from in [VERIFICATION.md](VERIFICATION.md), and what is planned in [PLAN.md](PLAN.md).
+
 ## Run it locally
 
 You need Node.js 22.23.4 or newer (Astro requires it). The repository's conda environment has it
@@ -36,7 +39,10 @@ changes. `npm run build` writes the production site to `dist/`, and
 | State of the art page | `src/pages/state-of-the-art/index.astro`, papers in `src/data/papers.json` |
 | Blocks, ports and parameters | `src/data/blocks.json`, written by `scripts/export_blocks.py` |
 | Figures | `public/figures/`, drawn by `scripts/figures.py` |
-| Design tokens and shared classes | `src/styles/global.css` |
+| Design tokens and shared classes | `src/styles/global.css`, explained in `DESIGN.md` |
+| Logo and favicon | `public/logo.svg`, `public/favicon.svg`, written by `scripts/logo.py` |
+| Block icons | `src/components/BlockIcon.astro`, inlined from `src/pathsim_fusion/icons/` |
+| Equation status counts, papers to obtain | `src/pages/verification/index.astro` |
 | The Markdown conventions | `src/lib/markdown.mjs` |
 
 ## Writing a component page
@@ -105,23 +111,20 @@ python docs/site/scripts/figures.py          # redraws the figures (needs matplo
 
 ## Design
 
-Tokens and shared classes are in `src/styles/global.css`. Colour and type
-follow the slide design guide: FESTIM teal `#1a4848` for heads, links and our
-own results; FESTIM amber `#f7b000` as the one accent, a mark and never text;
-the PathSim greys for text and hairlines; Gill Sans MT with Cabin as its web
-stand-in; Consolas with Inconsolata as its stand-in.
+The rules are in [DESIGN.md](DESIGN.md): the PathSim branding colours (blue
+`#0070c0`, grey `#808090`, dark `#1c1c26`) with three highlight colours that
+each have one job, Source Sans 3 and Inconsolata, one spacing scale, and
+emphasis by whitespace, rules and type instead of cards. The tokens are in
+`src/styles/global.css`. In short:
 
-The layout rules follow the LIBRA project site:
-
-- Paper, rules and type carry the design. No cards, shadows, gradients, pills
-  or icons. A note box is the one filled element, and it is reserved for
-  things a reader must not miss.
+- No cards, shadows, gradients or pills. A note box is a tinted well under a
+  rule, reserved for things a reader must not miss.
 - No small uppercase labels and no label line above a heading.
 - One filled button per page; everything else outlined or a text link.
-- Lists and tables are ruled rows. A number that matters goes in bold at the
-  start of its sentence.
-- In figures our result is a solid teal line and reference data are amber
-  discs with a teal edge. Every figure has a caption that states a fact and
-  names the source of the reference data.
+- Lists and tables are ruled rows.
+- In figures our result is a solid blue line and reference data are white
+  discs with a vermilion edge. Every figure has a caption that states a fact
+  and names the source of the reference data.
+- Comparisons with other codes are studies, not validation.
 - Copy: British English, no em dashes, no buzzwords. Anything not checked
   against its source is said to be unchecked.
