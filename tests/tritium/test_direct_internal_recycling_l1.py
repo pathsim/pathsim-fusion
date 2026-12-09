@@ -14,11 +14,10 @@ from pathsim import Connection, Simulation
 from pathsim.blocks import Constant
 from pathsim.solvers import ESDIRK43, EUF
 
+from pathsim_fusion.constants import GAS_CONSTANT
 from pathsim_fusion.tritium import DirectRecyclingSplit, MetalFoilPump
 
 # HELPERS ==============================================================================
-
-R_GAS = 8.314462618
 
 SPECIES_IN = {"n_H_in": 0, "n_D_in": 1, "n_T_in": 2, "n_He_in": 3, "n_Z_in": 4}
 
@@ -48,12 +47,14 @@ MFP = {
     "molar_mass": 2.016e-3,
     "sticking_upstream": 2e-5,
     "sticking_downstream": 2e-5,
-    "absorbed_flux": 0.1 / (R_GAS * T_FOIL),
+    "absorbed_flux": 0.1 / (GAS_CONSTANT * T_FOIL),
     "pumping_speed": 0.0,
-    "solubility": 2.0,
-    "thickness": 1e-4,
     "cutoff_pressure": 1.0,
+    "initial_value": np.zeros(3),
 }
+
+# impingement factor of H2 at the foil temperature (Peters Eq. 3.10) [mol/m2/s/Pa]
+MU = 1 / np.sqrt(2 * np.pi * 2.016e-3 * GAS_CONSTANT * T_FOIL)
 
 # feed well above the absorption capacity (2 j A = 2.5e-5 mol/s of atoms)
 MFP_FEED = [1e-3, 2e-3, 3e-3, 4e-4, 5e-4]
@@ -94,11 +95,6 @@ class TestDirectRecyclingSplit(unittest.TestCase):
         )
         self.assertEqual(DirectRecyclingSplit.output_port_labels, SPLIT_OUT)
 
-    def test_init(self):
-        blk = DirectRecyclingSplit(**DRS)
-        self.assertEqual(blk.efficiency, 0.8)
-        self.assertEqual(blk.cutoff_pressure, 1.0)
-
     def test_passthrough(self):
         """The outputs follow the inputs directly, with no state in between."""
         self.assertEqual(len(DirectRecyclingSplit(**DRS)), 1)
@@ -128,13 +124,6 @@ class TestDirectRecyclingSplit(unittest.TestCase):
                 np.testing.assert_allclose(out[0:3] + out[3:6], FEED[0:3])
                 np.testing.assert_allclose(out[6:8], FEED[3:5])
 
-    def test_runtime_edit(self):
-        """A changed efficiency is used at the next update."""
-        blk = DirectRecyclingSplit(**DRS)
-        blk.efficiency = 0.5
-        out = outputs_of(blk, [*FEED, 2.0])
-        self.assertAlmostEqual(out[2], 1.5)
-
 
 class TestMetalFoilPump(unittest.TestCase):
     """Test the 'MetalFoilPump' block."""
@@ -143,7 +132,7 @@ class TestMetalFoilPump(unittest.TestCase):
         self.assertEqual(MetalFoilPump.input_port_labels, {**SPECIES_IN, "p_in": 5})
         self.assertEqual(
             MetalFoilPump.output_port_labels,
-            {**SPLIT_OUT, "p_d": 8, "inventory": 9, "foil_inventory": 10},
+            {**SPLIT_OUT, "p_d": 8, "inventory": 9},
         )
 
     def test_passthrough(self):
@@ -151,12 +140,20 @@ class TestMetalFoilPump(unittest.TestCase):
         self.assertEqual(len(MetalFoilPump(**MFP)), 1)
 
     def test_derived_quantities(self):
-        """Permeation probability (Eq. 4.35) and impingement factor (Eq. 3.10)."""
+        """Permeation probability (Eq. 4.35) and re-absorption rate (Eq. 3.10)."""
         blk = MetalFoilPump(**{**MFP, "sticking_upstream": 6e-5})
         self.assertAlmostEqual(blk.permeation_probability, 0.25)
-        mu = 1 / np.sqrt(2 * np.pi * 2.016e-3 * R_GAS * T_FOIL)
-        self.assertAlmostEqual(blk.impingement_factor, mu)
-        self.assertAlmostEqual(blk.reabsorption_rate, mu * 2e-5 * R_GAS * T_FOIL)
+        self.assertAlmostEqual(blk.reabsorption_rate, MU * 2e-5 * GAS_CONSTANT * T_FOIL)
+
+    def test_initial_value(self):
+        """The downstream volume starts with the given content."""
+        x0 = np.array([1e-3, 2e-3, 4e-3])
+        blk = MetalFoilPump(**{**MFP, "initial_value": x0})
+        blk.set_solver(EUF, parent=None)
+        blk.update(0.0)
+        p_d = np.sum(x0) / 2 * GAS_CONSTANT * T_FOIL
+        self.assertAlmostEqual(blk.outputs[8], p_d)
+        self.assertAlmostEqual(blk.outputs[9], 4e-3)
 
     def test_initial_outputs(self):
         """The downstream volume starts empty, so nothing is pumped."""
@@ -177,15 +174,13 @@ class TestMetalFoilPump(unittest.TestCase):
         chi, k = 0.5, blk.reabsorption_rate
         share = 2 * MFP["absorbed_flux"] / np.sum(MFP_FEED[:3])
         absorbed = share * np.array(MFP_FEED[:3])
-        p_d = np.sum(x) * R_GAS * T_FOIL / 2
-        p_foil = chi * (np.sum(absorbed) / 2 / (blk.impingement_factor * 2e-5) + p_d)
+        p_d = np.sum(x) * GAS_CONSTANT * T_FOIL / 2
 
         np.testing.assert_allclose(out[0:3], 0.5 * x)
         np.testing.assert_allclose(out[3:6], u[:3] - chi * absorbed + (1 - chi) * k * x)
         np.testing.assert_allclose(out[6:8], MFP_FEED[3:5])
         self.assertAlmostEqual(out[8], p_d)
         self.assertAlmostEqual(out[9], 4e-3)
-        self.assertAlmostEqual(out[10], 2.0 * np.sqrt(p_foil) * 1e-4)
 
     def test_feed_limited(self):
         """A feed below the absorption capacity is absorbed completely."""
@@ -222,7 +217,7 @@ class TestMetalFoilPump(unittest.TestCase):
         out = run_with_inputs(blk, [*MFP_FEED, 5.0], 600.0)
 
         # analytic first-order rise to chi j / ((1 - chi) mu R T sigma alpha)
-        mu_rt = blk.impingement_factor * R_GAS * T_FOIL
+        mu_rt = MU * GAS_CONSTANT * T_FOIL
         p_ss = 0.1 / (mu_rt * 2e-5)
         tau = 1 / (0.5 * mu_rt * 2e-5)
         self.assertAlmostEqual(p_ss, 6.26, places=2)

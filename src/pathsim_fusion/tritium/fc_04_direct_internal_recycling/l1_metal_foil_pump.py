@@ -15,9 +15,7 @@ from typing import ClassVar
 import numpy as np
 from pathsim.blocks import DynamicalSystem
 
-# CONSTANTS =============================================================================
-
-R_GAS = 8.314462618  # universal gas constant [J/(mol K)]
+from ...constants import GAS_CONSTANT
 
 # BLOCKS ================================================================================
 
@@ -58,9 +56,7 @@ class MetalFoilPump(DynamicalSystem):
     with :math:`\\phi = 2 J_{abs,u} / \\sum_i F_{i,in}` the share of the feed
     absorbed and :math:`\\mu = 1 / \\sqrt{2 \\pi M R T}` (Eq. 3.10). With
     :math:`S = 0` and one species this is Peters Eq. 4.38. The isotopes
-    behave alike, so each one permeates in proportion to its share. The
-    hydrogen dissolved in the foil is in equilibrium (Eq. 4.39); it is
-    reported but not part of the balance.
+    behave alike, so each one permeates in proportion to its share.
 
     Parameters
     ----------
@@ -83,12 +79,10 @@ class MetalFoilPump(DynamicalSystem):
         [mol/m2/s].
     pumping_speed : float
         Speed of the pump that empties the downstream volume [m3/s].
-    solubility : float
-        Sieverts constant of the foil [mol/m3/Pa^0.5].
-    thickness : float
-        Foil thickness [m].
     cutoff_pressure : float
         Upstream pressure below which the foil pump stops [Pa].
+    initial_value : array[float]
+        Initial amounts of H, D and T in the downstream volume [mol].
 
     Inputs
     ------
@@ -111,7 +105,6 @@ class MetalFoilPump(DynamicalSystem):
     ret_Z (7) : impurities in the retentate [mol/s]
     p_d (8) : downstream pressure [Pa]
     inventory (9) : tritium in the downstream volume [mol]
-    foil_inventory (10) : hydrogen isotopes dissolved in the foil [mol]
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {
@@ -134,7 +127,6 @@ class MetalFoilPump(DynamicalSystem):
         "ret_Z": 7,
         "p_d": 8,
         "inventory": 9,
-        "foil_inventory": 10,
     }
 
     def __init__(
@@ -147,9 +139,8 @@ class MetalFoilPump(DynamicalSystem):
         sticking_downstream: float,
         absorbed_flux: float,
         pumping_speed: float,
-        solubility: float,
-        thickness: float,
         cutoff_pressure: float,
+        initial_value: np.ndarray,
     ):
 
         # store parameters
@@ -161,75 +152,62 @@ class MetalFoilPump(DynamicalSystem):
         self.sticking_downstream = sticking_downstream
         self.absorbed_flux = absorbed_flux
         self.pumping_speed = pumping_speed
-        self.solubility = solubility
-        self.thickness = thickness
         self.cutoff_pressure = cutoff_pressure
 
         # rhs of the downstream species balances
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            return self.permeation_probability * self._absorbed(u) - self._rate * x
+            held = x
+            n_H_in, n_D_in, n_T_in, _, _, p_in = u
+            absorbed = self._absorbed(np.array([n_H_in, n_D_in, n_T_in]), p_in)
+            return self.permeation_probability * absorbed - self.removal_rate * held
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            return -self._rate * np.eye(3)
+            return -self.removal_rate * np.eye(3)
 
-        # output function: permeate, retentate, pressure and inventories
+        # output function: permeate, retentate, pressure and inventory
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            held = x
+            n_H_in, n_D_in, n_T_in, n_He_in, n_Z_in, p_in = u
+            isotopes_in = np.array([n_H_in, n_D_in, n_T_in])
             chi = self.permeation_probability
-            absorbed = self._absorbed(u)
-            permeate = self.pumping_speed / self.volume * x
-            reabsorbed = self.reabsorption_rate * x
-            retentate = u[:3] - chi * absorbed + (1 - chi) * reabsorbed
-            p_d = np.sum(x) * R_GAS * self.temperature / (2 * self.volume)
-
-            # equilibrium concentration in the foil (Peters Eq. 4.39)
-            p_foil = chi * (np.sum(absorbed) / 2 / self._surface_rate + p_d)
-            foil = self.solubility * np.sqrt(max(p_foil, 0.0)) * self.area
-            foil *= self.thickness
-
-            return np.array(
-                [*permeate, *retentate, u[3], u[4], p_d, x[2], foil],
-            )
+            absorbed = self._absorbed(isotopes_in, p_in)
+            permeate = self.pumping_speed / self.volume * held
+            retentate = isotopes_in - chi * absorbed
+            retentate += (1 - chi) * self.reabsorption_rate * held
+            p_d = np.sum(held) / 2 * GAS_CONSTANT * self.temperature / self.volume
+            return np.array([*permeate, *retentate, n_He_in, n_Z_in, p_d, held[2]])
 
         super().__init__(
             func_dyn=_fn_d,
             jac_dyn=_jc_d,
             func_alg=_fn_a,
-            initial_value=np.zeros(3),
+            initial_value=initial_value,
         )
 
     @property
     def permeation_probability(self) -> float:
-        """Share of the hydrogen in the foil that leaves downstream [-]."""
+        """Share of the hydrogen in the foil that leaves downstream, chi [-]."""
         return 1 / (1 + self.sticking_upstream / self.sticking_downstream)
 
     @property
-    def impingement_factor(self) -> float:
-        """Molecular flux on a surface per unit pressure, mu [mol/m2/s/Pa]."""
-        return 1 / np.sqrt(2 * np.pi * self.molar_mass * R_GAS * self.temperature)
-
-    @property
     def reabsorption_rate(self) -> float:
-        """Rate at which the downstream gas is absorbed by the foil [1/s]."""
-        return self._surface_rate * R_GAS * self.temperature / self.volume
+        """Rate at which the downstream gas is absorbed by the foil, k_abs [1/s]."""
+        rt = GAS_CONSTANT * self.temperature
+        impingement = 1 / np.sqrt(2 * np.pi * self.molar_mass * rt)  # Eq. 3.10
+        return self.area * impingement * self.sticking_downstream * rt / self.volume
 
     @property
-    def _surface_rate(self) -> float:
-        """Molecules absorbed downstream per unit pressure [mol/s/Pa]."""
-        return self.area * self.impingement_factor * self.sticking_downstream
-
-    @property
-    def _rate(self) -> float:
+    def removal_rate(self) -> float:
         """Total rate at which the downstream gas is removed [1/s]."""
         chi = self.permeation_probability
         return (1 - chi) * self.reabsorption_rate + self.pumping_speed / self.volume
 
-    def _absorbed(self, u: np.ndarray) -> np.ndarray:
-        """Atoms of each isotope absorbed upstream from the feed ``u`` [mol/s]."""
-        if u[5] < self.cutoff_pressure:
+    def _absorbed(self, isotopes_in: np.ndarray, p_in: float) -> np.ndarray:
+        """Atoms of each isotope absorbed upstream from the feed [mol/s]."""
+        if p_in < self.cutoff_pressure:
             return np.zeros(3)
-        feed = u[:3]
-        total = np.sum(feed)
+        total = np.sum(isotopes_in)
         capacity = 2 * self.absorbed_flux * self.area
         share = 1.0 if total <= capacity else capacity / total
-        return share * feed
+        return share * isotopes_in
