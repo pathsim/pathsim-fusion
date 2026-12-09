@@ -24,6 +24,11 @@ from .fc_04_direct_internal_recycling import (
     MetalFoilPump,
 )
 from .fc_05_tokamak_exhaust_processing import TokamakExhaustProcessing
+from .fc_05_tokamak_exhaust_processing import (
+    ExhaustDecontaminationChain,
+    PalladiumSilverPermeator,
+    TokamakExhaustProcessing,
+)
 from .fc_06_isotope_separation_system import IsotopeSeparationSystem
 from .fc_07_isotope_adjustment_system import IsotopeAdjustmentSystem
 from .fc_08_storage_and_management import StorageAndManagement
@@ -62,6 +67,7 @@ __all__ = [
     "DetritiationSystem",
     "DirectInternalRecycling",
     "DirectRecyclingSplit",
+    "ExhaustDecontaminationChain",
     "FuelCycleComponent",
     "FuellingSystem",
     "FusionChamberPump",
@@ -74,6 +80,7 @@ __all__ = [
     "PelletFuellingSplit",
     "PelletInjectionLine",
     "MetalFoilPump",
+    "PalladiumSilverPermeator",
     "PermeatorAgainstVacuum",
     "Plasma",
     "PlasmaBurnRelations",
