@@ -26,7 +26,8 @@ class PlasmaFacingTrapping(DynamicalSystem):
     The L0 residence time model with the wall inventory split into a mobile
     part :math:`I_m`, which leaves after the residence time :math:`\\tau`,
     and a trapped part :math:`I_{t,k}` per trap type, which does not move
-    (Meschini et al., Nucl. Fusion 65, 036010 (2025), Eqs. 4-7):
+    (Eqs. 4 to 7 of [1]_, with one trap balance per trap type as in Eqs. 12
+    and 13 of [1]_):
 
     .. math::
 
@@ -52,6 +53,13 @@ class PlasmaFacingTrapping(DynamicalSystem):
     and delay the response, but do not change the steady outflow. The trap
     parameters are lists with one entry per trap type; empty lists give the
     L0 model.
+
+    The trap capacity is in mol here, so :math:`n_k` is the trap density
+    :math:`n_{i,t}` of [1]_ divided by its factor :math:`\\alpha`, and
+    :math:`\\kappa_k = \\alpha k`. The source of tritium implanted directly
+    into the traps (:math:`S_{i,t}` of Eq. 5 of [1]_) and the creation and
+    annealing of traps by irradiation (Eq. 14 of [1]_) are not included; all
+    inflows enter the mobile inventory.
 
     Parameters
     ----------
@@ -93,6 +101,13 @@ class PlasmaFacingTrapping(DynamicalSystem):
         Mobile tritium [mol].
     trapped_inventory
         Tritium in all the traps [mol].
+
+    References
+    ----------
+    .. [1] Meschini, S., et al. (2025). "Impact of trapping on tritium
+           self-sufficiency and tritium inventories in fusion power plant fuel
+           cycles". Nuclear Fusion, 65(3), 036010.
+           :doi:`10.1088/1741-4326/adacfa`
     """
 
     input_port_labels = None
