@@ -15,40 +15,31 @@ from pathsim.blocks.dynsys import DynamicalSystem
 
 
 class FuelCycleComponent(DynamicalSystem):
-    """Lumped fuel cycle component with a residence time, losses and decay.
+    """Fuel cycle component as a residence time model.
 
     Residence time model of a tritium fuel cycle component as used by
-    Meschini et al., Nucl. Fusion 63, 126005 (2023). The component holds one
-    inventory :math:`I`. All inputs are inflows and are summed. The inventory
-    leaves towards the next component after a mean residence time
-    :math:`\\tau`, a fraction :math:`\\varepsilon` of that outflow is lost on
-    top of it, and the inventory decays with the constant :math:`\\lambda`:
+    Meschini et al., Nucl. Fusion 63, 126005 (2023). The summed inflows
+    :math:`u_i` and the source :math:`S` fill the inventory :math:`I`. The
+    inventory flows out after the residence time :math:`\\tau`, a fraction
+    :math:`\\varepsilon` of the outflow is lost on top of it, and the
+    inventory decays with the constant :math:`\\lambda`:
 
     .. math::
 
         \\frac{dI}{dt} = \\sum_i u_i + S - (1 + \\varepsilon) \\frac{I}{\\tau} - \\lambda I
 
-    The outputs are the inventory, the outflow to the next component and the
-    total loss rate (non-radioactive loss plus decay):
+    The outputs are the inventory, the outflow and the loss (non-radioactive
+    loss plus decay):
 
     .. math::
 
-        y_0 = I
+        y_0 = I, \\quad y_1 = \\frac{I}{\\tau}, \\quad y_2 = \\varepsilon \\frac{I}{\\tau} + \\lambda I
 
-    .. math::
-
-        y_1 = \\frac{I}{\\tau}
-
-    .. math::
-
-        y_2 = \\varepsilon \\frac{I}{\\tau} + \\lambda I
-
-    so that the rate of change of the inventory is the inflows plus the
-    source minus ``outflow`` and ``loss``. With an infinite ``tau`` the
-    component has no outflow and only accumulates, which describes a storage.
-
-    The block does not fix the unit of the inventory (for example kg or mol),
-    the inflows and the source term are in that unit per second.
+    The components derived from this block split the outflow into several
+    outlets with fixed fractions, see ``_outlet_fractions``. With an infinite
+    ``tau`` the component has no outflow and describes a storage. The unit of
+    the inventory is free (for example kg or mol), flows are in that unit per
+    second.
 
     Parameters
     ----------
@@ -101,36 +92,41 @@ class FuelCycleComponent(DynamicalSystem):
         self.decay_constant = decay_constant
         self.source_term = source_term
 
-        # rhs of inventory ode
+        # rhs of the inventory ode
         def _fn_d(x, u, t):
-            inventory, inflows = x, u
-            removal = (1 + self.loss_fraction) / self.tau + self.decay_constant
-            return np.sum(inflows) + self.source_term - removal * inventory
+            (inventory,), inflows = x, u
+            return np.array(
+                [np.sum(inflows) + self.source_term - self.removal_rate * inventory]
+            )
 
         # jacobian of rhs wrt x
         def _jc_d(x, u, t):
-            return -(1 + self.loss_fraction) / self.tau - self.decay_constant
+            return np.array([[-self.removal_rate]])
 
         # output function: inventory, the outflow to each outlet and the loss
         def _fn_a(x, u, t):
-            # the state is a plain float until a solver is set
-            inventory = np.ravel(x)[0]
+            (inventory,) = x
             outflow = inventory / self.tau
             loss = self.loss_fraction * outflow + self.decay_constant * inventory
-            outlets = [f * outflow for f in self._outlet_fractions()]
+            outlets = [fraction * outflow for fraction in self._outlet_fractions()]
             return np.array([inventory, *outlets, loss])
 
         super().__init__(
             func_dyn=_fn_d,
             jac_dyn=_jc_d,
             func_alg=_fn_a,
-            initial_value=initial_value,
+            initial_value=np.array([initial_value]),
         )
+
+    @property
+    def removal_rate(self):
+        """Rate at which the inventory leaves by outflow, loss and decay [1/s]."""
+        return (1 + self.loss_fraction) / self.tau + self.decay_constant
 
     def _outlet_fractions(self):
         """Fractions of the outflow that go to each outlet port, in port order.
 
-        The components derived from this block override it to route their
-        outflow to several named outlets.
+        The components derived from this block override it to split their
+        outflow into several named outlets.
         """
         return (1.0,)
