@@ -83,3 +83,6 @@ Thumbs.db
 
 # setuptools-scm generated version file
 _version.py
+
+# Documentation site build
+docs/site/_build/
