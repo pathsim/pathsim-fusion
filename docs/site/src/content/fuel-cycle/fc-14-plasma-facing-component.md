@@ -3,6 +3,9 @@ id: FC-14
 title: "Plasma facing components"
 order: 140
 status: notes
+summary: "The first wall and divertor face the plasma. For the fuel cycle they are a sink and a leak."
+receives: "The implantation flux of tritium ions from the plasma"
+sends: "Most straight back to the plasma as recycled gas; the remainder held in the wall or permeating to the coolant after a delay"
 ---
 ## What it is
 

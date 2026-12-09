@@ -3,6 +3,7 @@ id: BoP-13
 title: "Deaerator"
 order: 130
 status: notes
+summary: "The deaerator is an open (direct-contact) feedwater heater sitting on a large storage tank. Extraction steam is mixed directly with the condensate."
 ---
 ## What it is
 

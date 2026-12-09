@@ -3,6 +3,7 @@ id: BoP-10
 title: "MoistureSeparatorReheater"
 order: 100
 status: notes
+summary: "Steam leaving the HP turbine is cooler and, in saturated-steam plants, wet. Water droplets erode LP blades and cost efficiency."
 ---
 ## What it is
 

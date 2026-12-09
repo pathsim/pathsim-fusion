@@ -3,6 +3,7 @@ id: BoP-17
 title: "GridInterface"
 order: 170
 status: notes
+summary: "The grid interface is the model of everything beyond the generator terminals: step-up transformer, transmission lines, all other generators and all loads. For a plant model it answers one question: when this unit's output changes, what do frequency and electrical load do in return?"
 ---
 ## What it is
 

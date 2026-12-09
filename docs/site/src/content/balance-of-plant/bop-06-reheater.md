@@ -3,6 +3,7 @@ id: BoP-6
 title: "Reheater"
 order: 60
 status: notes
+summary: "After steam expands through the high-pressure turbine it is cooler and close to condensing. The reheater warms it again before the next turbine."
 ---
 ## What it is
 

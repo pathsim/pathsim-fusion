@@ -4,6 +4,9 @@ title: "Fusion chamber pump"
 aka: "torus vacuum pumping"
 order: 30
 status: notes
+summary: "The torus pump removes the exhaust gas from the divertor region. It holds the neutral pressure during the burn so that helium ash is flushed out."
+receives: "Neutral exhaust gas from the divertor at about 1 to 10 Pa (FC-1)"
+sends: "Compressed gas to the secondary pumps (FC-9); with direct internal recycling, pure hydrogen isotopes to FC-4"
 ---
 ## What it is
 

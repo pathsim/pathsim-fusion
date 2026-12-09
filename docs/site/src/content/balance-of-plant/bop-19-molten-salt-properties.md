@@ -4,6 +4,7 @@ title: "MoltenSaltProperties"
 aka: "FLiBe, with PbLi and helium for comparison"
 order: 190
 status: notes
+summary: "Every thermal-fluid block needs fluid properties. Density sets mass and expansion."
 ---
 ## What it is
 

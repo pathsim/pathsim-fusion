@@ -4,6 +4,9 @@ title: "Gas detritiation system"
 aka: "glovebox and process vent detritiation"
 order: 160
 status: notes
+summary: "This system cleans tritium out of gas streams before they reach the stack. It serves glovebox atmospheres, process vents, purge gases and the oxygen from the water detritiation electrolysers."
+receives: "Glovebox atmospheres, process vents and purge gases carrying HT, tritiated water vapour and hydrocarbons"
+sends: "Cleaned gas to the stack (FC-18); tritiated water to water detritiation (FC-15)"
 ---
 ## What it is
 

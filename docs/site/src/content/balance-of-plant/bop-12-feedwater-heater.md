@@ -4,6 +4,7 @@ title: "FeedwaterHeater"
 aka: "closed"
 order: 120
 status: notes
+summary: "A feedwater heater warms the water returning to the steam generator using steam bled from the turbine. This 'regeneration' raises cycle efficiency."
 ---
 ## What it is
 

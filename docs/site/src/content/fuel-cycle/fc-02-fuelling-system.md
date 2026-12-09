@@ -3,6 +3,9 @@ id: FC-2
 title: "Fuelling system"
 order: 20
 status: notes
+summary: "The fuelling system puts the right amount and mix of fuel into the vacuum vessel at the right time. It sets the plasma density, the D:T ratio and, through seeding gases, part of the radiation control."
+receives: "Mixed D-T gas from storage and gas distribution (FC-8, FC-7)"
+sends: "Frozen pellets and gas to the plasma (FC-1); rejected pellet mass back to the feed"
 ---
 ## What it is
 

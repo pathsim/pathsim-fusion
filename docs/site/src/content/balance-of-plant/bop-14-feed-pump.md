@@ -3,6 +3,7 @@ id: BoP-14
 title: "FeedPump / ExtractionPump"
 order: 140
 status: notes
+summary: "Pumps raise the water pressure around the cycle. The condensate extraction pump lifts water from the condenser hotwell (a few kPa) to deaerator pressure."
 ---
 ## What it is
 

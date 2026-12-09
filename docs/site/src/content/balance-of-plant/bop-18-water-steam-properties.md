@@ -3,6 +3,7 @@ id: BoP-18
 title: "WaterSteamProperties"
 order: 180
 status: notes
+summary: "Every steam-cycle block needs water and steam properties: temperature from pressure and enthalpy, density, entropy, saturation values. This component is the shared property service."
 ---
 ## What it is
 

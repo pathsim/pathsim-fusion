@@ -4,6 +4,7 @@ title: "Pump"
 aka: "molten salt and feedwater pumps"
 order: 30
 status: notes
+summary: "A pump pushes coolant around a loop against friction. The primary pumps circulate FLiBe through the blanket and heat exchanger."
 ---
 ## What it is
 

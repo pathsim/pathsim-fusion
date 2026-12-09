@@ -4,6 +4,7 @@ title: "Valve"
 aka: "control, bypass, isolation, trip"
 order: 80
 status: notes
+summary: "A valve is an adjustable restriction. Closing it raises the pressure drop for a given flow, or lowers the flow for a given pressure drop."
 ---
 ## What it is
 

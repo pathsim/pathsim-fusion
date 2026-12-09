@@ -4,6 +4,7 @@ title: "SteamGenerator"
 aka: "once-through, supercritical"
 order: 50
 status: notes
+summary: "The steam generator turns high-pressure feedwater into steam for the turbine, using heat from the salt. 'Once-through' means water passes through the tubes a single time. There is no drum and no recirculation."
 ---
 ## What it is
 

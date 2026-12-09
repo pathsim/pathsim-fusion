@@ -3,6 +3,9 @@ id: FC-12
 title: "Coolant purification system"
 order: 120
 status: notes
+summary: "The coolant purification system (CPS) keeps tritium in the primary coolant low. Tritium reaches the coolant by permeation from the blanket and plasma-facing walls."
+receives: "A slip stream of primary coolant carrying permeated tritium"
+sends: "Cleaned coolant back to the loop; the removed tritium to water detritiation (FC-15) or the inner fuel cycle"
 ---
 ## What it is
 

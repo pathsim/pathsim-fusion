@@ -4,6 +4,9 @@ title: "Storage and management / storage and delivery system"
 aka: "SDS"
 order: 80
 status: notes
+summary: "The storage and delivery system holds the plant's tritium and deuterium reserve and supplies gas to fuelling on demand. It holds the start-up inventory and the tritium later exported to new plants."
+receives: "Hydrogen isotopes from isotope separation and exhaust processing (FC-6, FC-5)"
+sends: "Gas of set composition and flow rate to fuelling (FC-2)"
 ---
 ## What it is
 

@@ -4,6 +4,7 @@ title: "DivertorChannel"
 aka: "high-heat-flux cooling channel"
 order: 15
 status: notes
+summary: "The divertor is where the plasma exhaust lands. Its wall receives the highest surface heat flux in the machine."
 ---
 ## What it is
 

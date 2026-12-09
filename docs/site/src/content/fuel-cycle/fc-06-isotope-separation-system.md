@@ -4,6 +4,9 @@ title: "Isotope separation system"
 aka: "ISS"
 order: 60
 status: notes
+summary: "The isotope separation system splits a mixed hydrogen stream into fractions of different isotopic composition. It rejects protium with almost no tritium and delivers tritium-rich and deuterium-rich products for fuelling."
+receives: "Hydrogen isotopes from exhaust processing, water detritiation and tritium extraction"
+sends: "Tritium-rich and deuterium-rich products to storage (FC-8); stripped protium to water detritiation or the stack"
 ---
 ## What it is
 

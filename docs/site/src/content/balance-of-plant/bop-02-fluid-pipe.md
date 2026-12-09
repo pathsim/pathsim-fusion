@@ -4,6 +4,7 @@ title: "FluidPipe"
 aka: "hot and cold legs"
 order: 20
 status: notes
+summary: "Pipes carry coolant between components. The hot leg takes FLiBe from the blanket tank to the heat exchanger."
 ---
 ## What it is
 

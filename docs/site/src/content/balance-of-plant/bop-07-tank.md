@@ -4,6 +4,7 @@ title: "Tank / Accumulator"
 aka: "surge, expansion, drain tank, pressuriser"
 order: 70
 status: notes
+summary: "A tank holds a variable amount of liquid under a gas blanket. In a salt loop it absorbs the volume change when the salt heats and expands."
 ---
 ## What it is
 

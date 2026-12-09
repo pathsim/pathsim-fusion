@@ -4,6 +4,7 @@ title: "HeatExchanger"
 aka: "generic counterflow / intermediate heat exchanger"
 order: 40
 status: notes
+summary: "A heat exchanger moves heat from a hot stream to a cold stream through a metal wall, without mixing them. The intermediate heat exchanger takes heat from primary FLiBe and gives it to a secondary fluid or directly to water."
 ---
 ## What it is
 

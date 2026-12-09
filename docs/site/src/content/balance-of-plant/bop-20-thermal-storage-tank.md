@@ -3,6 +3,7 @@ id: BoP-20
 title: "ThermalStorageTank"
 order: 200
 status: notes
+summary: "A thermal storage tank holds hot liquid so that heat can be delivered later. In a pulsed fusion plant it sits between the reactor heat source and the steam generator."
 ---
 ## What it is
 

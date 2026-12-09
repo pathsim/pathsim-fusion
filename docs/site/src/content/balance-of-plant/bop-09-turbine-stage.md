@@ -4,6 +4,7 @@ title: "TurbineStage"
 aka: "HP / IP / LP"
 order: 90
 status: notes
+summary: "A turbine stage group turns the enthalpy of steam into shaft power. Steam expands from a high pressure to a lower one and pushes the blades."
 ---
 ## What it is
 

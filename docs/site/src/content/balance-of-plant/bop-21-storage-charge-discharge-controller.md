@@ -3,6 +3,7 @@ id: BoP-21
 title: "StorageChargeDischargeController"
 order: 210
 status: notes
+summary: "A tokamak with inductive current drive produces heat in pulses. EU-DEMO assumes about two hours of burn, then a dwell of 10 to 30 minutes with only decay heat, about 1 to 3 % of nominal power."
 ---
 ## What it is
 

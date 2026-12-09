@@ -3,6 +3,7 @@ id: BoP-11
 title: "Condenser"
 order: 110
 status: notes
+summary: "The condenser turns the LP turbine exhaust steam back into water so it can be pumped again. It is a large shell-and-tube heat exchanger."
 ---
 ## What it is
 

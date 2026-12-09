@@ -4,6 +4,9 @@ title: "Secondary pump"
 aka: "backing / roughing pumps"
 order: 90
 status: notes
+summary: "The secondary pumps take the gas delivered by the torus pumps at low pressure and compress it to roughly atmospheric pressure. Only then can the tritium plant process it."
+receives: "Gas at a few hundred pascal from the fusion chamber pumps (FC-3)"
+sends: "Gas slightly below ambient pressure to exhaust processing (FC-5), or to gas distribution for the recycled stream"
 ---
 ## What it is
 

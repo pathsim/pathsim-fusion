@@ -4,6 +4,9 @@ title: "Plasma"
 aka: "as seen by the fuel cycle"
 order: 10
 status: notes
+summary: "The plasma is the only consumer of fuel in the plant. For the fuel cycle it is a converter that burns a small part of the injected tritium."
+receives: "Deuterium and tritium as pellets and gas, with small amounts of seeding gases"
+sends: "Unburnt fuel, helium ash, seeding gases and impurities to the fusion chamber pump (FC-3)"
 ---
 ## What it is
 

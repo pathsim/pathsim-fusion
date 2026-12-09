@@ -3,6 +3,9 @@ id: FC-13
 title: "Heat exchanger permeation"
 order: 130
 status: notes
+summary: "The heat exchanger moves blanket heat to the power cycle. Its tubes are thin, hot and have a huge area."
+receives: "Primary fluid carrying the tritium that extraction left behind (FC-11)"
+sends: "Most of the tritium back to the blanket with the primary fluid; a small part through the tube walls to the secondary side"
 ---
 ## What it is
 

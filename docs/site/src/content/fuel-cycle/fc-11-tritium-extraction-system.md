@@ -549,7 +549,7 @@ def efficiency_dispersion(phi_l, bodenstein):
 | Efficiency foreseen for the ITER test blanket | Gas-liquid contactor | About 44 % | [Diaz-Alvarez 2021, citing Ricapito 2015] |
 
 :::discrepancy[The reference case of the source paper does not reproduce]
-With the gas hold-up and transfer coefficient that Malara quotes for the reference column, the plug-flow closed form [](#eq:glc-plug) gives 11 % for the 3 m column. Malara's Table 2 prints 26.8 % for the same closed form, which should be lower still once dispersion is included. The example below shows the calculation. By our own arithmetic the printed correlations, the quoted reference values and Table 2 do not agree with each other, and the authors of the re-implementation also report that they could not reproduce the paper's results [Delaporte-Mathurin 2026].
+With the gas hold-up and transfer coefficient that Malara quotes for the reference column, the plug-flow closed form [](#eq:glc-plug) gives 11 % for the 3 m column. Malara's Table 2 prints 26.8 % for his closed form with dispersion, although dispersion can only lower the plug-flow value. The example below shows the calculation. By our own arithmetic the printed correlations, the quoted reference values and Table 2 do not agree with each other, and the authors of the re-implementation also report that they could not reproduce the paper's results [Delaporte-Mathurin 2026].
 
 The correlations for hold-up, bubble size, dispersion and $a h_l$ are printed without a validity range, and no surface tension is given for the Bond number [Malara 1995, eqs. 18-22, 35]. Treat the absolute efficiency of this model as uncertain by a factor of two to three until the original correlations have been checked.
 :::

@@ -4,6 +4,7 @@ title: "HeatSource"
 aka: "first wall / blanket / divertor as heat sources"
 order: 10
 status: notes
+summary: "The heat source block turns fusion power into hot coolant. In ARC the coolant is the FLiBe salt itself."
 ---
 ## What it is
 

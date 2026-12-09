@@ -3,6 +3,7 @@ id: BoP-15
 title: "ShaftGenerator"
 order: 150
 status: notes
+summary: "The turbine sections and the generator rotor are bolted into one long shaft. The generator converts shaft power into three-phase electrical power."
 ---
 ## What it is
 

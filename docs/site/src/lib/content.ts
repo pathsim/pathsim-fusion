@@ -95,9 +95,14 @@ export async function render(p: Page) {
 // and the "Idea." line under each.
 export async function technologies(p: Page) {
   const { headings } = await render(p);
+  // the first sentence under each head, without its "Idea." lead or citations
   const ideas = new Map<string, string>();
-  for (const match of p.body.matchAll(/^### (.+)\n+(?:[^#]*?)\*\*Idea\.\*\*\s*([^\n]+)/gm)) {
-    ideas.set(match[1].trim(), match[2].split(/(?<=\.)\s/)[0]);
+  for (const match of p.body.matchAll(/^### (.+)\n+([^\n#][^\n]*)/gm)) {
+    const first = match[2]
+      .replace(/^\*\*[^*]+\*\*\s*/, '')
+      .replace(/\s*\[[^\]]*\]/g, '')
+      .split(/(?<=\.)\s/)[0];
+    ideas.set(match[1].trim(), first);
   }
   return headings
     .filter((h: any) => h.depth === 3 && /^(Candidate [A-Z]|L1-[A-Z])\b/.test(h.text))

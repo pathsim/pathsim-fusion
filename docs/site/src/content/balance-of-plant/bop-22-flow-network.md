@@ -4,6 +4,7 @@ title: "FlowNetwork"
 aka: "pressure-flow network solve"
 order: 220
 status: notes
+summary: "In a real loop nobody prescribes the flow. Flow settles where pump head equals the pressure lost in pipes, exchangers and valves."
 ---
 ## What it is
 
