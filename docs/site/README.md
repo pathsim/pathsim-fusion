@@ -13,12 +13,12 @@ Built with [Astro](https://astro.build). The output is a plain static site in
 
 ## Run it locally
 
-You need Node.js 22.12 or newer. The conda environment in this folder has it.
+You need Node.js 22.12 or newer. The repository's conda environment has it
+(`environment.yml` at the root), along with the package the site scripts import.
 
 ```sh
+conda activate pathsim-fusion
 cd docs/site
-conda env create -f environment.yml     # first time only
-conda activate pathsim-fusion-site
 npm install                             # first time, and when package.json changes
 npm run dev
 ```
