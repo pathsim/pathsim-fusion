@@ -1,12 +1,9 @@
-# BoP-18 WaterSteamProperties
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-18
+title: "WaterSteamProperties"
+order: 180
+status: notes
+---
 ## What it is
 
 Every steam-cycle block needs water and steam properties: temperature from pressure and enthalpy, density, entropy, saturation values. This component is the shared property service. It has no physics of its own, but it sets the accuracy and much of the run time of the whole model.
@@ -23,9 +20,9 @@ No states. Simplest useful closures:
 - Saturation: a one-dimensional table or fit of `T_sat(p)`, `h_l(p)`, `h_v(p)`, `rho_l(p)`, `rho_v(p)`.
 - Steam: ideal gas with the water gas constant `R = 0.461526 kJ/(kg K)` [IF97 2007, eq. 1].
 
-```{math}
+$$
 h_{liq} = c_p\,(T - T_{ref}), \qquad \rho_{steam} = \frac{p}{R\,T}
-```
+$$
 
 (Textbook closures; own selection.)
 
@@ -46,9 +43,9 @@ Structure [IF97 2007]:
 
 Region boundaries: region 1/3 at the isotherm 623.15 K; region 2/3 along the B23 curve, which CoolProp's documentation quotes as [CoolProp IF97]:
 
-```{math}
+$$
 p_{B23}(T) = 1.0193\times10^{-3}\,(T - 572.545)^{2} + 13.919 \ \ \text{MPa}, \quad 623.15 \le T \le 863.15\ \text{K}
-```
+$$
 
 Consequence for the reference plant (own calculation from the formula above): at 25 MPa the boundary is at about 676.8 K (404 C). Feedwater heated from 320 C to 540 C at 250 bar therefore passes region 1 up to 350 C, region 3 from 350 C to about 404 C, then region 2. Region 3 is unavoidable, and it is the one region written in (rho, T), so (p, h) calls there need iteration or the supplementary backward equations.
 

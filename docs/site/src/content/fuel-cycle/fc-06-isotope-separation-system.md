@@ -1,12 +1,10 @@
-# FC-6 Isotope separation system (ISS)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: FC-6
+title: "Isotope separation system"
+aka: "ISS"
+order: 60
+status: notes
+---
 ## What it is
 
 The isotope separation system splits a mixed hydrogen stream into fractions of different isotopic composition. It rejects protium with almost no tritium and delivers tritium-rich and deuterium-rich products for fuelling. In ITER it makes up to five products, including 50/50 and 10/90 D-T fuelling streams [ITER PDD 2001].
@@ -27,51 +25,51 @@ State variables: per column, the hold-up-averaged light-key mole fraction x_bar 
 
 Fenske relation between distillate and bottoms at total reflux, x being the mole fraction of the more volatile component [Fenske 1932, as given on the cited encyclopedia page]:
 
-```{math}
+$$
 N_{\min} = \frac{\ln\!\left[\left(\dfrac{x_D}{1-x_D}\right)\left(\dfrac{1-x_B}{x_B}\right)\right]}{\ln \alpha_{\mathrm{avg}}}
-```
+$$
 
 Relative volatility from pure-component vapour pressures (ideal Raoult-Dalton limit of the vapour-liquid model in [Schwenzer 2024, section 4.2.2]):
 
-```{math}
+$$
 \alpha_{ij} = \frac{p_i^{*}(T)}{p_j^{*}(T)}
-```
+$$
 
 Vapour pressure correlation for all six isotopologues [Schwenzer 2024, eq. 4.7, after Souers 1979]:
 
-```{math}
+$$
 \ln\!\left(\frac{p_i^{*}}{\mathrm{Pa}}\right) = C_{1,i} - \frac{C_{2,i}}{T} + C_{3,i}\,\ln\!\left(\frac{T}{\mathrm{K}}\right)
-```
+$$
 
 Column mass balance, as in [Schwenzer 2024, eqs. 4.28-4.29] with distillate-to-feed ratio DTF:
 
-```{math}
+$$
 F_{\mathrm{feed}} = F_{\mathrm{top}} + F_{\mathrm{bot}}, \qquad DTF = \frac{F_{\mathrm{top}}}{F_{\mathrm{feed}}}
-```
+$$
 
 Lumped dynamic species balance (own construction; close it by taking x_bar as a weighted mean of x_D and x_B and solving the Fenske relation each step):
 
-```{math}
+$$
 N_{\mathrm{hold}}\,\frac{d\bar{x}}{dt} = F_{\mathrm{feed}}\,z_{\mathrm{feed}} - F_{\mathrm{top}}\,x_D - F_{\mathrm{bot}}\,x_B
-```
+$$
 
 Liquid hold-up per theoretical stage from packing data [Schwenzer 2022]:
 
-```{math}
+$$
 I_{\mathrm{liq}} = HETP \cdot A \cdot h_l \cdot \rho_{\mathrm{liq,av}}
-```
+$$
 
 Total tritium inventory of a column with n stages, reboiler and condenser [Schwenzer 2022, eq. 1]:
 
-```{math}
+$$
 m_{T_2,\mathrm{tot}} = \left[\sum_{n}\left(I_{\mathrm{liq},n}\,x_{n,T_2} + I_{\mathrm{gas},n}\,y_{n,T_2}\right) + I_{\mathrm{liq,reb}}\,x_{\mathrm{bot},T_2} + I_{\mathrm{gas,cond}}\,y_{\mathrm{cond},T_2}\right] MW_{T_2}
-```
+$$
 
 Equilibrator between columns, one relation per isotope pair plus atom balances [Schwenzer 2024, eq. 4.9]:
 
-```{math}
+$$
 K_{QP} = \frac{[PQ]^2}{[PP]\,[QQ]} = A_{QP}\,\exp\!\left(-\frac{B_{QP}}{T}\right)
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -111,21 +109,21 @@ State variables: liquid mole fractions x_{i,n} of six isotopologues on each stag
 
 Stage species balance. [Schwenzer 2024] describes it in words only; this constant-molar-overflow form is my transcription:
 
-```{math}
+$$
 N_{l,n}\,\frac{dx_{i,n}}{dt} = L_{n-1}\,x_{i,n-1} - L_n\,x_{i,n} + V_{n+1}\,y_{i,n+1} - V_n\,y_{i,n} + F_n\,z_{i,n}
-```
+$$
 
 Vapour-liquid equilibrium with fugacity and activity coefficients [Schwenzer 2024, eq. 4.11, after Sherwood 1984]; set both coefficients to one for the ideal version:
 
-```{math}
+$$
 \phi_i\, p\, y_i = \gamma_i\, x_i\, f_i^{0}
-```
+$$
 
 Reflux ratio as defined in the simulator, liquid returned at the top over feed [Schwenzer 2024, eq. 4.30]:
 
-```{math}
+$$
 RR = \frac{F_{l,0}}{F_{\mathrm{feed}}}
-```
+$$
 
 Parameters: as in the Candidate A table; virial and interaction parameters for the non-ideal version are in [Schwenzer 2024, Tables B.5 and B.6].
 
@@ -141,9 +139,9 @@ State variable: column tritium inventory I.
 
 Effective residence time from cycle time and exchanged fraction, as used in [Schwenzer 2022]:
 
-```{math}
+$$
 \tau = \frac{t_{\mathrm{cycle}}}{f_{\mathrm{exch}}}, \qquad I = F_{\mathrm{feed}}\, x_{T}\, \tau
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

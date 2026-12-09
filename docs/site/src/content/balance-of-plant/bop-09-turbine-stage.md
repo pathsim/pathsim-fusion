@@ -1,12 +1,10 @@
-# BoP-9 TurbineStage (HP / IP / LP)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-9
+title: "TurbineStage"
+aka: "HP / IP / LP"
+order: 90
+status: notes
+---
 ## What it is
 
 A turbine stage group turns the enthalpy of steam into shaft power. Steam expands from a high pressure to a lower one and pushes the blades. A large machine is split into high, intermediate and low pressure sections (HP, IP, LP) on one shaft.
@@ -22,15 +20,15 @@ No states. Fixed isentropic efficiency, flow imposed from upstream.
 - Inputs: mass flow `m` (kg/s), inlet enthalpy `h_in` (J/kg), inlet pressure `p_in` (Pa), outlet pressure `p_out` (Pa).
 - Outputs: outlet enthalpy `h_out` (J/kg), shaft power `P_m` (W).
 
-```{math}
+$$
 h_{is} = h(p_{out},\, s(p_{in}, h_{in}))
-```
-```{math}
+$$
+$$
 h_{out} = h_{in} - \eta_{is}\,(h_{in} - h_{is})
-```
-```{math}
+$$
+$$
 P_m = \eta_{mech}\, \dot m \,(h_{in} - h_{out})
-```
+$$
 
 These three relations are exactly the ones coded in ThermoPower `SteamTurbineUnit` (`hin - hout = eta_iso*(hin - hiso)`, `Pm = eta_mech*w*(hin - hout)`) [ThermoPower Water.mo].
 
@@ -48,38 +46,38 @@ States: none in the block (dynamics come from neighbouring volumes, see L1-B).
 
 Flow law as coded in ThermoPower (partial arc opening `theta`, pressure ratio `PR = p_in/p_out`) [ThermoPower Water.mo]:
 
-```{math}
+$$
 \dot m = K_t\,\theta\,\sqrt{p_{in}\,\rho_{in}}\;\sqrt{1 - \left(\frac{p_{out}}{p_{in}}\right)^{2}}
-```
+$$
 
 Equivalent temperature form as coded in ThermoSysPro (`x_i` is inlet steam quality, used for wet inlet) [ThermoSysPro StodolaTurbine]:
 
-```{math}
+$$
 \dot m = C_s\,\sqrt{\frac{p_{in}^{2} - p_{out}^{2}}{x_i\,T_{in}}}
-```
+$$
 
 Ratio form referenced to a design point (subscript n), as used per stage by [Kulkowski 2015, eq. 4] and stated as Flügel's simplified form in [Wikipedia Stodola]:
 
-```{math}
+$$
 \frac{\dot m}{\dot m_n} = \sqrt{\frac{T_{in,n}}{T_{in}}}\;\sqrt{\frac{p_{in}^{2} - p_{out}^{2}}{p_{in,n}^{2} - p_{out,n}^{2}}}
-```
+$$
 
 For a condensing section with very low back pressure this reduces to flow proportional to inlet pressure [Wikipedia Stodola]; ThermoPower `SteamTurbineUnit` uses exactly that: `w = Kv*inlet.p` with `Kv = partialArc*wnom/pnom` [ThermoPower Water.mo].
 
 Efficiency versus load, ThermoSysPro quadratic characteristic in relative flow `q = m/m_max`, limited below by `eta_is_min` [ThermoSysPro StodolaTurbine]:
 
-```{math}
+$$
 \eta_{is} = a\,q^{2} + b\,q + c
-```
+$$
 
 Wet-steam outlet enthalpy and power as given by ThermoSysPro (`x_m` mean steam quality, last term is leaving kinetic energy) [ThermoSysPro StodolaTurbine]:
 
-```{math}
+$$
 h_{out} = h_{in} + \eta_{is}\,x_m\,(h_{is} - h_{in}) + \frac{(1-\eta_{nz})\,v_{out}^{2}}{2}
-```
-```{math}
+$$
+$$
 W = \eta_{sta}\,\dot m\,(h_{in} - h_{out})\left(1 - \frac{W_{fric}}{100}\right)
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -101,12 +99,12 @@ Idea: put a lumped steam volume (inlet "dead space", crossover pipe, reheater) b
 
 States: one normalised pressure per volume.
 
-```{math}
+$$
 \tau_i \frac{d}{dt}\left(\frac{p_i}{p_{i,n}}\right) = \frac{\dot m_{in}}{\dot m_{in,n}} - \frac{\dot m_{out}}{\dot m_{out,n}}
-```
-```{math}
+$$
+$$
 \tau_i = \frac{V_i}{\kappa_i\, \dot m_{n}\, v_i}
-```
+$$
 
 [Kulkowski 2015, eqs. 20-21 and 45-46]. `V` is the accumulation volume, `v` the specific volume, `kappa` the adiabatic exponent. The same paper reports that the time constant stays constant from 43 to 100 % of turbine power. Downstream of each volume the flow follows the cone law of L1-A [Kulkowski 2015, eq. 22].
 
@@ -126,10 +124,10 @@ Idea: skip thermodynamics. Valve position gives steam flow; shaft power is a wei
 
 States: one per lag (ThermoPower uses two: `P_HP`, `P_LP`).
 
-```{math}
+$$
 T_{HP}\,\frac{dP_{HP}}{dt} = f_{HP}\,P_m - P_{HP}, \qquad
 T_{LP}\,\frac{dP_{LP}}{dt} = (1-f_{HP})\,P_m - P_{LP}
-```
+$$
 
 [ThermoPower Water.mo, `SteamTurbineUnit`]. In TGOV1 the same idea is one lead-lag `(1+sT2)/(1+sT3)`, where `T2/T3` is the HP power fraction and `T3` the reheater time constant [PES-TR1 2013, sec. 2.2]. IEEEG1 allows four steam stages with fractions K1..K8 and time constants T4..T7 [PES-TR1 2013, App. A].
 

@@ -1,12 +1,10 @@
-# BoP-4 HeatExchanger (generic counterflow / intermediate heat exchanger)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-4
+title: "HeatExchanger"
+aka: "generic counterflow / intermediate heat exchanger"
+order: 40
+status: notes
+---
 ## What it is
 
 A heat exchanger moves heat from a hot stream to a cold stream through a metal wall, without mixing them. The intermediate heat exchanger takes heat from primary FLiBe and gives it to a secondary fluid or directly to water.
@@ -21,13 +19,13 @@ Fixed-effectiveness static exchanger. No states.
 
 Inputs: hot stream (m_h, h_h,in, p_h), cold stream (m_c, h_c,in, p_c). Outputs: both outlet streams, duty Q [W].
 
-```{math}
+$$
 \varepsilon = \frac{C_h (T_{h,in}-T_{h,out})}{C_{min}(T_{h,in}-T_{c,in})} = \frac{C_c (T_{c,out}-T_{c,in})}{C_{min}(T_{h,in}-T_{c,in})}
-```
+$$
 
-```{math}
+$$
 Q = \varepsilon\, C_{min}\,(T_{h,in} - T_{c,in}), \qquad h_{h,out} = h_{h,in} - \frac{Q}{\dot{m}_h}, \qquad h_{c,out} = h_{c,in} + \frac{Q}{\dot{m}_c}
-```
+$$
 
 Eqs. 3.16 and 3.17 of [Lienhard 2024]; C = m_dot c_p and C_min is the smaller of the two. For fluids with strongly varying c_p, write the same thing with enthalpies (my restatement).
 
@@ -49,27 +47,27 @@ Idea: compute effectiveness from UA and the capacity rates each step, so part-lo
 
 State: Q_lag (or one lumped wall temperature).
 
-```{math}
+$$
 NTU \equiv \frac{UA}{C_{min}}, \qquad \varepsilon = \frac{1 - \exp[-(1 - C_{min}/C_{max})\,NTU]}{1 - (C_{min}/C_{max})\exp[-(1 - C_{min}/C_{max})\,NTU]}
-```
+$$
 
-```{math}
+$$
 Q = UA\,\frac{\Delta T_a - \Delta T_b}{\ln(\Delta T_a/\Delta T_b)}
-```
+$$
 
-```{math}
+$$
 \frac{1}{UA} = \frac{1}{h_h A_h} + R_{wall} + R_{gap} + \frac{1}{h_c A_c}, \qquad \tau\,\frac{dQ_{lag}}{dt} = Q - Q_{lag}
-```
+$$
 
 NTU definition and counterflow formula are Eqs. 3.18 and 3.21, LMTD is Eq. 3.13 of [Lienhard 2024]. The resistance sum is the standard series form (source not opened for this exact expression). Film coefficients:
 
-```{math}
+$$
 Nu_D = 0.023\,Re_D^{0.8} Pr^{1/3}\left(\frac{\mu_b}{\mu_w}\right)^{0.14}
-```
+$$
 
-```{math}
+$$
 Nu_D = \frac{(f/8)(Re_D - 1000)\,Pr}{1 + 12.7\sqrt{f/8}\,(Pr^{2/3}-1)}, \qquad f = \frac{1}{(1.82\log_{10}Re_D - 1.64)^2}
-```
+$$
 
 Sieder-Tate (Eq. 7.40) and Gnielinski with Filonenko friction (Eqs. 7.41, 7.42), the latter valid for 2300 <= Re <= 5e6 and 0.6 <= Pr <= 1e5 and reproducing over 90 % of liquid data within ±20 % [Lienhard 2024].
 
@@ -92,17 +90,17 @@ Idea: split each fluid into a few well-mixed lumps along the flow and the tube m
 
 States: T_h,i, T_c,i (fluid lumps), T_m,k (metal nodes).
 
-```{math}
+$$
 M_{h,i} c_{p,h} \frac{dT_{h,i}}{dt} = \dot{m}_h c_{p,h}(T_{h,i-1} - T_{h,i}) - (hA)_{h,i}(T_{h,i} - T_{m,k})
-```
+$$
 
-```{math}
+$$
 M_{m,k} c_m \frac{dT_{m,k}}{dt} = \sum_i (hA)_{h,i}(T_{h,i}-T_{m,k}) - \sum_j (hA)_{c,j}(T_{m,k} - T_{c,j})
-```
+$$
 
-```{math}
+$$
 M_{c,j} c_{p,c} \frac{dT_{c,j}}{dt} = \dot{m}_c c_{p,c}(T_{c,j-1} - T_{c,j}) + (hA)_{c,j}(T_{m,k} - T_{c,j})
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -119,13 +117,13 @@ Idea: two 1-D finite-volume pipes coupled through a discretised tube wall. This 
 
 States: per side one pressure and N-1 enthalpies; N wall temperatures per wall.
 
-```{math}
+$$
 A\,l\,\bar{\rho}_j \frac{d\tilde{h}_j}{dt} + \bar{w}_j (h_{j+1}-h_j) - A\,l\,\frac{dp}{dt} = Q_j
-```
+$$
 
-```{math}
+$$
 Q_j = \gamma_j\,\omega\,l\,(T_{wall,j} - \bar{T}_j)
-```
+$$
 
 The first is the `Flow1DFV` energy balance [ThermoPower source]; the second is the generic convective closure (my notation: γ film coefficient, ω heated perimeter, l node length).
 

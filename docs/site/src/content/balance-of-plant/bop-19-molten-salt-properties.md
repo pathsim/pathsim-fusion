@@ -1,12 +1,10 @@
-# BoP-19 MoltenSaltProperties (FLiBe, with PbLi and helium for comparison)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-19
+title: "MoltenSaltProperties"
+aka: "FLiBe, with PbLi and helium for comparison"
+order: 190
+status: notes
+---
 ## What it is
 
 Every thermal-fluid block needs fluid properties. Density sets mass and expansion. Heat capacity links enthalpy to temperature. Viscosity and thermal conductivity set pressure drop and heat transfer.
@@ -21,9 +19,9 @@ Constant properties. No states.
 
 Inputs: none. Outputs: ρ, c_p, k, μ; enthalpy from constant c_p.
 
-```{math}
+$$
 h(T) = c_p\,(T - T_{ref}), \qquad T(h) = T_{ref} + h/c_p
-```
+$$
 
 | Symbol | Meaning | Value | Source |
 |---|---|---|---|
@@ -46,21 +44,21 @@ Idea: simple closed-form fits in temperature, as collected in the INL engineerin
 
 States: none (algebraic functions of T in K).
 
-```{math}
+$$
 \rho = 2413 - 0.488\,T \quad [\mathrm{kg/m^3}], \qquad 800 \le T \le 1080\ \mathrm{K}
-```
+$$
 
-```{math}
+$$
 \mu = 0.000116\,\exp(3755/T) \quad [\mathrm{Pa\,s}], \qquad 873 \le T \le 1073\ \mathrm{K}
-```
+$$
 
-```{math}
+$$
 k = 0.629697 + 0.0005\,T \quad [\mathrm{W/m/K}]
-```
+$$
 
-```{math}
+$$
 c_p \approx 2350\text{ to }2416 \quad [\mathrm{J/kg/K}], \ \text{taken constant}
-```
+$$
 
 Eqs. 2.13, 2.18 and 2.21 and the heat-capacity discussion of [Sohal 2013, Sec. 2.1.2]. Alternative density fits listed there: 2415.6 - 0.49072 T (Zaghloul, fitted from melting to critical point) and a two-slope fit from Ignat'ev (2518 - 0.406 T below 973 K).
 
@@ -86,21 +84,21 @@ Limitation: the ARC cold leg (800 K) is below the stated viscosity range; c_p an
 
 Idea: same structure for the liquid-metal breeder used in WCLL/DCLL blankets. Correlations suggested "provisionally" by a EUROfusion review [Martelli 2019].
 
-```{math}
+$$
 \rho = 10520.35 - 1.19051\,T \quad [\mathrm{kg/m^3}], \qquad 508\text{-}880\ \mathrm{K}
-```
+$$
 
-```{math}
+$$
 c_p = 0.195 - 9.116\times10^{-6}\,T \quad [\mathrm{J/g/K}], \qquad 508\text{-}800\ \mathrm{K}
-```
+$$
 
-```{math}
+$$
 \lambda = 0.1451 + 1.9631\times10^{-4}\,T_{[^\circ\mathrm{C}]} \quad [\mathrm{W/cm/K}], \qquad 508\text{-}873\ \mathrm{K}
-```
+$$
 
-```{math}
+$$
 \mu = 0.187\,\exp\!\left(\frac{11640}{R\,T}\right) \quad [\mathrm{mPa\,s}], \qquad 508\text{-}625\ \mathrm{K}
-```
+$$
 
 All from Table 1 of [Martelli 2019] (preprint); T in K unless marked, R the gas constant in J/mol/K.
 
@@ -119,21 +117,21 @@ Limitation: viscosity fit range ends at 625 K, far below blanket outlet temperat
 
 Idea: helium is nearly an ideal gas with constant specific heats; transport properties are power laws in T [Petersen 1970]. Valid 1 to 100 bar and 273 to 1800 K.
 
-```{math}
+$$
 c_p = 5195\ \mathrm{J/kg/K}, \qquad c_v = 3117\ \mathrm{J/kg/K}, \qquad \gamma = 1.6667
-```
+$$
 
-```{math}
+$$
 \rho \approx 48.14\,\frac{P}{T} \quad [\mathrm{kg/m^3}],\ P\ \text{in bar (first-order form)}
-```
+$$
 
-```{math}
+$$
 \mu = 3.674\times10^{-7}\,T^{0.7} \quad [\mathrm{kg/m/s}]
-```
+$$
 
-```{math}
+$$
 k = 2.682\times10^{-3}\,(1 + 1.123\times10^{-3}P)\,T^{\,0.71\,(1 - 2\times10^{-4}P)} \quad [\mathrm{W/m/K}]
-```
+$$
 
 Summary equations (3-19 first-order term, 4-4 to 4-6, 6-1, 7-1) of [Petersen 1970].
 

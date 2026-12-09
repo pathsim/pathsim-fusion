@@ -1,12 +1,10 @@
-# FC-3 Fusion chamber pump (torus vacuum pumping)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: FC-3
+title: "Fusion chamber pump"
+aka: "torus vacuum pumping"
+order: 30
+status: notes
+---
 ## What it is
 
 The torus pump removes the exhaust gas from the divertor region. It holds the neutral pressure during the burn so that helium ash is flushed out. Between pulses it pumps the vessel down to a clean base pressure [Day 2022].
@@ -25,57 +23,57 @@ State variables: gas content (or pressure) per species in the torus volume and i
 
 Pressure balance of a pumped isothermal volume. Teichmann's Eq. 8 for the dwell pump-down has this form; the printed equation was not extractable, so this is my rendering, checked against their numbers below [Teichmann 2024, Sec. IV.D]:
 
-```{math}
+$$
 V\, \frac{dp}{dt} = Q_{\mathrm{in}}(t) - S_{\mathrm{eff}}\; p
-```
+$$
 
 Stage speed from parallel pumps [Schwenzer 2024, Sec. 5.2.3]:
 
-```{math}
+$$
 S_{\mathrm{tot}} = n\, S
-```
+$$
 
 Required effective speed per port during burn. Printed equation not extractable; this form reproduces their 6.3 m³/s from 188 Pa m³/s, 10 ports and 3 Pa [Teichmann 2024, Sec. IV.C]:
 
-```{math}
+$$
 S_{\mathrm{eff,port}} = \frac{Q_{\mathrm{INTL}}}{N_{\mathrm{ports}}\; p_{\mathrm{burn}}}
-```
+$$
 
 Capture coefficient: pumped particle flow over the kinetic wall flux onto the inlet area. Reconstructed from the variable list of [Teichmann 2024, Eq. 1]; the printed equation was an image:
 
-```{math}
+$$
 \varsigma = \frac{\dot N}{A_{\mathrm{in}}\; \dfrac{p_{\mathrm{in}}}{k_B T}\; \dfrac{v_{\mathrm{th}}}{4}}
-```
+$$
 
 Thermal velocity [Teichmann 2024, Sec. II.A]:
 
-```{math}
+$$
 v_{\mathrm{th}} = \sqrt{\frac{8\, k_B\, T}{\pi\, m}}
-```
+$$
 
 Pumping speed from capture coefficient (follows from the two relations above; own algebra):
 
-```{math}
+$$
 S = \varsigma\; A_{\mathrm{in}}\; \frac{v_{\mathrm{th}}}{4}
-```
+$$
 
 Dwell pump-down time by integrating the pressure balance with constant gas load (own integration of the first equation):
 
-```{math}
+$$
 \Delta t = \frac{V}{S_{\mathrm{eff}}}\, \ln\!\left( \frac{p_0 - Q_{\mathrm{dwell}}/S_{\mathrm{eff}}}{p_1 - Q_{\mathrm{dwell}}/S_{\mathrm{eff}}} \right)
-```
+$$
 
 Largest gas load at which the terminal pressure can still be reached, from the steady state of the pressure balance, as described in [Teichmann 2024, Sec. IV.D]:
 
-```{math}
+$$
 Q_{\mathrm{crit}} = S_{\mathrm{eff}}\; p_1
-```
+$$
 
 Gaseous tritium hold-up of a pump stage, ideal gas at the mean of inlet and outlet pressure [Schwenzer 2022, Sec. II.B]:
 
-```{math}
+$$
 m_T = n\; \frac{V_{\mathrm{pump}}\; \tfrac{1}{2}\left(p_{\mathrm{in}} + p_{\mathrm{out}}\right)}{R\, T}\; x_{T_2}\; M_{T_2}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -115,33 +113,33 @@ State variables: accumulated inventory I_k per pump (per species), and a mode pe
 
 Accumulation while pump k is pumping (own construction; pumped flow shared among the open pumps):
 
-```{math}
+$$
 \frac{dI_{k,i}}{dt} = \frac{S_k}{\sum_{j \in \mathrm{open}} S_j}\; F_{i,\mathrm{exhaust}}
-```
+$$
 
 Release to the foreline during regeneration, here as a first-order desorption over the warm-up time (own construction):
 
-```{math}
+$$
 \frac{dI_{k,i}}{dt} = -\frac{I_{k,i}}{\tau_{\mathrm{rel}}}
-```
+$$
 
 Speed seen by the torus (own construction):
 
-```{math}
+$$
 S_{\mathrm{torus}}(t) = \sum_{k \in \mathrm{open}(t)} S_{\mathrm{eff},k}
-```
+$$
 
 Peak and mean tritium inventory of one pump for constant flow (own algebra from the accumulation equation):
 
-```{math}
+$$
 I_{k,\max} = \frac{\dot m_T}{N_{\mathrm{open}}}\; t_{\mathrm{pump}}
-```
+$$
 
 Number of installed pumps from the pumping-to-regeneration time ratio, as argued in words in [Haertl 2022, Sec. 3.3.2] (own algebra):
 
-```{math}
+$$
 N_{\mathrm{installed}} = N_{\mathrm{open}} \left( 1 + \frac{t_{\mathrm{regen}}}{t_{\mathrm{pump}}} \right)
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -168,9 +166,9 @@ Main limitation: my own construction. Real capacity, speed loss with loading, an
 
 The effective capture coefficient of duct, foil pump section, baffle and diffusion pump is combined analytically from the parts, like resistors in series with corrections for area changes. Teichmann 2024 (Eq. 3 and 4) does this with the generalised "Ansatz of Oatley". The printed equations were images in the copy I read, so I do not reproduce them. For a first cut the textbook series rule can be used (standard vacuum relation, not taken from a confirmed source):
 
-```{math}
+$$
 \frac{1}{S_{\mathrm{eff}}} = \frac{1}{S_{\mathrm{pump}}} + \frac{1}{C_{\mathrm{duct}}}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

@@ -1,12 +1,9 @@
-# BoP-11 Condenser
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-11
+title: "Condenser"
+order: 110
+status: notes
+---
 ## What it is
 
 The condenser turns the LP turbine exhaust steam back into water so it can be pumped again. It is a large shell-and-tube heat exchanger. Steam condenses on the outside of tubes; cooling water flows inside them [ThermoSysPro SimpleDynamicCondenser].
@@ -22,15 +19,15 @@ No states. The steam side sits at saturation; pressure follows from a fixed heat
 - Inputs: steam and drain flows with enthalpies, cooling water `m_c` (kg/s), `T_c,in` (K).
 - Outputs: condensing pressure `p_cond` (Pa), condensate flow and enthalpy (saturated liquid), `T_c,out`.
 
-```{math}
+$$
 W = \sum_k \dot m_k\,(h_k - h_l^{sat}), \qquad W = \dot m_c\,(h_{c,out} - h_{c,in})
-```
-```{math}
+$$
+$$
 T^{sat} - T_{c,out} = (T^{sat} - T_{c,in})\,\exp\!\left(\frac{h_{cond} A\,(T_{c,in} - T_{c,out})}{W}\right)
-```
-```{math}
+$$
+$$
 p_{cond} = p_{sat}(T^{sat})
-```
+$$
 
 [ThermoSysPro StaticCondenser]. The exponential relation is the constant-temperature-condensing form of the log-mean temperature difference; equivalently `U_eff = Q / (A LMTD)` with `LMTD = (T_out - T_in)/ln((T_v - T_in)/(T_v - T_out))` [EPRI 2000, eq. 2-1].
 
@@ -46,16 +43,16 @@ Idea: treat shell steam and hotwell water as one vessel in thermodynamic equilib
 
 States: `p`, `V_l` (hotwell level = `V_l / A_hw`).
 
-```{math}
+$$
 M = \rho_l V_l + \rho_v V_v, \qquad V_l + V_v = V
-```
-```{math}
+$$
+$$
 E = \rho_l V_l h_l + \rho_v V_v h_v - p V + M_m c_m T_s
-```
-```{math}
+$$
+$$
 \frac{dM}{dt} = \sum \dot m_{in} - \dot m_{cond,out}, \qquad
 \frac{dE}{dt} = \sum \dot m_{in} h_{in} - \dot m_{cond,out}\, h_l - W
-```
+$$
 
 [ThermoPower Water.mo, `DrumEquilibrium`, adapted]. All saturation properties are functions of `p`.
 
@@ -75,15 +72,15 @@ Idea: separate mass and energy balances for the liquid and the vapour zone at a 
 
 States: `p`, `V_l`, `h_l`, `h_v`.
 
-```{math}
+$$
 \rho_l \frac{dV_l}{dt} + V_l\left[\left(\frac{\partial \rho_l}{\partial P}\right)_h \frac{dP}{dt} + \left(\frac{\partial \rho_l}{\partial h_l}\right)_P \frac{dh_l}{dt}\right] = \dot m_{cond} - \dot m_{evap} - \dot m_{l,o}
-```
-```{math}
+$$
+$$
 W_{vl} = K_{vl} A_{vl}\,(T_v - T_l), \qquad W_{out} = \dot m_{v,i}\,(h_{v,i} - h_l)
-```
-```{math}
+$$
+$$
 \dot m_{cond} = \max\bigl(C_{cond}\,\rho_v V_v\,(X_{vo} - x_v),\,0\bigr)
-```
+$$
 
 [ThermoSysPro SimpleDynamicCondenser] for the balances; the condensation-rate closure is given in [ThermoSysPro TwoPhaseCavity]. The simple model assumes 100 % of incoming steam is condensed and neglects energy storage in the tubes.
 
@@ -104,10 +101,10 @@ Idea: add one state, the mass of non-condensable air in the shell. Air enters at
 
 State: `m_air`.
 
-```{math}
+$$
 \frac{dm_{air}}{dt} = \dot m_{leak} - \dot m_{vac}(p), \qquad
 p = p_{sat}(T_s) + \frac{m_{air} R_{air} T_s}{V_v}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

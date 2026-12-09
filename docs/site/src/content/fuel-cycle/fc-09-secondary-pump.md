@@ -1,12 +1,10 @@
-# FC-9 Secondary pump (backing / roughing pumps)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: FC-9
+title: "Secondary pump"
+aka: "backing / roughing pumps"
+order: 90
+status: notes
+---
 ## What it is
 
 The secondary pumps take the gas delivered by the torus pumps at low pressure and compress it to roughly atmospheric pressure. Only then can the tritium plant process it. They also provide the fore-vacuum that the high-vacuum pumps need to work at all [Giegerich 2016].
@@ -27,21 +25,21 @@ State variables: pressure (or species content) in each interstage volume; all vo
 
 Interstage volume balance (my rendering of [Schwenzer 2024, Sec. 5.2.3]):
 
-```{math}
+$$
 \frac{V_k}{R\,T}\, \frac{dp_k}{dt} = \frac{S_{k-1}\; p_{k-1}}{R\,T} - \frac{S_k\; p_k}{R\,T} + F_{k,\mathrm{bypass}}
-```
+$$
 
 Stage speed from the number of parallel pumps [Schwenzer 2024, Sec. 5.2.3]:
 
-```{math}
+$$
 S_{\mathrm{tot}} = n\, S
-```
+$$
 
 Gaseous tritium hold-up of a stage at the mean of its inlet and outlet pressure [Schwenzer 2022, Sec. II.B]:
 
-```{math}
+$$
 m_T = n\; \frac{V_{\mathrm{pump}}\; \tfrac{1}{2}\left(p_{\mathrm{in}} + p_{\mathrm{out}}\right)}{R\, T}\; x_{T_2}\; M_{T_2}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -78,15 +76,15 @@ State variables: as Candidate A.
 
 Stage speed with roll-off toward the ultimate pressure (own construction):
 
-```{math}
+$$
 S(p_{\mathrm{in}}, p_{\mathrm{out}}) = S_0 \left( 1 - \frac{p_{\mathrm{out}}}{K_0\; p_{\mathrm{in}}} \right)
-```
+$$
 
 Ultimate inlet pressure of the stage at zero throughput (own algebra from the line above):
 
-```{math}
+$$
 p_{\mathrm{ult}} = \frac{p_{\mathrm{out}}}{K_0}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -113,15 +111,15 @@ State variables: condensed inventory I_i per species; mode (collecting or regene
 
 Accumulation while collecting (own construction):
 
-```{math}
+$$
 \frac{dI_i}{dt} = F_{i,\mathrm{in}}
-```
+$$
 
 Release during regeneration into the mechanical pumps (own construction):
 
-```{math}
+$$
 \frac{dI_i}{dt} = -\frac{I_i}{\tau_{\mathrm{rel}}}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

@@ -1,12 +1,9 @@
-# BoP-15 ShaftGenerator
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-15
+title: "ShaftGenerator"
+order: 150
+status: notes
+---
 ## What it is
 
 The turbine sections and the generator rotor are bolted into one long shaft. The generator converts shaft power into three-phase electrical power. In a large plant it is a synchronous machine: its rotor turns in step with the grid frequency (3000 or 3600 rpm for a two-pole machine).
@@ -22,9 +19,9 @@ No states. Speed fixed at synchronous; power passes through with an efficiency.
 - Inputs: mechanical powers `P_m,i` (W) from HP, IP, LP.
 - Outputs: electrical power `P_e` (W), frequency `f = f_0` (Hz), reactive power prescribed.
 
-```{math}
+$$
 P_e = \eta_{gen} \sum_i P_{m,i}
-```
+$$
 
 Parameter: `eta_gen` = 99.8 % is the default of the ThermoSysPro `Generator` block, which is exactly this model with up to five mechanical inputs [ThermoSysPro Generator].
 
@@ -38,12 +35,12 @@ Idea: one rotating mass; imbalance between mechanical and electrical power chang
 
 State: speed deviation `Δω` (pu).
 
-```{math}
+$$
 2H\,\frac{d\,\Delta\omega_r}{dt} = \Delta P_m - \Delta P_e - D\,\Delta\omega_r
-```
-```{math}
+$$
+$$
 H = \frac{1}{2}\,\frac{J\,\omega_{base}^{2}}{S_{base}}
-```
+$$
 
 [Fernández-Guillamón 2019, eqs. 1-6]; the same integrator `1/(2H)` with damping gain appears in the Dynawo SFR model source [Dynawo SFR].
 
@@ -64,12 +61,12 @@ Idea: add rotor angle `δ`. The machine is a constant internal voltage behind th
 
 States: `δ` (rad), `ω`.
 
-```{math}
+$$
 \frac{2H}{\omega_R}\,\ddot\delta + \frac{D}{\omega_R}\,\dot\delta = P_m - P_e
-```
-```{math}
+$$
+$$
 P_e = \frac{E'\,V}{X'_d + X_e}\,\sin\delta
-```
+$$
 
 First line: [Nishikawa 2015] (form quoted from the paper's summary of the classical model; `ω_R` reference angular frequency). Second line: standard power-angle relation, source not opened in clean form (it is the two-node case of the network power equation, eq. 3 of [Nishikawa 2015]). Parameter set as in the PowerWorld `GENCLS` model: `H`, `D`, `Ra`, `Xdp` [PowerWorld GENCLS].
 

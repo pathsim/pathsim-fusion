@@ -1,12 +1,10 @@
-# BoP-8 Valve (control, bypass, isolation, trip)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-8
+title: "Valve"
+aka: "control, bypass, isolation, trip"
+order: 80
+status: notes
+---
 ## What it is
 
 A valve is an adjustable restriction. Closing it raises the pressure drop for a given flow, or lowers the flow for a given pressure drop. Valves control feedwater flow, turbine steam flow, turbine bypass to the condenser, and cover-gas pressure.
@@ -21,13 +19,13 @@ Static liquid valve, linear characteristic, isenthalpic. No states.
 
 Inputs: opening θ in [0, 1]; inlet stream (h_in, p_in); outlet pressure p_out. Outputs: m_dot [kg/s], outlet stream.
 
-```{math}
+$$
 \dot{m} = \theta\,A_v\,\sqrt{\rho}\,\sqrt{\Delta p}, \qquad h_{out} = h_{in}
-```
+$$
 
-```{math}
+$$
 A_v = 27.7\times10^{-6}\,K_v = 24.0\times10^{-6}\,C_v
-```
+$$
 
 Flow equation and conversion constants (Av in m2, Kv in m3/h, Cv in US gal/min) from `ValveIncompressible` and `PartialValve` in [MSL source], which follow IEC 534 / ISA S.75.
 
@@ -47,27 +45,27 @@ Idea: add an inherent characteristic, a choked-flow limit for liquids close to s
 
 State: actuator position (two states for the second-order filter).
 
-```{math}
+$$
 \dot{m} = \phi(\theta)\,A_v\,\sqrt{\rho}\,\sqrt{\Delta p_{eff}}
-```
+$$
 
-```{math}
+$$
 \phi_{lin} = \theta, \qquad \phi_{quad} = \theta^2, \qquad \phi_{eq\%} = R^{\,\theta - 1}
-```
+$$
 
-```{math}
+$$
 F_F = 0.96 - 0.28\sqrt{p_{sat}/p_{crit}}
-```
+$$
 
-```{math}
+$$
 \Delta p_{eff} = \begin{cases} F_L^2\,(p_{in} - F_F\,p_{sat}), & p_{out} < (1 - F_L^2)\,p_{in} + F_F F_L^2\,p_{sat} \\ p_{in} - p_{out}, & \text{otherwise} \end{cases}
-```
+$$
 
 All from `ValveVaporizing` and `ValveCharacteristics` in [MSL source]. Below a small opening the library closes the equal-percentage curve linearly. The opening filter there is a 2nd-order critical-damping filter whose rise time is the time to reach 99.6 % of a step. A critically damped second-order lag has the form below (standard form, source not opened; the mapping from rise time to τ_a is not given here):
 
-```{math}
+$$
 \tau_a^2\,\ddot{\theta} + 2\tau_a\,\dot{\theta} + \theta = \theta_{cmd}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -85,13 +83,13 @@ Idea: for steam and gas, use the expansion factor Y and limit the pressure-drop 
 
 State: actuator position as L1-A.
 
-```{math}
+$$
 x = \frac{p_{in} - p_{out}}{p_{in}}, \qquad x_s = \min(x,\;F_{xt}), \qquad Y = 1 - \frac{|x_s|}{3\,F_{xt}}
-```
+$$
 
-```{math}
+$$
 \dot{m} = \phi(\theta)\,A_v\,Y\,\sqrt{\rho_{in}}\,\sqrt{p_{in}\,x_s}
-```
+$$
 
 From `ValveCompressible` in [MSL source]; F_xt = F_k x_t, the critical pressure-drop ratio. When x exceeds F_xt the flow no longer depends on outlet pressure (choked) and Y = 2/3.
 
@@ -110,9 +108,9 @@ Idea: a valve block plus discrete logic. A turbine trip closes the stop valve fa
 
 States: actuator positions; discrete trip flag.
 
-```{math}
+$$
 \theta_{cmd}(t) = \begin{cases} \theta_{ctrl}(t), & \text{no trip} \\ \max\!\big(0,\; \theta(t_{trip}) - (t - t_{trip})/t_{close}\big), & \text{trip} \end{cases}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

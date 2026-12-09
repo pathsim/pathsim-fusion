@@ -1,12 +1,9 @@
-# FC-14 Plasma facing components
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: FC-14
+title: "Plasma facing components"
+order: 140
+status: notes
+---
 ## What it is
 
 The first wall and divertor face the plasma. For the fuel cycle they are a sink and a leak. Tritium ions implant in the surface, some stays, and some reaches the coolant behind.
@@ -27,31 +24,31 @@ The L0 treatment gives each wall component a residence time (1000 s for first wa
 
 **Equations.** Fitted response to a step in plasma flux [Yang 2026, eq. 11]:
 
-```{math}
+$$
 J_{back} = \begin{cases} 0, & t \le \tau_0 \\ J_\infty \left( 1 - \exp\left( - \dfrac{t - \tau_0}{\tau_1} \right) \right), & t > \tau_0 \end{cases}
-```
+$$
 
 One-parameter form it replaces [Yang 2026, eq. 12]:
 
-```{math}
+$$
 J_{back} = J_\infty \left( 1 - \exp\left( - \frac{t}{\tau} \right) \right)
-```
+$$
 
 The paper gives the response curve only, not a modified inventory equation. An equivalent block form for arbitrary input (**my own construction**: a transport delay followed by a first-order lag, with u the normalised plasma flux):
 
-```{math}
+$$
 \tau_1 \frac{dJ_{back}}{dt} = J_\infty \, u(t - \tau_0) - J_{back}
-```
+$$
 
-```{math}
+$$
 \frac{dI}{dt} = A \left( J_{in} - J_{rec} - J_{back} \right) - \lambda I
-```
+$$
 
 An order-of-magnitude link to physics: the downstream flux of a slab after a concentration step is a sum of decaying modes [Delaporte-Mathurin 2026, eq. 7, normalised here to its steady value]:
 
-```{math}
+$$
 \frac{\varphi(t)}{\varphi_\infty} = 1 + 2 \sum_{n=1}^{\infty} (-1)^n \exp\left( - \frac{\pi^2 D n^2 t}{L^2} \right)
-```
+$$
 
 Its slowest mode has time constant L^2 / (pi^2 D), which is a first estimate of tau_1 for a trap-free single layer (my reading of that equation).
 
@@ -79,69 +76,69 @@ Its slowest mode has time constant L^2 / (pi^2 D), which is a first estimate of 
 
 **Equations.** Transport parameter and regime boundaries [Brice 1984, as summarised in Dolan 1994], with phi the penetrating flux, k_r1 the front recombination coefficient, R the implantation range and D_1 the front diffusivity:
 
-```{math}
+$$
 W = \frac{\left( \phi \, k_{r1} \right)^{1/2} R}{D_1}
-```
+$$
 
-```{math}
+$$
 W > 1 : \ \mathrm{DD}
-```
+$$
 
-```{math}
+$$
 \gamma^2 \alpha < W < 1 : \ \mathrm{RD}
-```
+$$
 
-```{math}
+$$
 W < \gamma^2 \alpha : \ \mathrm{RR}
-```
+$$
 
 Here alpha is the effective ratio of implant depth to wall thickness, and gamma the effective ratio of inner and outer surface recombination coefficients. DD is diffusion-limited throughout. RD is recombination-limited at the front and diffusion-limited at the back. RR is recombination-limited at both surfaces [Dolan 1994]. The general form for release kinetics of order r is given in the abstract of [Doyle 1985].
 
 The regime flux formulas of the original papers were not accessible. The expressions below are **my own construction** from the standard steady balance for a slab of thickness L with front and back recombination coefficients k_f, k_b:
 
-```{math}
+$$
 \phi = J_{rec} + J_{perm}
-```
+$$
 
-```{math}
+$$
 J_{rec} = \frac{D \left( c_R - c_0 \right)}{R} = k_f c_0^2
-```
+$$
 
-```{math}
+$$
 J_{perm} = \frac{D \left( c_R - c_L \right)}{L - R} = k_b c_L^2
-```
+$$
 
-```{math}
+$$
 \mathrm{DD:} \quad J_{perm} \approx \phi \, \frac{R}{L}
-```
+$$
 
-```{math}
+$$
 \mathrm{RD:} \quad J_{perm} \approx \frac{D}{L} \sqrt{\frac{\phi}{k_f}}
-```
+$$
 
-```{math}
+$$
 \mathrm{RR:} \quad J_{perm} \approx \phi \, \frac{k_b}{k_f + k_b}
-```
+$$
 
 A published engineering form of the RD case, with a two-layer wall, coolant back-pressure and a barrier factor, is the FUS-TPC first-wall term [Franza 2013, eqs. 3.21-3.22]:
 
-```{math}
+$$
 \frac{\Delta x_{coat} + \Delta x_{FW}}{P_{eff}^{FW}} = \frac{\Delta x_{coat}}{P_{coat}} + \frac{\Delta x_{FW}}{P_{FW}}
-```
+$$
 
-```{math}
+$$
 \Phi_{imp}^{FW} = \frac{1}{PRF_{CP}} \, \frac{P_{eff}^{FW}(T_{av}^{FW}) \, A_{perm}^{FW}}{\Delta x_{coat} + \Delta x_{FW}} \left( \sqrt{\frac{J_{imp}^{FW}}{2 \, \sigma k_1^{coat}(T_{av}^{FW})}} - \sqrt{p_{HT}^{c}} \right)
-```
+$$
 
 Recycled fraction and mobile inventory (**own construction**, linear profile in the DD and RD regimes):
 
-```{math}
+$$
 R_{cyc} = 1 - \frac{J_{perm}}{\phi}
-```
+$$
 
-```{math}
+$$
 I_{mobile} \approx \tfrac{1}{2} \, c_R \, L \, A
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -165,21 +162,21 @@ I_{mobile} \approx \tfrac{1}{2} \, c_R \, L \, A
 
 **Equations** [Meschini 2025, eqs. 4-7]:
 
-```{math}
+$$
 \frac{dI_{i,m}}{dt} = \sum_{j \ne i} f_{j \to i} \frac{I_{j,m}}{\tau_j} - \left( 1 + \epsilon_i \right) \frac{I_{i,m}}{\tau_i} - \lambda I_{i,m} + S_{i,m} - k I_{i,m} \left( n_{i,t} - \alpha I_{i,t} \right) + p I_{i,t}
-```
+$$
 
-```{math}
+$$
 \frac{dI_{i,t}}{dt} = S_{i,t} + k I_{i,m} \left( n_{i,t} - \alpha I_{i,t} \right) - p I_{i,t} - \lambda I_{i,t}
-```
+$$
 
-```{math}
+$$
 k = k_0 \exp\left( - \frac{E_k}{k_B T} \right)
-```
+$$
 
-```{math}
+$$
 p = p_0 \exp\left( - \frac{E_p}{k_B T} \right)
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

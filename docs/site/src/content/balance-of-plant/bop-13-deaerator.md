@@ -1,12 +1,9 @@
-# BoP-13 Deaerator
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-13
+title: "Deaerator"
+order: 130
+status: notes
+---
 ## What it is
 
 The deaerator is an open (direct-contact) feedwater heater sitting on a large storage tank. Extraction steam is mixed directly with the condensate. Heating the water to its boiling point drives dissolved oxygen and other gases out, which protects the steam generator from corrosion.
@@ -22,12 +19,12 @@ No states. Perfect mixing to saturated liquid at a prescribed pressure.
 - Inputs: condensate `m_c`, `h_c`; drains `m_d`, `h_d`; steam enthalpy `h_s`; pressure `p` (Pa).
 - Outputs: heating steam demand `m_s` (kg/s), feedwater flow `m_fw` at `h_l^{sat}(p)`.
 
-```{math}
+$$
 \dot m_{fw} = \dot m_c + \dot m_d + \dot m_s - \dot m_{vent}
-```
-```{math}
+$$
+$$
 \dot m_{fw}\,h_l^{sat}(p) + \dot m_{vent}\,h_v^{sat}(p) = \dot m_c h_c + \dot m_d h_d + \dot m_s h_s
-```
+$$
 
 Standard steady balances with the two closure assumptions stated in [Banda 2015]: deaerated water leaves as saturated liquid at deaerator pressure, and vent steam has the enthalpy of saturated vapour at deaerator pressure.
 
@@ -43,23 +40,23 @@ Idea: one vessel in liquid-vapour equilibrium. Total mass and energy balances gi
 
 States: `p`, `V_l`.
 
-```{math}
+$$
 \frac{dM}{dt} = \dot m_c + \dot m_d + \dot m_s - \dot m_{fw} - \dot m_{vent}
-```
-```{math}
+$$
+$$
 \frac{dE}{dt} = \dot m_c h_c + \dot m_d h_d + \dot m_s h_s - \dot m_{fw} h_l - \dot m_{vent} h_v
-```
-```{math}
+$$
+$$
 M = \rho_l V_l + \rho_v (V - V_l), \qquad E = \rho_l V_l h_l + \rho_v (V - V_l) h_v - pV + M_m c_m T_s
-```
+$$
 
 [ThermoPower Water.mo, `DrumEquilibrium`]. Steam inflow from the extraction line can be driven by the pressure difference to the turbine port (own choice), which makes the tank self-regulating: more cold condensate lowers `p` and draws more steam.
 
 NPSH available at the feed pump (standard relation, source not opened; consistent with the role described in [Banda 2015]):
 
-```{math}
+$$
 \mathrm{NPSH}_a = \frac{p - p_{sat}(T_{suction})}{\rho g} + z_{tank} - h_{loss}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

@@ -1,12 +1,10 @@
-# FC-17 Air detritiation system (room and building atmosphere)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: FC-17
+title: "Air detritiation system"
+aka: "room and building atmosphere"
+order: 170
+status: notes
+---
 ## What it is
 
 This system cleans the air of a room or building after tritium has leaked into it. The room is the last confinement barrier, so its atmosphere must be recoverable [Kobayashi 2002, abstract]. The aim is to get the air back below the occupancy limit and to limit what reaches the stack.
@@ -25,27 +23,27 @@ State variables: `C` airborne tritium concentration (optionally one each for HT 
 
 Room balance (own construction):
 
-```{math}
+$$
 V\,\frac{dC}{dt} = S(t) - \eta\,Q\,C - Q_{leak}\,C - \lambda_d\,V\,C
-```
+$$
 
 Single-pass efficiency from the unit's detritiation factor (definition):
 
-```{math}
+$$
 \eta = 1 - \frac{1}{\mathrm{DF}}
-```
+$$
 
 Clean-up time constant and decay after a puff release (solution of the balance with S = 0 and negligible leak and decay):
 
-```{math}
+$$
 C(t) = C_0\,\exp\!\left(-\frac{t}{\tau_c}\right), \qquad \tau_c = \frac{V}{\eta\,Q}
-```
+$$
 
 Tritium discharged to the stack through the unit (own construction):
 
-```{math}
+$$
 \dot{m}_{stack} = (1 - \eta)\,Q\,C
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -72,45 +70,45 @@ State variables: air concentrations of T2, HT, HTO (and H2O); wall concentration
 
 Gas-phase conversion rates [TMAP8 val-2c, after Holland 1986]:
 
-```{math}
+$$
 K_1 = 2\,K^0\,c_{T_2}\,\left(2\,c_{T_2} + c_{HT} + c_{HTO}\right)
-```
+$$
 
-```{math}
+$$
 K_2 = K^0\,c_{HT}\,\left(2\,c_{T_2} + c_{HT} + c_{HTO}\right)
-```
+$$
 
 Air balances with purge or clean-up flow f [TMAP8 val-2c]:
 
-```{math}
+$$
 \frac{dc_{T_2}}{dt} = -K_1 - \frac{f}{V}\,c_{T_2}
-```
+$$
 
-```{math}
+$$
 \frac{dc_{HT}}{dt} = K_1 - K_2 - \frac{f}{V}\,c_{HT}
-```
+$$
 
-```{math}
+$$
 \frac{dc_{HTO}}{dt} = K_1 + K_2 - \frac{f}{V}\,c_{HTO}
-```
+$$
 
 Diffusion in the paint layer, shown for HTO [TMAP8 val-2c]:
 
-```{math}
+$$
 \frac{\partial c_{HTO}}{\partial t} = \nabla\cdot\left(D^{w}\,\nabla c_{HTO}\right)
-```
+$$
 
 Sorption equilibrium at the air/paint interface, as written on the TMAP8 page [TMAP8 val-2c]:
 
-```{math}
+$$
 c_{i,enclosure} = K_S\,c_{i,paint}\,R\,T
-```
+$$
 
 Lumped wall node replacing the diffusion equation (own construction; linear driving force with the slab estimate k = 3D/l^2; `c_i^{eq}` is the paint concentration in equilibrium with the air from the sorption law above; this term is also added, with opposite sign and scaled by A l / V, to the air balance):
 
-```{math}
+$$
 \frac{d\bar{c}_{i,paint}}{dt} = \frac{3\,D_i}{l^2}\,\left(c_{i}^{eq} - \bar{c}_{i,paint}\right)
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

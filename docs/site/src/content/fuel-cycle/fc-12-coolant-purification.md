@@ -1,12 +1,9 @@
-# FC-12 Coolant purification system
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: FC-12
+title: "Coolant purification system"
+order: 120
+status: notes
+---
 ## What it is
 
 The coolant purification system (CPS) keeps tritium in the primary coolant low. Tritium reaches the coolant by permeation from the blanket and plasma-facing walls. Left alone it builds up and permeates through the steam generator.
@@ -25,37 +22,37 @@ For helium, the reference process oxidises hydrogen isotopes on copper oxide bed
 
 **Equations.** Loop balance for the HT form [Franza 2013, eq. 3.1]:
 
-```{math}
+$$
 \frac{dC_{HT}^{c}}{dt} = \frac{\Phi_{perm}^{CP} + \Phi_{imp}^{FW} - \Phi_{perm}^{SG} - \dot\Delta_{HT}^{c} - \Phi_{leak,HT}^{c} - \Phi_{CPS}^{HT}}{m_{He}^{c}}
-```
+$$
 
 Mixing of treated and untreated flow, with the loop concentration taken as the mean of blanket inlet and outlet values [Franza 2013, eq. 3.5]:
 
-```{math}
+$$
 C_i^c = \frac{C_{inl,i}^c + C_{out,i}^c}{2}
-```
+$$
 
-```{math}
+$$
 C_{inl,i}^c = \left( 1 - \alpha_{CPS} \right) C_{out,i}^c + \alpha_{CPS} \left( 1 - \eta_{CPS}^i \right) C_{out,i}^c
-```
+$$
 
 CPS removal rate [Franza 2013, eq. 3.6]:
 
-```{math}
+$$
 \Phi_{CPS}^i = W_{He}^c \, \frac{2 \alpha_{CPS} \eta_{CPS}^i}{2 - \alpha_{CPS} \eta_{CPS}^i} \, C_i^c
-```
+$$
 
 Required CPS flow for a target coolant concentration c_0, given a permeation rate into the coolant F_T,p and total loop flow F_PHTS [Narcisi 2024, eq. 1]:
 
-```{math}
+$$
 F_{CPS} = \frac{F_{T,p}}{\eta_{CPS} \left( c_0 - \dfrac{F_{T,p}}{F_{PHTS}} \right)}
-```
+$$
 
 Steady coolant concentration when the CPS is the only sink (**my own rearrangement** of the Franza balance, with Phi_in the total permeation into the coolant):
 
-```{math}
+$$
 C_{ss}^c = \frac{\Phi_{in}}{W_{He}^c} \, \frac{2 - \alpha_{CPS} \eta_{CPS}}{2 \alpha_{CPS} \eta_{CPS}}
-```
+$$
 
 For small alpha times eta this reduces to Phi_in / (alpha eta W), and the loop time constant is m_He / (alpha eta W). Both follow from the same balance.
 
@@ -85,17 +82,17 @@ For small alpha times eta this reduces to Phi_in / (alpha eta W), and the loop t
 
 **Equations.** Linear driving force uptake [Narcisi 2024, eq. 4]:
 
-```{math}
+$$
 \frac{\partial q}{\partial t} = k_{LDF} \left( q^* - q \right)
-```
+$$
 
 Here q* is the loading in equilibrium with the local gas composition. [Schwenzer 2023] describes the same first-order law in words, with a combined film and intraparticle (Glueckauf) coefficient, and uses Sieverts' law for the getter equilibrium.
 
 Single-node bed efficiency (**own construction**: uptake rate divided by tritium feed rate, with m_bed the sorbent mass, F the molar feed and y_in the inlet mole fraction):
 
-```{math}
+$$
 \eta_{CPS}(t) = \frac{m_{bed} \, k_{LDF} \left( q^*(y_{in}) - q \right)}{F \, y_{in}}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

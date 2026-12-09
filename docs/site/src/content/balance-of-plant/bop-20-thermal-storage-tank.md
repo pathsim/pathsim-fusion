@@ -1,12 +1,9 @@
-# BoP-20 ThermalStorageTank
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-20
+title: "ThermalStorageTank"
+order: 200
+status: notes
+---
 ## What it is
 
 A thermal storage tank holds hot liquid so that heat can be delivered later. In a pulsed fusion plant it sits between the reactor heat source and the steam generator. It absorbs the surplus during the plasma pulse and supplies the steam cycle during the dwell, when fusion power is almost zero.
@@ -22,20 +19,20 @@ One state: stored energy. No temperatures, no tanks.
 - Inputs: charging power `Q_in` (W), discharging power `Q_out` (W).
 - Output: stored energy `E` (J), state of charge.
 
-```{math}
+$$
 \frac{dE}{dt} = Q_{in} - Q_{out} - Q_{loss}, \qquad 0 \le E \le E_{max}
-```
-```{math}
+$$
+$$
 E_{max} = M_{salt}\,c_p\,(T_{hot} - T_{cold})
-```
+$$
 
 Sizing rule from SAM: thermal capacity equals design cycle thermal input times storage hours, `E_tes = W_des Δt_tes / η_cycle,des`, and volume `V = E_tes / (ρ c f_hx ΔT)` [SAM manual, eqs. 4.1-4.2].
 
 Parameters (60 % NaNO3 / 40 % KNO3 "solar salt", T in C, valid 300 to 600 C) [Zavoico 2001]:
 
-```{math}
+$$
 \rho = 2090 - 0.636\,T \ \ [\mathrm{kg/m^3}], \qquad c_p = 1443 + 0.172\,T \ \ [\mathrm{J/(kg\,K)}]
-```
+$$
 
 Usable range 260 C to about 621 C; solidifies at 221 C, starts to crystallise at 238 C [Zavoico 2001].
 
@@ -51,15 +48,15 @@ Idea: each tank is a stirred volume whose mass changes with inflow minus outflow
 
 States per tank: mass `m`, temperature `T` (four states total).
 
-```{math}
+$$
 \frac{dm}{dt} = \dot m_{in} - \dot m_{out}
-```
-```{math}
+$$
+$$
 \frac{d\,(m\,u)}{dt} = \dot m_{in}\,h(T_{in}) - \dot m_{out}\,h(T) - UA\,(T - T_{amb}), \qquad u = h = c_{htf}\,(T - T_{ref})
-```
-```{math}
+$$
+$$
 UA = \gamma_{tank}\left(\frac{V_{tes}}{H\,n_{pairs}} + \pi D H\right) n_{pairs}
-```
+$$
 
 [SAM manual, eqs. 4.6-4.12, 4.16]. SAM also gives the closed-form solution over a time step for constant flows (eqs. 4.13-4.15), handy for verification. Level: `H_liq = m / (ρ(T) A)`.
 
@@ -84,15 +81,15 @@ Idea: one tank with rock filler. Discretise the height into N nodes; each node h
 
 States: `T_f,i` and `T_s,i` for N nodes (2N states).
 
-```{math}
+$$
 \frac{\partial}{\partial t}(\varepsilon \rho_f c_{p,f} T_f) + \frac{\partial}{\partial x}(\rho_f u\, c_{p,f} T_f) = \frac{\partial}{\partial x}\!\left(k_{f,x}\frac{\partial T_f}{\partial x}\right) + h_i a_p (T_s - T_f) + h_w a_w (T_w - T_f)
-```
-```{math}
+$$
+$$
 \frac{\partial}{\partial t}\bigl(\rho_s (1-\varepsilon) c_{p,s} T_s\bigr) = \frac{\partial}{\partial x}\!\left(k_{s,x}\frac{\partial T_s}{\partial x}\right) - h_i a_p (T_s - T_f)
-```
-```{math}
+$$
+$$
 a_p = \frac{6(1-\varepsilon)}{d_p}, \qquad Nu = 2 + 1.1\,Pr^{1/3} Re^{0.6}
-```
+$$
 
 [Fernández-Torrijos 2017, eqs. 4, 5, 9]; the Nusselt correlation is Wakao and Kaguei (1982) as used there.
 
@@ -111,9 +108,9 @@ Limitation: 2N states (numerical diffusion smears the front if N is small; a sui
 
 Idea: when the primary coolant is not the storage fluid (for example a FLiBe primary with nitrate storage; an assumption, not sourced), add a counter-flow exchanger between loop and store. SAM derates the usable temperature difference by the approach temperatures [SAM manual, eq. 4.3]:
 
-```{math}
+$$
 f_{hx} = 1 - \frac{\Delta T_{hx,top} + \Delta T_{hx,bot}}{T_{sf,out} - T_{sf,in}}
-```
+$$
 
 States: as L1-A. Adds: realistic loss of temperature level on charge and discharge. Limitation: quasi-static exchanger; approach temperatures are inputs.
 

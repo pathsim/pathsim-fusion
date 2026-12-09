@@ -1,12 +1,10 @@
-# FC-15 Water detritiation system (WDS)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: FC-15
+title: "Water detritiation system"
+aka: "WDS"
+order: 150
+status: notes
+---
 ## What it is
 
 The WDS takes tritiated water from all over the plant and removes the tritium from it. Its job is to let the bulk hydrogen and oxygen leave the plant almost tritium-free. The recovered tritium goes back to the isotope separation system (ISS) instead of becoming waste.
@@ -27,39 +25,39 @@ State variables: `x_el` tritium atom fraction in electrolyser water (or the inve
 
 Number of theoretical stages from packed height, the definition used in [Perevezentsev 2009, Eq. 4]:
 
-```{math}
+$$
 N = \frac{H}{\mathrm{HETP}}
-```
+$$
 
 Tritium fraction in the hydrogen leaving the electrolyser, using the electrolyser separation factor defined in [Shmayda 2019]:
 
-```{math}
+$$
 y_b = \frac{x_{el}}{\alpha_{el}}
-```
+$$
 
 Column detritiation factor for tritium-free water fed at the top (Kremser equation for a linear equilibrium, own construction; it is the closed form of the stage count relation in [Perevezentsev 2009, Eq. 2] and reproduces the "one decade per ln10/ln(alpha/lambda) stages" behaviour reported by [Shmayda 2019]):
 
-```{math}
+$$
 \mathrm{DF} = \frac{y_b}{y_t} = \frac{(\alpha_{col}/\lambda)^{N+1} - 1}{(\alpha_{col}/\lambda) - 1}, \qquad \lambda = \frac{G}{L}
-```
+$$
 
 Electrolyser tritium balance (own construction; column liquid returns everything that the gas does not carry out of the top):
 
-```{math}
+$$
 M_{el}\,\frac{dx_{el}}{dt} = F_f\,x_f - G\,y_t - G_{ISS}\,y_b - \lambda_d\,M_{el}\,x_{el}
-```
+$$
 
 Release to the stack as HT with the vented hydrogen (own construction):
 
-```{math}
+$$
 \dot{n}_{T,stack} = G\,\frac{x_{el}}{\alpha_{el}\,\mathrm{DF}}
-```
+$$
 
 Steady-state concentrate balance for a volume-reduction plant, as given in [Shmayda 2019, Eq. 2]:
 
-```{math}
+$$
 L_c = L_f\,\frac{x_f}{x_c}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -93,15 +91,15 @@ State variables: `x_n` liquid tritium fraction on stage n (n = 1..N), plus `x_el
 
 Stage balance with gas in equilibrium with the stage liquid (own construction from the standard equilibrium-stage model; stages numbered upward):
 
-```{math}
+$$
 h_n\,\frac{dx_n}{dt} = L\,(x_{n+1} - x_n) + G\,(y_{n-1} - y_n) - \lambda_d\,h_n\,x_n
-```
+$$
 
 Stage equilibrium (definition of the separation factor at trace tritium):
 
-```{math}
+$$
 y_n = \frac{x_n}{\alpha_{col}}
-```
+$$
 
 The Wolsong design model refines each section into a catalyst bed with an efficiency and a hydrophilic bed with its own number of stages, with separate gas/vapour and vapour/liquid separation factors [Ahn 2006]. The equations of that paper were not legible in the extracted text, so they are not reproduced here.
 

@@ -1,12 +1,10 @@
-# BoP-1 HeatSource (first wall / blanket / divertor as heat sources)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-1
+title: "HeatSource"
+aka: "first wall / blanket / divertor as heat sources"
+order: 10
+status: notes
+---
 ## What it is
 
 The heat source block turns fusion power into hot coolant. In ARC the coolant is the FLiBe salt itself. Neutrons deposit heat inside the salt and the metal walls (volumetric heating). The plasma also heats the wall surface by radiation and particles (surface heat flux).
@@ -21,19 +19,19 @@ Static energy balance with a prescribed power waveform. No states.
 
 Inputs: fusion power P_f(t) [W]; inlet stream (m_dot [kg/s], h_in [J/kg], p_in [Pa]). Outputs: outlet stream (m_dot, h_out, p_out).
 
-```{math}
+$$
 P_{th}(t) = P_{nuclear} + P_{FLiBe} + P_{\alpha} + P_{aux}
-```
+$$
 
-```{math}
+$$
 h_{out} = h_{in} + \frac{P_{th}(t)}{\dot{m}}, \qquad p_{out} = p_{in} - \Delta p_{nom}
-```
+$$
 
 The power sum is the ARC definition in Table 8 of [Kuang 2018]. Trapezoidal waveform (form given in words in [Colliva 2025]; the piecewise formula below is my own transcription of that description): **Checked 2026-11-30 against thesis Fig. 2.7, 3.16 and Table 3.23:** ramps are outside the 1800 s flat-top, t_cycle = 2120 s; the 500 s steady phase + 7 cycles ends at 15340 s as printed.
 
-```{math}
+$$
 P_{th}(t) = P_{nom}\,\max\!\big(f_{dwell},\; \min(1,\; t_{r}/t_{ramp},\; (t_{pulse}+2t_{ramp}-t_{r})/t_{ramp})\big), \quad t_r = t \bmod t_{cycle}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -60,17 +58,17 @@ Idea: treat all FLiBe in the blanket as one stirred tank and all structure as on
 
 States: T_f (bulk salt temperature, K), T_w (wall temperature, K).
 
-```{math}
+$$
 M_f c_{p,f} \frac{dT_f}{dt} = \dot{m} c_{p,f}(T_{in}-T_f) + (1-f_w)\,P_{vol}(t) + hA\,(T_w - T_f)
-```
+$$
 
-```{math}
+$$
 M_w c_{p,w} \frac{dT_w}{dt} = f_w\,P_{vol}(t) + P_{surf}(t) - hA\,(T_w - T_f)
-```
+$$
 
-```{math}
+$$
 T_{out} = T_f
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -93,13 +91,13 @@ Idea: follow the real ARC flow scheme. Pumped channels (divertor, main chamber) 
 
 States: T_div, T_mc (channel salt), T_w,div, T_w,mc (walls), T_tank.
 
-```{math}
+$$
 M_k c_p \frac{dT_k}{dt} = \dot{m}_k c_p (T_{in}-T_k) + P_k(t) + (hA)_k (T_{w,k}-T_k), \quad k \in \{div, mc\}
-```
+$$
 
-```{math}
+$$
 M_{tank} c_p \frac{dT_{tank}}{dt} = \sum_k \dot{m}_k c_p (T_k - T_{tank}) + \dot{m}_{byp} c_p (T_{in} - T_{tank}) + P_{FLiBe}(t)
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -122,9 +120,9 @@ Idea: discretise the cooling channel and its wall axially into N volumes, each w
 
 States: N-1 node enthalpies, N wall temperatures.
 
-```{math}
+$$
 A\,l\,\bar{\rho}_j \frac{d\tilde{h}_j}{dt} + \bar{w}_j (h_{j+1}-h_j) = Q_j + q'''_j A\,l
-```
+$$
 
 The left side and Q_j are the ThermoPower single-state-medium energy balance [ThermoPower source]; the volumetric source term is my addition.
 

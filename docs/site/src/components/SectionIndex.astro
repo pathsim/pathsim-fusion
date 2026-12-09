@@ -1,0 +1,124 @@
+---
+// The index of a collection of component pages, as ruled rows.
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+import { collection, blocksOf, technologies } from '../lib/content';
+
+interface Props {
+  name: string;
+  title: string;
+  lead: string;
+  groups?: { title: string; from: number; to: number }[];
+}
+const { name, title, lead, groups = [{ title: '', from: 0, to: 1e9 }] } = Astro.props;
+const pages = await Promise.all(
+  collection(name).map(async (p) => ({
+    page: p,
+    l0: blocksOf(p.slug, 'L0').map((b) => b.name),
+    l1: blocksOf(p.slug, 'L1').map((b) => b.name),
+    models: p.data.technologies?.length ?? (await technologies(p)).length,
+  })),
+);
+---
+<Base title={title} description={lead}>
+  <div class="wrap">
+    <header>
+      <h1>{title}</h1>
+      <p class="lead">{lead}</p>
+      <slot />
+    </header>
+    {groups.map((g) => (
+      <section>
+        {g.title && <h2>{g.title}</h2>}
+        <ol class="ledger">
+          <li class="cols" aria-hidden="true">
+            <span></span><span>Component</span><span>Models on the page</span><span>Blocks in the package</span>
+          </li>
+          {pages.filter(({ page }) => page.data.order >= g.from && page.data.order < g.to).map(({ page, l0, l1, models }) => (
+            <li>
+              <a href={url(`${name}/${page.slug}/`)}>
+                <span class="num">{page.data.id}</span>
+                <span>
+                  <span class="name">{page.data.title}</span>
+                  {page.data.aka && <span class="aka">{page.data.aka}</span>}
+                </span>
+                <span class="models">{models} candidate {models === 1 ? 'model' : 'models'}{page.data.status === 'extended' && ', with Python and block listings'}</span>
+                <span class="blocks">{[...l0, ...l1].map((b) => <code>{b}</code>)}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  header {
+    padding-top: var(--space-2xl);
+  }
+  h1 {
+    font-size: var(--text-page);
+  }
+  .lead {
+    margin-top: var(--space-md);
+    max-width: 75ch;
+  }
+  section {
+    margin-top: var(--space-2xl);
+  }
+  h2 {
+    border-bottom: var(--rule-bar) solid var(--color-rule-2);
+    font-size: var(--text-section);
+    padding-bottom: var(--space-xs);
+  }
+  .ledger {
+    border-top: 0;
+  }
+  .ledger a,
+  .cols {
+    display: grid;
+    gap: var(--space-2xs) var(--space-lg);
+    grid-template-columns: 4rem minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.4fr);
+    padding: var(--space-sm) 0;
+    text-decoration: none;
+  }
+  .cols {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+  .ledger a:hover {
+    background: var(--color-paper-2);
+  }
+  .num,
+  .models,
+  .aka {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+  .name {
+    color: var(--color-accent);
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+  .blocks {
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--text-sm);
+    gap: 2px var(--space-sm);
+  }
+  @media (max-width: 800px) {
+    .cols {
+      display: none;
+    }
+    .ledger a {
+      grid-template-columns: 3.5rem 1fr;
+    }
+    .models,
+    .blocks {
+      grid-column: 2;
+    }
+  }
+</style>

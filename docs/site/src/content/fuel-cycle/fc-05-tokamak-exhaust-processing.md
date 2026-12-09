@@ -1,12 +1,10 @@
-# FC-5 Tokamak exhaust processing (TEP / fuel clean-up / EPS)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: FC-5
+title: "Tokamak exhaust processing"
+aka: "TEP / fuel clean-up / EPS"
+order: 50
+status: notes
+---
 ## What it is
 
 The exhaust processing system receives the pumped torus exhaust that is not recycled directly. Its job is to recover every hydrogen isotope and release an almost tritium-free waste gas. In ITER the required overall detritiation factor is at least 10^8 [ITER PDD 2001]. Tritium loss to the vent detritiation system must stay below about 10^-5 g/h [Bornschein 2005, from abstract].
@@ -27,33 +25,33 @@ State variables: retentate atomic hold-ups N_H, N_D, N_T and inert hold-up N_ine
 
 Permeation flux of atomic isotope i (i = H, D, T) [Schwenzer 2024, eq. 4.20]:
 
-```{math}
+$$
 j_i = \frac{Pe_i}{s}\left( z_{i,\mathrm{ret}}\sqrt{p_{Q_2,\mathrm{ret}}} - z_{i,\mathrm{perm}}\sqrt{p_{Q_2,\mathrm{perm}}} \right)
-```
+$$
 
 Permeability as the product of Sieverts constant and diffusivity, with Arrhenius temperature dependence [Schwenzer 2024, section 4.3.1 and Table B.9]:
 
-```{math}
+$$
 Pe_i = K_{s,i} D_i = a_i \exp\!\left(\frac{b_i}{R T}\right)
-```
+$$
 
 Lumped retentate balance per isotope (own lumping of the dynamic species balance that [Schwenzer 2024] solves per volume element):
 
-```{math}
+$$
 \frac{dN_i}{dt} = F_{\mathrm{feed}}\, z_{i,\mathrm{feed}} - F_{\mathrm{bleed}}\, z_{i,\mathrm{ret}} - A\, j_i
-```
+$$
 
 Retentate pressure from the hold-up by the ideal gas law, as in the gas-volume model of [Schwenzer 2024, section 4.3.7]:
 
-```{math}
+$$
 p_{\mathrm{ret}} = \frac{\left(N_{\mathrm{inert}} + \tfrac{1}{2}\sum_i N_i\right) R T}{V_{\mathrm{ret}}}
-```
+$$
 
 Tritium dissolved in the foil, linear profile between the two surfaces [Schwenzer 2022]:
 
-```{math}
+$$
 N_{T,\mathrm{foil}} = \tfrac{1}{2}\, V_{\mathrm{foil}} \left( c_{\mathrm{lum}} + c_{\mathrm{perm}} \right), \qquad c = K_s \sqrt{p_{T_2}}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -83,21 +81,21 @@ State variables: tritium inventory I_k of each step k.
 
 Stage balance (own construction, same form as the L0 residence-time model of [Meschini 2023]):
 
-```{math}
+$$
 \frac{dI_k}{dt} = \dot m_{k-1\rightarrow k} - \frac{I_k}{\tau_k} - \lambda I_k
-```
+$$
 
 Split of the stage outflow between product and the next clean-up step (own construction):
 
-```{math}
+$$
 \dot m_{k\rightarrow k+1} = \frac{1}{DF_k}\,\frac{I_k}{\tau_k}, \qquad \dot m_{k\rightarrow \mathrm{product}} = \left(1 - \frac{1}{DF_k}\right)\frac{I_k}{\tau_k}
-```
+$$
 
 Overall decontamination factor of steps in series (definition, own statement):
 
-```{math}
+$$
 DF_{\mathrm{tot}} = \prod_k DF_k
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

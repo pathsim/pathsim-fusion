@@ -1,12 +1,10 @@
-# FC-18 Stack (environmental release accounting)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: FC-18
+title: "Stack"
+aka: "environmental release accounting"
+order: 180
+status: notes
+---
 ## What it is
 
 The stack is the monitored point where the plant's remaining gaseous tritium leaves to the atmosphere. In fuel cycle models it is the only path by which tritium reaches the environment [Coleman 2019, via bluemira documentation]. Its job in a model is bookkeeping: how much tritium left, in which chemical form, and what dose that implies.
@@ -25,21 +23,21 @@ State variables: `R_HT`, `R_HTO` cumulative releases over the accounting year.
 
 Accumulation for each chemical form j (own construction):
 
-```{math}
+$$
 \frac{dR_j}{dt} = \dot{m}_{j,stack}(t)
-```
+$$
 
 Annual dose to the most exposed individual from unit-dose factors (own construction):
 
-```{math}
+$$
 D = d_{HT}\,R_{HT} + d_{HTO}\,R_{HTO}
-```
+$$
 
 Conservative analytical release rate of the fuel cycle used in EU-DEMO studies, for comparison with the integrator [Coleman 2019, Eq. 45, as reproduced in the bluemira documentation]:
 
-```{math}
+$$
 \dot{m}_{release} = A_{max}\left[\left(\dot{m}_b\left[\left(\frac{1}{f_b}-1\right) + (1-\eta_{f_{pump}})\frac{1-\eta_f}{f_b\,\eta_f}\right] + \dot{m}_{gas}\right)(1-f_{DIR})(1-f_{exh})(1-f_{detrit}) + \Lambda\,\dot{m}_b\,(1-f_{TERS+CPS})\right]
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -70,37 +68,37 @@ State variables: none beyond Candidate A; this is an algebraic output map.
 
 Annual average ground-level air concentration [IAEA SRS-19, Eq. 2]:
 
-```{math}
+$$
 C_A = \frac{P_p\,F\,Q_i}{u_a}
-```
+$$
 
 Diffusion factor for a 30 degree sector average [IAEA SRS-19, Eq. 3; the printed formula was garbled in text extraction and is restored here from its legible terms and the 30 degree sector definition]:
 
-```{math}
+$$
 F = \frac{12}{\sqrt{2\pi^3}}\;\frac{\exp\!\left[-H^2/(2\sigma_z^2)\right]}{x\,\sigma_z}
-```
+$$
 
 Vertical diffusion parameter for release heights above 45 m [IAEA SRS-19, Table I notes]:
 
-```{math}
+$$
 \sigma_z = E\,x^{G}
-```
+$$
 
 Inhalation dose rate [Karajgikar 2023, Eq. 2-2]:
 
-```{math}
+$$
 \dot{D} = B\,e_i\,C_A
-```
+$$
 
 Specific-activity alternative for HTO: tritium in air moisture, then dose rate from body water [IAEA SRS-19, Annex III, Eqs. III-1 and III-2, with the default intake fraction of one]:
 
-```{math}
+$$
 C_{wv} = \frac{C_A}{H_{abs}}
-```
+$$
 
-```{math}
+$$
 D_T = g\,C_{wv}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

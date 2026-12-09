@@ -1,12 +1,9 @@
-# FC-2 Fuelling system
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: FC-2
+title: "Fuelling system"
+order: 20
+status: notes
+---
 ## What it is
 
 The fuelling system puts the right amount and mix of fuel into the vacuum vessel at the right time. It sets the plasma density, the D:T ratio and, through seeding gases, part of the radiation control. It holds one of the largest tritium inventories of the inner fuel cycle [Schwenzer 2022].
@@ -25,45 +22,45 @@ State variables: manifold gas content N_m,i (per species), liquefier content N_l
 
 Inlet manifold gas balance, with the feed controlled to hold constant pressure (my rendering of [Schwenzer 2024, Sec. 5.2.2]):
 
-```{math}
+$$
 \frac{dN_{m,i}}{dt} = F_{\mathrm{feed}}\, z_{i,\mathrm{feed}} + F_{\mathrm{ret}}\, x_{i,\mathrm{ret}} - F_{\mathrm{liq}}\, \frac{N_{m,i}}{N_m}
-```
+$$
 
 Liquefier as an ideally mixed constant hold-up (my rendering):
 
-```{math}
+$$
 N_l\, \frac{dx_{l,i}}{dt} = F_{\mathrm{liq}} \left( \frac{N_{m,i}}{N_m} - x_{l,i} \right)
-```
+$$
 
 Extruder as pure dead time set by the solid inventory and the extrusion rate (my rendering):
 
-```{math}
+$$
 x_{e,i}(t) = x_{l,i}\!\left(t - \tau_e\right)
-```
+$$
 
 Extruder dead time (my rendering):
 
-```{math}
+$$
 \tau_e = \frac{N_e}{F_{\mathrm{liq}}}
-```
+$$
 
 Selector, centrifuge and guide tube as one flow splitter driven by the torus demand, with the recoverable loss fraction returned to the manifold (my rendering):
 
-```{math}
+$$
 F_{\mathrm{torus}} = \left(1 - f_{\mathrm{loss}}\right) u(t)\, F_{\mathrm{liq}}
-```
+$$
 
 Return flow of rejected pellets and recoverable losses (my rendering):
 
-```{math}
+$$
 F_{\mathrm{ret}} = F_{\mathrm{liq}} - F_{\mathrm{torus}}
-```
+$$
 
 Gas puffing and gas injection are passed straight through from gas distribution with no hold-up in the simulator [Schwenzer 2024, Sec. 5.2.2]. For an inventory, the gas line can be given a reserve-time volume [Schwenzer 2022, Sec. II.A]:
 
-```{math}
+$$
 I_{\mathrm{puff}} = \dot m_{T,\mathrm{puff}}\; t_{\mathrm{reserve}}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -97,33 +94,33 @@ State variables: none beyond a transport delay t_freeze.
 
 Flow leaving the pellet injector toward the plasma [Coleman 2019, Table 3, via bluemira documentation]:
 
-```{math}
+$$
 \dot m_1 = \frac{\dot m_b}{f_b\, \eta_f}
-```
+$$
 
 Flow that actually fuels the core [Coleman 2019, via bluemira documentation]:
 
-```{math}
+$$
 \dot m_2 = \frac{\dot m_b}{f_b}
-```
+$$
 
 Lost pellet mass recovered by the fuel-line pumps and returned [Coleman 2019, via bluemira documentation]:
 
-```{math}
+$$
 \dot m_3 = \eta_{f,\mathrm{pump}} \left(1 - \eta_f\right) \dot m_1
-```
+$$
 
 Lost pellet mass that enters the vessel as gas and cannot fuse [Coleman 2019, via bluemira documentation]:
 
-```{math}
+$$
 \dot m_4 = \left(1 - \eta_{f,\mathrm{pump}}\right)\left(1 - \eta_f\right) \dot m_1
-```
+$$
 
 Unburnt fuel leaving the core [Coleman 2019, via bluemira documentation]:
 
-```{math}
+$$
 \dot m_6 = \dot m_b \left( \frac{1}{f_b} - 1 \right)
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -146,21 +143,21 @@ State variables: none required; optionally a pellet counter or phase for discret
 
 Particle flux from pellet content and repetition rate (definition, own construction):
 
-```{math}
+$$
 \Gamma_{\mathrm{pel}} = m_p\, f_p
-```
+$$
 
 Overall delivery efficiency as the product of interface efficiencies, as stated in words in [Ploeckl 2021, Sec. II.A]:
 
-```{math}
+$$
 \eta_{\mathrm{overall}} = \prod_k \eta_k
-```
+$$
 
 Penetration depth scaling from the international pellet ablation database, valid for low-field-side injection only [Baylor 1997, as reproduced in Ploeckl 2021, Sec. III.A]:
 
-```{math}
+$$
 \frac{\lambda}{a} = 0.079\; T_e[\mathrm{keV}]^{-0.51}\; n_e[10^{20}\,\mathrm{m^{-3}}]^{-0.03}\; m_p[10^{20}\,\mathrm{atoms}]^{0.12}\; v_p[\mathrm{m/s}]^{0.32}
-```
+$$
 
 (The minus signs on the temperature and density exponents were dropped by my PDF text extraction and are restored here from the layout; check them against the paper.)
 

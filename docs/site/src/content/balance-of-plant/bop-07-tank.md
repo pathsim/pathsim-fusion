@@ -1,12 +1,10 @@
-# BoP-7 Tank / Accumulator (surge, expansion, drain tank, pressuriser)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-7
+title: "Tank / Accumulator"
+aka: "surge, expansion, drain tank, pressuriser"
+order: 70
+status: notes
+---
 ## What it is
 
 A tank holds a variable amount of liquid under a gas blanket. In a salt loop it absorbs the volume change when the salt heats and expands. It also sets the loop pressure, because the gas above the liquid acts as a spring.
@@ -21,9 +19,9 @@ Ideal expansion tank: prescribed pressure, liquid mass balance, perfect mixing. 
 
 Inputs: inlet and outlet streams. Outputs: pressure p [Pa], level, outlet enthalpy.
 
-```{math}
+$$
 \frac{dM}{dt} = \dot{m}_{in} - \dot{m}_{out}, \qquad M\frac{dh}{dt} = \dot{m}_{in}(h_{in} - h), \qquad p = p_{set}
-```
+$$
 
 Plain balances. ThermoPower provides this component as `ExpansionTankIdeal` ("Ideal expansion tank with prescribed pressure") [ThermoPower source]; its equations were not read, so the form above is mine.
 
@@ -49,21 +47,21 @@ Idea: liquid level and gas mass are both states; the gas is ideal and exchanges 
 
 States: z_l (level), h_l (liquid enthalpy), M_g (gas mass), T_g (gas temperature); p_g follows algebraically.
 
-```{math}
+$$
 \rho A \frac{dz_l}{dt} = w_{l,in} + w_{l,out}, \qquad V_l = V_{l0} + A z_l, \qquad V_g = V - V_l
-```
+$$
 
-```{math}
+$$
 p_g = \rho_g R^{*} T_g, \qquad M_g = V_g\,\rho_g, \qquad \frac{dM_g}{dt} = w_{g,in} + w_{g,out}
-```
+$$
 
-```{math}
+$$
 \rho_g V_g c_{p,g} \frac{dT_g}{dt} = w_{g,in}\,c_{p,g}(T_{g,in} - T_g) + V_g\frac{dp_g}{dt} + Q_p, \qquad Q_p = \gamma_{ex} A\,(T_l - T_g)
-```
+$$
 
-```{math}
+$$
 p_f = p_g + \rho g\,(z_l + z_{l0}), \qquad w_{g,out} = -\,\theta\,K\,p_g\sqrt{T_g}
-```
+$$
 
 All from the `Accumulator` equation section [ThermoPower source]; flows are positive into the component, θ is the vent-valve opening. The liquid energy balance in that model has the form ρ V_l dh_l/dt - V_l dp_g/dt - p_g dV_l/dt = (inflow enthalpy terms); its right-hand side was truncated in my extract.
 
@@ -83,9 +81,9 @@ Idea: large tank, perfectly mixed, cover gas at near-constant pressure, heat los
 
 States: M, T.
 
-```{math}
+$$
 \frac{dM}{dt} = \dot{m}_{in} - \dot{m}_{out}, \qquad M c_p \frac{dT}{dt} = \dot{m}_{in} c_p (T_{in} - T) - \frac{T - T_{amb}}{R_{ins} + 1/(h_{o}A_o)} + Q_{heater}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -104,9 +102,9 @@ Idea: in MSR practice the free surface sits in the pump bowl, with a gas space, 
 
 States: as L1-A, plus drain-tank mass.
 
-```{math}
+$$
 \dot{m}_{ovf} = \begin{cases} C_{ovf}\,(z_l - z_{ovf})^{3/2}, & z_l > z_{ovf} \\ 0, & \text{otherwise} \end{cases}
-```
+$$
 
 Weir exponent 3/2 is the standard form, source not opened.
 

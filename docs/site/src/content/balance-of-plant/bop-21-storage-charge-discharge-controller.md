@@ -1,12 +1,9 @@
-# BoP-21 StorageChargeDischargeController
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-21
+title: "StorageChargeDischargeController"
+order: 210
+status: notes
+---
 ## What it is
 
 A tokamak with inductive current drive produces heat in pulses. EU-DEMO assumes about two hours of burn, then a dwell of 10 to 30 minutes with only decay heat, about 1 to 3 % of nominal power [Bubelis 2017; Barucca 2022]. A steam turbine dislikes this: repeated load swings fatigue the rotor and the generator may lose synchronism. This controller decides how salt flows are split between reactor, storage and steam generator so the turbine sees a steady load.
@@ -22,12 +19,12 @@ No states of its own (storage energy lives in BoP-20). Ideal smoothing: the powe
 - Inputs: source power `Q_src(t)` (W), cycle demand `Q_cyc` (W).
 - Outputs: storage charge (+) or discharge (-) power `Q_sto` (W).
 
-```{math}
+$$
 Q_{sto}(t) = Q_{src}(t) - Q_{cyc}
-```
-```{math}
+$$
+$$
 Q_{cyc} = \frac{\int_0^{t_p + t_d} Q_{src}\,dt}{t_p + t_d} \quad\text{(constant load over a full cycle)}
-```
+$$
 
 (Energy bookkeeping; own formulation.) Published instance: with pulse/dwell of 2.0/0.5 h the EU-DEMO helium-cooled plant "can operate permanently under about 80 % power" [Bubelis 2017], consistent with 2.0/2.5 = 0.8.
 
@@ -45,12 +42,12 @@ States: integrators of the PI loops (two to three).
 
 Source-side flow from an energy balance on the intermediate heat exchanger (own formulation of the stated control objective):
 
-```{math}
+$$
 \dot m_{src} = \frac{Q_{src}(t)}{c_p\,(T_{hot,set} - T_{cold})}, \qquad \dot m_{sg} = \frac{Q_{cyc}}{c_p\,(T_{hot} - T_{sg,out})}
-```
-```{math}
+$$
+$$
 \dot m_{src}^{cmd} = \dot m_{src} + K_p\,(T_{hx,out} - T_{hot,set}) + K_i \int (T_{hx,out} - T_{hot,set})\,dt
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -73,13 +70,13 @@ Idea: at each step compute the salt flow that storage can actually deliver or ac
 
 States: none (algebraic supervisor over the tank states).
 
-```{math}
+$$
 V_{active} = \left(1 - \frac{2 H_{min}}{H_{tank}}\right) V_{tot}
-```
-```{math}
+$$
+$$
 \dot m_{A,dis} = \bigl(V_{hot} - V_{active}\,f_{tou}\bigr)\frac{\rho_{hot}}{\Delta t}, \qquad
 \dot m_{A,chg} = V_{cold}\,\frac{\rho_{cold}}{\Delta t}
-```
+$$
 
 [SAM manual, eqs. 4.40-4.44], where `V_hot`, `V_cold` are tank volumes above minimum level and `f_tou` is a dispatch fraction reserved by schedule.
 
@@ -99,10 +96,10 @@ Idea: direct coupling. The steam generator is on the primary loop, so steam prod
 
 States: ramp generator for the turbine load reference; heater on/off logic.
 
-```{math}
+$$
 L_{ref}(t) = \begin{cases} 1 & \text{pulse} \\ 0.1 & \text{dwell} \end{cases}
 \quad\text{with}\quad \left|\frac{dL_{ref}}{dt}\right| \le \frac{0.9}{100\ \mathrm{s}}
-```
+$$
 
 (Own encoding of the published profile.)
 

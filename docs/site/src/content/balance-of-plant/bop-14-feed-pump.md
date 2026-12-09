@@ -1,12 +1,9 @@
-# BoP-14 FeedPump / ExtractionPump
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-14
+title: "FeedPump / ExtractionPump"
+order: 140
+status: notes
+---
 ## What it is
 
 Pumps raise the water pressure around the cycle. The condensate extraction pump lifts water from the condenser hotwell (a few kPa) to deaerator pressure. The feed pump then raises it to steam-generator pressure, about 250 bar in the reference supercritical cycle. The feed pump is the largest auxiliary load in the plant.
@@ -22,12 +19,12 @@ No states. Flow is imposed; fixed efficiency.
 - Inputs: `m` (kg/s), `h_in` (J/kg), `p_in`, `p_out` (Pa).
 - Outputs: `h_out` (J/kg), power `W` (W).
 
-```{math}
+$$
 W = \frac{\Delta p\; q}{\eta}, \qquad q = \frac{\dot m}{\rho}
-```
-```{math}
+$$
+$$
 h_{out} = h_{in} + \frac{W}{\dot m}
-```
+$$
 
 The first relation is coded in ThermoPower `PumpBase` (`W_single = dp*q_single/eta`) [ThermoPower Water.mo]. The second is the energy balance for an adiabatic pump (standard relation; ThermoPower includes an optional heat-loss term set to zero).
 
@@ -43,14 +40,14 @@ Idea: a head-flow curve given at nominal speed `n0` is scaled to any speed. Flow
 
 States: none (quasi-static); fluid enthalpy holdup optional.
 
-```{math}
+$$
 H = \left(\frac{n}{n_0}\right)^{2} f_H\!\left(q\,\frac{n_0}{n}\right), \qquad H = \frac{\Delta p}{\rho g}
-```
-```{math}
+$$
+$$
 W = \left(\frac{n}{n_0}\right)^{3}\frac{\rho}{\rho_0}\, f_W\!\left(q\,\frac{n_0}{n}\right)
 \quad\text{or}\quad
 W = \frac{\Delta p\,q}{\eta\!\left(q\,n_0/n\right)}
-```
+$$
 
 [ThermoPower Water.mo, `PumpBase`]. With `Np` identical pumps in parallel, total flow is `Np` times the single-pump flow. A check-valve option sets flow to zero when the head curve cannot overcome back pressure.
 
@@ -69,10 +66,10 @@ Limitation: quasi-static; needs a curve. No cavitation.
 
 Idea: same physics with an explicit parametrisation: head and hydraulic efficiency are quadratics in volume flow, scaled by reduced speed `R = n/n0`.
 
-```{math}
+$$
 h_n = a_1 q^{2} + a_2 q R + a_3 R^{2}, \qquad
 r_h = b_1 \frac{q^{2}}{R^{2}} + b_2 \frac{q}{R} + b_3
-```
+$$
 
 The coefficient names, units and defaults are from [ThermoSysPro StaticCentrifugalPump]; the placement of `R` in the two polynomials is written here from the affinity laws (the page equations did not extract), so treat the exact form as "standard relation, source form not confirmed".
 
@@ -92,9 +89,9 @@ Idea: add rotor inertia so speed is a state driven by motor or drive-turbine tor
 
 State: shaft speed `omega`.
 
-```{math}
+$$
 J \frac{d\omega}{dt} = \tau_{drive} - \frac{W}{\omega}
-```
+$$
 
 (Standard rotor balance, source not opened for this exact form; `W` from L1-A.)
 

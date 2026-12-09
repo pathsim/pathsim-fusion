@@ -1,12 +1,9 @@
-# FC-7 Isotope adjustment / isotope rebalancing
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: FC-7
+title: "Isotope adjustment / isotope rebalancing"
+order: 70
+status: notes
+---
 ## What it is
 
 This function makes sure the fuel sent to the plasma has the commanded D:T ratio and little protium. Burn-up, separate deuterium injection and outgassing all push the recycled gas off target [Shaw 2017; Schwenzer 2024]. EU-DEMO requires fuel protium below 1 % [Day 2022].
@@ -25,39 +22,39 @@ State variables: vessel pressure P and mole fractions x_i of H2, HD, HT, D2, DT,
 
 Pressure dynamics of a vessel from the total mole balance, generic form of [Gómez-Pérez 2026, eqs. 1-6]:
 
-```{math}
+$$
 \frac{dP}{dt} = \frac{R T}{V}\left(\sum_{\mathrm{in}} \dot n_{\mathrm{in}} - \sum_{\mathrm{out}} \dot n_{\mathrm{out}}\right)
-```
+$$
 
 Composition dynamics, generic form of [Gómez-Pérez 2026, eqs. 7-13]:
 
-```{math}
+$$
 \frac{dx_i}{dt} = \frac{R T}{V P}\left(\sum_{\mathrm{in}} x_{i,\mathrm{in}}\,\dot n_{\mathrm{in}} - x_i \sum_{\mathrm{out}} \dot n_{\mathrm{out}}\right) - \frac{x_i}{P}\,\frac{dP}{dt}
-```
+$$
 
 Controlled quantity, the isotopic ratio [Gómez-Pérez 2026, eq. 45]:
 
-```{math}
+$$
 IR = \frac{x_T}{x_D}
-```
+$$
 
 Supply from a hydride storage bed as a first-order lag on the demand signal U [Gómez-Pérez 2026, eqs. 14-15]:
 
-```{math}
+$$
 N(s) = \frac{\kappa}{\tau s + 1}\,U(s)
-```
+$$
 
 Inter-vessel valve flow in the choked regime [Gómez-Pérez 2026, eq. 18]; the subsonic branch and a smooth blend are eqs. 17 and 19 of the same paper:
 
-```{math}
+$$
 F_c = C_d\,\alpha\,A\,\frac{P_{\mathrm{up}}}{\sqrt{\omega}\,\rho_g}\sqrt{\frac{\gamma}{R T}\left(\frac{2}{\gamma+1}\right)^{\frac{\gamma+1}{\gamma-1}}}
-```
+$$
 
 Isotopic equilibrium used to turn atomic fractions into the six molecules [Gómez-Pérez 2026, eqs. 40-42; Schwenzer 2024, eq. 4.9]:
 
-```{math}
+$$
 K_{DT} = \frac{C_{DT}^{2}}{C_{D_2}\,C_{T_2}} = a_{DT}\,\exp\!\left(-\frac{b_{DT}}{T}\right)
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -88,45 +85,45 @@ State variables: tritium inventory of the columns I_col and of the feed and prod
 
 Fraction of the circulating fuel that must be processed for isotope i, with imbalance source Delta F_i and tolerated atomic fraction z_i [Schwenzer 2024, eq. 2.2]:
 
-```{math}
+$$
 R_i = \frac{\Delta F_i}{z_i\,F_{\mathrm{fuel}} + \Delta F_i}
-```
+$$
 
 Equivalent "split before separation" heuristic for an exhaust with X of isotope A, X + delta of isotope B and alpha of protium (mol/h) [Shaw 2017]:
 
-```{math}
+$$
 F = \frac{\delta}{X+\delta}\left(2X + \delta + \alpha\right)
-```
+$$
 
 Protium removal condition, beta being the protium ingress rate [Shaw 2017]:
 
-```{math}
+$$
 x_H\,F = \frac{\alpha\,\delta}{X+\delta} \ge \beta
-```
+$$
 
 Column inventory of the semi-continuous process from a global material balance [Schwenzer 2022]:
 
-```{math}
+$$
 I_{\mathrm{col}} = F\,x_{T}\,\frac{t_{\mathrm{cycle}}}{f_{\mathrm{exch}}}
-```
+$$
 
 Dynamic form with heavy and light product split (own construction, L0 form with a physically derived residence time):
 
-```{math}
+$$
 \frac{dI_{\mathrm{col}}}{dt} = F\,x_{T,\mathrm{feed}} - \frac{f_{\mathrm{exch}}}{t_{\mathrm{cycle}}}\,I_{\mathrm{col}}
-```
+$$
 
 Sorbent equilibrium that drives the swing, integral van 't Hoff form [Schwenzer 2024, eq. 4.18]; see the caveat on the pressure reference below:
 
-```{math}
+$$
 \ln\!\left(\frac{p^{*}}{p_{\mathrm{ref}}}\right) = -\frac{a}{R T} + \frac{b}{R}
-```
+$$
 
 Absorption and desorption rate in the column, first-order in the pressure difference [Schwenzer 2024, eq. 4.22]:
 
-```{math}
+$$
 \Phi_i = k\, dV\,\left(p_i - p_i^{*}\right)
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

@@ -1,12 +1,10 @@
-# BoP-12 FeedwaterHeater (closed)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-12
+title: "FeedwaterHeater"
+aka: "closed"
+order: 120
+status: notes
+---
 ## What it is
 
 A feedwater heater warms the water returning to the steam generator using steam bled from the turbine. This "regeneration" raises cycle efficiency. A closed heater is a shell-and-tube exchanger: feedwater flows in the tubes, extraction steam condenses on the shell side, and the two never mix.
@@ -22,15 +20,15 @@ No states. Fixed TTD and DCA; extraction flow follows from the energy balance.
 - Inputs: feedwater `m_fw`, `h_fw,in`; shell pressure `p_s` (from turbine extraction); incoming drain `m_d,in`, `h_d,in`.
 - Outputs: `h_fw,out`, extraction flow `m_ex`, drain flow and enthalpy.
 
-```{math}
+$$
 T_{fw,out} = T_{sat}(p_s) - \mathrm{TTD}
-```
-```{math}
+$$
+$$
 T_{drain,out} = T_{fw,in} + |\mathrm{DCA}|
-```
-```{math}
+$$
+$$
 \dot m_{ex}\,(h_{ex} - h_{drain,out}) + \dot m_{d,in}\,(h_{d,in} - h_{drain,out}) = \dot m_{fw}\,(h_{fw,out} - h_{fw,in})
-```
+$$
 
 Definitions from [le Grange 2018, eqs. 2.1-2.2]: TTD = saturation temperature of extracted steam minus exit feedwater temperature; DCA = inlet feedwater temperature minus drain outlet temperature. The energy balance is the standard steady balance (own arrangement).
 
@@ -46,16 +44,16 @@ Idea: shell is a saturated two-phase vessel with states pressure and liquid volu
 
 States: shell `p`, `V_l`; optionally tube-wall temperature `T_w`.
 
-```{math}
+$$
 \frac{dM}{dt} = \dot m_{ex} + \dot m_{d,in} - \dot m_{d,out}, \qquad
 \frac{dE}{dt} = \dot m_{ex} h_{ex} + \dot m_{d,in} h_{d,in} - \dot m_{d,out} h_l - Q
-```
-```{math}
+$$
+$$
 M = \rho_l V_l + \rho_v V_v, \quad E = \rho_l V_l h_l + \rho_v V_v h_v - pV + M_m c_m T_s
-```
-```{math}
+$$
+$$
 Q = \dot m_{fw} c_p \left(T_s - T_{fw,in}\right)\left(1 - e^{-UA/(\dot m_{fw} c_p)}\right)
-```
+$$
 
 [ThermoPower Water.mo, `DrumEquilibrium`] for the first two lines; the third is the condensing-side effectiveness relation, the same form as the ThermoSysPro static condenser law [ThermoSysPro StaticCondenser]. Extraction flow comes from the pressure difference to the turbine extraction port through a line resistance (own choice).
 
@@ -76,13 +74,13 @@ Idea: the validated EDF model. A non-equilibrium two-phase cavity exchanges heat
 
 States: cavity `p`, `V_l`, `h_l`, `h_v`, wall temperature, plus tube-cell enthalpies.
 
-```{math}
+$$
 h_{cond} = 0.728\,\mathrm{COP_v}\left[\frac{g\,\rho_l(\rho_l - \rho_v)\,\lambda_l^{3}\,h_{fg}}{N_{tn}\,\mu_l\,(T_{sat} - T_w)\,D_e}\right]^{0.25} \quad\text{(horizontal)}
-```
-```{math}
+$$
+$$
 \dot m_{cond} = \max\bigl(C_{cond}\rho_v V_v (X_{vo} - x_v), 0\bigr), \qquad
 \dot m_{evap} = \max\bigl(C_{evap}\rho_l V_l (x_l - X_{lo}), 0\bigr)
-```
+$$
 
 [ThermoSysPro TwoPhaseCavity]; vertical heaters use the factor 1.13 with zone length. Architecture and validation against measured feedwater temperature in [El Hefni 2012].
 

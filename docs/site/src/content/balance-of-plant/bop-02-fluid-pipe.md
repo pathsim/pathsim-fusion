@@ -1,12 +1,10 @@
-# BoP-2 FluidPipe (hot and cold legs)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-2
+title: "FluidPipe"
+aka: "hot and cold legs"
+order: 20
+status: notes
+---
 ## What it is
 
 Pipes carry coolant between components. The hot leg takes FLiBe from the blanket tank to the heat exchanger. The cold leg brings it back. On the water side, pipes carry feedwater and steam.
@@ -21,9 +19,9 @@ Pure transport delay with fixed pressure drop. State: the delay buffer only.
 
 Inputs: inlet stream (m_dot [kg/s], h_in [J/kg], p_in [Pa]). Outputs: outlet stream.
 
-```{math}
+$$
 \tau = \frac{\rho A L}{\dot{m}} = \frac{L}{v}, \qquad h_{out}(t) = h_{in}(t-\tau), \qquad p_{out} = p_{in} - \Delta p_{nom}
-```
+$$
 
 The residence-time definition (fluid mass over flow) is the variable `Tr` in ThermoPower `Flow1DFV` [ThermoPower source].
 
@@ -45,23 +43,23 @@ Idea: track each fluid parcel through the pipe (Lagrangian view). Its temperatur
 
 States: delay buffer; one outlet mixing-volume temperature.
 
-```{math}
+$$
 T_{out} = T_b + (T_{in} - T_b)\,\exp\!\left(-\frac{t_{out}-t_{in}}{R\,C}\right)
-```
+$$
 
-```{math}
+$$
 C = c_v\,\rho\,A
-```
+$$
 
-```{math}
+$$
 \frac{\partial z(x,t)}{\partial t} + v(t)\,\frac{\partial z(x,t)}{\partial x} = 0
-```
+$$
 
 The first is Eq. 5, the second the heat capacity per metre, the third the advection equation (Eq. 6) of [van der Heijde 2017]. The wall is "represented as an equivalent water mixing volume" located at the pipe outlet in that paper; written out (my transcription of that sentence):
 
-```{math}
+$$
 (M_{wall} c_{wall})\,\frac{dT_{mix}}{dt} = \dot{m} c_p \,(T_{out} - T_{mix})
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -79,29 +77,29 @@ Idea: split the pipe into N-1 volumes. One pressure state, optionally one flow s
 
 States: p, optionally w, h_2..h_N; wall temperatures if a wall model is attached.
 
-```{math}
+$$
 A\,l\,\bar{\rho}_j \frac{d\tilde{h}_j}{dt} + \bar{w}_j (h_{j+1}-h_j) - A\,l\,\frac{dp}{dt} = Q_j
-```
+$$
 
-```{math}
+$$
 \frac{L}{A}\frac{dw}{dt} + (p_{out} - p_{in}) + \Delta p_{stat} + \Delta p_{fric} = 0
-```
+$$
 
-```{math}
+$$
 \Delta p_{fric} = K_f\, w^2\, \bar{v}, \qquad K_f = C_f\,\frac{\omega_{hyd} L}{2A^3}
-```
+$$
 
 All from the `Flow1DFV` equation section [ThermoPower source]; C_f is the Fanning friction factor, omega_hyd the wetted perimeter, v-bar the mean specific volume. Friction factor (Darcy f) from Haaland, valid for 0 <= eps/D <= 0.05 and 4000 <= Re <= 1e8 [Lienhard 2024, Eq. 7.50]:
 
-```{math}
+$$
 f = \left\{ 1.8 \log_{10}\!\left[ \frac{6.9}{Re_D} + \left(\frac{\varepsilon/D}{3.7}\right)^{1.11} \right] \right\}^{-2}
-```
+$$
 
 ARC pipe losses were computed as [Kuang 2018, Sec. 5.5]:
 
-```{math}
+$$
 \Delta p = k\,\rho v^2/2
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -120,9 +118,9 @@ Idea: approximate the delay by n equal stirred volumes. This is L1-B with only t
 
 States: T_1..T_n.
 
-```{math}
+$$
 \frac{\tau}{n}\frac{dT_i}{dt} = T_{i-1} - T_i - \frac{T_i - T_b}{\dot{m} c_p R_i}, \quad i = 1..n
-```
+$$
 
 Adds over L0: pure ODE form with no delay buffer; smooth under flow changes.
 Limitation: needs large n to keep a step sharp; n is a tuning parameter.

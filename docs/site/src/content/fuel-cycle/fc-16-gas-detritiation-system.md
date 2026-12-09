@@ -1,12 +1,10 @@
-# FC-16 Gas detritiation system (glovebox and process vent detritiation)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: FC-16
+title: "Gas detritiation system"
+aka: "glovebox and process vent detritiation"
+order: 160
+status: notes
+---
 ## What it is
 
 This system cleans tritium out of gas streams before they reach the stack. It serves glovebox atmospheres, process vents, purge gases and the oxygen from the water detritiation electrolysers. It is the last active barrier between the tritium plant and the environment during normal operation.
@@ -25,29 +23,29 @@ State variables: `W` water loading on the active bed, `I_bed` tritium on the bed
 
 Catalyst conversion factor (unoxidised tritium in over out) as a function of residence time and temperature, the functional form given in [Longhurst 1989, Eq. 1]:
 
-```{math}
+$$
 \mathrm{CF} = \exp\!\left[K_1\,\frac{V}{Q}\,\exp(K_2\,T)\right]
-```
+$$
 
 Stream composition after the two steps (own construction from the definitions of CF and of the dryer decontamination factor):
 
-```{math}
+$$
 c_{HT,out} = \frac{c_{HT,in}}{\mathrm{CF}}
-```
+$$
 
-```{math}
+$$
 c_{HTO,out} = \frac{c_{HTO,in} + c_{HT,in}\,(1 - 1/\mathrm{CF})}{\mathrm{DF}_{dry}}
-```
+$$
 
 Bed tritium and water inventories between regenerations (own construction):
 
-```{math}
+$$
 \frac{dI_{bed}}{dt} = Q\,(c_{HTO,in} + c_{HT,in} - c_{HT,out} - c_{HTO,out}) - \lambda_d\,I_{bed}
-```
+$$
 
-```{math}
+$$
 \frac{dW}{dt} = Q\,c_{H_2O,in}\,\left(1 - \frac{1}{\mathrm{DHF}}\right)
-```
+$$
 
 Regeneration is an event: when `W` reaches the bed capacity, `W` and `I_bed` are transferred to the water detritiation feed.
 
@@ -79,41 +77,41 @@ State variables: `x` mean tritium fraction of the column liquid holdup (one node
 
 Exchange reaction and stage count, as given in [Perevezentsev 2009, Eq. 2]:
 
-```{math}
+$$
 N = \frac{\ln\left(\Delta Y_B / \Delta Y_T\right)}{\ln\left(\alpha/\lambda\right)}
-```
+$$
 
 Plate height, transfer unit height and volumetric mass transfer coefficient [Perevezentsev 2009, Eqs. 4 to 6]:
 
-```{math}
+$$
 \mathrm{HETP} = \frac{H}{N}
-```
+$$
 
-```{math}
+$$
 \mathrm{HTU} = \mathrm{HETP}\,\frac{1 - \lambda/\alpha}{\ln(\alpha/\lambda)}
-```
+$$
 
-```{math}
+$$
 K_G = \frac{G_V}{S\,\mathrm{HTU}}
-```
+$$
 
 Closed-form decontamination factor for tritium-free feedwater (Kremser equation, own construction, equivalent to Eq. 2 above):
 
-```{math}
+$$
 \mathrm{DF} = \frac{Y_B}{Y_T} = \frac{(\alpha/\lambda)^{N+1} - 1}{(\alpha/\lambda) - 1}, \qquad \lambda = \frac{G_V}{L}
-```
+$$
 
 Liquid/vapour equilibrium separation factor for HTO, the Van Hook fit as quoted in [Matsumoto 2024] (T in kelvin):
 
-```{math}
+$$
 \alpha = \exp\!\left(\frac{37813.2}{T^2} - \frac{136.751}{T} + 0.124096\right)
-```
+$$
 
 One-node liquid inventory balance (own construction; tritium mass balance of [Perevezentsev 2009, Eq. 3] made transient):
 
-```{math}
+$$
 M_L\,\frac{dx}{dt} = G_V\,(Y_B - Y_T) - L\,x_{out} - \lambda_d\,M_L\,x
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -142,13 +140,13 @@ State variables: `m` moles of water in the bubbler or collector, and its HTO fra
 
 Water accumulation and its solution [Willms 2002, Eqs. 3 to 5]:
 
-```{math}
+$$
 \frac{dm}{dt} = F_1\,x_{1,w} - F_3\,x_{3,w}
-```
+$$
 
-```{math}
+$$
 m(t) = A\,F_1\,t + m_0, \qquad A = \frac{x_{1,w} - x_{3,w}}{1 - x_{3,w}}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

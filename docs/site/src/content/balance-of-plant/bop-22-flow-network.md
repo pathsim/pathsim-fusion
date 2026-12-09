@@ -1,12 +1,10 @@
-# BoP-22 FlowNetwork (pressure-flow network solve)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-22
+title: "FlowNetwork"
+aka: "pressure-flow network solve"
+order: 220
+status: notes
+---
 ## What it is
 
 In a real loop nobody prescribes the flow. Flow settles where pump head equals the pressure lost in pipes, exchangers and valves. The flow network block finds that balance for all connected components at once.
@@ -21,9 +19,9 @@ Prescribed flow with pressure bookkeeping. No states, no solve.
 
 Inputs: imposed m_dot [kg/s]; component pressure drops. Outputs: pressures along the loop, required pump head.
 
-```{math}
+$$
 \dot{m}_{branch} = \dot{m}_{set}, \qquad p_{k+1} = p_k - \Delta p_k(\dot{m}_{set}), \qquad \Delta p_{pump} = \sum_k \Delta p_k
-```
+$$
 
 Own construction. This is how the ARC primary loop was driven in the RELAP5-3D study, where the FLiBe flow is imposed through a time-dependent junction "simulating the presence of a pump" [Colliva 2025].
 
@@ -43,21 +41,21 @@ Idea: at each time step solve the steady hydraulic equations for all junction he
 
 States: none (algebraic unknowns H_i, Q_ij).
 
-```{math}
+$$
 H_i - H_j = h_{ij} = r\,Q_{ij}^{\,n} + m\,Q_{ij}^{2}
-```
+$$
 
-```{math}
+$$
 \sum_j Q_{ij} - D_i = 0, \quad i = 1,\dots,N
-```
+$$
 
-```{math}
+$$
 \mathbf{A}\,\mathbf{H} = \mathbf{F}, \qquad A_{ii} = \sum_j \frac{1}{g_{ij}}, \quad A_{ij} = -\frac{1}{g_{ij}}, \qquad g_{ij} = n\,r\,|Q_{ij}|^{n-1} + 2m\,|Q_{ij}|
-```
+$$
 
-```{math}
+$$
 Q_{ij} \leftarrow Q_{ij} - \frac{1}{g_{ij}}\big(y_{ij} - (H_i - H_j)\big), \qquad y_{ij} = \big(r|Q_{ij}|^{n} + m|Q_{ij}|^2\big)\,\mathrm{sgn}(Q_{ij})
-```
+$$
 
 From [EPANET manual], "Analysis Algorithms". The manual page prints H_i + H_j in the flow update; the difference form above is the one consistent with the head-loss equation. Pumps enter as branches with negative head loss, h = -ω²(h_0 - r(Q/ω)^n). Near zero flow the manual caps the gradient with a linear relation.
 
@@ -76,13 +74,13 @@ Idea: nodes are volumes with mass and energy balances and a pressure state; bran
 
 States: p_i and h_i per node; optionally w_ij per branch.
 
-```{math}
+$$
 V_i\left(\frac{\partial\rho}{\partial p}\frac{dp_i}{dt} + \frac{\partial\rho}{\partial h}\frac{dh_i}{dt}\right) = \sum_j \dot{m}_{ji}
-```
+$$
 
-```{math}
+$$
 \frac{L_{ij}}{A_{ij}}\frac{dw_{ij}}{dt} = p_i - p_j - \Delta p_{stat,ij} - \Delta p_{fric,ij}(w_{ij}) + \Delta p_{pump,ij}
-```
+$$
 
 The node equation is the `Flow1DFV` mass-derivative form and the branch equation is its momentum balance, rearranged, with a pump term added by me [ThermoPower source]. In ThermoPower the dynamic momentum term can be switched off "to avoid the fast oscillations that can arise from its coupling with the mass balance (sound wave dynamics)" and compressibility can be lumped at the inlet, outlet or middle of a pipe [ThermoPower source].
 
@@ -102,13 +100,13 @@ Idea: for a liquid loop, treat the liquid as incompressible. Sum the branch mome
 
 States: w_loop for each independent loop; pump speed if coastdown is modelled.
 
-```{math}
+$$
 \left(\sum_k \frac{L_k}{A_k}\right)\frac{dw}{dt} = \rho\,g\,H_{pump}(w,\,\omega) - \sum_k K_k\,\frac{w\,|w|}{2\rho A_k^2} - \oint \rho\,g\,dz
-```
+$$
 
-```{math}
+$$
 p_k = p_{ref} - \sum_{j \le k}\left(\Delta p_j + \frac{L_j}{A_j}\frac{dw}{dt}\right)
-```
+$$
 
 Loss terms use Δp = kρv²/2 [Kuang 2018]. The buoyancy integral gives natural circulation when the pump stops.
 

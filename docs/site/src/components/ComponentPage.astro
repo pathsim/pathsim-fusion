@@ -1,0 +1,212 @@
+---
+// One fuel cycle or balance-of-plant component: what it is and what it does
+// at the top, the technologies with links to their sections, then the models.
+import Doc from '../layouts/Doc.astro';
+import { url, REPO } from '../lib/url';
+import { collection, render, technologies, blocksOf, type Page } from '../lib/content';
+
+interface Props {
+  page: Page;
+  sectionTitle: string;
+}
+const { page, sectionTitle } = Astro.props;
+const { html, headings } = await render(page);
+const d = page.data;
+// Written out in the frontmatter where the page has been worked through,
+// otherwise read from the page's candidate headings.
+const techs: { key: string; id: string; name: string; idea: string; reported?: string; blocks?: string[] }[] = d.technologies
+  ? d.technologies.map((t: any) => ({ key: t.key, id: t.anchor, name: t.name, idea: t.how, reported: t.reported, blocks: t.blocks }))
+  : await technologies(page);
+const detailed = techs.some((t) => t.reported);
+const released = blocksOf(page.slug);
+const siblings = collection(page.collection).map((p) => ({
+  href: url(`${page.collection}/${p.slug}/`),
+  label: p.data.title,
+  key: p.data.id.replace(/^(FC|BoP)-/, ''),
+  current: p.slug === page.slug,
+}));
+---
+<Doc
+  title={`${d.id} ${d.title}`}
+  description={d.summary}
+  sectionTitle={sectionTitle}
+  sectionHref={`${page.collection}/`}
+  siblings={siblings}
+  headings={headings}
+>
+  <header class="head">
+    <h1><span class="num">{d.id}</span> {d.title}</h1>
+    {d.aka && <p class="aka">{d.aka}</p>}
+    {d.summary && <p class="lead">{d.summary}</p>}
+
+    {(d.receives || d.sends || released.length > 0) && (
+      <dl class="facts">
+        {d.receives && (<div><dt>Receives</dt><dd>{d.receives}</dd></div>)}
+        {d.sends && (<div><dt>Sends</dt><dd>{d.sends}</dd></div>)}
+        {released.length > 0 && !detailed && (
+          <div>
+            <dt>Blocks in the package</dt>
+            <dd>
+              {released.map((b, i) => (
+                <>{i > 0 && ', '}<a class="link" href={`${REPO}/blob/master/${b.source}`}><code>{b.name}</code></a> <span class="level">{b.level}</span></>
+              ))}
+            </dd>
+          </div>
+        )}
+      </dl>
+    )}
+
+    {techs.length > 0 && (
+      <section class="techs" aria-label="Technologies">
+        <h2>Technologies and models</h2>
+        <ol class:list={['ledger', { detailed }]}>
+          {detailed && (
+            <li class="cols" aria-hidden="true">
+              <span></span><span>Technology</span><span>How it works</span><span>Reported efficiency</span><span>Block</span>
+            </li>
+          )}
+          {techs.map((t) => (
+            <li>
+              <a href={`#${t.id}`}>
+                <span class="key num">{t.key}</span>
+                <span class="name">{t.name}</span>
+                <span class="idea">{t.idea}</span>
+                {detailed && <span class="idea">{t.reported}</span>}
+                {detailed && <span class="blocks">{(t.blocks ?? []).map((b) => <code>{b}</code>)}</span>}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    {d.status === 'notes' && (
+      <aside class="callout">
+        <p class="callout-title">Carried over from the literature notes</p>
+        <p>
+          This page lists the candidate models and their sources. The Python equivalents and block listings are not
+          written yet, and the values quoted have not all been re-checked against the source documents.
+        </p>
+      </aside>
+    )}
+  </header>
+
+  <div class="prose" set:html={html} />
+</Doc>
+
+<style>
+  .head {
+    margin-bottom: var(--space-xl);
+  }
+  h1 {
+    font-size: var(--text-page);
+  }
+  h1 .num {
+    color: var(--color-muted);
+    font-size: 0.6em;
+    font-weight: 400;
+    margin-right: 0.2em;
+  }
+  .aka {
+    color: var(--color-muted);
+    margin-top: var(--space-2xs);
+  }
+  .lead {
+    margin-top: var(--space-md);
+  }
+  .facts {
+    border-top: var(--rule-hair) solid var(--color-rule);
+    margin-top: var(--space-lg);
+  }
+  .facts div {
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+    display: grid;
+    gap: var(--space-md);
+    grid-template-columns: 11rem 1fr;
+    padding: var(--space-xs) 0;
+  }
+  .facts dt {
+    color: var(--color-muted);
+  }
+  .facts code {
+    font-size: 0.95em;
+  }
+  .level {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+  .techs {
+    margin-top: var(--space-xl);
+  }
+  .techs h2 {
+    border-bottom: var(--rule-bar) solid var(--color-rule-2);
+    font-size: var(--text-title);
+    padding-bottom: var(--space-xs);
+  }
+  .techs .ledger {
+    border-top: 0;
+  }
+  .techs a {
+    display: grid;
+    gap: var(--space-2xs) var(--space-md);
+    grid-template-columns: 1.5rem minmax(0, 20rem) minmax(0, 1fr);
+    padding: var(--space-sm) 0;
+    text-decoration: none;
+  }
+  .techs a:hover {
+    background: var(--color-paper-2);
+  }
+  .techs .key {
+    color: var(--color-muted);
+  }
+  .techs .name {
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  .techs .idea {
+    color: var(--color-ink-2);
+    font-size: var(--text-sm);
+  }
+  .techs .detailed a,
+  .techs .cols {
+    display: grid;
+    gap: var(--space-2xs) var(--space-md);
+    grid-template-columns: 1.5rem 9rem minmax(0, 1fr) minmax(0, 1fr) max-content;
+  }
+  .techs .cols {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    padding: var(--space-xs) 0;
+  }
+  .techs .blocks {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--text-sm);
+    gap: 2px;
+    overflow-wrap: anywhere;
+  }
+  .callout {
+    margin-top: var(--space-xl);
+  }
+  @media (max-width: 800px) {
+    .techs a,
+    .techs .detailed a {
+      grid-template-columns: 1.5rem 1fr;
+    }
+    .techs .cols {
+      display: none;
+    }
+    .techs .idea,
+    .techs .blocks {
+      grid-column: 2;
+    }
+    .facts div {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+</style>

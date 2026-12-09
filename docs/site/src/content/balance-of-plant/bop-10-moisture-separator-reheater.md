@@ -1,12 +1,9 @@
-# BoP-10 MoistureSeparatorReheater
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-10
+title: "MoistureSeparatorReheater"
+order: 100
+status: notes
+---
 ## What it is
 
 Steam leaving the HP turbine is cooler and, in saturated-steam plants, wet. Water droplets erode LP blades and cost efficiency. A moisture separator reheater (MSR) first removes the liquid mechanically, then reheats the dry steam before it enters the next turbine section.
@@ -24,18 +21,18 @@ No states. Ideal separation with a fixed efficiency, then a prescribed reheat te
 
 Separator, as documented for the ThermoSysPro `SteamDryer` (`x_in` inlet quality, `eta` separator efficiency) [ThermoSysPro SteamDryer]:
 
-```{math}
+$$
 \dot m_{v} = \dot m_{in}\,\bigl(1 - \eta\,(1 - x_{in})\bigr), \qquad \dot m_{l} = \dot m_{in} - \dot m_{v}
-```
-```{math}
+$$
+$$
 0 = \dot m_{in} h_{in} - \dot m_{l}\, h_l^{sat}(p) - \dot m_{v}\, h_{v}
-```
+$$
 
 Reheater (energy balance; standard relation, own arrangement):
 
-```{math}
+$$
 Q_{rh} = \dot m_{v}\,\bigl(h(p_{out}, T_{rh}) - h_{v}\bigr)
-```
+$$
 
 Parameters: `eta` = 1 by default (perfect separation) [ThermoSysPro SteamDryer]. [Kulkowski 2015] instead fixes the outlet vapour fraction at 0.9999. Pressure loss neglected in both.
 
@@ -49,17 +46,17 @@ Idea: algebraic separator followed by one steam volume with a pressure state; ou
 
 State: normalised reheater pressure `p_p / p_{p,n}`.
 
-```{math}
+$$
 \dot m_{MS,out} = \frac{x_{in}}{x_{out}}\,\dot m_{MS,in}
-```
-```{math}
+$$
+$$
 \tau_p \frac{d}{dt}\left(\frac{p_p}{p_{p,n}}\right) = \frac{\dot m_{p1}}{\dot m_{p,n}} - \frac{\dot m_{p2}}{\dot m_{p,n}}, \qquad
 \tau_p = \frac{V_p}{\kappa_{p}\,\dot m_{p,n}\,v_{p}}
-```
-```{math}
+$$
+$$
 \frac{\dot m_{p2}}{\dot m_{p,n}} = \frac{p_p}{p_{p,n}}\sqrt{\frac{T_{p,n}}{T_p}}, \qquad
 \frac{T_p}{T_{p,n}} = A_{Tp} + B_{Tp}\frac{p_p}{p_{p,n}} - C_{Tp}\left(\frac{p_p}{p_{p,n}}\right)^{2}
-```
+$$
 
 [Kulkowski 2015, eqs. 10, 45, 46, 48, 50].
 
@@ -80,12 +77,12 @@ Idea: keep the pressure state of L1-A but replace the temperature fit by a real 
 
 States: reheater pressure `p_p` (as L1-A), wall temperature `T_w`, optionally outlet steam enthalpy.
 
-```{math}
+$$
 M_w c_w \frac{dT_w}{dt} = (UA)_{hot}\,(\bar T_{hot} - T_w) - (UA)_{st}\,(T_w - \bar T_{st})
-```
-```{math}
+$$
+$$
 \dot m_{st}\,(h_{out} - h_{in}) = (UA)_{st}\,(T_w - \bar T_{st})
-```
+$$
 
 (Standard lumped wall balance; the same "energy accumulation in the wall" term is listed in the ThermoSysPro two-phase cavity model [ThermoSysPro TwoPhaseCavity].) Separator from the L0 equation.
 

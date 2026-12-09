@@ -1,12 +1,9 @@
-# FC-10 Breeding blanket
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: FC-10
+title: "Breeding blanket"
+order: 100
+status: notes
+---
 ## What it is
 
 The blanket surrounds the plasma and makes the plant's tritium. Fusion neutrons react with lithium in the breeder. It also carries most of the fusion heat to the power cycle.
@@ -27,29 +24,29 @@ The L0 model the candidates replace is the residence-time balance [Abdou 2021; M
 
 **Equations** [Delaporte-Mathurin 2025, eqs. 5-8]:
 
-```{math}
+$$
 V \frac{dc_\mathrm{salt}}{dt} = S - Q_\mathrm{wall} - Q_\mathrm{top}
-```
+$$
 
-```{math}
+$$
 S = \mathrm{TBR} \cdot \Gamma_n
-```
+$$
 
-```{math}
+$$
 Q_i = A_i k_i \left( c_\mathrm{salt} - c_\mathrm{external} \right) \approx A_i k_i c_\mathrm{salt}
-```
+$$
 
 The Sherwood number ties k to diffusivity and a length scale [Delaporte-Mathurin 2025, eq. 3]:
 
-```{math}
+$$
 \mathrm{Sh} = \frac{k}{D / L}
-```
+$$
 
 For a plant blanket a flow-through term must be added. This extension is **my own construction** (standard well-mixed tank), not from the paper:
 
-```{math}
+$$
 V \frac{dc}{dt} = \mathrm{TBR}\,\dot N_\mathrm{burn} + \dot V \left( c_\mathrm{in} - c \right) - \sum_i A_i k_i c - \lambda V c
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -74,57 +71,57 @@ V \frac{dc}{dt} = \mathrm{TBR}\,\dot N_\mathrm{burn} + \dot V \left( c_\mathrm{i
 
 **Balance (own construction):**
 
-```{math}
+$$
 V \frac{dC_B}{dt} = \mathrm{TBR}\,\dot N_\mathrm{burn} + \dot V \left( C_\mathrm{in} - C_B \right) - A_w J_w(C_B) - \lambda V C_B
-```
+$$
 
 **Wall flux, Sieverts liquid (PbLi), tube geometry, downstream concentration near zero** [Humrickhouse 2015, eqs. 8-9]:
 
-```{math}
+$$
 J_w = K_T C_B \frac{\zeta}{1 + \zeta}
-```
+$$
 
-```{math}
+$$
 \zeta = \frac{2 \Phi_s}{K_T K_l \, d \ln(d_o / d)}
-```
+$$
 
 Plane-wall form of the same number [Alberghi 2022, eq. 28]:
 
-```{math}
+$$
 \zeta = \frac{D}{K_t} \frac{K_{s,s}}{K_{s,l}} \frac{1}{t}
-```
+$$
 
 **Wall flux, Henry liquid (FLiBe)** [Rader 2018, eqs. 8-11]:
 
-```{math}
+$$
 \frac{C_{w,l}}{K_h} = \left( \frac{C_{w,s}}{K_s} \right)^2
-```
+$$
 
-```{math}
+$$
 J_w = K_T \left( C_B - C_{w,l} \right) = \frac{2 D_s K_s \sqrt{C_{w,l} / K_h}}{d \ln(d_o / d)}
-```
+$$
 
-```{math}
+$$
 C_{w,l} = C_B + \alpha \left( 2 - 2 \sqrt{\frac{C_B}{\alpha} + 1} \right)
-```
+$$
 
-```{math}
+$$
 \alpha = \frac{1}{K_h} \left( \frac{D_s K_s}{K_T \, d \ln(d_o / d)} \right)^2
-```
+$$
 
 **Mass-transfer coefficient** from a Sherwood correlation [Humrickhouse 2015, eqs. 22-24]:
 
-```{math}
+$$
 \mathrm{Sh} = \alpha_c \, \mathrm{Re}^{\beta} \, \mathrm{Sc}^{\gamma}
-```
+$$
 
-```{math}
+$$
 \mathrm{Sh} = \frac{d K_T}{D_l}
-```
+$$
 
-```{math}
+$$
 \mathrm{Sc} = \frac{\mu}{\rho D_l}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -152,13 +149,13 @@ C_{w,l} = C_B + \alpha \left( 2 - 2 \sqrt{\frac{C_B}{\alpha} + 1} \right)
 
 **Equations.** Breeder node and coolant HT node of the FUS-TPC system [Franza 2013, eq. 3.1]:
 
-```{math}
+$$
 \frac{dC_T^{br}}{dt} = \dot G_v^{br} - \frac{C_T^{br}}{\tau_{res}}
-```
+$$
 
-```{math}
+$$
 \frac{dC_{HT}^{c}}{dt} = \frac{\Phi_{perm}^{CP} + \Phi_{imp}^{FW} - \Phi_{perm}^{SG} - \dot\Delta_{HT}^{c} - \Phi_{leak,HT}^{c} - \Phi_{CPS}^{HT}}{m_{He}^{c}}
-```
+$$
 
 Here CP is the cooling-plate permeation, FW the implantation-driven first-wall flux, SG the steam-generator permeation, Delta the isotope-exchange term and CPS the purification flux.
 

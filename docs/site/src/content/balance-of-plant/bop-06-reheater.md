@@ -1,12 +1,9 @@
-# BoP-6 Reheater
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-6
+title: "Reheater"
+order: 60
+status: notes
+---
 ## What it is
 
 After steam expands through the high-pressure turbine it is cooler and close to condensing. The reheater warms it again before the next turbine. This raises efficiency and keeps the last turbine stages drier.
@@ -21,9 +18,9 @@ Fixed outlet temperature with energy balance. No states.
 
 Inputs: cold reheat steam (m_rh, h_in, p_in), heating stream (m_hot, h_hot,in). Outputs: hot reheat steam, cooled heating stream.
 
-```{math}
+$$
 Q_{rh} = \dot{m}_{rh}\,\big(h(T_{rh,set},\,p_{out}) - h_{in}\big), \qquad h_{hot,out} = h_{hot,in} - \frac{Q_{rh}}{\dot{m}_{hot}}, \qquad p_{out} = p_{in}(1 - \xi)
-```
+$$
 
 Plain energy balance; ξ is a fractional pressure loss (my notation).
 
@@ -45,23 +42,23 @@ Idea: same structure as BoP-4 L1-A, with the steam side treated as a gas whose f
 
 State: T_wall.
 
-```{math}
+$$
 \varepsilon = \frac{1 - \exp[-(1 - C_r)\,NTU]}{1 - C_r\exp[-(1 - C_r)\,NTU]}, \qquad NTU = \frac{UA}{C_{min}}
-```
+$$
 
-```{math}
+$$
 M_w c_w \frac{dT_{wall}}{dt} = (hA)_{hot}(\bar{T}_{hot} - T_{wall}) - (hA)_{rh}(T_{wall} - \bar{T}_{rh})
-```
+$$
 
-```{math}
+$$
 Nu_D = \frac{(f/8)(Re_D - 1000)\,Pr}{1 + 12.7\sqrt{f/8}\,(Pr^{2/3}-1)}
-```
+$$
 
 ε-NTU counterflow (Eq. 3.21) and Gnielinski (Eq. 7.41; stated as "even more accurate for gases") from [Lienhard 2024]. For gases a temperature-ratio property correction (T_b/T_w)^n replaces the viscosity ratio [Lienhard 2024, Sec. 7.3]. Flow scaling of the gas-side coefficient at part load (follows from Re^0.8 in the Dittus-Boelter form, my statement):
 
-```{math}
+$$
 (hA)_{rh} = (hA)_{rh,0}\left(\frac{\dot{m}_{rh}}{\dot{m}_{rh,0}}\right)^{0.8}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -78,13 +75,13 @@ Idea: model the reheat steam path as a 1-D finite-volume pipe (ThermoPower `Flow
 
 States: p, h_2..h_N (steam); wall temperatures; heating-side states.
 
-```{math}
+$$
 A\,l\,\bar{\rho}_j \frac{d\tilde{h}_j}{dt} + \bar{w}_j (h_{j+1}-h_j) - A\,l\,\frac{dp}{dt} = Q_j, \qquad \frac{dM_j}{dt} = A\,l\left(\overline{\rho_h}\,\frac{d\tilde{h}_j}{dt} + \overline{\rho_p}\,\frac{dp}{dt}\right)
-```
+$$
 
-```{math}
+$$
 \Delta p_{fric} = K_f\,w^2\,\bar{v}
-```
+$$
 
 From [ThermoPower source]; ρ_h and ρ_p are the density derivatives with respect to enthalpy and pressure.
 
@@ -102,9 +99,9 @@ Idea: the minimum model that still has the reheater lag: one steam volume with m
 
 States: M (steam mass), U (internal energy).
 
-```{math}
+$$
 \frac{dM}{dt} = \dot{m}_{in} - \dot{m}_{out}, \qquad \frac{dU}{dt} = \dot{m}_{in} h_{in} - \dot{m}_{out} h + Q_{rh}, \qquad p = p(M/V,\,U/M)
-```
+$$
 
 Adds over L1-A: pressure state between HP and IP turbines.
 Limitation: no temperature profile.

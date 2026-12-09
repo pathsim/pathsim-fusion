@@ -1,12 +1,9 @@
-# FC-13 Heat exchanger permeation
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: FC-13
+title: "Heat exchanger permeation"
+order: 130
+status: notes
+---
 ## What it is
 
 The heat exchanger moves blanket heat to the power cycle. Its tubes are thin, hot and have a huge area. That makes them the main path for tritium into the secondary side [Rader 2018].
@@ -27,35 +24,35 @@ A heat exchanger is, for tritium, a permeator with a coolant instead of vacuum o
 
 **Equations.** Steam-generator permeation, diffusion-limited and surface-limited options, with secondary-side concentration neglected [Franza 2013, eqs. 3.23-3.24]:
 
-```{math}
+$$
 \Phi_{perm}^{SG}\Big|_{diff} = \frac{1}{PRF_{SG}} \, \frac{P_{SG}(T_{av,w}^{SG}) \, A_{perm}^{SG}}{\Delta x_{SG}} \, \sqrt{p_{HT}^{c}}
-```
+$$
 
-```{math}
+$$
 \Phi_{perm}^{SG}\Big|_{surf} = \frac{\sigma k_2^{SG}(T_{av,w}^{SG}) \left( K_S^{SG}(T_{av,w}^{SG}) \right)^2 A_{perm}^{SG}}{2} \, p_{HT}^{c}
-```
+$$
 
 General steady flux for any W, gas-solid-gas wall with vacuum downstream and equal recombination constants on both faces [Alberghi 2022, eqs. 4-8]. Fluxes are scaled by D K_s sqrt(p_g) / t:
 
-```{math}
+$$
 W = \frac{K_r K_s \, t \, \sqrt{p_g}}{D}
-```
+$$
 
-```{math}
+$$
 W^2 c^{*4} + 2 W c^{*3} + 2 c^{*2} = 1
-```
+$$
 
-```{math}
+$$
 J^* = W c^{*2}
-```
+$$
 
-```{math}
+$$
 J^* = \tfrac{1}{2} W \quad (W \ll 1)
-```
+$$
 
-```{math}
+$$
 J^* = 1 \quad (W \gg 1)
-```
+$$
 
 Here c* is the dimensionless downstream-face concentration.
 
@@ -79,69 +76,69 @@ Here c* is the dimensionless downstream-face concentration.
 
 **Equations, Sieverts liquid (PbLi)** [Humrickhouse 2015, eqs. 8, 9, 19, 20]:
 
-```{math}
+$$
 J = K_T C_B \frac{\zeta}{1 + \zeta}
-```
+$$
 
-```{math}
+$$
 \zeta = \frac{2 \Phi_s}{K_T K_l \, d \ln(d_o / d)}
-```
+$$
 
-```{math}
+$$
 f_{perm} = 1 - \exp\left( - \frac{\tau \zeta}{1 + \zeta} \right)
-```
+$$
 
-```{math}
+$$
 \tau = \frac{4 K_T L}{v d}
-```
+$$
 
 Limits [Humrickhouse 2015, eqs. 10, 12]: liquid-limited J = K_T C_B for large zeta; wall-limited for small zeta:
 
-```{math}
+$$
 J = \frac{2 \Phi_s}{K_l \, d \ln(d_o / d)} \, C_B
-```
+$$
 
 **Equations, Henry liquid (FLiBe)** [Rader 2018, eqs. 9-11, 15, 18, 19]:
 
-```{math}
+$$
 J = K_T \left( C_B - C_{w,l} \right)
-```
+$$
 
-```{math}
+$$
 C_{w,l} = C_B + \alpha \left( 2 - 2 \sqrt{\frac{C_B}{\alpha} + 1} \right)
-```
+$$
 
-```{math}
+$$
 \alpha = \frac{1}{K_h} \left( \frac{D_s K_s}{K_T \, d \ln(d_o / d)} \right)^2
-```
+$$
 
-```{math}
+$$
 \xi = \frac{\alpha}{C_0}
-```
+$$
 
-```{math}
+$$
 f_{perm} = 1 - e^{-\tau} \quad (\xi \gg 1)
-```
+$$
 
-```{math}
+$$
 f_{perm} = 1 - \left( 1 - \tau \sqrt{\xi} \right)^2 \quad (\sqrt{\xi} \ll 1, \ \tau < 1/\sqrt{\xi})
-```
+$$
 
 **Liquid-side coefficient** [Humrickhouse 2015, eqs. 22, 25]:
 
-```{math}
+$$
 \mathrm{Sh} = \frac{d K_T}{D_l} = \alpha_c \, \mathrm{Re}^{\beta} \, \mathrm{Sc}^{\gamma}
-```
+$$
 
 **Surface limit and barriers.** With a recombination-limited outer surface, the local flux for plane geometry becomes [Alberghi 2022, eqs. 28, 32], scaled by D K_{s,s} sqrt(p_l) / t:
 
-```{math}
+$$
 J^* = \frac{\left( \sqrt{1 + 4 W (\zeta + 1)} - 1 \right)^2}{4 W (\zeta + 1)^2}
-```
+$$
 
-```{math}
+$$
 \zeta = \frac{D}{K_t} \frac{K_{s,s}}{K_{s,l}} \frac{1}{t}
-```
+$$
 
 A barrier enters the diffusion-limited branch by replacing Phi_s with Phi_s / PRF. This is **my own combination** of the PRF definition in [Franza 2013] with the zeta of [Humrickhouse 2015]; zeta then falls by the same factor.
 
@@ -168,9 +165,9 @@ A barrier enters the diffusion-limited branch by replacing Phi_s with Phi_s / PR
 
 **Equations (own construction).** Inner-wall flux J_1 from candidate B with back-pressure neglected. Outer wall from the diffusion-limited form of [Franza 2013, eq. 3.23]:
 
-```{math}
+$$
 \frac{dn_{gap}}{dt} = A_1 J_1(C_B) - \frac{P_2 A_2}{PRF_2 \, \Delta x_2} \sqrt{p_{gap}} - \dot n_{sweep} \, \frac{p_{gap}}{p_{tot}}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

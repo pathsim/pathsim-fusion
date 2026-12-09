@@ -1,12 +1,10 @@
-# FC-8 Storage and management / storage and delivery system (SDS)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: FC-8
+title: "Storage and management / storage and delivery system"
+aka: "SDS"
+order: 80
+status: notes
+---
 ## What it is
 
 The storage and delivery system holds the plant's tritium and deuterium reserve and supplies gas to fuelling on demand. It holds the start-up inventory and the tritium later exported to new plants [Meschini 2023]. In ITER it receives product from isotope separation and exhaust processing and delivers set compositions and flow rates [ITER PDD 2001].
@@ -27,57 +25,57 @@ State variables: hydrogen atoms in the solid n_s (per isotope if needed), gas pr
 
 Plateau pressure of uranium hydride [Shugard 2010, quoting Mallet via Manchester's review]:
 
-```{math}
+$$
 \log_{10} P\,(\mathrm{Pa}) = -\frac{4590}{T\,(\mathrm{K})} + 11.52
-```
+$$
 
 Least-squares fits to the literature data for uranium, absorption branch [Shugard 2010]:
 
-```{math}
+$$
 \log_{10} P\,(\mathrm{Pa}) = -\frac{4701}{T\,(\mathrm{K})} + 11.81
-```
+$$
 
 Desorption branch [Shugard 2010]:
 
-```{math}
+$$
 \log_{10} P\,(\mathrm{Pa}) = -\frac{4216}{T\,(\mathrm{K})} + 11.08
-```
+$$
 
 Generic van 't Hoff form for other getters such as ZrCo (standard relation; the reference pressure for the ZrCo data is my assumption, see table):
 
-```{math}
+$$
 \ln\!\left(\frac{p^{*}}{p_{\mathrm{ref}}}\right) = -\frac{\Delta H}{R T} + \frac{\Delta S}{R}
-```
+$$
 
 Exchange rate between gas and solid, the first-order law used for hydride columns in [Schwenzer 2024, eq. 4.22], applied here to the whole bed:
 
-```{math}
+$$
 \Phi = k\,V_{\mathrm{bed}}\left(p - p^{*}(T)\right)
-```
+$$
 
 Solid hold-up of tritium (own construction; absorption positive, decay removes tritium):
 
-```{math}
+$$
 \frac{dn_{s,T}}{dt} = 2\,\Phi_{T_2} - \lambda\,n_{s,T}
-```
+$$
 
 Gas hold-up in the bed free volume, ideal gas as in the gas-volume model of [Schwenzer 2024, section 4.3.7] (balance is my own):
 
-```{math}
+$$
 \frac{V_g}{R T}\,\frac{dp}{dt} = F_{\mathrm{in}} - F_{\mathrm{out}} - \Phi
-```
+$$
 
 Lumped energy balance (own construction; Delta H is the heat released per mole of gas absorbed):
 
-```{math}
+$$
 C_{\mathrm{bed}}\,\frac{dT}{dt} = Q_{\mathrm{heater}} + \Delta H\,\Phi + q_{\mathrm{decay}}\,n_{T_2} - UA\left(T - T_{\mathrm{amb}}\right)
-```
+$$
 
 Helium-3 born in the bed and the part released to the gas phase (own construction; f_rel is an empirical release fraction):
 
-```{math}
+$$
 \frac{dn_{He}}{dt} = \lambda\,n_{s,T}, \qquad \dot n_{He,\mathrm{gas}} = f_{\mathrm{rel}}\,\lambda\,n_{s,T}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -114,15 +112,15 @@ State variables: delivered molar flow n_dot, bed inventory I.
 
 Transfer function from demand U to delivered flow [Gómez-Pérez 2026, eqs. 14-15]:
 
-```{math}
+$$
 N(s) = \frac{\kappa}{\tau s + 1}\,U(s)
-```
+$$
 
 Inventory bookkeeping (own construction, L0 form without an outflow time constant):
 
-```{math}
+$$
 \frac{dI}{dt} = \dot m_{\mathrm{in}} - \dot m_{\mathrm{del}} - \lambda I
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

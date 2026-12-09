@@ -1,12 +1,9 @@
-# BoP-17 GridInterface
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-17
+title: "GridInterface"
+order: 170
+status: notes
+---
 ## What it is
 
 The grid interface is the model of everything beyond the generator terminals: step-up transformer, transmission lines, all other generators and all loads. For a plant model it answers one question: when this unit's output changes, what do frequency and electrical load do in return?
@@ -22,9 +19,9 @@ No states. Infinite bus.
 - Inputs: generator electrical power `P_gen` (W), house load `P_house` (W).
 - Outputs: `f = f_0`, `V = V_0`, net export `P_net` (W).
 
-```{math}
+$$
 f = f_0, \qquad P_{net} = P_{gen} - P_{house}
-```
+$$
 
 In grid tools an infinite bus is a classical machine with no dynamics; PowerWorld treats a GENCLS model with `H = 0` and `D = 0` as an infinite bus (statement from the PowerWorld transient-stability overview, seen as a search snippet).
 
@@ -40,12 +37,12 @@ Idea: the generator (classical model, BoP-15 L1-B) connects through a reactance 
 
 States: those of the machine (`δ`, `ω`); none in the grid block.
 
-```{math}
+$$
 P_e = \frac{E'\,V_\infty}{X'_d + X_T + X_L}\,\sin\delta
-```
-```{math}
+$$
+$$
 \frac{2H}{\omega_R}\,\ddot\delta + \frac{D}{\omega_R}\,\dot\delta = P_m - P_e
-```
+$$
 
 Second line from [Nishikawa 2015]; the first is the standard two-node power-angle relation (source not opened in this exact form; it is the special case of the network power-flow sum in [Nishikawa 2015, eq. 3]).
 
@@ -64,15 +61,15 @@ Idea: collapse the whole synchronous area into one equivalent inertia with one e
 
 States: speed deviation `Δω`, reheat lag state `x`.
 
-```{math}
+$$
 T_R\,\frac{dx}{dt} = (1 - F_H)\,u - x, \qquad u = P_{sp} - \frac{\Delta\omega}{R}
-```
-```{math}
+$$
+$$
 P_m = K_m\,(F_H\,u + x)
-```
-```{math}
+$$
+$$
 2H\,\frac{d\,\Delta\omega}{dt} = P_m - P_e - D\,\Delta\omega, \qquad f = f_0\,(1 + \Delta\omega)
-```
+$$
 
 [Dynawo SFR] (blocks: gain `1/R`, gain `Fh` in parallel with first-order lag of gain `1-Fh` and time constant `Tr`, gain `Km`, integrator `1/(2H)`, damping gain `DPu`). The sign convention for `P_e` follows the swing equation of BoP-15.
 
@@ -95,9 +92,9 @@ Limitation: one average frequency, no network, linear, no load shedding; paramet
 
 Idea: a switch on top of L1-B or the plant's own swing equation. When the breaker opens, electrical load steps from full export to house load only and the grid-side inertia disappears; the unit's own `H` and governor then decide the overspeed. Assembled here from the swing equation and governor models; not taken from one source.
 
-```{math}
+$$
 2H_{unit}\,\frac{d\,\Delta\omega}{dt} = P_m - P_{house}\quad\text{(breaker open)}
-```
+$$
 
 Initial acceleration follows directly (own arithmetic from the swing equation): with full mechanical power and near-zero load, `dΔω/dt = 1/(2H)` pu/s, i.e. 12.5 %/s for `H = 4 s`. This is why governor closing-rate limits (BoP-16) matter.
 

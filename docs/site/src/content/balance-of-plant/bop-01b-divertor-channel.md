@@ -1,12 +1,10 @@
-# BoP-1b DivertorChannel (high-heat-flux cooling channel)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-1b
+title: "DivertorChannel"
+aka: "high-heat-flux cooling channel"
+order: 15
+status: notes
+---
 ## What it is
 
 The divertor is where the plasma exhaust lands. Its wall receives the highest surface heat flux in the machine. A cooling channel sits a few millimetres behind the plasma-facing tungsten and carries that heat away.
@@ -21,13 +19,13 @@ Static energy balance plus an effective heat transfer coefficient. No states.
 
 Inputs: surface heat flux q'' [W/m2], heated area S [m2], volumetric power P_vol [W], inlet stream (m_dot, h_in, p_in). Outputs: outlet stream, channel wall temperature T_cw [K], margin.
 
-```{math}
+$$
 h_{out} = h_{in} + \frac{q'' S + P_{vol}}{\dot{m}}
-```
+$$
 
-```{math}
+$$
 T_{cw} = T_{b} + \frac{q''}{h_{eff}}, \qquad p_{out} = p_{in} - \left(\frac{dP}{dx}\right) L
-```
+$$
 
 h_eff = q/ΔT is the definition used in [Kuang 2018, Sec. 5.3].
 
@@ -57,23 +55,23 @@ Idea: the analytic model used for the ARC vacuum-vessel channel. Coolant tempera
 
 States: none in the published form; add one coolant state if dynamics are needed (own extension).
 
-```{math}
+$$
 T_{channel,outlet} = T_{channel,inlet} + \frac{\tfrac{1}{2}P_{tot}}{\dot{m} C_p}
-```
+$$
 
-```{math}
+$$
 Nu = 0.023\,Re^{0.8} Pr^{0.4}, \qquad \Delta T_{interface} = \frac{(2\Delta t)\,\dot{q}}{\kappa_{channel}\,Nu}
-```
+$$
 
-```{math}
+$$
 T_{VV,outlet} = T_{channel,outlet} + \Delta T_{interface} + \dot{q}\,\frac{\Delta t}{\kappa_{VV}}
-```
+$$
 
 All three are quoted from [Sorbom 2015] Sec. 5.4. For a swirl tube in a magnetic field, multiply the film coefficient by an MHD factor:
 
-```{math}
+$$
 h_{MHD} = (1 - f_{MHD})\,h
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -93,17 +91,17 @@ Idea: add the thermal inertia of the tungsten and of the coolant in the tube, so
 
 States: T_w (armour, K), T_c (coolant, K).
 
-```{math}
+$$
 M_w c_w \frac{dT_w}{dt} = q''(t)\,S + f_w P_{vol}(t) - \frac{T_w - T_c}{R_w + R_f}
-```
+$$
 
-```{math}
+$$
 M_c c_p \frac{dT_c}{dt} = \dot{m} c_p (T_{in} - T_c) + (1-f_w) P_{vol}(t) + \frac{T_w - T_c}{R_w + R_f}
-```
+$$
 
-```{math}
+$$
 R_w = \frac{\Delta t}{\kappa_W S}, \qquad R_f = \frac{1}{h_{MHD}\,S_{wet}}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -122,9 +120,9 @@ Idea: for ITER/DEMO-type pressurised water divertors the governing limit is CHF 
 
 States: as L1-B.
 
-```{math}
+$$
 M_{CHF} = \frac{q''_{CHF}(G,\,p,\,\Delta T_{sub},\,\text{geometry})}{f_{peak}\; q''_{wall}}
-```
+$$
 
 This ratio is the standard definition, source not opened for the formula itself.
 

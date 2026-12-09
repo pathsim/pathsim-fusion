@@ -1,12 +1,10 @@
-# FC-1 Plasma (as seen by the fuel cycle)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: FC-1
+title: "Plasma"
+aka: "as seen by the fuel cycle"
+order: 10
+status: notes
+---
 ## What it is
 
 The plasma is the only consumer of fuel in the plant. For the fuel cycle it is a converter that burns a small part of the injected tritium. Everything else comes back out as exhaust gas and must be pumped and reprocessed.
@@ -25,57 +23,57 @@ State variables: none (algebraic block). Inputs: fusion power or tritium burn ra
 
 Definition of TBE [Meschini 2023, Eq. 4]:
 
-```{math}
+$$
 \mathrm{TBE} \equiv \frac{\dot N_{T,\mathrm{burn}}}{\dot N_{T,\mathrm{in}}}
-```
+$$
 
 Vessel tritium balance at constant vessel inventory [Meschini 2023, Eq. 5]:
 
-```{math}
+$$
 \dot N_{T,\mathrm{in}} = \dot N_{T,\mathrm{burn}} + \dot N_{T,\mathrm{div}}
-```
+$$
 
 Helium exhaust equals burn rate at steady state [Meschini 2023, Eq. 11]:
 
-```{math}
+$$
 \dot N_{T,\mathrm{burn}} = \dot N_{\alpha} = \dot N_{He,\mathrm{div}}
-```
+$$
 
 Pumped flow of species x from neutral density and effective pumping speed [Meschini 2023, Eq. 14]:
 
-```{math}
+$$
 \dot N_{x,\mathrm{div}} = n_{x,\mathrm{div}}\, S_x
-```
+$$
 
 TBE from the divertor helium-to-fuel fraction and the pumping-speed ratio, for 50/50 DT [Meschini 2023, Eq. 16]:
 
-```{math}
+$$
 \mathrm{TBE} = \left( \frac{1}{2 f_{He,\mathrm{div}}\,\Sigma} + 1 \right)^{-1}
-```
+$$
 
 Same, written with the core helium-to-fuel fraction and the helium enrichment [Meschini 2023, Eq. 19]:
 
-```{math}
+$$
 \mathrm{TBE} = \left( \frac{1}{2\,\eta_{He}\, f_{\alpha,\mathrm{core}}\,\Sigma} + 1 \right)^{-1}
-```
+$$
 
 Ash dilution fraction from the core helium-to-fuel fraction [Meschini 2023, Eq. 9]:
 
-```{math}
+$$
 f_{\mathrm{dil}} = \frac{n_\alpha}{n_e} = \frac{f_{\alpha,\mathrm{core}}}{1 + 2 f_{\alpha,\mathrm{core}}}
-```
+$$
 
 Fusion power penalty of ash dilution [Meschini 2023, Eq. 10]:
 
-```{math}
+$$
 \frac{P_f}{P_{f,\max}} = \left(1 - 2 f_{\mathrm{dil}}\right)^2
-```
+$$
 
 Relation to the older Abdou notation [Meschini 2023, Sec. 1.1]:
 
-```{math}
+$$
 \mathrm{TBE} = \eta_f\, f_b
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -103,27 +101,27 @@ State variables: molar content N_i of each species i in the vessel (T2, DT, D2, 
 
 Species balance (my rendering of [Schwenzer 2024, Sec. 5.2.2]):
 
-```{math}
+$$
 \frac{dN_i}{dt} = F_{i,\mathrm{pellet}} + F_{i,\mathrm{puff}} + F_{i,\mathrm{inj}} + F_{i,\mathrm{outgas}} - F_{i,\mathrm{implant}} + \nu_i\, R_{\mathrm{fus}}(t) - F_{i,\mathrm{pump}}
-```
+$$
 
 Fusion source/sink term set by the imposed fusion power profile, with ν = -1 for D and T atoms and +1 for He (standard stoichiometry, my construction):
 
-```{math}
+$$
 R_{\mathrm{fus}}(t) = \frac{P_{\mathrm{fus}}(t)}{E_{DT}\, N_A}
-```
+$$
 
 Outlet neutral pressure from average particle density and divertor gas temperature (ideal gas, as stated in [Schwenzer 2024, Sec. 5.2.2]):
 
-```{math}
+$$
 p_{\mathrm{div}} = \frac{R\, T_{\mathrm{div}}}{V_{\mathrm{torus}}} \sum_i N_i
-```
+$$
 
 Pumped flow, coupling to FC-3 (my construction from the definition of pumping speed):
 
-```{math}
+$$
 F_{i,\mathrm{pump}} = \frac{N_i}{\sum_j N_j}\; \frac{S_{\mathrm{eff}}\; p_{\mathrm{div}}}{R\, T_{\mathrm{div}}}
-```
+$$
 
 The thesis also re-equilibrates the hydrogen isotopologues leaving the volume at the divertor temperature, so the exhaust is a near-statistical T2/DT/D2 mixture [Schwenzer 2024, Sec. 5.2.2].
 
@@ -159,21 +157,21 @@ State variables: core contents N_D, N_T, N_He; divertor/vessel gas contents as i
 
 Core fuel balance for tritium (own construction):
 
-```{math}
+$$
 \frac{dN_{T,c}}{dt} = \eta_f\, F_{T,\mathrm{in}} + R\,\frac{N_{T,c}}{\tau_p} - \frac{N_{T,c}}{\tau_p} - R_{\mathrm{fus}}
-```
+$$
 
 Core helium balance with the global (recycling-inclusive) helium confinement time (own construction; τ*_He is defined with the core helium content in [Whyte 2023, Eq. 29], whose printed form I could not extract):
 
-```{math}
+$$
 \frac{dN_{He,c}}{dt} = R_{\mathrm{fus}} - \frac{N_{He,c}}{\tau^{*}_{He}}
-```
+$$
 
 Volumetric DT burn rate for equal temperatures (textbook reactivity form, own construction):
 
-```{math}
+$$
 R_{\mathrm{fus}} = n_D\, n_T\, \langle \sigma v \rangle\, V_p
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

@@ -1,12 +1,10 @@
-# BoP-3 Pump (molten salt and feedwater pumps)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-3
+title: "Pump"
+aka: "molten salt and feedwater pumps"
+order: 30
+status: notes
+---
 ## What it is
 
 A pump pushes coolant around a loop against friction. The primary pumps circulate FLiBe through the blanket and heat exchanger. The feedwater pump raises water to steam-generator pressure.
@@ -21,9 +19,9 @@ Prescribed flow, with pumping power from the hydraulic work. No states.
 
 Inputs: flow demand m_dot [kg/s], inlet stream (h_in, p_in), required pressure rise Δp [Pa]. Outputs: outlet stream, electric power P_el [W].
 
-```{math}
+$$
 P_{hyd} = \dot{V}\,\Delta p = \frac{\dot{m}\,\Delta p}{\rho}, \qquad P_{el} = \frac{P_{hyd}}{\eta}, \qquad h_{out} = h_{in} + \frac{P_{el}}{\dot{m}}
-```
+$$
 
 Pumping power as the product of volumetric flow and pressure differential is the form used in [Kuang 2018, Sec. 5.5]; efficiency as hydraulic power over shaft power is `eta = dp_pump*V_flow_single/W_single` in [MSL source]. Putting all pump power into the fluid is my simplification.
 
@@ -42,25 +40,25 @@ Leaves out: the head-flow curve, speed, start-up and coastdown.
 
 Idea: store the head-flow curve at nominal speed and scale it with speed by kinematic similarity. No state unless fluid volume is included.
 
-```{math}
+$$
 H = \left(\frac{N}{N_0}\right)^2 f_H\!\left(\dot{V}\,\frac{N_0}{N}\right), \qquad \Delta p = \rho\,g\,H
-```
+$$
 
-```{math}
+$$
 W = \left(\frac{N}{N_0}\right)^3 \frac{\rho}{\rho_0}\; f_W\!\left(\dot{V}\,\frac{N_0}{N}\right), \qquad \eta = \frac{\Delta p\,\dot{V}}{W}
-```
+$$
 
 These are the `PartialPump` equations of [MSL source]; ThermoPower `PumpBase` uses the same head relation [ThermoPower source]. The two-point form used for a salt pump [Robb 2016, Eq. 11]:
 
-```{math}
+$$
 Q_2 = Q_1\,\frac{rpm_2}{rpm_1}, \qquad \Delta H_2 = \Delta H_1 \left(\frac{rpm_2}{rpm_1}\right)^2
-```
+$$
 
 A simple curve shape (quadratic, used for pumps in EPANET with relative speed omega) [EPANET manual]:
 
-```{math}
+$$
 h = \omega^2\left(h_0 - r\left(\frac{Q}{\omega}\right)^{n}\right)
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -80,21 +78,21 @@ Idea: add one state, the shaft speed. After a trip the motor torque is zero and 
 
 State: omega [rad/s].
 
-```{math}
+$$
 I\,\frac{d\omega}{dt} = T_{motor} - T_h - T_f
-```
+$$
 
 ([Wang 2020] writes T_h + T_f + I dω/dt = 0 for the unpowered case.)
 
-```{math}
+$$
 T_h = \frac{W}{\omega}, \qquad E = \tfrac{1}{2} I \omega^2
-```
+$$
 
 The first follows from shaft power `W_single = omega*shaft.tau` in [MSL source]; the stored energy is Eq. 2 of [Wang 2020]. If hydraulic torque scales as ω² and friction is neglected, the speed decays hyperbolically. This closed form is my own derivation from the two equations above:
 
-```{math}
+$$
 \frac{\omega(t)}{\omega_0} = \frac{1}{1 + t/t_{1/2}}, \qquad t_{1/2} = \frac{I\,\omega_0^2}{W_0}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -111,9 +109,9 @@ Idea: as L1-A, plus a small fluid volume to give a well-defined outlet enthalpy 
 
 State: h (fluid enthalpy in pump body).
 
-```{math}
+$$
 \rho V \frac{dh}{dt} = \dot{m}\,(h_{in} - h) + W
-```
+$$
 
 Simplified reading of the `PumpBase` energy balance in [ThermoPower source], which is written per pump with `hin`/`hout`.
 

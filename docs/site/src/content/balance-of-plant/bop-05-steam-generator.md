@@ -1,12 +1,10 @@
-# BoP-5 SteamGenerator (once-through, supercritical)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: BoP-5
+title: "SteamGenerator"
+aka: "once-through, supercritical"
+order: 50
+status: notes
+---
 ## What it is
 
 The steam generator turns high-pressure feedwater into steam for the turbine, using heat from the salt. "Once-through" means water passes through the tubes a single time. There is no drum and no recirculation.
@@ -21,9 +19,9 @@ Static duty with prescribed outlet steam state. No states.
 
 Inputs: salt stream (m_s, h_s,in), feedwater stream (m_w, h_w,in, p). Outputs: salt outlet, steam outlet.
 
-```{math}
+$$
 Q = \dot{m}_w\,(h_{steam}(T_{set}, p) - h_{w,in}), \qquad h_{s,out} = h_{s,in} - \frac{Q}{\dot{m}_s}
-```
+$$
 
 Plain energy balance. Alternatively fix the effectiveness as in BoP-4 L0.
 
@@ -48,23 +46,23 @@ Idea: divide the tube into N nodes and solve an enthalpy balance in each, with w
 
 States: p, h_2..h_N (water side); salt-side enthalpies; wall temperatures.
 
-```{math}
+$$
 A\,l\,\bar{\rho}_j \frac{d\tilde{h}_j}{dt} + \bar{w}_j (h_{j+1}-h_j) - A\,l\,\frac{dp}{dt} = Q_j
-```
+$$
 
-```{math}
+$$
 \frac{dM_j}{dt} = A\,l\left(\overline{\frac{\partial\rho}{\partial h}}\bigg|_j \frac{d\tilde{h}_j}{dt} + \overline{\frac{\partial\rho}{\partial p}}\bigg|_j \frac{dp}{dt}\right), \qquad \sum_j \frac{dM_j}{dt} = \dot{m}_{in} - \dot{m}_{out}
-```
+$$
 
 Both from the `Flow1DFV` equation section [ThermoPower source]. Water-side heat transfer at supercritical pressure:
 
-```{math}
+$$
 Nu_b = 0.023\,Re_b^{0.8} Pr_b^{0.4}
-```
+$$
 
-```{math}
+$$
 Nu_b = 0.0069\,Re_b^{0.9}\,\overline{Pr}_b^{0.66}\left(\frac{\rho_w}{\rho_b}\right)^{0.43}\left(1 + 2.4\,\frac{D}{x}\right)
-```
+$$
 
 Dittus-Boelter form and the Bishop et al. correlation as printed in [Mokry 2010] (Eqs. 2 and 3). Bishop: fit ±15 %, obtained at 22.8-27.6 MPa, bulk temperature 282-527 C, mass flux 651-3662 kg/m2/s, heat flux 0.31-3.46 MW/m2. [Mokry 2010] states that Dittus-Boelter can give unrealistic results near the critical and pseudo-critical points.
 
@@ -86,9 +84,9 @@ Idea: use a few zones whose lengths are states, instead of many fixed nodes. For
 
 States: zone lengths L_1, L_2; pressure; outlet enthalpy; one wall temperature per zone.
 
-```{math}
+$$
 \frac{d}{dt}\int_{0}^{L_1(t)} \rho A\, dz = \dot{m}_{in} - \dot{m}_{12} + \rho(L_1) A \frac{dL_1}{dt}
-```
+$$
 
 Generic Leibniz-rule mass balance for a zone with a moving end (standard relation, source not opened).
 
@@ -101,9 +99,9 @@ Idea: split the unit into three lumped exchangers at fixed enthalpy cuts, each w
 
 States: about two fluid and one wall temperature per section.
 
-```{math}
+$$
 Q_k = \varepsilon_k(NTU_k, C_r)\; C_{min,k}\,(T_{s,in,k} - T_{w,in,k}), \qquad \bar{c}_{p,k} = \frac{h_{out,k} - h_{in,k}}{T_{out,k} - T_{in,k}}
-```
+$$
 
 ε-NTU from [Lienhard 2024] Eq. 3.21; the enthalpy-averaged c_p is my device for the property spike.
 

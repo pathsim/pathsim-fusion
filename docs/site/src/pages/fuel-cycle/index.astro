@@ -1,0 +1,12 @@
+---
+import SectionIndex from '../../components/SectionIndex.astro';
+---
+<SectionIndex
+  name="fuel-cycle"
+  title="Fuel cycle"
+  lead="The tritium fuel cycle is split into eighteen components. Each has an L0 block, a residence time model, and one or more L1 models that replace it with lumped physics. A component page says what the component does, which technologies exist, and works through each model: equations, sources, typical values, Python and the PathSim block."
+  groups={[
+    { title: 'Inner fuel cycle: from the plasma exhaust back to the fuelling', from: 0, to: 95 },
+    { title: 'Outer fuel cycle: breeding, extraction and losses', from: 95, to: 1000 },
+  ]}
+/>

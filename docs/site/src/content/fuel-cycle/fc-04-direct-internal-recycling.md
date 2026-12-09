@@ -1,12 +1,10 @@
-# FC-4 Direct internal recycling (DIR)
-
-:::{admonition} Carried over from the literature notes
-:class: note
-This page has the candidate models and their sources, but not yet the Python
-equivalents or the PathSim block listings. Values quoted here have not all been
-re-checked against the source documents.
-:::
-
+---
+id: FC-4
+title: "Direct internal recycling"
+aka: "DIR"
+order: 40
+status: notes
+---
 ## What it is
 
 Direct internal recycling is a short-cut in the fuel cycle. It pulls pure hydrogen isotopes out of the torus exhaust right at the pump and sends them back to fuelling. The tritium plant then only sees the remainder, so it can be much smaller and hold less tritium [Day 2013; Day 2022].
@@ -25,33 +23,33 @@ State variables: none in the simulator form. Optionally one inventory per specie
 
 Permeate flow of hydrogen species i, as described in words in [Schwenzer 2024, Sec. 5.2.3] (my rendering):
 
-```{math}
+$$
 F_{i,\mathrm{perm}} = \begin{cases} \eta_i\; F_{i,\mathrm{in}} & p_{\mathrm{in}} \ge p_{\mathrm{low}} \\ 0 & p_{\mathrm{in}} < p_{\mathrm{low}} \end{cases}
-```
+$$
 
 DIR ratio as defined in [Day 2022, Sec. 3.1]:
 
-```{math}
+$$
 R_{\mathrm{DIR}} = \frac{F_{Q_2,\mathrm{recycled}}}{F_{Q_2,\mathrm{exhaust}}}
-```
+$$
 
 Dissolved tritium concentration in the foil, bounded by the downstream partial pressure because permeation is surface limited and the profile is flat [Schwenzer 2022, Sec. II.B]:
 
-```{math}
+$$
 c_T = K\; p_{T_2}^{\,0.5}
-```
+$$
 
 Dissolved foil inventory (own algebra from the line above):
 
-```{math}
+$$
 I_{\mathrm{foil}} = c_T\; A_{\mathrm{foil}}\; d_{\mathrm{foil}}\; M_T
-```
+$$
 
 Effective inner-loop processing time with DIR, from a tritium balance over DIR loop, fuel clean-up and isotope separation [Meschini 2023, Eq. 41]:
 
-```{math}
+$$
 \dot m_{\mathrm{tot}}\; t_{p,\mathrm{eff}} = \dot m_{\mathrm{DIR}}\,\tau_{\mathrm{DIR}} + \dot m_{fc}\,\tau_{fc} + \dot m_{\mathrm{ISS}}\,\tau_{\mathrm{ISS}}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -83,27 +81,27 @@ State variables: none (algebraic), or the Candidate A hold-ups.
 
 Permeate flow capped by foil capacity (own construction using published flux densities):
 
-```{math}
+$$
 F_{Q_2,\mathrm{perm}} = \min\!\left( \eta_{\max}\, F_{Q_2,\mathrm{in}},\;\; j_{\mathrm{SP}}\, A_{\mathrm{foil}}\, \phi_{\mathrm{cap}} \right)
-```
+$$
 
 DIR fraction as measured for a 1 % He in H2 feed [Li 2024, Eq. 1]:
 
-```{math}
+$$
 \mathrm{DIR}_f = \frac{n_{\mathrm{permeate}}}{0.99\; n_{\mathrm{feed}}}
-```
+$$
 
 Helium concentration (in %) leaving in the retentate for a 1 % He feed, with DIR_f as a fraction [Li 2024, Eq. 2]:
 
-```{math}
+$$
 C_{He} = \frac{100}{100 - 99\; \mathrm{DIR}_f}
-```
+$$
 
 Semi-batch DIR fraction from integrated flows [Li 2024, Eq. 3]:
 
-```{math}
+$$
 \mathrm{DIR}_f = \frac{\int n_{\mathrm{permeate}}\, dt}{0.99 \int n_{\mathrm{feed}}\, dt}
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -136,27 +134,27 @@ State variable: mean dissolved concentration c in the foil (per isotope).
 
 Foil balance with atomic absorption and two-sided recombination (own construction):
 
-```{math}
+$$
 d_{\mathrm{foil}}\; \frac{dc}{dt} = \xi\; \Gamma_H - 2 K_{r,u}\, c^2 - 2 K_{r,d}\, c^2 + 2 K_{d,d}\; p_{\mathrm{down}}
-```
+$$
 
 Steady-state fraction of absorbed atoms that permeates, for negligible downstream re-absorption (own algebra):
 
-```{math}
+$$
 \chi = \frac{K_{r,d}}{K_{r,u} + K_{r,d}}
-```
+$$
 
 Arrhenius solubility used for the hold-up [Peters 2017, Eq. 2]:
 
-```{math}
+$$
 S = S_0\, \exp\!\left( \frac{-E_{\mathrm{sol}}}{k T} \right)
-```
+$$
 
 Arrhenius diffusivity, which must stay fast enough not to limit the flux [Peters 2017, Eq. 1]:
 
-```{math}
+$$
 D = D_0\, \exp\!\left( \frac{-E_D}{k T} \right)
-```
+$$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
