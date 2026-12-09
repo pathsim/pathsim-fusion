@@ -86,34 +86,25 @@ class ExhaustDecontaminationChain(DynamicalSystem):
         self.decontamination_factors = decontamination_factors
         self.decay_constant = decay_constant
 
-        # rates of the chain
-        tau = np.asarray(residence_times, dtype=float)
-        df = np.asarray(decontamination_factors, dtype=float)
-        self._rates = 1 / tau  # outflow rate of each step [1/s]
-        self._onward = 1 / df  # share passed on to the next step [-]
-
-        # constant system matrix of the linear chain
-        n_steps = len(tau)
-        transfer = self._onward[:-1] * self._rates[:-1]
-        self._matrix = np.diag(-self._rates - decay_constant) + np.diag(transfer, k=-1)
-
         # rhs of the step balances
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            feed = np.zeros(n_steps)
-            feed[0] = np.sum(u)
-            return self._matrix @ x + feed
+            inventories, inflows = x, u
+            feed = np.zeros_like(inventories)
+            feed[0] = np.sum(inflows)
+            return self.matrix @ inventories + feed
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            return self._matrix
+            return self.matrix
 
         # output function: inventory, outflow, loss and waste
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            leaving = self._rates * x
-            product = np.sum((1 - self._onward) * leaving)
-            waste = self._onward[-1] * leaving[-1]
-            loss = self.decay_constant * np.sum(x)
-            return np.array([np.sum(x), product, loss, waste])
+            inventories = x
+            leaving = self.rates * inventories
+            product = np.sum((1 - self.onward) * leaving)
+            waste = self.onward[-1] * leaving[-1]
+            loss = self.decay_constant * np.sum(inventories)
+            return np.array([np.sum(inventories), product, loss, waste])
 
         super().__init__(
             func_dyn=_fn_d,
@@ -121,3 +112,20 @@ class ExhaustDecontaminationChain(DynamicalSystem):
             func_alg=_fn_a,
             initial_value=np.asarray(initial_value, dtype=float),
         )
+
+    @property
+    def rates(self) -> np.ndarray:
+        """Outflow rate of each step [1/s]."""
+        return 1 / np.asarray(self.residence_times, dtype=float)
+
+    @property
+    def onward(self) -> np.ndarray:
+        """Share of the outflow of each step passed on to the next step [-]."""
+        return 1 / np.asarray(self.decontamination_factors, dtype=float)
+
+    @property
+    def matrix(self) -> np.ndarray:
+        """System matrix of the linear chain [1/s]."""
+        rates = self.rates
+        transfer = self.onward[:-1] * rates[:-1]
+        return np.diag(-rates - self.decay_constant) + np.diag(transfer, k=-1)

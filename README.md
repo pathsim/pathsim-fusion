@@ -36,7 +36,7 @@ PathSim block interface and can be connected into simulation diagrams.
 | `PlasmaFacingComponent` | First wall or divertor, residence time model | `tau` |
 | `TokamakExhaustProcessing` | Exhaust processing (fuel cleanup), residence time model | `tau` |
 | `ExhaustDecontaminationChain` | L1 exhaust processing: K decontamination steps in series, each with a residence time and a decontamination factor; L0 ports plus `waste` | `residence_times`, `decontamination_factors` |
-| `PalladiumSilverPermeator` | L1 exhaust processing: Pd-Ag permeator, hydrogen isotopes permeate into vacuum by Sieverts' law, N nodes at constant feed pressure (Hörstensmeyer 2020); one port per species (H, D, T, He, Z) | `n_tubes`, `feed_pressure`, `permeate_pressure`, `permeability_h`, `permeability_d`, `permeability_t`, `n_cells` |
+| `PalladiumSilverPermeator` | L1 exhaust processing: Pd-Ag permeator, hydrogen isotopes permeate into vacuum by Sieverts' law, N nodes held near the feed pressure by their outflow (Hörstensmeyer 2020); one port per species (H, D, T, He, Z) | `n_tubes`, `feed_pressure`, `permeate_pressure`, `permeability_h`, `permeability_d`, `permeability_t`, `outflow_conductance`, `n_cells` |
 | `DetritiationSystem` | Detritiation system, residence time model | `tau` |
 | `TritiumExtractionSystem` | Tritium extraction, residence time model with an extraction efficiency (outlets `extracted`, `residual`) | `tau`, `efficiency` |
 | `PermeatorAgainstVacuum` | L1 tritium extraction: breeder through tubes into vacuum, N cells, Henry (FLiBe) or Sieverts (PbLi) liquid; L0 extraction ports | `length`, `inner_diameter`, `velocity`, `n_tubes`, `permeability`, `solubility_law`, `solubility`, `n_cells` |

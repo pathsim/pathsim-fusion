@@ -14,7 +14,9 @@ from pathsim import Connection, Simulation
 from pathsim.blocks import Constant
 from pathsim.solvers import ESDIRK43, EUF
 from scipy.integrate import solve_ivp
+from scipy.optimize import brentq
 
+from pathsim_fusion.constants import GAS_CONSTANT
 from pathsim_fusion.tritium import (
     ExhaustDecontaminationChain,
     PalladiumSilverPermeator,
@@ -76,7 +78,10 @@ EDC = {
     "initial_value": [0.0, 0.0, 0.0],
 }
 
-# first stage of Horstensmeyer et al. (2020), Table I and II at 723.15 K
+# first stage of Horstensmeyer et al. (2020), Table I and II at 723.15 K, with
+# an outflow conductance that keeps the overpressure below 5 Pa, and the lumen
+# filled with He at the feed pressure
+LUMEN_HE = 2e5 * 40 * np.pi * 0.01**2 / 4 * 0.5 / (GAS_CONSTANT * 723.15)
 PSP = {
     "length": 0.5,
     "diameter": 0.01,
@@ -85,10 +90,12 @@ PSP = {
     "temperature": 723.15,
     "feed_pressure": 2e5,
     "permeate_pressure": 1e3,
-    "permeability_h": 7.73e-8 * np.exp(-6600 / (8.314 * 723.15)),
-    "permeability_d": 3.37e-8 * np.exp(-3980 / (8.314 * 723.15)),
+    "permeability_h": 7.73e-8 * np.exp(-6600 / (GAS_CONSTANT * 723.15)),
+    "permeability_d": 3.37e-8 * np.exp(-3980 / (GAS_CONSTANT * 723.15)),
     "permeability_t": 6.6e-9,
+    "outflow_conductance": 1e-2,
     "n_cells": 20,
+    "initial_value": [0.0, 0.0, 0.0, LUMEN_HE, 0.0],
 }
 
 # feed of the first stage: 0.048 mol/s of molecules, Table III composition
@@ -165,6 +172,20 @@ class TestExhaustDecontaminationChain(unittest.TestCase):
         self.assertAlmostEqual(out[2], lam * inv.sum(), places=6)
         self.assertAlmostEqual(out[1] + out[2] + out[3], 1.0, places=4)
 
+    def test_runtime_edit(self):
+        """Edited parameters enter the balance, the outputs and the loss alike."""
+        blk = ExhaustDecontaminationChain(**{**EDC, "initial_value": [1.0, 2.0, 3.0]})
+        blk.residence_times = [48.0, 2400.0, 600.0]
+        blk.decontamination_factors = [150.0, 64.0, 5.0]
+        blk.decay_constant = 1e-3
+        x, u = np.array([1.0, 2.0, 3.0]), np.array([0.5])
+        rhs = blk.func_dyn(x, u, 0.0)
+        out = blk.func_alg(x, u, 0.0)
+        self.assertAlmostEqual(rhs[0], 0.5 - 1.0 / 48.0 - 1e-3)
+        self.assertAlmostEqual(rhs[1], 1.0 / (48.0 * 150.0) - 2.0 / 2400.0 - 2e-3)
+        self.assertAlmostEqual(out[2], 6e-3)
+        self.assertAlmostEqual(out[3], 3.0 / (600.0 * 5.0))
+
     def test_single_step(self):
         """One step with DF = 1 sends everything to the waste, as a plain tank."""
         blk = ExhaustDecontaminationChain(
@@ -206,43 +227,93 @@ class TestPalladiumSilverPermeator(unittest.TestCase):
             list(PalladiumSilverPermeator.output_port_labels.values()), list(range(10))
         )
 
-    def test_passthrough(self):
-        """The retentate follows the feed at once (constant pressure closure)."""
-        self.assertEqual(len(PalladiumSilverPermeator(**PSP)), 1)
+    def test_no_passthrough(self):
+        """Outputs depend on the state only."""
+        self.assertEqual(len(PalladiumSilverPermeator(**PSP)), 0)
 
     def test_geometry(self):
         blk = PalladiumSilverPermeator(**{**PSP, "n_cells": 4})
         self.assertAlmostEqual(blk.node_area, 40 * np.pi * 0.01 * 0.5 / 4)
         self.assertAlmostEqual(blk.node_volume, 40 * np.pi * 0.01**2 / 4 * 0.5 / 4)
-        self.assertAlmostEqual(blk.node_moles, 2e5 * blk.node_volume / (8.314 * 723.15))
 
     def test_initial_outputs(self):
-        """The lumen starts full of He: no permeation, the outflow is all He."""
+        """The lumen starts full of He at the feed pressure: nothing leaves."""
         blk = PalladiumSilverPermeator(**{**PSP, "n_cells": 4})
         blk.set_solver(EUF, parent=None)
         for i, v in enumerate([0.1, 0.2, 0.3, 0.4, 0.5]):
             blk.inputs[i] = v
         blk.update(0.0)
         out = np.array([blk.outputs[i] for i in range(10)])
-        np.testing.assert_allclose(out[:6], 0.0, atol=1e-15)
-        # molecules in: 0.05 + 0.1 + 0.15 + 0.4 + 0.5
-        self.assertAlmostEqual(out[6], 1.2)
-        self.assertAlmostEqual(out[7], 0.0)
-        self.assertEqual(out[8], 0.0)
-        self.assertEqual(out[9], 0.0)
+        np.testing.assert_allclose(out, 0.0, atol=1e-12)
+
+    def test_jacobian(self):
+        """The analytic jacobian matches central differences of the rhs."""
+        blk = PalladiumSilverPermeator(**{**PSP, "n_cells": 3})
+        rng = np.random.default_rng(0)
+        x = LUMEN_HE / 3 * rng.uniform(0.2, 1.0, 15)
+        x[10:13] *= 1e-3  # hydrogen in the last node just above the permeate pressure
+        eps = 1e-7 * LUMEN_HE
+        numeric = np.column_stack(
+            [
+                (
+                    blk.func_dyn(x + eps * e, FEED_ATOMS, 0.0)
+                    - blk.func_dyn(x - eps * e, FEED_ATOMS, 0.0)
+                )
+                / (2 * eps)
+                for e in np.eye(15)
+            ]
+        )
+        np.testing.assert_allclose(
+            blk.jac_dyn(x, FEED_ATOMS, 0.0), numeric, atol=1e-6 * np.abs(numeric).max()
+        )
+
+    def test_zero_feed(self):
+        """Without feed the lumen empties by permeation; no flow can reverse.
+
+        Four nodes filled with D2 at the feed pressure, the case in which the
+        permeation capacity exceeds the feed.
+        """
+        blk = PalladiumSilverPermeator(
+            **{**PSP, "n_cells": 4, "initial_value": [0.0, 2 * LUMEN_HE, 0, 0, 0]}
+        )
+        x, u = blk.initial_value, np.zeros(5)
+        out = blk.func_alg(x, u, 0.0)
+        self.assertGreater(out[1], 0.0)
+        np.testing.assert_array_less(-1e-15, out[3:8])
+        self.assertLessEqual(out[8], 1.0)
+        # what the lumen loses is what permeates plus what leaves as retentate
+        self.assertAlmostEqual(
+            np.sum(blk.func_dyn(x, u, 0.0)), -np.sum(out[:8]), places=12
+        )
 
     def test_pure_hydrogen(self):
-        """Pure D2 at constant pressure: every node permeates the same flux."""
+        """Pure D2: steady node fluxes against the node-by-node solution.
+
+        Each node permeates k (sqrt(p_n) - sqrt(p_perm)) molecules, with the
+        node pressure p_n = p_feed + G_n / C set by the molecular outflow
+        G_n = G_(n-1) - J_n.
+        """
         params = {**PSP, "n_tubes": 1, "n_cells": 5}
         blk = PalladiumSilverPermeator(**params)
         feed = 0.02  # [mol/s] of D atoms
         out = run_species(blk, [0.0, feed, 0.0, 0.0, 0.0], 5.0)
-        area = np.pi * 0.01 * 0.5
-        drive = np.sqrt(2e5) - np.sqrt(1e3)
-        permeated = 2 * area / 125e-6 * params["permeability_d"] * drive
-        self.assertAlmostEqual(out[1] / permeated, 1.0, places=5)
-        self.assertAlmostEqual(out[4], feed - permeated, places=8)
-        self.assertAlmostEqual(out[8], permeated / feed, places=5)
+
+        k = np.pi * 0.01 * 0.5 / 5 / 125e-6 * params["permeability_d"]
+        c = params["outflow_conductance"]
+        flow, permeated = feed / 2, 0.0
+        for _ in range(5):
+            node = brentq(
+                lambda g, g_in=flow: (
+                    g_in - g - k * (np.sqrt(2e5 + g / c) - np.sqrt(1e3))
+                ),
+                0.0,
+                flow,
+            )
+            permeated += flow - node
+            flow = node
+        np.testing.assert_allclose(out[1], 2 * permeated, rtol=1e-6)
+        np.testing.assert_allclose(out[4], 2 * flow, rtol=1e-6)
+        np.testing.assert_allclose(out[8], 2 * permeated / feed, rtol=1e-6)
 
     def test_no_drive(self):
         """Below the permeate pressure nothing permeates."""
@@ -273,22 +344,27 @@ class TestPalladiumSilverPermeator(unittest.TestCase):
         np.testing.assert_allclose(out[6:8], feed[3:], rtol=1e-5)
         efficiency = np.sum(out[:3]) / np.sum(feed[:3])
         self.assertAlmostEqual(out[8], efficiency, places=5)
-        # tritium hold-up is positive and below the gas the lumen can hold
-        blk_moles = PalladiumSilverPermeator(**params).node_moles * 8
+        # tritium hold-up is positive and below the gas the lumen holds as T2
+        p_max = 2e5 + np.sum(feed) / params["outflow_conductance"]
         self.assertGreater(out[9], 0.0)
-        self.assertLess(out[9], 2 * blk_moles)
+        self.assertLess(out[9], 2 * LUMEN_HE * p_max / 2e5)
 
     def test_horstensmeyer_stage_one(self):
-        """First stage of Horstensmeyer et al.: matches the plug-flow solution.
+        """First stage of Horstensmeyer et al.: converges to the plug-flow solution.
 
-        With Table II as printed this gives about 53 %, not the 95.06 % of
-        Table III; the plug-flow march confirms that the gap comes from the
-        parameters, not from the discretisation.
+        The node chain converges at first order in the node count, so the
+        Richardson extrapolation from 20 and 40 nodes lies much closer to the
+        plug-flow march at constant pressure than 40 nodes alone. With Table II
+        as printed this gives about 53 %, not the 95.06 % of Table III; the
+        plug-flow march confirms that the gap comes from the parameters, not
+        from the discretisation.
         """
-        out = run_species(PalladiumSilverPermeator(**PSP), FEED_ATOMS, 5.0)
         expected = plug_flow_efficiency(PSP, FEED_MOLECULES)
-        self.assertAlmostEqual(expected, 0.5327, places=3)
-        self.assertAlmostEqual(out[8], expected, delta=5e-3)
+        coarse = run_species(PalladiumSilverPermeator(**PSP), FEED_ATOMS, 5.0)[8]
+        fine = run_species(
+            PalladiumSilverPermeator(**{**PSP, "n_cells": 40}), FEED_ATOMS, 5.0
+        )[8]
+        self.assertLess(abs(2 * fine - coarse - expected), 0.1 * abs(fine - expected))
 
 
 if __name__ == "__main__":
