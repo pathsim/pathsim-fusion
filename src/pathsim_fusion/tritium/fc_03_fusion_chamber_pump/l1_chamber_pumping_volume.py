@@ -52,9 +52,10 @@ class ChamberPumpingVolume(DynamicalSystem):
     estimate of Day et al. quoted by Teichmann.
 
     This block is the one torus and chamber gas volume of the toolbox. The
-    burn of a plasma enters through the species inputs, as the flows
-    :math:`-R` on D and T and :math:`+R` on He from CoreParticleBalance or
-    PlasmaBurnRelations.
+    burn of a plasma enters through the species inputs: the exhaust flows of
+    CoreParticleBalance already carry it, and a burn rate :math:`R` such as
+    the one of PlasmaBurnRelations enters as :math:`-R` on D and T and
+    :math:`+R` on He.
 
     Parameters
     ----------
