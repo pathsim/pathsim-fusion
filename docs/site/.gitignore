@@ -1,3 +1,6 @@
 node_modules/
 dist/
 .astro/
+
+# the repository ignores lib/ for Python builds; this one is source
+!src/lib/
