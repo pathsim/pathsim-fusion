@@ -15,11 +15,9 @@ from typing import ClassVar
 import numpy as np
 from pathsim.blocks import DynamicalSystem
 
-# CONSTANTS =============================================================================
+from ...constants import AVOGADRO, DT_FUSION_ENERGY
 
-AVOGADRO = 6.02214076e23  # Avogadro constant [1/mol]
-ELEMENTARY_CHARGE = 1.602176634e-19  # elementary charge [C]
-FUSION_ENERGY_DT = 17.6e6 * ELEMENTARY_CHARGE  # energy per D-T reaction [J]
+# CONSTANTS =============================================================================
 
 # Bosch and Hale, Nucl. Fusion 32, 611 (1992), Table IV, T(d,n)4He
 BH_GAMOW = 34.3827  # Gamow constant B_G [keV^0.5]
@@ -57,10 +55,11 @@ class CoreParticleBalance(DynamicalSystem):
     (1992)) at the ion temperature :math:`T_i`, valid for 0.2 to 100 keV.
     H, D and T share the particle confinement time; helium ash has its own
     :math:`\\tau_{He}^*` (Reiter et al. 1990) and impurities a third one.
-    The fuel balance is own construction.
+    The fuel balance is own construction. Its exhaust flows carry the burn
+    into the chamber gas, ChamberPumpingVolume (FC-3).
 
     The fusion power is :math:`P_{fus} = R N_A E_{DT}` with
-    :math:`E_{DT} = 17.6` MeV, and the ash dilution is
+    :math:`E_{DT} = 17.589` MeV (AME2020), and the ash dilution is
     :math:`f_{dil} = n_{He} / n_e` (Meschini et al. 2023, Eq. 7), with
     :math:`n_e = n_H + n_D + n_T + 2 n_{He} + Z n_Z`.
 
@@ -146,23 +145,30 @@ class CoreParticleBalance(DynamicalSystem):
 
         # rhs of the species balances
         def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            return u + self.stoichiometry * self._burn(x) - x / self.confinement_times
+            content, inflows = x, u
+            burn = self._burn(content)
+            return (
+                inflows + self.stoichiometry * burn - content / self.confinement_times
+            )
 
         # jacobian of rhs wrt x
         def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            _, n_D, n_T, _, _ = x
             k = self.burn_coefficient
-            burn_gradient = np.array([0.0, k * x[2], k * x[1], 0.0, 0.0])
+            burn_gradient = np.array([0.0, k * n_T, k * n_D, 0.0, 0.0])
             jac = np.outer(self.stoichiometry, burn_gradient)
             return jac - np.diag(1 / self.confinement_times)
 
         # output function: exhaust, burn, power, dilution and tritium inventory
         def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            burn = self._burn(x)
-            electrons = x[0] + x[1] + x[2] + 2 * x[3] + self.impurity_charge * x[4]
-            dilution = x[3] / electrons if electrons > 0 else 0.0
-            power = burn * AVOGADRO * FUSION_ENERGY_DT
+            content = x
+            n_H, n_D, n_T, n_He, n_Z = content
+            burn = self._burn(content)
+            electrons = n_H + n_D + n_T + 2 * n_He + self.impurity_charge * n_Z
+            dilution = n_He / electrons if electrons > 0 else 0.0
+            power = burn * AVOGADRO * DT_FUSION_ENERGY
             return np.concatenate(
-                (x / self.confinement_times, [burn, power, dilution, x[2]])
+                (content / self.confinement_times, [burn, power, dilution, n_T])
             )
 
         super().__init__(
@@ -203,6 +209,7 @@ class CoreParticleBalance(DynamicalSystem):
         """Burn rate per D and T content, ``N_A <sigma v> / V_p`` [1/mol/s]."""
         return AVOGADRO * self.reactivity / self.plasma_volume
 
-    def _burn(self, x: np.ndarray) -> float:
-        """Fusion reaction rate for the core content ``x`` [mol/s]."""
-        return self.burn_coefficient * x[1] * x[2]
+    def _burn(self, content: np.ndarray) -> float:
+        """Fusion reaction rate for the core content of H, D, T, He and Z [mol/s]."""
+        _, n_D, n_T, _, _ = content
+        return self.burn_coefficient * n_D * n_T
