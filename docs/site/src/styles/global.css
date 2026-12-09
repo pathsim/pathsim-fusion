@@ -531,3 +531,9 @@ figure.code pre {
     margin-left: 0;
   }
 }
+
+.prose img {
+  background: #fff;
+  height: auto;
+  max-width: 100%;
+}

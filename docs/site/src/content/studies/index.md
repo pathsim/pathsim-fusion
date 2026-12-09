@@ -1,29 +1,38 @@
 # Studies
 
-Each study uses the blocks to reproduce a result that is already in the
-literature: a published model run, a table of numbers, or a measured curve.
-Together they show what the package can do, and they are its validation. A
-study is listed here before it is run, with what it will be compared against
-and how good that reference is.
+Together the studies show what the package can do, and they are its validation. A study is listed here before it is run, with what it will be compared against and how good that reference is.
 
 ## Completed
 
-- **ARC fuel cycle, residence time model.** The model of Meschini 2023 built
-  from the L0 blocks, with the inventories checked against the published
-  model output. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/fuel_cycle_arc.ipynb).
-- **ARC fuel cycle with a bubble column.** The L0 extraction block replaced by
-  `GasLiquidContactor`, as in Delaporte-Mathurin 2026. Efficiency within 4e-6
-  and inventories within 3e-4 of the published run.
-  [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/a8_fuel_cycle_arc_glc.ipynb).
-- **ARC fuel cycle against TMAP8.** The same model against the TMAP8 benchmark
-  of the Meschini 2023 case, over 20 days.
-  [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/a9_fuel_cycle_arc_tmap8.ipynb).
-- **Fuel cycle of Abdou 2021.** The model rebuilt from L0 blocks and run for
-  30 years, against the TMAP8 benchmark and the published figure.
-  [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/a15_fuel_cycle_abdou.ipynb).
-- **Plant power balance through pulse and dwell.** The balance of plant at L0
-  with a lossless thermal store, against the cycle efficiencies of
-  Szogradi 2021. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/plant_power_balance_l0.ipynb).
+### The ARC fuel cycle, against the original model
+
+The residence time model of the ARC fuel cycle of Meschini 2023, built from eleven L0 blocks. Over the first four days the inventories of the breeding blanket, the extraction system, the isotope separation system and the storage agree with the output of the original Simulink model to 6 × 10⁻⁵. A regression test in the repository holds this comparison to 10⁻³.
+
+![Tritium inventories of the breeding blanket, tritium extraction, isotope separation and storage over four days; the line of PathSim-Fusion passes through every reference point.](/figures/arc-meschini.svg)
+
+PathSim-Fusion (line) against the published model output (discs). The lines look thick because the plasma is pulsed. Reference data: Meschini 2023, Fig. 8(a), from the repository of the paper.
+
+[Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/fuel_cycle_arc.ipynb). The four-block loop it is built up from opens in PathView: [open the model](https://view.pathsim.org/?model=https://raw.githubusercontent.com/pathsim/pathsim-fusion/master/docs/site/public/models/fuel-cycle-basic.pvm).
+
+### The ARC fuel cycle with a bubble column
+
+The L0 extraction block is replaced by `GasLiquidContactor`, as in Delaporte-Mathurin 2026. The extraction efficiency agrees with the published run within 4 × 10⁻⁶ and the inventories within 3 × 10⁻⁴; the storage reaches its minimum of 0.7766 kg after 1.76 days. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/a8_fuel_cycle_arc_glc.ipynb).
+
+:::note[The published run is reproduced as it was run]
+In the published script the splitter after the heat exchanger has no fractions, so all of the heat exchanger outflow returns to the blanket. The study reproduces the run as published, not the flowsheet as drawn.
+:::
+
+### The ARC fuel cycle, against TMAP8
+
+The same model against the TMAP8 benchmark of the Meschini 2023 case, over 20 days. PathSim-Fusion matches the original model to 10⁻⁴. TMAP8 differs from it by up to 5 %, which comes from its taking one implicit Euler step per plasma phase. TMAP8 uses the mean values of Table 5 of the paper, not the baseline of Tables 3 and 4. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/a9_fuel_cycle_arc_tmap8.ipynb).
+
+### The fuel cycle of Abdou 2021
+
+The model of Abdou 2021 rebuilt from L0 blocks and run for 30 years, in about 100 s. A direct solve of the same equations with SciPy's Radau method agrees with PathSim-Fusion to 5 × 10⁻⁵. The TMAP8 benchmark differs by up to 16 % in the extraction system and 4 % in the final storage inventory (1256 against 1312 kg), from its growing implicit Euler steps. The result is within 12 % of the digitised Fig. 3 of the paper. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/a15_fuel_cycle_abdou.ipynb).
+
+### Plant power balance through pulse and dwell
+
+The balance of plant at L0 with a lossless thermal store, against the cycle efficiencies of Szogradi 2021 (37.6 % in the pulse, 21.9 % in the dwell). Real tanks are to follow. [Notebook](https://github.com/pathsim/pathsim-fusion/blob/master/docs/source/examples/plant_power_balance_l0.ipynb).
 
 ## How to read the tables
 

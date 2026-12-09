@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { url, REPO, PATHVIEW, API_DOCS } from '../lib/url';
+import { url, PATHVIEW, API_DOCS, pathviewModel } from '../lib/url';
 import { collection, allBlocks, blocksOf } from '../lib/content';
 import { renderMarkdown } from '../lib/markdown.mjs';
 
@@ -166,10 +166,11 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
           inventories for thirty days. The storage first drains, while the bred tritium is still on its way round, then recovers: its lowest point is the start-up inventory the plant needs.
         </p>
         <p>
-          The same blocks are available in <a class="link" href={PATHVIEW}>PathView</a>, the browser editor for
-          PathSim models, under the Fusion category. Nothing to install.
+          The same model opens in <a class="link" href={PATHVIEW}>PathView</a>, the browser editor for PathSim
+          models: press run and it solves in the browser, with nothing to install. The fusion blocks are in its
+          block library under Fusion.
         </p>
-        <p><a class="btn" href={PATHVIEW}>Build a model in PathView</a></p>
+        <p><a class="btn" href={pathviewModel('fuel-cycle-basic')}>Open this model in PathView</a></p>
       </div>
     </div>
   </section>

@@ -295,9 +295,10 @@ function rehypeBaseLinks() {
   const base = (import.meta.env?.BASE_URL ?? '/').replace(/\/$/, '');
   return (tree) => {
     visit(tree, 'element', (node) => {
-      const href = node.tagName === 'a' && node.properties?.href;
-      if (typeof href === 'string' && href.startsWith('/') && !href.startsWith('//')) {
-        node.properties.href = base + href;
+      const attribute = node.tagName === 'a' ? 'href' : node.tagName === 'img' ? 'src' : null;
+      const value = attribute && node.properties?.[attribute];
+      if (typeof value === 'string' && value.startsWith('/') && !value.startsWith('//')) {
+        node.properties[attribute] = base + value;
       }
     });
   };

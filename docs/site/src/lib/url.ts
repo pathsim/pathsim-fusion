@@ -7,3 +7,8 @@ export const url = (path = '') => `${base}/${path.replace(/^\//, '')}`;
 export const REPO = 'https://github.com/pathsim/pathsim-fusion';
 export const PATHVIEW = 'https://view.pathsim.org';
 export const API_DOCS = 'https://docs.pathsim.org/fusion';
+
+// A model file of public/models/, opened in PathView. PathView fetches the
+// file from the repository, so a new model opens once it is on master.
+export const pathviewModel = (name: string) =>
+  `${PATHVIEW}/?model=https://raw.githubusercontent.com/pathsim/pathsim-fusion/master/docs/site/public/models/${name}.pvm`;
