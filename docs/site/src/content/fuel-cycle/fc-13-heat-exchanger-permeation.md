@@ -6,6 +6,25 @@ status: notes
 summary: "The heat exchanger moves blanket heat to the power cycle. Its tubes are thin, hot and have a huge area."
 receives: "Primary fluid carrying the tritium that extraction left behind (FC-11)"
 sends: "Most of the tritium back to the blanket with the primary fluid; a small part through the tube walls to the secondary side"
+technologies:
+  - key: A
+    name: "Gas primary side with regime switch and PRF"
+    anchor: candidate-a-gas-primary-side-membrane-flux-with-regime-switch-and-prf
+    how: "Tritium in the helium coolant permeates the steam generator wall, surface-limited or diffusion-limited, reduced by a barrier."
+    reported: "Oxide layers cut permeation through steam-generator alloys by two to three orders of magnitude in laboratory tests."
+    blocks: ["SteamGeneratorPermeation"]
+  - key: B
+    name: "Liquid primary side, series-resistance tube bank"
+    anchor: candidate-b-liquid-primary-side-tube-bank-with-series-resistance-pbli-or-flibe
+    how: "Tritium crosses the liquid film, the solubility jump and the tube wall; integrating along the tube gives the lost fraction."
+    reported: "Up to 15 % of MSRE tritium calculated to reach the radiator cooling air, roughly confirmed by measurement."
+    blocks: ["PermeatorAgainstVacuum"]
+  - key: C
+    name: "Double-wall tube with swept gap"
+    anchor: candidate-c-double-wall-tube-with-swept-annulus
+    how: "Two walls in series with a swept gas gap that carries permeated tritium to detritiation."
+    reported: "No measurement found; an ARC-class design study found very low extraction by the sweep but an effective barrier."
+    blocks: ["DoubleWallPermeation"]
 ---
 ## What it is
 
@@ -19,7 +38,7 @@ Tritium crosses a boundary layer in the primary fluid, dissolves in the tube met
 
 A heat exchanger is, for tritium, a permeator with a coolant instead of vacuum on the far side [Rader 2018]. The FC-11 relations therefore carry over.
 
-### Candidate A - Gas primary side: membrane flux with regime switch and PRF
+### Candidate A: Gas primary side, membrane flux with regime switch and PRF
 
 **Idea.** For a helium primary coolant there is no liquid boundary-layer resistance. The wall flux is diffusion-limited or surface-limited, selected by the permeation parameter W. A permeation reduction factor (PRF) scales the diffusion-limited flux.
 
@@ -83,11 +102,89 @@ Here c* is the dimensionless downstream-face concentration.
 
 **What it shows that a residence time cannot.** Losses scale with p^0.5 or with p depending on regime. That decides whether adding H2 to the coolant or lowering the tritium level is effective. Franza notes that applying a PRF to a surface-limited model has no physical meaning; the model makes this explicit [Franza 2013].
 
-**Main limitation.** One wall temperature for the whole exchanger, although permeability varies strongly along a real unit. The origin of W as the regime parameter is [Ali-Khan 1978], as cited by Alberghi; I did not read that paper.
+**Main limitation.** One wall temperature for the whole exchanger, although permeability varies strongly along a real unit. The origin of W as the regime parameter is [Ali-Khan 1978], as cited by Alberghi; that paper has not been read.
 
-### Candidate B - Liquid primary side: tube bank with series resistance (PbLi or FLiBe)
+#### The same relations in Python
 
-**Idea.** Add the liquid boundary layer and the solubility jump to the wall. Integrating along the tube gives the fraction of incoming tritium lost to the secondary side, in closed form. Using the vacuum-permeator solutions for a heat exchanger is **my own transfer**, valid while the secondary-side tritium pressure is negligible.
+```python title="Steam generator permeation and the regime number as functions"
+import numpy as np
+
+
+def flux_diffusion(permeability, area, thickness, p_ht, prf=1.0):
+    """Diffusion-limited steam generator permeation [mol/s]."""
+    return permeability * area / (prf * thickness) * np.sqrt(p_ht)
+
+
+def flux_surface(k_r, k_s, area, p_ht, roughness=1.0):
+    """Surface-limited steam generator permeation [mol/s]."""
+    return roughness * k_r * k_s**2 * area / 2 * p_ht
+
+
+def permeation_number(k_r, k_s, thickness, p, diffusivity):
+    """W = K_r K_s t sqrt(p) / D [-]."""
+    return k_r * k_s * thickness * np.sqrt(p) / diffusivity
+
+
+def scaled_flux(w):
+    """J* = W c*^2, with c* the positive root of W^2 c^4 + 2 W c^3 + 2 c^2 = 1."""
+    roots = np.roots([w**2, 2 * w, 2, 0, -1])
+    c = roots[(abs(roots.imag) < 1e-12) & (roots.real > 0)].real[0]
+    return w * c**2
+
+# J* against its two limits, W / 2 and 1
+for w in (0.07, 1.0, 400.0):
+    print(f"W = {w}: J* = {scaled_flux(w):.3f}")  # 0.033, 0.296, 0.950
+```
+
+At $W = 0.07$ the scaled flux is within 6 % of the surface limit $W/2$, and at $W = 400$ within 5 % of the diffusion limit 1. Between the two, at $W = 1$, it is 0.296.
+
+#### As a PathSim block
+
+`SteamGeneratorPermeation` has no state: it maps the coolant HT partial pressure to the permeation rate. It solves the quartic above for every pressure, so it moves smoothly between [Franza 2013, eqs. 3.23, 3.24] instead of switching regime. In the block $W = \mathrm{PRF}\, k_r K_S^2 \sqrt{p}\, \Delta x / P_m$, which is the $W$ above with $P_m = D K_S$; the PRF therefore acts on the diffusion branch only, and the roughness $\sigma$ is folded into $k_r$.
+
+```python title="Run the block"
+from pathsim import Connection, Simulation
+from pathsim.blocks import Constant, Scope
+from pathsim_fusion import SteamGeneratorPermeation
+
+# illustrative wall with W = 1 at 0.04 Pa of HT
+area, thickness, perm, k_s = 1000.0, 2e-3, 1e-11, 1e-2
+k_r = perm / (k_s**2 * thickness * np.sqrt(0.04))  # sets W = 1
+sg = SteamGeneratorPermeation(
+    area=area,
+    wall_thickness=thickness,
+    permeability=perm,
+    solubility=k_s,
+    recombination_coefficient=k_r,
+    permeation_reduction_factor=1.0,
+)
+p_ht = Constant(0.04)
+scope = Scope(labels=["permeated"])
+
+sim = Simulation([p_ht, sg, scope], [Connection(p_ht, sg), Connection(sg, scope[0])], log=False)
+sim.run(2)
+
+time, (permeated,) = scope.read()
+print(f"{permeated[-1] / flux_diffusion(perm, area, thickness, 0.04):.3f}")  # 0.296, as J* at W = 1
+```
+
+::block{name=SteamGeneratorPermeation}
+
+#### Built or operated
+
+- Helium-cooled fission reactors have operated steam generators with a tritium-bearing primary. A tritium code for very high temperature reactors, with heat exchanger permeation as a main path, was verified against data based on the Peach Bottom reactor [Oh 2009].
+- Oxide layers formed on steam-generator alloys reduced permeation by two to three orders of magnitude in laboratory tests; the authors caution that this may not hold in operating steam generators [Bell 1979].
+- No fusion steam generator has operated.
+
+#### Further reading
+
+- [Bell 1979]: measured tritium permeation through steam-generator alloys, bare and oxidised.
+- [Oh 2009]: the TPAC tritium code for a helium-cooled reactor and its hydrogen plant, with purification and heat exchanger permeation.
+- [Forsberg 2017]: why barrier performance in large systems falls short of laboratory values.
+
+### Candidate B: Liquid primary side, tube bank with series resistance (PbLi or FLiBe)
+
+**Idea.** Add the liquid boundary layer and the solubility jump to the wall. Integrating along the tube gives the fraction of incoming tritium lost to the secondary side, in closed form. Using the vacuum-permeator solutions for a heat exchanger is **own transfer**, valid while the secondary-side tritium pressure is negligible.
 
 **State variables.** None for the loss fraction (algebraic); optional hold-up inventory with transit time L/v.
 
@@ -185,7 +282,7 @@ $$
 
 ::source[Alberghi 2022, eq. 28 (PoliTO postprint)]{status=verified}
 
-A barrier enters the diffusion-limited branch by replacing Phi_s with Phi_s / PRF. This is **my own combination** of the PRF definition in [Franza 2013] with the zeta of [Humrickhouse 2015]; zeta then falls by the same factor.
+A barrier enters the diffusion-limited branch by replacing Phi_s with Phi_s / PRF. This is **own combination** of the PRF definition in [Franza 2013] with the zeta of [Humrickhouse 2015]; zeta then falls by the same factor.
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -202,9 +299,50 @@ A barrier enters the diffusion-limited branch by replacing Phi_s with Phi_s / PR
 
 **Main limitation.** Secondary-side back-pressure is zero. Isothermal tube. Tube-side turbulent correlations only, so shell-side or printed-circuit geometries need other correlations. Barrier performance in large systems is much poorer than laboratory values because of microcracks [Forsberg 2017].
 
-### Candidate C - Double-wall tube with swept annulus
+#### The same relations in Python
 
-**Idea.** Two walls in series with a swept gap between them. The gap is a third well-mixed node whose tritium is carried to detritiation. No ready 0-D model was found; this is **my own construction** from the wall-flux relations above.
+```python title="Lost fraction of a liquid-side tube bank as functions"
+def lost_fraction_sieverts(k_t, length, v, d, zeta):
+    """f_perm = 1 - exp(-tau zeta / (1 + zeta)), tau = 4 K_T L / (v d)."""
+    tau = 4 * k_t * length / (v * d)
+    return 1 - np.exp(-tau * zeta / (1 + zeta))
+
+
+def lost_fraction_henry(k_t, length, v, d, xi):
+    """f_perm in the two limits of a Henry liquid."""
+    tau = 4 * k_t * length / (v * d)
+    if xi > 1:
+        return 1 - np.exp(-tau)  # liquid limited, xi >> 1
+    return 1 - (1 - tau * np.sqrt(xi)) ** 2  # wall limited, sqrt(xi) << 1
+
+# one 20.74 m tube, with the Rader Table III conditions
+print(f"FLiBe: {lost_fraction_henry(0.171e-3, 20.74, 2.5, 0.0254, 174):.3f}")  # 0.200
+print(f"PbLi: {lost_fraction_sieverts(0.414e-3, 20.74, 1.768, 0.010, 0.503):.3f}")  # 0.478
+```
+
+For one 20.74 m tube, the length of the PWR steam generator tubes in the size reference, the conditions of [Rader 2018, Table III] lose 20 % of the incoming tritium for FLiBe and 48 % for PbLi. This is own arithmetic with the tabulated values.
+
+#### As a PathSim block
+
+No FC-13 block covers this candidate. A single-wall tube bank into a sink at zero partial pressure is the `PermeatorAgainstVacuum` block of FC-11: the tubes are split into cells along their length, and its steady efficiency tends to $f_{perm}$. A barrier enters by dividing the wall permeability by the PRF, as above. The block is run on the FC-11 page; with the PbLi conditions above, 50 cells and a 20.74 m tube it gives 0.476 against the closed-form 0.478.
+
+::block{name=PermeatorAgainstVacuum}
+
+#### Built or operated
+
+- MSRE, Oak Ridge (8 MW thermal, 1960s), with FLiBe-based salts in both loops [Forsberg 2017]. Calculations of its tritium distribution predicted up to 15 % in the radiator cooling air downstream of the coolant salt and more than 50 % in the fuel-pump off-gas; the measurements roughly agreed, except that the reactor cell held much less than calculated [Briggs 1970].
+- STAR facility, INL: tritium permeation through a nickel membrane into molten FLiBe measured at 500 to 700 °C [Calderoni 2008].
+- No PbLi heat exchanger operated with tritium was found.
+
+#### Further reading
+
+- [Stempien 2016]: TRIDENT, a FLiBe tritium model with heat exchanger permeation, benchmarked on static-salt diffusion tests.
+- [Briggs 1970]: the calculated and measured tritium distribution of the MSRE.
+- [Calderoni 2008]: tritium transport properties of FLiBe measured at INL.
+
+### Candidate C: Double-wall tube with swept annulus
+
+**Idea.** Two walls in series with a swept gap between them. The gap is a third well-mixed node whose tritium is carried to detritiation. No ready 0-D model was found; this is **own construction** from the wall-flux relations above.
 
 **State variable.** Tritium partial pressure p_gap in the annulus (gas amount n_gap).
 
@@ -225,11 +363,90 @@ $$
 
 **Main limitation.** No published validation or parameter set located. Extra wall adds a temperature drop that the tritium model does not see [Forsberg 2017].
 
+#### The same relations in Python
+
+```python title="Swept gap balance as functions"
+def gap_rhs(into_gap, p_gap, perm_2, area_2, prf_2, dx_2, sweep, p_tot):
+    """Gap balance (own construction): in through wall 1, out through wall 2 and the sweep."""
+    outer = perm_2 * area_2 / (prf_2 * dx_2) * np.sqrt(p_gap)
+    return into_gap - outer - sweep * p_gap / p_tot
+
+
+def steady_gap_pressure(into_gap, perm_2, area_2, prf_2, dx_2, sweep, p_tot):
+    """Root of the gap balance, a quadratic in sqrt(p) [Pa]."""
+    a, b = perm_2 * area_2 / (prf_2 * dx_2), sweep / p_tot
+    return ((np.sqrt(a**2 + 4 * b * into_gap) - a) / (2 * b)) ** 2
+
+# illustrative: 1e-6 mol/s into the gap, 1000 m2 of 2 mm outer wall, 1 mol/s of sweep at 1 bar
+p = steady_gap_pressure(1e-6, 1e-11, 1000.0, 1.0, 2e-3, 1.0, 1e5)
+print(f"swept: {1.0 * p / 1e5 / 1e-6:.2f}")  # 0.23; the rest crosses the outer wall
+```
+
+With these illustrative values the sweep recovers 23 % of what enters the gap; the rest crosses the outer wall.
+
+#### As a PathSim block
+
+`DoubleWallPermeation` differs from the equation above in four ways. The liquid is split into cells along the tubes, as in `PermeatorAgainstVacuum`, instead of using the closed-form $J_1$. The inner flux includes the back-pressure of the gap. The outer wall uses the smooth surface-to-diffusion flux of `SteamGeneratorPermeation` rather than the diffusion-limited form. The gap holds T$_2$, so the atom fluxes enter its balance with a factor 1/2. Its states are the cell concentrations and the gap inventory.
+
+```python title="Run the block"
+from pathsim.solvers import ESDIRK43
+from pathsim_fusion import DoubleWallPermeation
+
+# 1000 PbLi tubes as in candidate B (zeta = 0.503) with a helium gap; gap and outer wall illustrative
+d, d_o, k_t = 0.010, 0.011, 0.414e-3
+dw = DoubleWallPermeation(
+    length=20.74,
+    inner_diameter=d,
+    outer_diameter=d_o,
+    velocity=1.768,
+    n_tubes=1000,
+    mass_transfer_coefficient=k_t,
+    permeability=0.503 * k_t * 1e-3 * d * np.log(d_o / d) / 2,
+    solubility_law="sieverts",
+    solubility=1e-3,  # Sieverts constant of PbLi [mol/m3/Pa^0.5]
+    gap_volume=0.5,
+    gap_temperature=600.0,
+    gap_pressure=1e5,
+    sweep_flow=1.0,
+    outer_wall_area=1000.0,
+    outer_wall_thickness=2e-3,
+    outer_wall_permeability=1e-11,
+    outer_wall_solubility=1e-2,
+    outer_wall_recombination_coefficient=1e-3,
+    outer_permeation_reduction_factor=1.0,
+    n_cells=20,
+    initial_value=0.0,
+)
+inflow = Constant(1e-3)  # tritium carried in by the PbLi [mol/s]
+scope = Scope(labels=["permeated", "loss"])
+links = [Connection(inflow, dw), Connection(dw["permeated"], scope[0]), Connection(dw["loss"], scope[1])]
+
+sim = Simulation([inflow, dw, scope], links, Solver=ESDIRK43, dt=1.0, log=False)
+sim.run(600)
+
+time, (swept, lost) = scope.read()
+print(f"swept {swept[-1] / 1e-3:.3f}, lost {lost[-1] / 1e-3:.3f}")  # 0.233, 0.015
+```
+
+Of the 25 % that leaves the PbLi, the sweep carries 94 % and 6 % crosses the outer wall. All gap and outer wall values here are illustrative.
+
+::block{name=DoubleWallPermeation}
+
+#### Built or operated
+
+- No hardware found. The ARC-class double-wall design with a flowing sweep gap is a model study: it found a very low tritium extraction efficiency, but the gap acted as a permeation barrier [Colliva 2024].
+
+#### Further reading
+
+- [Colliva 2024]: thermal-hydraulic and tritium transport design of a double-wall exchanger for an ARC-class FLiBe loop with a supercritical water cycle.
+- [Zhang 2018]: coupled heat transfer and tritium transport model of a double-wall exchanger for salt-cooled reactors.
+- [Forsberg 2017]: sweep gas, getter and vacuum options for the gap.
+
 **Recommendation.** Start with candidate B, because the reference plant has a liquid primary side and the closed forms for PbLi and FLiBe already exist and are numerically verified.
 
 ## Unverified leads
 
-- Stempien, Ballinger, Forsberg, TRIDENT, Nucl. Eng. Des. 310, 258-272 (2016), https://doi.org/10.1016/j.nucengdes.2016.10.051: record confirmed. I recall it treats FHR heat-exchanger permeation with Sherwood correlations and Henry/Sieverts interfaces, but the full text was not read.
+- [Stempien 2016], TRIDENT: now held. It treats permeation from the salt through the heat exchanger tubes; whether its Sherwood correlations and interface conditions match candidate B has not been checked.
 - Fuerst, Taylor, Humrickhouse, INL/EXT-21-63108 (2021), https://www.osti.gov/servlets/purl/1777267: downloaded but unreadable text layer. Search results say it reports hydrogen and deuterium permeation through Hastelloy N.
 - Causey, Karnesky, San Marchi, "Tritium barriers and tritium diffusion in fusion reactors", Comprehensive Nuclear Materials 4, 511-549 (2012): seen only in the Rader 2018 reference list. It is the usual source for barrier PRF values; none were taken from it.
 - Measured PRF values for specific coatings (alumina, erbia, aluminide) were not checked in this session.
@@ -247,3 +464,10 @@ $$
 - [Narcisi 2024] V. Narcisi, A. Santucci. Analysis of the integral zeolite molecular sieve process for helium CPS application. Fusion Engineering and Design 202, 114321 (2024). Read at https://iris.enea.it/bitstream/20.500.12079/82808/1/Analysis%20of%20the%20integral%20zeolite%20molecular%20sieve%20process%20for%20helium%20CPS%20application.pdf
 - [Ali-Khan 1978] I. Ali-Khan, K.J. Dietz, F.G. Waelbroeck, P. Wienhold. The rate of hydrogen release out of clean metallic surfaces. Journal of Nuclear Materials 76-77, 337-343 (1978). https://doi.org/10.1016/0022-3115(78)90167-8 (record only; cited via Alberghi 2022)
 - [Urgorri 2017] F.R. Urgorri, C. Moreno, E. Carella, D. Rapisarda, I. Fernandez-Berceruelo, I. Palermo, A. Ibarra. Tritium transport modeling at system level for the EUROfusion dual coolant lithium-lead breeding blanket. Nuclear Fusion 57, 116045 (2017). https://doi.org/10.1088/1741-4326/aa7f9d (models the heat exchanger as a steel membrane between PbLi and water; publisher page)
+- [Oh 2009] C.H. Oh, E.S. Kim. Development and verification of tritium analyses code for a very high temperature reactor. Idaho National Laboratory, INL/EXT-09-16743 (2009). https://www.osti.gov/biblio/969495 (abstract only)
+- [Bell 1979] J.T. Bell, J.D. Redman. Tritium permeation through steam generator materials. 14th Intersociety Energy Conversion Engineering Conference, CONF-790803-38, Oak Ridge National Laboratory (1979). https://www.osti.gov/biblio/6131119 (abstract only)
+- [Briggs 1970] R.B. Briggs. Calculation of the tritium distribution in the MSRE. Oak Ridge National Laboratory, CF-70-7-13 (1970). https://doi.org/10.2172/1524611 (abstract only)
+- [Calderoni 2008] P. Calderoni, P. Sharpe, M. Hara, Y. Oya. Measurement of tritium permeation in flibe (2LiF-BeF2). Fusion Engineering and Design 83, 1331-1334 (2008). https://doi.org/10.1016/j.fusengdes.2008.05.016 (abstract only, at https://www.osti.gov/biblio/920416)
+- [Stempien 2016] J.D. Stempien, R.G. Ballinger, C.W. Forsberg. An integrated model of tritium transport and corrosion in Fluoride Salt-Cooled High-Temperature Reactors (FHRs), Part I: theory and benchmarking. Nuclear Engineering and Design 310, 258-272 (2016). https://doi.org/10.1016/j.nucengdes.2016.10.051 (abstract and introduction read)
+- [Colliva 2024] F. Colliva, F. Hattab, S. Siriano, G. Ferrero, S. Meschini, R. Testoni, M. Zucchetti, A. Iaboni, G.V. Centomani, A. Trotta, C. Ciurluini. Conceptual design and supporting analysis of a double wall heat exchanger for an ARC-class fusion reactor primary cooling system. Fusion Engineering and Design 201, 114261 (2024). https://doi.org/10.1016/j.fusengdes.2024.114261 (abstract read)
+- [Zhang 2018] S. Zhang, X. Wu, S. Shi, X. Sun, R. Christensen, G. Yoder. A coupled heat transfer and tritium mass transport model for a double-wall heat exchanger design for FHRs. Annals of Nuclear Energy 122 (2018). https://doi.org/10.1016/j.anucene.2018.08.039 (record only)
