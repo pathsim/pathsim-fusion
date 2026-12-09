@@ -48,6 +48,10 @@ from .fc_08_storage_and_management import (
     StorageAndManagement,
 )
 from .fc_09_secondary_pump import SecondaryPump
+from .fc_09_secondary_pump import (
+    LiquidRingPumpCascade,
+    SecondaryPump,
+)
 from .fc_10_breeding_blanket import BreedingBlanket
 from .fc_11_tritium_extraction_system import (
     GLC,
@@ -102,6 +106,7 @@ __all__ = [
     "PelletInjectionLine",
     "MetalFoilPump",
     "PalladiumSilverPermeator",
+    "LiquidRingPumpCascade",
     "PermeatorAgainstVacuum",
     "Plasma",
     "PlasmaBurnRelations",

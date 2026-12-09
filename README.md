@@ -66,6 +66,7 @@ PathSim block interface and can be connected into simulation diagrams.
 | `FuelBufferVessel` | L1 isotope adjustment: fuel buffer vessel per species (H, D, T, He, Z), on-off pressure control of make-up and discharge, make-up D/T split steering the T/D ratio | `volume`, `pressure_low`, `pressure_high`, `pressure_max`, `makeup_flow`, `discharge_flow`, `isotope_ratio_setpoint`, `ratio_gain` |
 | `IsotopeRebalancingUnit` | L1 isotope adjustment: cycle-averaged TCAP rebalancing columns, hold-up per isotope with τ = t_cycle/f_exch, light and heavy products | `cycle_time`, `exchange_fraction`, `light_fractions` |
 | `SecondaryPump` | Backing and roughing pumps, residence time model | `tau` |
+| `LiquidRingPumpCascade` | L1 secondary pump: ring line and transfer line of a liquid ring pump train, per species (H, D, T, He, Z), bypass holding the ring pressure in dwell (Schwenzer 2024) | `ring_volume`, `transfer_volume`, `ring_pumping_speed`, `transfer_pumping_speed`, `minimum_ring_pressure` |
 | `CoolantPurification` | Coolant purification system, residence time model | `tau` |
 | `WaterDetritiationSystem` | Water detritiation system, residence time model | `tau` |
 | `GasDetritiationSystem` | Gas detritiation system, residence time model | `tau` |
