@@ -241,7 +241,11 @@ class TestChamberPumpingVolume(unittest.TestCase):
         self.assertAlmostEqual(blk.outputs[5] / p1, 1.0, delta=2e-3)
 
     def test_critical_outgassing(self):
-        """The steady pressure is Q / S, so 0.59 Pa m3/s holds exactly 2e-3 Pa."""
+        """The steady pressure is Q / S, so 0.59 Pa m3/s holds exactly 2e-3 Pa.
+
+        Teichmann gives about 0.58 Pa m3/s for configuration B, which spans
+        0.574 (B-a, 28.7 m3/s) to 0.590 (B-b, 29.5 m3/s).
+        """
         blk = ChamberPumpingVolume(**CPV)
         src = Constant(10 * 29.5 * 2e-3)
         sim = Simulation(

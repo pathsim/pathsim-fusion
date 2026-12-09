@@ -39,15 +39,21 @@ class BatchCryopump(DynamicalSystem):
         \\end{cases}
 
     The released tritium :math:`R = \\sum_{regen} I_k / \\tau_{rel}` is split
-    by the direct internal recycling fraction into ``recycled`` and
+    by the direct internal recycling fraction [3]_ into ``recycled`` and
     ``exhaust``, as in the L0 block. The phase of each pump is block state
     that scheduled events switch, so the solver steps exactly onto the
     switches and a step that ends at a switch is computed in the phase before
-    it. The cycle follows Hauer et al., Fusion Eng. Des. 82, 2194 (2007); the
-    release law is own construction.
-    ``pumping_time`` must be at least :math:`P / n` so that a pump is always
-    open. Otherwise there are intervals without an open pump, in which the
-    inflow has no destination and :math:`n_{open} = 0`.
+    it. ``pumping_time`` must be at least :math:`P / n` so that a pump is
+    always open. Otherwise there are intervals without an open pump, in which
+    the inflow has no destination and :math:`n_{open} = 0`.
+
+    The staggered operation is that of the eight ITER torus cryopumps [1]_,
+    of which some pump while the others regenerate. The multi-stage
+    cryopump studied for DEMO [2]_ is operated in the same way, with a ratio
+    of pumping to regeneration time of 1/1 to 1/3 (Sec. 3.3.2 of [2]_), and
+    its tritium inventory is limited by safety rather than by saturation
+    (Sec. 3.3.6 of [2]_). The equal share of the inflow among the open pumps
+    and the first-order release during regeneration are own construction.
 
     Parameters
     ----------
@@ -83,6 +89,19 @@ class BatchCryopump(DynamicalSystem):
         Decay [mol/s].
     max_pump_inventory
         Largest inventory of a single pump [mol].
+
+    References
+    ----------
+    .. [1] Hauer, V., et al. (2007). "Design of the ITER torus prototype
+           cryopump". Fusion Engineering and Design, 82(15-24), 2113-2119.
+           :doi:`10.1016/j.fusengdes.2007.07.039`
+    .. [2] Haertl, T., et al. (2022). "Design and feasibility of a pumping
+           concept based on tritium direct recycling". Fusion Engineering and
+           Design, 174, 112969. :doi:`10.1016/j.fusengdes.2021.112969`
+    .. [3] Day, C., & Giegerich, T. (2013). "The Direct Internal Recycling
+           concept to simplify the fuel cycle of a fusion power plant". Fusion
+           Engineering and Design, 88(6-8), 616-620.
+           :doi:`10.1016/j.fusengdes.2013.05.026`
     """
 
     input_port_labels = None

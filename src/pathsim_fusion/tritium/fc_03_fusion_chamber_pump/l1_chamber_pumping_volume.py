@@ -25,12 +25,16 @@ class ChamberPumpingVolume(DynamicalSystem):
 
     The gas in the volume :math:`V` at temperature :math:`T` is pumped out by
     ``n_ports`` ports of effective pumping speed :math:`S_{eff}` each, so the
-    total speed is :math:`S = N_{ports} S_{eff}` (Teichmann et al., Fusion
-    Sci. Technol. 80, 399 (2024), Eq. 8):
+    total speed is :math:`S = N_{ports} S_{eff}` (Eq. 8 of [1]_):
 
     .. math::
 
         V \\frac{dp}{dt} = Q_{in} - S p
+
+    Without gas load the pressure falls from :math:`p_0` to :math:`p_1` in
+    :math:`\\Delta t = (V / S) \\ln(p_0 / p_1)` (Eq. 9 of [1]_), and a
+    constant gas load :math:`Q` holds the pressure at :math:`Q / S`, which
+    gives the critical gas load of Sec. IV.D of [1]_.
 
     The state is the content :math:`N_i` of each species, counted as atoms
     (H, D, T, He and the impurities Z). Every species is pumped at the same
@@ -48,8 +52,11 @@ class ChamberPumpingVolume(DynamicalSystem):
 
         p = \\frac{R T}{V} \\left( \\frac{N_H + N_D + N_T}{2} + N_{He} + N_Z \\right)
 
-    The outgassing :math:`Q_{outgas}` [Pa m3/s] enters as protium, as in the
-    estimate of Day et al. quoted by Teichmann.
+    The outgassing :math:`Q_{outgas}` [Pa m3/s] is taken at the gas
+    temperature and enters as protium, as in the estimate of 0.15 Pa m3/s
+    of [2]_ (Sec. 2.4) that [1]_ uses. Composition-dependent pumping speeds
+    (Table III of [1]_) are not modelled; [1]_ takes the speed of DT for the
+    whole mixture.
 
     This block is the one torus and chamber gas volume of the toolbox. The
     burn of a plasma enters through the species inputs: the exhaust flows of
@@ -66,7 +73,9 @@ class ChamberPumpingVolume(DynamicalSystem):
     n_ports : int
         Number of pumping ports [-].
     pumping_speed : float
-        Effective pumping speed of one port [m3/s].
+        Effective pumping speed of one port [m3/s]. [1]_ obtains it from
+        the capture coefficient of Eq. 4 through Eq. 1, with 6.8 to
+        29.5 m3/s for DT in dwell at 570 K (Table V).
     initial_value : list[float]
         Initial content of H, D, T, He and Z [mol].
 
@@ -101,6 +110,17 @@ class ChamberPumpingVolume(DynamicalSystem):
         Gas pressure [Pa].
     inventory
         Tritium in the volume [mol].
+
+    References
+    ----------
+    .. [1] Teichmann, T., Luo, X., Giegerich, T., & Day, C. (2024). "Study
+           of the Effective Torus Exhaust High Vacuum Pumping System
+           Performance in the Inner Tritium Plant Loop of EU-DEMO". Fusion
+           Science and Technology, 80(3-4), 399-410.
+           :doi:`10.1080/15361055.2023.2229679`
+    .. [2] Day, C., et al. (2022). "The pre-concept design of the DEMO
+           tritium, matter injection and vacuum systems". Fusion Engineering
+           and Design, 179, 113139. :doi:`10.1016/j.fusengdes.2022.113139`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {
