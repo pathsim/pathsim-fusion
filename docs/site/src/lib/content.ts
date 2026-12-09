@@ -81,7 +81,8 @@ block = ${block.name}(${args})
 \`\`\`
 
 `;
-  return p.body.replace(/^## L1 candidates/m, l0 + '## L1 candidates');
+  // a function, because '$$' in a replacement string means a single '$'
+  return p.body.replace(/^## L1 candidates/m, () => l0 + '## L1 candidates');
 }
 
 const cache = new Map<string, Awaited<ReturnType<typeof renderMarkdown>>>();

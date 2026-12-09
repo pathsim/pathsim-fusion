@@ -6,7 +6,17 @@
 //                \nonumber leaves a block without a number.
 //   Symbols      :::where ... ::: holds a list "- $K_T$: meaning [unit]" and is
 //                set as the "where" list under an equation.
-//   Note boxes   :::note[Title], :::caution[Title], :::discrepancy[Title].
+//   Provenance   Every display equation says where it comes from. The line
+//                ::source[Schwenzer 2024, eq. 4.7]{status=verified} directly
+//                under an equation sets it. status is one of
+//                  verified    read in the published paper itself
+//                  unverified  attributed to a paper that was not read (an
+//                              abstract, a secondary source, no copy held)
+//                  own         our own construction, in no published paper
+//                An equation without the line counts as unverified and is
+//                flagged on the page. docs/site/VERIFICATION.md has the rules.
+//   Note boxes   :::note[Title], :::caution[Title], :::discrepancy[Title],
+//                :::unverified[Title].
 //   Blocks       ::block{name=Plasma} prints the ports and parameters of a
 //                block, read from src/data/blocks.json.
 //   Citations    The page ends with "## References", one list item per source
@@ -34,6 +44,12 @@ const CALLOUTS = {
   note: 'Note',
   caution: 'Caution',
   discrepancy: 'Discrepancy',
+  unverified: 'Not yet verified',
+};
+const PROVENANCE = {
+  verified: 'Verified in the published source',
+  unverified: 'Not yet verified against the published source',
+  own: 'Own construction, not from a published paper',
 };
 
 let highlighter;
@@ -76,6 +92,12 @@ function remarkContainers() {
         node.data = { hName: 'aside', hProperties: { className: ['callout', `callout-${node.name}`] } };
       } else if (node.type === 'containerDirective' && node.name === 'where') {
         node.data = { hName: 'div', hProperties: { className: ['where'] } };
+      } else if (node.type === 'leafDirective' && node.name === 'source') {
+        const status = node.attributes?.status ?? 'unverified';
+        if (!(status in PROVENANCE)) throw new Error(`::source has unknown status "${status}"`);
+        // the label is the citation; brackets make it link like any other
+        node.children = [{ type: 'text', value: `[${node.children.map((c) => c.value ?? '').join('')}]` }];
+        node.data = { hName: 'p', hProperties: { className: ['provenance', `provenance-${status}`], dataStatus: status } };
       } else if (node.type === 'leafDirective' && node.name === 'block') {
         node.type = 'html';
         node.value = blockPanel(node.attributes?.name);
@@ -120,6 +142,8 @@ function blockPanel(name) {
 function rehypeEquations() {
   return (tree, file) => {
     const numbers = {};
+    const provenance = { verified: 0, unverified: 0, own: 0 };
+    file.data.provenance = provenance;
     let count = 0;
     visit(tree, 'element', (node, index, parent) => {
       const code = node.tagName === 'pre' ? node.children[0] : node;
@@ -139,7 +163,26 @@ function rehypeEquations() {
           if (label) numbers[label] = count;
           children.push(el('a', { className: ['equation-number'], href: `#${properties.id}` }, [text(`(${count})`)]));
         }
+        // the ::source line under the equation, or a flag when there is none
+        let next = index + 1;
+        while (parent.children[next]?.type === 'text' && !parent.children[next].value.trim()) next += 1;
+        const source = parent.children[next];
+        const given = source?.properties?.className?.includes('provenance');
+        // without a line, the sentence that introduces the equation decides:
+        // the pages say "own construction" where an equation is ours
+        let before = index - 1;
+        while (parent.children[before]?.type === 'text') before -= 1;
+        const prior = parent.children[before];
+        const lead = prior?.tagName === 'p' && !prior.properties?.className?.includes('provenance') ? toString(prior) : '';
+        const ours = /\b(own construction|my own|own derivation)\b/i.test(lead);
+        const status = given ? source.properties.dataStatus : ours ? 'own' : 'unverified';
+        provenance[status] += 1;
+        properties.className.push(`equation-${status}`);
+        const flag = el('span', { className: ['provenance-flag'] }, [text(PROVENANCE[status] + (given ? '.' : ''))]);
+        if (given) source.children.unshift(flag, text(' Source: '));
         parent.children[index] = el('div', properties, children);
+        if (!given)
+          parent.children.splice(index + 1, 0, el('p', { className: ['provenance', `provenance-${status}`] }, [flag]));
       } else {
         parent.children[index] = raw(katex.renderToString(tex, { throwOnError: true }));
       }
@@ -340,5 +383,6 @@ export async function renderMarkdown(source, name = 'page') {
     html: String(file),
     headings: file.data.headings,
     references: file.data.references,
+    provenance: file.data.provenance,
   };
 }

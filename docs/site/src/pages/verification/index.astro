@@ -1,0 +1,175 @@
+---
+// Where every equation on the site stands: read in its published source, not
+// yet read there, or our own construction. Counted from the pages at build
+// time, so the page cannot drift from the content. Below it, the sources that
+// were not read in full: the list of papers to obtain.
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+import { collection, render } from '../../lib/content';
+
+const SECTIONS = [
+  { name: 'fuel-cycle', title: 'Fuel cycle' },
+  { name: 'balance-of-plant', title: 'Balance of plant' },
+];
+const NOT_READ = /\((?:[^()]*\b)?(abstract only|from abstract|search snippet|search result only|not opened|could not be opened|paywall|not verified)[^()]*\)/i;
+
+const rows: { section: string; id: string; title: string; href: string; verified: number; unverified: number; own: number }[] = [];
+const toObtain = new Map<string, { label: string; text: string; note: string; pages: { id: string; href: string }[] }>();
+for (const s of SECTIONS) {
+  for (const p of collection(s.name)) {
+    const { provenance, references } = await render(p);
+    const href = url(`${s.name}/${p.slug}/`);
+    rows.push({ section: s.title, id: p.data.id, title: p.data.title, href, ...provenance });
+    for (const r of references) {
+      const note = r.text.match(NOT_READ)?.[0];
+      if (!note) continue;
+      const key = r.text.match(/doi\.org\/(10\.[^\s)]+)/i)?.[1]?.toLowerCase() ?? r.label;
+      if (!toObtain.has(key)) toObtain.set(key, { label: r.label, text: r.text.slice(r.label.length).replace(note, '').trim(), note: note.slice(1, -1), pages: [] });
+      toObtain.get(key)!.pages.push({ id: p.data.id, href: `${href}#${r.id}` });
+    }
+  }
+}
+const total = rows.reduce((t, r) => ({ verified: t.verified + r.verified, unverified: t.unverified + r.unverified, own: t.own + r.own }), { verified: 0, unverified: 0, own: 0 });
+const all = total.verified + total.unverified + total.own;
+const papers = [...toObtain.values()].sort((a, b) => b.pages.length - a.pages.length || a.label.localeCompare(b.label));
+const linked = (text: string) =>
+  text.split(/(https?:\/\/[^\s)]+[^\s).,;])/).map((part, i) => (i % 2 ? { href: part, text: part.replace(/^https?:\/\/(doi\.org\/)?/, (m: string, d: string) => (d ? 'doi:' : '')) } : { text: part }));
+---
+<Base title="Verification" description="Which equations on the site have been read in their published source, and which papers are still to obtain.">
+  <div class="wrap">
+    <header>
+      <h1>Verification of the equations</h1>
+      <p class="lead">
+        Every equation that goes into PathSim-Fusion has to come from a published paper, and has to have been read
+        there. This page counts how far that is true today. An equation is marked on its page until someone has
+        opened the source and found it.
+      </p>
+    </header>
+
+    <section>
+      <h2>Where the {all} equations stand</h2>
+      <dl class="totals">
+        <div class="verified"><dt>Verified in the published source</dt><dd class="num">{total.verified}</dd></div>
+        <div class="unverified"><dt>Not yet verified</dt><dd class="num">{total.unverified}</dd></div>
+        <div class="own"><dt>Own construction</dt><dd class="num">{total.own}</dd></div>
+      </dl>
+      <p class="how">
+        <strong>Verified</strong> means the equation was read in the paper it is attributed to, and the page gives
+        the equation or page number. <strong>Not yet verified</strong> covers everything else that names a source:
+        taken from an abstract, a review or another paper's citation, or from a paper we do not hold.{' '}
+        <strong>Own construction</strong> is an equation we assembled ourselves. It stays out of the package until
+        a published source is found for it or it is published.
+      </p>
+      {SECTIONS.map((s) => (
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>{s.title}</th><th class="n">Verified</th><th class="n">Not yet verified</th><th class="n">Own construction</th></tr>
+            </thead>
+            <tbody>
+              {rows.filter((r) => r.section === s.title).map((r) => (
+                <tr>
+                  <td><a class="link" href={r.href}><span class="num">{r.id}</span> {r.title}</a></td>
+                  <td class="n num">{r.verified}</td>
+                  <td class="n num">{r.unverified}</td>
+                  <td class="n num">{r.own}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </section>
+
+    <section id="papers-to-obtain">
+      <h2>Papers to obtain: {papers.length}</h2>
+      <p class="how">
+        Sources the pages cite without having read them in full, most cited first. The note says how far each was
+        read. Once a paper is in hand, its equations are checked and the note is removed from the page.
+      </p>
+      <ol class="ledger">
+        {papers.map((p) => (
+          <li>
+            <span class="ref-label">{p.label}</span>{' '}
+            {linked(p.text).map((part) => (part.href ? <a class="link ref-link" href={part.href}>{part.text}</a> : part.text))}
+            <span class="note">{p.note}</span>
+            <span class="cited">Cited on {p.pages.map((c, i) => <>{i > 0 && ', '}<a class="link" href={c.href}>{c.id}</a></>)}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+</Base>
+
+<style>
+  header {
+    padding-top: var(--space-2xl);
+  }
+  h1 {
+    font-size: var(--text-page);
+  }
+  .lead,
+  .how {
+    margin-top: var(--space-md);
+    max-width: 75ch;
+  }
+  section {
+    margin-top: var(--space-2xl);
+  }
+  h2 {
+    border-bottom: var(--rule-bar) solid var(--color-rule-2);
+    font-size: var(--text-section);
+    padding-bottom: var(--space-xs);
+  }
+  .totals {
+    display: grid;
+    gap: var(--space-lg);
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    margin-top: var(--space-lg);
+  }
+  .totals div {
+    border-top: var(--rule-bar) solid currentColor;
+    padding-top: var(--space-xs);
+  }
+  .totals dt {
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+  .totals dd {
+    font-size: var(--text-page);
+    line-height: 1.1;
+  }
+  .verified {
+    color: var(--color-verified);
+  }
+  .unverified,
+  .own {
+    color: var(--color-caution);
+  }
+  .table-wrap {
+    margin-top: var(--space-xl);
+  }
+  .n {
+    text-align: right;
+    width: 11rem;
+  }
+  .ledger {
+    font-size: var(--text-sm);
+    margin-top: var(--space-lg);
+  }
+  .ledger li {
+    overflow-wrap: anywhere;
+    padding: var(--space-sm) 0;
+  }
+  .note,
+  .cited {
+    display: block;
+  }
+  .note {
+    color: var(--color-caution);
+  }
+  .cited {
+    color: var(--color-muted);
+  }
+</style>
