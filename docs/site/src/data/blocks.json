@@ -1,4 +1,119 @@
 {
+ "AirDetritiationRoom": {
+  "name": "AirDetritiationRoom",
+  "module": "pathsim_fusion.tritium.fc_17_air_detritiation_system.l1_air_detritiation_room",
+  "source": "src/pathsim_fusion/tritium/fc_17_air_detritiation_system/l1_air_detritiation_room.py",
+  "level": "L1",
+  "component": "fc-17-air-detritiation-system",
+  "summary": "Room air with HT to HTO conversion, wall soaking and a detritiation clean-up.",
+  "parameters": [
+   {
+    "name": "volume",
+    "default": null,
+    "description": "Air volume of the room [m3]."
+   },
+   {
+    "name": "leak_rate",
+    "default": null,
+    "description": "Uncontrolled leak flow out of the room [m3/s]."
+   },
+   {
+    "name": "cleanup_efficiency",
+    "default": null,
+    "description": "Fraction of the tritium drawn by the clean-up unit that it recovers [-]."
+   },
+   {
+    "name": "conversion_rate_constant",
+    "default": null,
+    "description": "Rate constant of the HT to HTO conversion, :math:`K_0` [m3/mol/s]."
+   },
+   {
+    "name": "wall_area",
+    "default": null,
+    "description": "Painted wall area exposed to the air [m2]."
+   },
+   {
+    "name": "wall_thickness",
+    "default": null,
+    "description": "Paint thickness [m]."
+   },
+   {
+    "name": "diffusivity_ht",
+    "default": null,
+    "description": "Diffusivity of HT in the paint [m2/s]."
+   },
+   {
+    "name": "diffusivity_hto",
+    "default": null,
+    "description": "Diffusivity of HTO in the paint [m2/s]."
+   },
+   {
+    "name": "partition_ht",
+    "default": null,
+    "description": "Equilibrium ratio of HT concentration in the paint to that in the air [-]. A TMAP8 solubility :math:`S` [mol/m3/Pa] gives :math:`S R T`."
+   },
+   {
+    "name": "partition_hto",
+    "default": null,
+    "description": "Equilibrium ratio of HTO concentration in the paint to that in the air [-]."
+   },
+   {
+    "name": "decay_constant",
+    "default": null,
+    "description": "Radioactive decay constant [1/s]."
+   },
+   {
+    "name": "initial_ht",
+    "default": null,
+    "description": "Initial HT in the air, e.g. a release puff [mol]."
+   },
+   {
+    "name": "initial_hto",
+    "default": null,
+    "description": "Initial HTO in the air [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "source_ht",
+    "description": "HT released into the room [mol/s]"
+   },
+   {
+    "name": "source_hto",
+    "description": "HTO released into the room [mol/s]"
+   },
+   {
+    "name": "cleanup_flow",
+    "description": "air flow drawn by the clean-up unit [m3/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium in the air and the walls [mol]"
+   },
+   {
+    "name": "outflow",
+    "description": "tritium recovered by the clean-up unit [mol/s]"
+   },
+   {
+    "name": "release_ht",
+    "description": "HT exhausted to the stack [mol/s]"
+   },
+   {
+    "name": "release_hto",
+    "description": "HTO exhausted to the stack [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "leak plus decay [mol/s]"
+   },
+   {
+    "name": "concentration_hto",
+    "description": "HTO concentration in the air [mol/m3]"
+   }
+  ]
+ },
  "AirDetritiationSystem": {
   "name": "AirDetritiationSystem",
   "module": "pathsim_fusion.tritium.fc_17_air_detritiation_system.l0_air_detritiation_system",
@@ -10,17 +125,17 @@
    {
     "name": "tau",
     "default": "1.0",
-    "description": "Residence time [s]. Must be positive. Default 1.0."
+    "description": "Residence time [s]. Default 1.0."
    },
    {
     "name": "loss_fraction",
     "default": "0.0",
-    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Default 0.0."
    },
    {
     "name": "decay_constant",
     "default": "0.0",
-    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+    "description": "Radioactive decay constant [1/s]. Default 0.0."
    },
    {
     "name": "source_term",
@@ -30,7 +145,7 @@
    {
     "name": "initial_value",
     "default": "0.0",
-    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+    "description": "Initial inventory [unit]. Default 0.0."
    }
   ],
   "inputs": [
@@ -54,6 +169,79 @@
    }
   ]
  },
+ "BatchCryopump": {
+  "name": "BatchCryopump",
+  "module": "pathsim_fusion.tritium.fc_03_fusion_chamber_pump.l1_batch_cryopump",
+  "source": "src/pathsim_fusion/tritium/fc_03_fusion_chamber_pump/l1_batch_cryopump.py",
+  "level": "L1",
+  "component": "fc-03-fusion-chamber-pump",
+  "summary": "Batch cryopumps: staggered pumps that alternately pump and regenerate.",
+  "parameters": [
+   {
+    "name": "n_pumps",
+    "default": null,
+    "description": "Number of installed pumps [-]."
+   },
+   {
+    "name": "pumping_time",
+    "default": null,
+    "description": "Duration of the pumping phase of each pump [s]."
+   },
+   {
+    "name": "regeneration_time",
+    "default": null,
+    "description": "Duration of the regeneration phase of each pump [s]."
+   },
+   {
+    "name": "release_time",
+    "default": null,
+    "description": "Time constant of the release during regeneration [s]."
+   },
+   {
+    "name": "dir_fraction",
+    "default": null,
+    "description": "Fraction of the released tritium that is recycled directly [-]."
+   },
+   {
+    "name": "decay_constant",
+    "default": null,
+    "description": "Radioactive decay constant [1/s]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial inventory, spread evenly over the pumps [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "tritium pumped from the chamber, summed [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium held by all pumps [mol]"
+   },
+   {
+    "name": "recycled",
+    "description": "released tritium recycled directly [mol/s]"
+   },
+   {
+    "name": "exhaust",
+    "description": "released tritium sent to the exhaust processing [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "decay [mol/s]"
+   },
+   {
+    "name": "max_pump_inventory",
+    "description": "largest inventory of a single pump [mol]"
+   }
+  ]
+ },
  "BreedingBlanket": {
   "name": "BreedingBlanket",
   "module": "pathsim_fusion.tritium.fc_10_breeding_blanket.l0_breeding_blanket",
@@ -65,17 +253,17 @@
    {
     "name": "tau",
     "default": "4500.0",
-    "description": "Residence time [s]. Must be positive. Default 4500.0."
+    "description": "Residence time [s]. Default 4500.0."
    },
    {
     "name": "loss_fraction",
     "default": "0.0",
-    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Default 0.0."
    },
    {
     "name": "decay_constant",
     "default": "0.0",
-    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+    "description": "Radioactive decay constant [1/s]. Default 0.0."
    },
    {
     "name": "source_term",
@@ -85,7 +273,7 @@
    {
     "name": "initial_value",
     "default": "0.0",
-    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+    "description": "Initial inventory [unit]. Default 0.0."
    }
   ],
   "inputs": [
@@ -323,6 +511,176 @@
    }
   ]
  },
+ "BypassCoolantPurification": {
+  "name": "BypassCoolantPurification",
+  "module": "pathsim_fusion.tritium.fc_12_coolant_purification.l1_bypass_coolant_purification",
+  "source": "src/pathsim_fusion/tritium/fc_12_coolant_purification/l1_bypass_coolant_purification.py",
+  "level": "L1",
+  "component": "fc-12-coolant-purification",
+  "summary": "Coolant purification on a bypass: a fraction of the coolant flow is cleaned.",
+  "parameters": [
+   {
+    "name": "coolant_mass",
+    "default": null,
+    "description": "Mass of coolant in the primary loop [kg]."
+   },
+   {
+    "name": "coolant_flow",
+    "default": null,
+    "description": "Mass flow of coolant in the primary loop [kg/s]."
+   },
+   {
+    "name": "bypass_fraction",
+    "default": null,
+    "description": "Fraction of the coolant flow sent to the purification system [-]."
+   },
+   {
+    "name": "efficiency",
+    "default": null,
+    "description": "Fraction of the tritium removed in one pass through the purification system [-]."
+   },
+   {
+    "name": "leak_rate",
+    "default": null,
+    "description": "Fraction of the coolant inventory leaking out per second [1/s]."
+   },
+   {
+    "name": "coolant_pressure",
+    "default": null,
+    "description": "Pressure of the coolant [Pa]."
+   },
+   {
+    "name": "coolant_molar_mass",
+    "default": null,
+    "description": "Molar mass of the coolant [kg/mol]."
+   },
+   {
+    "name": "decay_constant",
+    "default": null,
+    "description": "Radioactive decay constant [1/s]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial inventory [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "tritium entering the coolant, summed [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium held in the coolant [mol]"
+   },
+   {
+    "name": "outflow",
+    "description": "tritium recovered by the purification system [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "tritium leaked plus decayed [mol/s]"
+   },
+   {
+    "name": "partial_pressure",
+    "description": "partial pressure of HT in the coolant [Pa]"
+   }
+  ]
+ },
+ "ChamberPumpingVolume": {
+  "name": "ChamberPumpingVolume",
+  "module": "pathsim_fusion.tritium.fc_03_fusion_chamber_pump.l1_chamber_pumping_volume",
+  "source": "src/pathsim_fusion/tritium/fc_03_fusion_chamber_pump/l1_chamber_pumping_volume.py",
+  "level": "L1",
+  "component": "fc-03-fusion-chamber-pump",
+  "summary": "Chamber pumping volume: well-mixed gas pumped out through several ports.",
+  "parameters": [
+   {
+    "name": "volume",
+    "default": null,
+    "description": "Pumped gas volume [m3]."
+   },
+   {
+    "name": "temperature",
+    "default": null,
+    "description": "Gas temperature [K]."
+   },
+   {
+    "name": "n_ports",
+    "default": null,
+    "description": "Number of pumping ports [-]."
+   },
+   {
+    "name": "pumping_speed",
+    "default": null,
+    "description": "Effective pumping speed of one port [m3/s]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial content of H, D, T, He and Z [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "n_H_in",
+    "description": "protium inflow [mol/s]"
+   },
+   {
+    "name": "n_D_in",
+    "description": "deuterium inflow [mol/s]"
+   },
+   {
+    "name": "n_T_in",
+    "description": "tritium inflow [mol/s]"
+   },
+   {
+    "name": "n_He_in",
+    "description": "helium inflow [mol/s]"
+   },
+   {
+    "name": "n_Z_in",
+    "description": "impurity inflow [mol/s]"
+   },
+   {
+    "name": "q_outgas",
+    "description": "outgassing into the volume, as protium [Pa m3/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "n_H_out",
+    "description": "pumped protium [mol/s]"
+   },
+   {
+    "name": "n_D_out",
+    "description": "pumped deuterium [mol/s]"
+   },
+   {
+    "name": "n_T_out",
+    "description": "pumped tritium [mol/s]"
+   },
+   {
+    "name": "n_He_out",
+    "description": "pumped helium [mol/s]"
+   },
+   {
+    "name": "n_Z_out",
+    "description": "pumped impurities [mol/s]"
+   },
+   {
+    "name": "pressure",
+    "description": "gas pressure [Pa]"
+   },
+   {
+    "name": "inventory",
+    "description": "tritium in the volume [mol]"
+   }
+  ]
+ },
  "CoolantPurification": {
   "name": "CoolantPurification",
   "module": "pathsim_fusion.tritium.fc_12_coolant_purification.l0_coolant_purification",
@@ -334,17 +692,17 @@
    {
     "name": "tau",
     "default": "1.0",
-    "description": "Residence time [s]. Must be positive. Default 1.0."
+    "description": "Residence time [s]. Default 1.0."
    },
    {
     "name": "loss_fraction",
     "default": "0.0",
-    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Default 0.0."
    },
    {
     "name": "decay_constant",
     "default": "0.0",
-    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+    "description": "Radioactive decay constant [1/s]. Default 0.0."
    },
    {
     "name": "source_term",
@@ -354,7 +712,7 @@
    {
     "name": "initial_value",
     "default": "0.0",
-    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+    "description": "Initial inventory [unit]. Default 0.0."
    }
   ],
   "inputs": [
@@ -375,6 +733,294 @@
    {
     "name": "loss",
     "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "CoreParticleBalance": {
+  "name": "CoreParticleBalance",
+  "module": "pathsim_fusion.tritium.fc_01_plasma.l1_core_particle_balance",
+  "source": "src/pathsim_fusion/tritium/fc_01_plasma/l1_core_particle_balance.py",
+  "level": "L1",
+  "component": "fc-01-plasma",
+  "summary": "Core particle balance: fuel, helium ash and impurities in the burning plasma.",
+  "parameters": [
+   {
+    "name": "plasma_volume",
+    "default": null,
+    "description": "Volume of the core plasma [m3]."
+   },
+   {
+    "name": "ion_temperature",
+    "default": null,
+    "description": "Ion temperature of the core plasma [keV]."
+   },
+   {
+    "name": "particle_confinement_time",
+    "default": null,
+    "description": "Effective confinement time of H, D and T, recycling included [s]."
+   },
+   {
+    "name": "helium_confinement_time",
+    "default": null,
+    "description": "Effective confinement time of the helium ash [s]."
+   },
+   {
+    "name": "impurity_confinement_time",
+    "default": null,
+    "description": "Effective confinement time of the impurities [s]."
+   },
+   {
+    "name": "impurity_charge",
+    "default": null,
+    "description": "Charge number of the impurity ions [-]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial content of H, D, T, He and Z in the core [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "n_H_in",
+    "description": "protium reaching the core [mol/s]"
+   },
+   {
+    "name": "n_D_in",
+    "description": "deuterium reaching the core [mol/s]"
+   },
+   {
+    "name": "n_T_in",
+    "description": "tritium reaching the core [mol/s]"
+   },
+   {
+    "name": "n_He_in",
+    "description": "helium reaching the core [mol/s]"
+   },
+   {
+    "name": "n_Z_in",
+    "description": "impurities reaching the core [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "n_H_out",
+    "description": "protium leaving the core [mol/s]"
+   },
+   {
+    "name": "n_D_out",
+    "description": "deuterium leaving the core [mol/s]"
+   },
+   {
+    "name": "n_T_out",
+    "description": "tritium leaving the core [mol/s]"
+   },
+   {
+    "name": "n_He_out",
+    "description": "helium leaving the core [mol/s]"
+   },
+   {
+    "name": "n_Z_out",
+    "description": "impurities leaving the core [mol/s]"
+   },
+   {
+    "name": "burn_rate",
+    "description": "fusion reactions per second [mol/s]"
+   },
+   {
+    "name": "p_fus",
+    "description": "fusion power [W]"
+   },
+   {
+    "name": "f_dil",
+    "description": "helium ash dilution, n_He / n_e [-]"
+   },
+   {
+    "name": "inventory",
+    "description": "tritium in the core plasma [mol]"
+   }
+  ]
+ },
+ "CryogenicDistillationColumn": {
+  "name": "CryogenicDistillationColumn",
+  "module": "pathsim_fusion.tritium.fc_06_isotope_separation_system.l1_cryogenic_distillation_column",
+  "source": "src/pathsim_fusion/tritium/fc_06_isotope_separation_system/l1_cryogenic_distillation_column.py",
+  "level": "L1",
+  "component": "fc-06-isotope-separation-system",
+  "summary": "Cryogenic distillation column with equilibrium stages and constant volatilities.",
+  "parameters": [
+   {
+    "name": "n_stages",
+    "default": null,
+    "description": "Number of trays, without the condenser and the reboiler [-]."
+   },
+   {
+    "name": "feed_stage",
+    "default": null,
+    "description": "Tray that receives the feed, counted from the top, 1 to `n_stages` [-]."
+   },
+   {
+    "name": "relative_volatility",
+    "default": null,
+    "description": "Relative volatilities of H, D and T, against a common reference [-]."
+   },
+   {
+    "name": "reflux_ratio",
+    "default": null,
+    "description": "Reflux ratio L/D [-]."
+   },
+   {
+    "name": "distillate_fraction",
+    "default": null,
+    "description": "Distillate to feed ratio D/F [-]."
+   },
+   {
+    "name": "stage_holdup",
+    "default": null,
+    "description": "Liquid hold-up of each tray [mol]."
+   },
+   {
+    "name": "condenser_holdup",
+    "default": null,
+    "description": "Liquid hold-up of the condenser [mol]."
+   },
+   {
+    "name": "reboiler_holdup",
+    "default": null,
+    "description": "Liquid hold-up of the reboiler [mol]."
+   },
+   {
+    "name": "initial_fractions",
+    "default": null,
+    "description": "Initial fractions of H, D and T on every stage, summing to one [-]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "n_H_in",
+    "description": "protium feed [mol/s]"
+   },
+   {
+    "name": "n_D_in",
+    "description": "deuterium feed [mol/s]"
+   },
+   {
+    "name": "n_T_in",
+    "description": "tritium feed [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "n_H_top",
+    "description": "protium in the distillate [mol/s]"
+   },
+   {
+    "name": "n_D_top",
+    "description": "deuterium in the distillate [mol/s]"
+   },
+   {
+    "name": "n_T_top",
+    "description": "tritium in the distillate [mol/s]"
+   },
+   {
+    "name": "n_H_bottom",
+    "description": "protium in the bottom product [mol/s]"
+   },
+   {
+    "name": "n_D_bottom",
+    "description": "deuterium in the bottom product [mol/s]"
+   },
+   {
+    "name": "n_T_bottom",
+    "description": "tritium in the bottom product [mol/s]"
+   },
+   {
+    "name": "inventory",
+    "description": "tritium held in the column [mol]"
+   }
+  ]
+ },
+ "CryogenicDistillationShortcut": {
+  "name": "CryogenicDistillationShortcut",
+  "module": "pathsim_fusion.tritium.fc_06_isotope_separation_system.l1_cryogenic_distillation_shortcut",
+  "source": "src/pathsim_fusion/tritium/fc_06_isotope_separation_system/l1_cryogenic_distillation_shortcut.py",
+  "level": "L1",
+  "component": "fc-06-isotope-separation-system",
+  "summary": "Cryogenic distillation column as one hold-up with a Fenske top/bottom split.",
+  "parameters": [
+   {
+    "name": "residence_time",
+    "default": null,
+    "description": "Residence time of the column hold-up [s]."
+   },
+   {
+    "name": "distillate_fraction",
+    "default": null,
+    "description": "Fraction of the outflow taken at the top [-]."
+   },
+   {
+    "name": "relative_volatility",
+    "default": null,
+    "description": "Relative volatility of the light to the heavy key [-]."
+   },
+   {
+    "name": "n_stages",
+    "default": null,
+    "description": "Number of equilibrium stages, the effective Fenske value [-]."
+   },
+   {
+    "name": "n_light",
+    "default": null,
+    "description": "Number of species in the light key: 1 (H against D and T) or 2 (H and D against T) [-]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial hold-up of H, D and T [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "n_H_in",
+    "description": "protium feed [mol/s]"
+   },
+   {
+    "name": "n_D_in",
+    "description": "deuterium feed [mol/s]"
+   },
+   {
+    "name": "n_T_in",
+    "description": "tritium feed [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "n_H_top",
+    "description": "protium in the top product [mol/s]"
+   },
+   {
+    "name": "n_D_top",
+    "description": "deuterium in the top product [mol/s]"
+   },
+   {
+    "name": "n_T_top",
+    "description": "tritium in the top product [mol/s]"
+   },
+   {
+    "name": "n_H_bottom",
+    "description": "protium in the bottom product [mol/s]"
+   },
+   {
+    "name": "n_D_bottom",
+    "description": "deuterium in the bottom product [mol/s]"
+   },
+   {
+    "name": "n_T_bottom",
+    "description": "tritium in the bottom product [mol/s]"
+   },
+   {
+    "name": "inventory",
+    "description": "tritium held in the column [mol]"
    }
   ]
  },
@@ -444,17 +1090,17 @@
    {
     "name": "tau",
     "default": "1.0",
-    "description": "Residence time [s]. Must be positive. Default 1.0."
+    "description": "Residence time [s]. Default 1.0."
    },
    {
     "name": "loss_fraction",
     "default": "0.0",
-    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Default 0.0."
    },
    {
     "name": "decay_constant",
     "default": "0.0",
-    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+    "description": "Radioactive decay constant [1/s]. Default 0.0."
    },
    {
     "name": "source_term",
@@ -464,7 +1110,7 @@
    {
     "name": "initial_value",
     "default": "0.0",
-    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+    "description": "Initial inventory [unit]. Default 0.0."
    }
   ],
   "inputs": [
@@ -488,6 +1134,436 @@
    }
   ]
  },
+ "DirectRecyclingSplit": {
+  "name": "DirectRecyclingSplit",
+  "module": "pathsim_fusion.tritium.fc_04_direct_internal_recycling.l1_direct_recycling_split",
+  "source": "src/pathsim_fusion/tritium/fc_04_direct_internal_recycling/l1_direct_recycling_split.py",
+  "level": "L1",
+  "component": "fc-04-direct-internal-recycling",
+  "summary": "Direct recycling: a fixed share of the hydrogen isotopes is permeated, with a cut-off.",
+  "parameters": [
+   {
+    "name": "efficiency",
+    "default": null,
+    "description": "Share of each hydrogen isotope that is permeated [-]. Schwenzer uses 0.8 for all three."
+   },
+   {
+    "name": "cutoff_pressure",
+    "default": null,
+    "description": "Upstream pressure below which nothing is permeated [Pa]. Schwenzer uses 1 Pa."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "n_H_in",
+    "description": "protium entering [mol/s]"
+   },
+   {
+    "name": "n_D_in",
+    "description": "deuterium entering [mol/s]"
+   },
+   {
+    "name": "n_T_in",
+    "description": "tritium entering [mol/s]"
+   },
+   {
+    "name": "n_He_in",
+    "description": "helium entering [mol/s]"
+   },
+   {
+    "name": "n_Z_in",
+    "description": "impurities entering [mol/s]"
+   },
+   {
+    "name": "p_in",
+    "description": "upstream pressure [Pa]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "perm_H",
+    "description": "protium permeated, to the direct recycling loop [mol/s]"
+   },
+   {
+    "name": "perm_D",
+    "description": "deuterium permeated [mol/s]"
+   },
+   {
+    "name": "perm_T",
+    "description": "tritium permeated [mol/s]"
+   },
+   {
+    "name": "ret_H",
+    "description": "protium in the retentate, to the exhaust processing [mol/s]"
+   },
+   {
+    "name": "ret_D",
+    "description": "deuterium in the retentate [mol/s]"
+   },
+   {
+    "name": "ret_T",
+    "description": "tritium in the retentate [mol/s]"
+   },
+   {
+    "name": "ret_He",
+    "description": "helium in the retentate [mol/s]"
+   },
+   {
+    "name": "ret_Z",
+    "description": "impurities in the retentate [mol/s]"
+   }
+  ]
+ },
+ "DoubleWallPermeation": {
+  "name": "DoubleWallPermeation",
+  "module": "pathsim_fusion.tritium.fc_13_heat_exchanger_permeation.l1_double_wall_permeation",
+  "source": "src/pathsim_fusion/tritium/fc_13_heat_exchanger_permeation/l1_double_wall_permeation.py",
+  "level": "L1",
+  "component": "fc-13-heat-exchanger-permeation",
+  "summary": "Double-wall heat exchanger: tritium permeating into a swept gas gap.",
+  "parameters": [
+   {
+    "name": "length",
+    "default": null,
+    "description": "Tube length [m]."
+   },
+   {
+    "name": "inner_diameter",
+    "default": null,
+    "description": "Inner diameter of the inner wall [m]."
+   },
+   {
+    "name": "outer_diameter",
+    "default": null,
+    "description": "Outer diameter of the inner wall [m]."
+   },
+   {
+    "name": "velocity",
+    "default": null,
+    "description": "Liquid velocity in the tubes [m/s]."
+   },
+   {
+    "name": "n_tubes",
+    "default": null,
+    "description": "Number of tubes in parallel [-]."
+   },
+   {
+    "name": "mass_transfer_coefficient",
+    "default": null,
+    "description": "Liquid-side mass-transfer coefficient [m/s]."
+   },
+   {
+    "name": "permeability",
+    "default": null,
+    "description": "Permeability of the inner wall [mol/m/s/Pa^0.5]."
+   },
+   {
+    "name": "solubility_law",
+    "default": null,
+    "description": "Solubility law of the liquid, `\"henry\"` or `\"sieverts\"`."
+   },
+   {
+    "name": "solubility",
+    "default": null,
+    "description": "Solubility of the liquid: the Henry constant [mol/m3/Pa] or the Sieverts constant [mol/m3/Pa^0.5], depending on `solubility_law`."
+   },
+   {
+    "name": "gap_volume",
+    "default": null,
+    "description": "Gas volume of the gap [m3]."
+   },
+   {
+    "name": "gap_temperature",
+    "default": null,
+    "description": "Temperature of the gap gas [K]."
+   },
+   {
+    "name": "gap_pressure",
+    "default": null,
+    "description": "Total pressure of the sweep gas in the gap [Pa]."
+   },
+   {
+    "name": "sweep_flow",
+    "default": null,
+    "description": "Sweep gas flow through the gap [mol/s]."
+   },
+   {
+    "name": "outer_wall_area",
+    "default": null,
+    "description": "Permeation area of the outer wall [m2]."
+   },
+   {
+    "name": "outer_wall_thickness",
+    "default": null,
+    "description": "Thickness of the outer wall [m]."
+   },
+   {
+    "name": "outer_wall_permeability",
+    "default": null,
+    "description": "Permeability of the outer wall [mol/m/s/Pa^0.5]."
+   },
+   {
+    "name": "outer_wall_solubility",
+    "default": null,
+    "description": "Sieverts constant of the outer wall [mol/m3/Pa^0.5]."
+   },
+   {
+    "name": "outer_wall_recombination_coefficient",
+    "default": null,
+    "description": "Surface recombination coefficient of the outer wall [m4/mol/s]."
+   },
+   {
+    "name": "outer_permeation_reduction_factor",
+    "default": null,
+    "description": "Permeation reduction factor of a barrier on the outer wall, 1 for a bare wall [-]."
+   },
+   {
+    "name": "n_cells",
+    "default": null,
+    "description": "Number of cells along the tubes [-]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial inventory in the liquid, spread evenly over the cells; the gap starts empty [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "tritium entering with the primary liquid, summed [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium in the liquid and in the gap [mol]"
+   },
+   {
+    "name": "permeated",
+    "description": "tritium carried away by the sweep gas [mol/s]"
+   },
+   {
+    "name": "returned",
+    "description": "tritium that leaves with the primary liquid [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "tritium permeating the outer wall into the water or steam [mol/s]"
+   }
+  ]
+ },
+ "ExhaustDecontaminationChain": {
+  "name": "ExhaustDecontaminationChain",
+  "module": "pathsim_fusion.tritium.fc_05_tokamak_exhaust_processing.l1_exhaust_decontamination_chain",
+  "source": "src/pathsim_fusion/tritium/fc_05_tokamak_exhaust_processing/l1_exhaust_decontamination_chain.py",
+  "level": "L1",
+  "component": "fc-05-tokamak-exhaust-processing",
+  "summary": "Exhaust processing as a chain of decontamination steps in series.",
+  "parameters": [
+   {
+    "name": "residence_times",
+    "default": null,
+    "description": "Residence time of each step, in order [s]."
+   },
+   {
+    "name": "decontamination_factors",
+    "default": null,
+    "description": "Decontamination factor of each step, by flow [-]."
+   },
+   {
+    "name": "decay_constant",
+    "default": null,
+    "description": "Radioactive decay constant [1/s]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial inventory of each step [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "tritium in the exhaust, summed [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium held in all steps [mol]"
+   },
+   {
+    "name": "outflow",
+    "description": "tritium recovered as product, to the isotope separation [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "tritium lost by decay [mol/s]"
+   },
+   {
+    "name": "waste",
+    "description": "tritium left in the waste after the last step [mol/s]"
+   }
+  ]
+ },
+ "FuelBufferVessel": {
+  "name": "FuelBufferVessel",
+  "module": "pathsim_fusion.tritium.fc_07_isotope_adjustment_system.l1_fuel_buffer_vessel",
+  "source": "src/pathsim_fusion/tritium/fc_07_isotope_adjustment_system/l1_fuel_buffer_vessel.py",
+  "level": "L1",
+  "component": "fc-07-isotope-adjustment-system",
+  "summary": "Fuel buffer vessel: blends recycled fuel and holds its pressure and D/T ratio.",
+  "parameters": [
+   {
+    "name": "volume",
+    "default": null,
+    "description": "Vessel volume [m3]."
+   },
+   {
+    "name": "temperature",
+    "default": null,
+    "description": "Gas temperature [K]."
+   },
+   {
+    "name": "pressure_low",
+    "default": null,
+    "description": "Pressure at which the make-up starts [Pa]."
+   },
+   {
+    "name": "pressure_high",
+    "default": null,
+    "description": "Pressure at which the make-up stops, and the discharge stops [Pa]."
+   },
+   {
+    "name": "pressure_max",
+    "default": null,
+    "description": "Pressure at which the discharge starts [Pa]."
+   },
+   {
+    "name": "makeup_flow",
+    "default": null,
+    "description": "Make-up flow of D and T atoms while the make-up is on [mol/s]."
+   },
+   {
+    "name": "discharge_flow",
+    "default": null,
+    "description": "Discharge flow of atoms while the discharge is on [mol/s]."
+   },
+   {
+    "name": "isotope_ratio_setpoint",
+    "default": null,
+    "description": "Set-point of the T/D atom ratio [-]."
+   },
+   {
+    "name": "ratio_gain",
+    "default": null,
+    "description": "Gain of the isotope ratio control of the make-up [-]."
+   },
+   {
+    "name": "decay_constant",
+    "default": null,
+    "description": "Tritium decay constant [1/s]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial amount of each species, H, D, T, He, Z [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "n_H_in",
+    "description": "protium atoms entering [mol/s]"
+   },
+   {
+    "name": "n_D_in",
+    "description": "deuterium atoms entering [mol/s]"
+   },
+   {
+    "name": "n_T_in",
+    "description": "tritium atoms entering [mol/s]"
+   },
+   {
+    "name": "n_He_in",
+    "description": "helium entering [mol/s]"
+   },
+   {
+    "name": "n_Z_in",
+    "description": "impurities entering [mol/s]"
+   },
+   {
+    "name": "demand",
+    "description": "total flow of atoms drawn as fuel [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "n_H_out",
+    "description": "protium in the fuel drawn [mol/s]"
+   },
+   {
+    "name": "n_D_out",
+    "description": "deuterium in the fuel drawn [mol/s]"
+   },
+   {
+    "name": "n_T_out",
+    "description": "tritium in the fuel drawn [mol/s]"
+   },
+   {
+    "name": "n_He_out",
+    "description": "helium in the fuel drawn [mol/s]"
+   },
+   {
+    "name": "n_Z_out",
+    "description": "impurities in the fuel drawn [mol/s]"
+   },
+   {
+    "name": "makeup_D",
+    "description": "deuterium drawn from storage [mol/s]"
+   },
+   {
+    "name": "makeup_T",
+    "description": "tritium drawn from storage [mol/s]"
+   },
+   {
+    "name": "discharge_H",
+    "description": "protium discharged [mol/s]"
+   },
+   {
+    "name": "discharge_D",
+    "description": "deuterium discharged [mol/s]"
+   },
+   {
+    "name": "discharge_T",
+    "description": "tritium discharged [mol/s]"
+   },
+   {
+    "name": "discharge_He",
+    "description": "helium discharged [mol/s]"
+   },
+   {
+    "name": "discharge_Z",
+    "description": "impurities discharged [mol/s]"
+   },
+   {
+    "name": "pressure",
+    "description": "vessel pressure [Pa]"
+   },
+   {
+    "name": "isotope_ratio",
+    "description": "T/D atom ratio in the vessel [-]"
+   },
+   {
+    "name": "inventory",
+    "description": "tritium in the vessel [mol]"
+   },
+   {
+    "name": "loss",
+    "description": "tritium lost to decay [mol/s]"
+   }
+  ]
+ },
  "FuelCycleComponent": {
   "name": "FuelCycleComponent",
   "module": "pathsim_fusion.tritium.fuel_cycle",
@@ -499,17 +1575,17 @@
    {
     "name": "tau",
     "default": "1.0",
-    "description": "Residence time [s]. Must be positive. Default 1.0."
+    "description": "Residence time [s]. Default 1.0."
    },
    {
     "name": "loss_fraction",
     "default": "0.0",
-    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Default 0.0."
    },
    {
     "name": "decay_constant",
     "default": "0.0",
-    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+    "description": "Radioactive decay constant [1/s]. Default 0.0."
    },
    {
     "name": "source_term",
@@ -519,7 +1595,7 @@
    {
     "name": "initial_value",
     "default": "0.0",
-    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+    "description": "Initial inventory [unit]. Default 0.0."
    }
   ],
   "inputs": [
@@ -554,17 +1630,17 @@
    {
     "name": "tau",
     "default": "1.0",
-    "description": "Residence time [s]. Must be positive. Default 1.0."
+    "description": "Residence time [s]. Default 1.0."
    },
    {
     "name": "loss_fraction",
     "default": "0.0",
-    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Default 0.0."
    },
    {
     "name": "decay_constant",
     "default": "0.0",
-    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+    "description": "Radioactive decay constant [1/s]. Default 0.0."
    },
    {
     "name": "source_term",
@@ -574,7 +1650,7 @@
    {
     "name": "initial_value",
     "default": "0.0",
-    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+    "description": "Initial inventory [unit]. Default 0.0."
    }
   ],
   "inputs": [
@@ -609,22 +1685,22 @@
    {
     "name": "tau",
     "default": "600.0",
-    "description": "Residence time [s]. Must be positive. Default 600.0."
+    "description": "Residence time [s]. Default 600.0."
    },
    {
     "name": "dir_fraction",
     "default": "0.3",
-    "description": "Fraction of the outflow that is recycled directly [-]. Must be between 0 and 1. Default 0.3."
+    "description": "Fraction of the outflow that is recycled directly [-]. Default 0.3."
    },
    {
     "name": "loss_fraction",
     "default": "0.0",
-    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Default 0.0."
    },
    {
     "name": "decay_constant",
     "default": "0.0",
-    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+    "description": "Radioactive decay constant [1/s]. Default 0.0."
    },
    {
     "name": "source_term",
@@ -634,7 +1710,7 @@
    {
     "name": "initial_value",
     "default": "0.0",
-    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+    "description": "Initial inventory [unit]. Default 0.0."
    }
   ],
   "inputs": [
@@ -662,6 +1738,83 @@
    }
   ]
  },
+ "GasDetritiationOxidiserDryer": {
+  "name": "GasDetritiationOxidiserDryer",
+  "module": "pathsim_fusion.tritium.fc_16_gas_detritiation_system.l1_gas_detritiation_oxidiser_dryer",
+  "source": "src/pathsim_fusion/tritium/fc_16_gas_detritiation_system/l1_gas_detritiation_oxidiser_dryer.py",
+  "level": "L1",
+  "component": "fc-16-gas-detritiation-system",
+  "summary": "Gas detritiation by catalytic oxidation and adsorption on swapping dryer beds.",
+  "parameters": [
+   {
+    "name": "conversion_factor",
+    "default": null,
+    "description": "Conversion factor of the catalyst, HT in over HT out [-]."
+   },
+   {
+    "name": "decontamination_factor",
+    "default": null,
+    "description": "Decontamination factor of the dryer for water, HTO in over HTO out [-]."
+   },
+   {
+    "name": "water_inflow",
+    "default": null,
+    "description": "Water carried into the dryer by the gas [mol/s]."
+   },
+   {
+    "name": "bed_capacity",
+    "default": null,
+    "description": "Water a dryer bed holds before it is swapped [mol]."
+   },
+   {
+    "name": "regeneration_time",
+    "default": null,
+    "description": "Time constant of the tritium release from the regenerating bed [s]."
+   },
+   {
+    "name": "decay_constant",
+    "default": null,
+    "description": "Radioactive decay constant [1/s]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial tritium on the active bed [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflow_ht",
+    "description": "tritium entering as HT [mol/s]"
+   },
+   {
+    "name": "inflow_hto",
+    "description": "tritium entering as HTO [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium held on both dryer beds [mol]"
+   },
+   {
+    "name": "outflow",
+    "description": "tritium released by the regenerating bed, to WDS [mol/s]"
+   },
+   {
+    "name": "release_ht",
+    "description": "tritium leaving as HT, to the stack [mol/s]"
+   },
+   {
+    "name": "release_hto",
+    "description": "tritium leaving as HTO, to the stack [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "radioactive decay [mol/s]"
+   }
+  ]
+ },
  "GasDetritiationSystem": {
   "name": "GasDetritiationSystem",
   "module": "pathsim_fusion.tritium.fc_16_gas_detritiation_system.l0_gas_detritiation_system",
@@ -673,17 +1826,17 @@
    {
     "name": "tau",
     "default": "1.0",
-    "description": "Residence time [s]. Must be positive. Default 1.0."
+    "description": "Residence time [s]. Default 1.0."
    },
    {
     "name": "loss_fraction",
     "default": "0.0",
-    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Default 0.0."
    },
    {
     "name": "decay_constant",
     "default": "0.0",
-    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+    "description": "Radioactive decay constant [1/s]. Default 0.0."
    },
    {
     "name": "source_term",
@@ -693,7 +1846,7 @@
    {
     "name": "initial_value",
     "default": "0.0",
-    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+    "description": "Initial inventory [unit]. Default 0.0."
    }
   ],
   "inputs": [
@@ -714,6 +1867,83 @@
    {
     "name": "loss",
     "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "GasDetritiationWetScrubber": {
+  "name": "GasDetritiationWetScrubber",
+  "module": "pathsim_fusion.tritium.fc_16_gas_detritiation_system.l1_gas_detritiation_wet_scrubber",
+  "source": "src/pathsim_fusion/tritium/fc_16_gas_detritiation_system/l1_gas_detritiation_wet_scrubber.py",
+  "level": "L1",
+  "component": "fc-16-gas-detritiation-system",
+  "summary": "Gas detritiation by isotope exchange between humid gas and water in a column.",
+  "parameters": [
+   {
+    "name": "n_stages",
+    "default": null,
+    "description": "Number of equilibrium stages, column height over HETP [-]."
+   },
+   {
+    "name": "separation_factor",
+    "default": null,
+    "description": "Liquid-vapour separation factor of HTO in water [-]."
+   },
+   {
+    "name": "vapour_flow",
+    "default": null,
+    "description": "Water vapour flow carried by the gas [mol/s]."
+   },
+   {
+    "name": "water_flow",
+    "default": null,
+    "description": "Liquid water flow fed at the top [mol/s]."
+   },
+   {
+    "name": "liquid_holdup",
+    "default": null,
+    "description": "Water held in the column and its sump [mol]."
+   },
+   {
+    "name": "decay_constant",
+    "default": null,
+    "description": "Radioactive decay constant [1/s]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial tritium in the liquid hold-up [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflow_ht",
+    "description": "tritium entering as HT [mol/s]"
+   },
+   {
+    "name": "inflow_hto",
+    "description": "tritium entering as HTO [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium in the liquid hold-up [mol]"
+   },
+   {
+    "name": "outflow",
+    "description": "tritium leaving with the water, to WDS [mol/s]"
+   },
+   {
+    "name": "release_ht",
+    "description": "tritium leaving as HT, to the stack [mol/s]"
+   },
+   {
+    "name": "release_hto",
+    "description": "tritium leaving as HTO, to the stack [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "radioactive decay [mol/s]"
    }
   ]
  },
@@ -785,7 +2015,7 @@
    {
     "name": "tau",
     "default": "1000.0",
-    "description": "Residence time [s]. Must be positive. Default 1000.0."
+    "description": "Residence time [s]. Default 1000.0."
    },
    {
     "name": "permeation_fraction",
@@ -795,12 +2025,12 @@
    {
     "name": "loss_fraction",
     "default": "0.0",
-    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Default 0.0."
    },
    {
     "name": "decay_constant",
     "default": "0.0",
-    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+    "description": "Radioactive decay constant [1/s]. Default 0.0."
    },
    {
     "name": "source_term",
@@ -810,7 +2040,7 @@
    {
     "name": "initial_value",
     "default": "0.0",
-    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+    "description": "Initial inventory [unit]. Default 0.0."
    }
   ],
   "inputs": [
@@ -835,6 +2065,174 @@
    {
     "name": "loss",
     "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "HydrideBed": {
+  "name": "HydrideBed",
+  "module": "pathsim_fusion.tritium.fc_08_storage_and_management.l1_hydride_bed",
+  "source": "src/pathsim_fusion/tritium/fc_08_storage_and_management/l1_hydride_bed.py",
+  "level": "L1",
+  "component": "fc-08-storage-and-management",
+  "summary": "Metal hydride storage bed: tritium held in the solid, delivered by heating the bed.",
+  "parameters": [
+   {
+    "name": "plateau_intercept",
+    "default": null,
+    "description": "Intercept :math:`B` of the plateau fit [log10 Pa]."
+   },
+   {
+    "name": "plateau_slope",
+    "default": null,
+    "description": "Slope :math:`A` of the plateau fit [K]."
+   },
+   {
+    "name": "conductance",
+    "default": null,
+    "description": "Outlet conductance [mol/s/Pa]."
+   },
+   {
+    "name": "plateau_end",
+    "default": null,
+    "description": "Inventory below which the pressure falls under the plateau [mol]."
+   },
+   {
+    "name": "heat_capacity",
+    "default": null,
+    "description": "Heat capacity of the bed [J/K]."
+   },
+   {
+    "name": "heat_transfer_coefficient",
+    "default": null,
+    "description": "Heat transfer coefficient times area to the surroundings [W/K]."
+   },
+   {
+    "name": "ambient_temperature",
+    "default": null,
+    "description": "Temperature of the surroundings [K]."
+   },
+   {
+    "name": "decay_constant",
+    "default": null,
+    "description": "Radioactive decay constant of tritium [1/s]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial inventory [mol]."
+   },
+   {
+    "name": "initial_temperature",
+    "default": null,
+    "description": "Initial bed temperature [K]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflow",
+    "description": "tritium loaded into the bed [mol/s]"
+   },
+   {
+    "name": "heater_power",
+    "description": "heater power [W]"
+   },
+   {
+    "name": "p_down",
+    "description": "pressure downstream of the outlet [Pa]"
+   },
+   {
+    "name": "deliver",
+    "description": "outlet command, 0 closed to 1 open [-]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium in the bed [mol]"
+   },
+   {
+    "name": "loss",
+    "description": "decay [mol/s]"
+   },
+   {
+    "name": "outflow",
+    "description": "tritium delivered [mol/s]"
+   },
+   {
+    "name": "temperature",
+    "description": "bed temperature [K]"
+   },
+   {
+    "name": "p_eq",
+    "description": "equilibrium pressure over the bed [Pa]"
+   },
+   {
+    "name": "helium3",
+    "description": "helium-3 retained in the bed [mol]"
+   }
+  ]
+ },
+ "HydrideBedDeliveryLag": {
+  "name": "HydrideBedDeliveryLag",
+  "module": "pathsim_fusion.tritium.fc_08_storage_and_management.l1_hydride_bed_delivery_lag",
+  "source": "src/pathsim_fusion/tritium/fc_08_storage_and_management/l1_hydride_bed_delivery_lag.py",
+  "level": "L1",
+  "component": "fc-08-storage-and-management",
+  "summary": "Hydride bed delivery lag: the delivered flow follows the demand with a time constant.",
+  "parameters": [
+   {
+    "name": "time_constant",
+    "default": null,
+    "description": "Time constant of the delivery [s]."
+   },
+   {
+    "name": "gain",
+    "default": null,
+    "description": "Gain from the demand to the delivered flow [mol/s per unit of demand]."
+   },
+   {
+    "name": "max_flow",
+    "default": null,
+    "description": "Maximum delivered flow of the bed [mol/s]."
+   },
+   {
+    "name": "low_inventory",
+    "default": null,
+    "description": "Inventory below which the delivery falls with the inventory [mol]."
+   },
+   {
+    "name": "decay_constant",
+    "default": null,
+    "description": "Radioactive decay constant of tritium [1/s]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial inventory [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflow",
+    "description": "tritium loaded into the bed [mol/s]"
+   },
+   {
+    "name": "demand",
+    "description": "demanded delivery [-, or mol/s with gain 1]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium in the bed [mol]"
+   },
+   {
+    "name": "loss",
+    "description": "decay [mol/s]"
+   },
+   {
+    "name": "outflow",
+    "description": "tritium delivered [mol/s]"
    }
   ]
  },
@@ -894,17 +2292,17 @@
    {
     "name": "tau",
     "default": "1.0",
-    "description": "Residence time [s]. Must be positive. Default 1.0."
+    "description": "Residence time [s]. Default 1.0."
    },
    {
     "name": "loss_fraction",
     "default": "0.0",
-    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Default 0.0."
    },
    {
     "name": "decay_constant",
     "default": "0.0",
-    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+    "description": "Radioactive decay constant [1/s]. Default 0.0."
    },
    {
     "name": "source_term",
@@ -914,7 +2312,7 @@
    {
     "name": "initial_value",
     "default": "0.0",
-    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+    "description": "Initial inventory [unit]. Default 0.0."
    }
   ],
   "inputs": [
@@ -938,6 +2336,89 @@
    }
   ]
  },
+ "IsotopeRebalancingUnit": {
+  "name": "IsotopeRebalancingUnit",
+  "module": "pathsim_fusion.tritium.fc_07_isotope_adjustment_system.l1_isotope_rebalancing_unit",
+  "source": "src/pathsim_fusion/tritium/fc_07_isotope_adjustment_system/l1_isotope_rebalancing_unit.py",
+  "level": "L1",
+  "component": "fc-07-isotope-adjustment-system",
+  "summary": "Isotope rebalancing unit: cycle-averaged TCAP columns that split light from heavy.",
+  "parameters": [
+   {
+    "name": "cycle_time",
+    "default": null,
+    "description": "Length of one TCAP cycle [s]."
+   },
+   {
+    "name": "exchange_fraction",
+    "default": null,
+    "description": "Fraction of the column content exchanged per cycle [-]."
+   },
+   {
+    "name": "light_fractions",
+    "default": null,
+    "description": "Fraction of the outflow of H, D and T that goes to the light product [-]."
+   },
+   {
+    "name": "decay_constant",
+    "default": null,
+    "description": "Tritium decay constant [1/s]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial hold-up of H, D and T [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "n_H_in",
+    "description": "protium atoms entering [mol/s]"
+   },
+   {
+    "name": "n_D_in",
+    "description": "deuterium atoms entering [mol/s]"
+   },
+   {
+    "name": "n_T_in",
+    "description": "tritium atoms entering [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "heavy_H",
+    "description": "protium in the heavy product [mol/s]"
+   },
+   {
+    "name": "heavy_D",
+    "description": "deuterium in the heavy product [mol/s]"
+   },
+   {
+    "name": "heavy_T",
+    "description": "tritium in the heavy product [mol/s]"
+   },
+   {
+    "name": "light_H",
+    "description": "protium in the light product [mol/s]"
+   },
+   {
+    "name": "light_D",
+    "description": "deuterium in the light product [mol/s]"
+   },
+   {
+    "name": "light_T",
+    "description": "tritium in the light product [mol/s]"
+   },
+   {
+    "name": "inventory",
+    "description": "tritium held in the columns [mol]"
+   },
+   {
+    "name": "loss",
+    "description": "tritium lost to decay [mol/s]"
+   }
+  ]
+ },
  "IsotopeSeparationSystem": {
   "name": "IsotopeSeparationSystem",
   "module": "pathsim_fusion.tritium.fc_06_isotope_separation_system.l0_isotope_separation_system",
@@ -949,22 +2430,22 @@
    {
     "name": "tau",
     "default": "13320.0",
-    "description": "Residence time [s]. Must be positive. Default 13320.0."
+    "description": "Residence time [s]. Default 13320.0."
    },
    {
     "name": "waste_fraction",
     "default": "0.1",
-    "description": "Fraction of the outflow that goes to the detritiation [-]. Must be between 0 and 1. Default 0.1."
+    "description": "Fraction of the outflow that goes to the detritiation [-]. Default 0.1."
    },
    {
     "name": "loss_fraction",
     "default": "0.0",
-    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Default 0.0."
    },
    {
     "name": "decay_constant",
     "default": "0.0",
-    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+    "description": "Radioactive decay constant [1/s]. Default 0.0."
    },
    {
     "name": "source_term",
@@ -974,7 +2455,7 @@
    {
     "name": "initial_value",
     "default": "0.0",
-    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+    "description": "Initial inventory [unit]. Default 0.0."
    }
   ],
   "inputs": [
@@ -999,6 +2480,593 @@
    {
     "name": "loss",
     "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "LiquidRingPumpCascade": {
+  "name": "LiquidRingPumpCascade",
+  "module": "pathsim_fusion.tritium.fc_09_secondary_pump.l1_liquid_ring_pump_cascade",
+  "source": "src/pathsim_fusion/tritium/fc_09_secondary_pump/l1_liquid_ring_pump_cascade.py",
+  "level": "L1",
+  "component": "fc-09-secondary-pump",
+  "summary": "Liquid ring pump cascade: gas held in the ring line and transfer line.",
+  "parameters": [
+   {
+    "name": "ring_volume",
+    "default": null,
+    "description": "Volume of the ring line [m3]."
+   },
+   {
+    "name": "transfer_volume",
+    "default": null,
+    "description": "Volume of the transfer line [m3]."
+   },
+   {
+    "name": "ring_pumping_speed",
+    "default": null,
+    "description": "Pumping speed of the first stages, from the ring line into the transfer line [m3/s]."
+   },
+   {
+    "name": "transfer_pumping_speed",
+    "default": null,
+    "description": "Pumping speed of the last stages, out of the transfer line [m3/s]."
+   },
+   {
+    "name": "temperature",
+    "default": null,
+    "description": "Gas temperature in both lines [K]."
+   },
+   {
+    "name": "minimum_ring_pressure",
+    "default": null,
+    "description": "Ring line pressure held by the bypass [Pa]. Zero for no bypass."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial amounts of H, D, T, He and Z in the ring line, then in the transfer line, ten values [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "n_H_in",
+    "description": "protium entering the ring line [mol/s]"
+   },
+   {
+    "name": "n_D_in",
+    "description": "deuterium entering the ring line [mol/s]"
+   },
+   {
+    "name": "n_T_in",
+    "description": "tritium entering the ring line [mol/s]"
+   },
+   {
+    "name": "n_He_in",
+    "description": "helium entering the ring line [mol/s]"
+   },
+   {
+    "name": "n_Z_in",
+    "description": "impurities entering the ring line [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "n_H_out",
+    "description": "protium leaving the transfer line [mol/s]"
+   },
+   {
+    "name": "n_D_out",
+    "description": "deuterium leaving the transfer line [mol/s]"
+   },
+   {
+    "name": "n_T_out",
+    "description": "tritium leaving the transfer line [mol/s]"
+   },
+   {
+    "name": "n_He_out",
+    "description": "helium leaving the transfer line [mol/s]"
+   },
+   {
+    "name": "n_Z_out",
+    "description": "impurities leaving the transfer line [mol/s]"
+   },
+   {
+    "name": "p_ring",
+    "description": "ring line pressure [Pa]"
+   },
+   {
+    "name": "p_transfer",
+    "description": "transfer line pressure [Pa]"
+   },
+   {
+    "name": "inventory",
+    "description": "tritium held in both lines [mol]"
+   }
+  ]
+ },
+ "LiquidVacuumContactor": {
+  "name": "LiquidVacuumContactor",
+  "module": "pathsim_fusion.tritium.fc_11_tritium_extraction_system.l1_liquid_vacuum_contactor",
+  "source": "src/pathsim_fusion/tritium/fc_11_tritium_extraction_system/l1_liquid_vacuum_contactor.py",
+  "level": "L1",
+  "component": "fc-11-tritium-extraction-system",
+  "summary": "Liquid vacuum contactor: a breeder film whose free surface faces vacuum.",
+  "parameters": [
+   {
+    "name": "height",
+    "default": null,
+    "description": "Height of the film [m]."
+   },
+   {
+    "name": "film_thickness",
+    "default": null,
+    "description": "Thickness of the film [m]."
+   },
+   {
+    "name": "film_width",
+    "default": null,
+    "description": "Width of the film [m]."
+   },
+   {
+    "name": "velocity",
+    "default": null,
+    "description": "Liquid velocity in the film [m/s]."
+   },
+   {
+    "name": "mass_transfer_coefficient",
+    "default": null,
+    "description": "Liquid-side mass-transfer coefficient [m/s]."
+   },
+   {
+    "name": "recombination_coefficient",
+    "default": null,
+    "description": "Surface recombination coefficient, J = K_r c_s^2 [m4/mol/s]."
+   },
+   {
+    "name": "n_cells",
+    "default": null,
+    "description": "Number of cells along the film [-]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial inventory, spread evenly over the cells [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "tritium entering with the breeder, summed [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium held in the film [mol]"
+   },
+   {
+    "name": "extracted",
+    "description": "tritium released into vacuum [mol/s]"
+   },
+   {
+    "name": "residual",
+    "description": "tritium that leaves with the breeder [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "tritium lost, zero in this model [mol/s]"
+   }
+  ]
+ },
+ "MetalFoilPump": {
+  "name": "MetalFoilPump",
+  "module": "pathsim_fusion.tritium.fc_04_direct_internal_recycling.l1_metal_foil_pump",
+  "source": "src/pathsim_fusion/tritium/fc_04_direct_internal_recycling/l1_metal_foil_pump.py",
+  "level": "L1",
+  "component": "fc-04-direct-internal-recycling",
+  "summary": "Metal foil pump: superpermeation of hydrogen isotopes into a pumped volume.",
+  "parameters": [
+   {
+    "name": "area",
+    "default": null,
+    "description": "Foil area [m2]."
+   },
+   {
+    "name": "volume",
+    "default": null,
+    "description": "Downstream (permeate-side) volume [m3]."
+   },
+   {
+    "name": "temperature",
+    "default": null,
+    "description": "Temperature of the foil and the gas [K]."
+   },
+   {
+    "name": "molar_mass",
+    "default": null,
+    "description": "Molar mass of the permeating molecules, e.g. 2.016e-3 for H2 [kg/mol]."
+   },
+   {
+    "name": "sticking_upstream",
+    "default": null,
+    "description": "Upstream surface factor times sticking coefficient :math:`\\sigma_u \\alpha_{m,u}` [-]."
+   },
+   {
+    "name": "sticking_downstream",
+    "default": null,
+    "description": "Downstream surface factor times sticking coefficient :math:`\\sigma_d \\alpha_{m,d}` [-]."
+   },
+   {
+    "name": "absorbed_flux",
+    "default": null,
+    "description": "Molecular flux density absorbed upstream from the plasma [mol/m2/s]."
+   },
+   {
+    "name": "pumping_speed",
+    "default": null,
+    "description": "Speed of the pump that empties the downstream volume [m3/s]."
+   },
+   {
+    "name": "cutoff_pressure",
+    "default": null,
+    "description": "Upstream pressure below which the foil pump stops [Pa]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial amounts of H, D and T in the downstream volume [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "n_H_in",
+    "description": "protium entering [mol/s]"
+   },
+   {
+    "name": "n_D_in",
+    "description": "deuterium entering [mol/s]"
+   },
+   {
+    "name": "n_T_in",
+    "description": "tritium entering [mol/s]"
+   },
+   {
+    "name": "n_He_in",
+    "description": "helium entering [mol/s]"
+   },
+   {
+    "name": "n_Z_in",
+    "description": "impurities entering [mol/s]"
+   },
+   {
+    "name": "p_in",
+    "description": "upstream pressure [Pa]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "perm_H",
+    "description": "protium pumped from the downstream volume [mol/s]"
+   },
+   {
+    "name": "perm_D",
+    "description": "deuterium pumped from the downstream volume [mol/s]"
+   },
+   {
+    "name": "perm_T",
+    "description": "tritium pumped from the downstream volume [mol/s]"
+   },
+   {
+    "name": "ret_H",
+    "description": "protium in the retentate [mol/s]"
+   },
+   {
+    "name": "ret_D",
+    "description": "deuterium in the retentate [mol/s]"
+   },
+   {
+    "name": "ret_T",
+    "description": "tritium in the retentate [mol/s]"
+   },
+   {
+    "name": "ret_He",
+    "description": "helium in the retentate [mol/s]"
+   },
+   {
+    "name": "ret_Z",
+    "description": "impurities in the retentate [mol/s]"
+   },
+   {
+    "name": "p_d",
+    "description": "downstream pressure [Pa]"
+   },
+   {
+    "name": "inventory",
+    "description": "tritium in the downstream volume [mol]"
+   }
+  ]
+ },
+ "PalladiumSilverPermeator": {
+  "name": "PalladiumSilverPermeator",
+  "module": "pathsim_fusion.tritium.fc_05_tokamak_exhaust_processing.l1_palladium_silver_permeator",
+  "source": "src/pathsim_fusion/tritium/fc_05_tokamak_exhaust_processing/l1_palladium_silver_permeator.py",
+  "level": "L1",
+  "component": "fc-05-tokamak-exhaust-processing",
+  "summary": "Pd-Ag permeator: hydrogen isotopes permeate from the exhaust into vacuum.",
+  "parameters": [
+   {
+    "name": "length",
+    "default": null,
+    "description": "Tube length [m]."
+   },
+   {
+    "name": "diameter",
+    "default": null,
+    "description": "Membrane (inner tube) diameter [m]."
+   },
+   {
+    "name": "thickness",
+    "default": null,
+    "description": "Membrane thickness [m]."
+   },
+   {
+    "name": "n_tubes",
+    "default": null,
+    "description": "Number of tubes in parallel [-]."
+   },
+   {
+    "name": "temperature",
+    "default": null,
+    "description": "Temperature of the gas and the membrane [K]."
+   },
+   {
+    "name": "feed_pressure",
+    "default": null,
+    "description": "Lumen pressure that the outflow holds [Pa]."
+   },
+   {
+    "name": "permeate_pressure",
+    "default": null,
+    "description": "Pressure on the shell side [Pa]."
+   },
+   {
+    "name": "permeability_h",
+    "default": null,
+    "description": "Permeability of the membrane to H2 [mol/m/s/Pa^0.5]."
+   },
+   {
+    "name": "permeability_d",
+    "default": null,
+    "description": "Permeability of the membrane to D2 [mol/m/s/Pa^0.5]."
+   },
+   {
+    "name": "permeability_t",
+    "default": null,
+    "description": "Permeability of the membrane to T2 [mol/m/s/Pa^0.5]."
+   },
+   {
+    "name": "outflow_conductance",
+    "default": null,
+    "description": "Molecules that leave a node per second per pascal of overpressure [mol/s/Pa]."
+   },
+   {
+    "name": "n_cells",
+    "default": null,
+    "description": "Number of nodes along the tubes [-]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial amounts of H, D, T, He and Z in the lumen, spread evenly over the nodes [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "n_H",
+    "description": "protium in the feed [mol/s]"
+   },
+   {
+    "name": "n_D",
+    "description": "deuterium in the feed [mol/s]"
+   },
+   {
+    "name": "n_T",
+    "description": "tritium in the feed [mol/s]"
+   },
+   {
+    "name": "n_He",
+    "description": "helium in the feed [mol/s]"
+   },
+   {
+    "name": "n_Z",
+    "description": "impurities in the feed [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "perm_H",
+    "description": "protium permeated [mol/s]"
+   },
+   {
+    "name": "perm_D",
+    "description": "deuterium permeated [mol/s]"
+   },
+   {
+    "name": "perm_T",
+    "description": "tritium permeated [mol/s]"
+   },
+   {
+    "name": "ret_H",
+    "description": "protium in the retentate [mol/s]"
+   },
+   {
+    "name": "ret_D",
+    "description": "deuterium in the retentate [mol/s]"
+   },
+   {
+    "name": "ret_T",
+    "description": "tritium in the retentate [mol/s]"
+   },
+   {
+    "name": "ret_He",
+    "description": "helium in the retentate [mol/s]"
+   },
+   {
+    "name": "ret_Z",
+    "description": "impurities in the retentate [mol/s]"
+   },
+   {
+    "name": "efficiency",
+    "description": "hydrogen removal efficiency, permeate over permeate plus retentate hydrogen [-]"
+   },
+   {
+    "name": "inventory",
+    "description": "tritium held in the lumen gas [mol]"
+   }
+  ]
+ },
+ "PelletFuellingSplit": {
+  "name": "PelletFuellingSplit",
+  "module": "pathsim_fusion.tritium.fc_02_fuelling_system.l1_pellet_fuelling_split",
+  "source": "src/pathsim_fusion/tritium/fc_02_fuelling_system/l1_pellet_fuelling_split.py",
+  "level": "L1",
+  "component": "fc-02-fuelling-system",
+  "summary": "Pellet fuelling: a freezing delay, then a split between plasma, vessel and pumps.",
+  "parameters": [
+   {
+    "name": "freeze_time",
+    "default": null,
+    "description": "Freezing time of the pellets, the mean delay of the line [s]."
+   },
+   {
+    "name": "n_tanks",
+    "default": null,
+    "description": "Number of tanks in the chain that approximates the delay [-]."
+   },
+   {
+    "name": "fuelling_efficiency",
+    "default": null,
+    "description": "Fraction of the pellets that enters the plasma [-]."
+   },
+   {
+    "name": "pump_efficiency",
+    "default": null,
+    "description": "Fraction of the lost pellets recovered by the fuel line pumps [-]."
+   },
+   {
+    "name": "decay_constant",
+    "default": null,
+    "description": "Radioactive decay constant [1/s]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial inventory, spread evenly over the tanks [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "tritium fed to the pellet injectors, summed [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium held in the line [mol]"
+   },
+   {
+    "name": "outflow",
+    "description": "tritium in the pellets that enter the plasma [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "radioactive decay [mol/s]"
+   },
+   {
+    "name": "vessel_gas",
+    "description": "lost pellets that enter the vacuum vessel as gas [mol/s]"
+   },
+   {
+    "name": "recovered",
+    "description": "lost pellets recovered by the fuel line pumps [mol/s]"
+   }
+  ]
+ },
+ "PelletInjectionLine": {
+  "name": "PelletInjectionLine",
+  "module": "pathsim_fusion.tritium.fc_02_fuelling_system.l1_pellet_injection_line",
+  "source": "src/pathsim_fusion/tritium/fc_02_fuelling_system/l1_pellet_injection_line.py",
+  "level": "L1",
+  "component": "fc-02-fuelling-system",
+  "summary": "Pellet injection line: manifold, liquefier and extruder, with losses returned.",
+  "parameters": [
+   {
+    "name": "manifold_residence_time",
+    "default": null,
+    "description": "Residence time of the gas manifold [s]."
+   },
+   {
+    "name": "liquefier_residence_time",
+    "default": null,
+    "description": "Residence time of the liquefier [s]."
+   },
+   {
+    "name": "extruder_residence_time",
+    "default": null,
+    "description": "Residence time of the extruder, its dead time [s]."
+   },
+   {
+    "name": "n_cells",
+    "default": null,
+    "description": "Number of cells in the extruder chain [-]."
+   },
+   {
+    "name": "loss_fraction",
+    "default": null,
+    "description": "Fraction of the extruded fuel lost and returned to the manifold [-]."
+   },
+   {
+    "name": "decay_constant",
+    "default": null,
+    "description": "Radioactive decay constant [1/s]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial inventory, all in the manifold [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflow",
+    "description": "tritium fed to the pellet line [mol/s]"
+   },
+   {
+    "name": "puff_in",
+    "description": "tritium in the gas puff [mol/s]"
+   },
+   {
+    "name": "dwell",
+    "description": "0 in burn, 1 in dwell (pellets off) [-]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium held in the line [mol]"
+   },
+   {
+    "name": "outflow",
+    "description": "tritium in the pellets that enter the plasma [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "radioactive decay [mol/s]"
+   },
+   {
+    "name": "puff_out",
+    "description": "tritium in the gas puff [mol/s]"
    }
   ]
  },
@@ -1102,17 +3170,17 @@
    {
     "name": "tau",
     "default": "1.0",
-    "description": "Residence time [s]. Must be positive. Default 1.0."
+    "description": "Residence time [s]. Default 1.0."
    },
    {
     "name": "loss_fraction",
     "default": "0.0",
-    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Default 0.0."
    },
    {
     "name": "decay_constant",
     "default": "0.0",
-    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+    "description": "Radioactive decay constant [1/s]. Default 0.0."
    },
    {
     "name": "source_term",
@@ -1122,7 +3190,7 @@
    {
     "name": "initial_value",
     "default": "0.0",
-    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+    "description": "Initial inventory [unit]. Default 0.0."
    }
   ],
   "inputs": [
@@ -1146,6 +3214,59 @@
    }
   ]
  },
+ "PlasmaBurnRelations": {
+  "name": "PlasmaBurnRelations",
+  "module": "pathsim_fusion.tritium.fc_01_plasma.l1_plasma_burn_relations",
+  "source": "src/pathsim_fusion/tritium/fc_01_plasma/l1_plasma_burn_relations.py",
+  "level": "L1",
+  "component": "fc-01-plasma",
+  "summary": "Plasma burn relations: injected tritium split into burn, exhaust and implantation.",
+  "parameters": [
+   {
+    "name": "burn_efficiency",
+    "default": null,
+    "description": "Tritium burn efficiency, TBE [-]."
+   },
+   {
+    "name": "first_wall_fraction",
+    "default": null,
+    "description": "Fraction of the injected tritium that implants in the first wall [-]."
+   },
+   {
+    "name": "divertor_fraction",
+    "default": null,
+    "description": "Fraction of the injected tritium that implants in the divertor [-]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "t_injected",
+    "description": "tritium injected into the vacuum chamber [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "burn_rate",
+    "description": "tritium burned, equal to the fusion reaction rate [mol/s]"
+   },
+   {
+    "name": "exhaust_t",
+    "description": "unburned tritium leaving with the divertor exhaust [mol/s]"
+   },
+   {
+    "name": "exhaust_he",
+    "description": "helium ash leaving with the divertor exhaust [mol/s]"
+   },
+   {
+    "name": "first_wall",
+    "description": "tritium implanted in the first wall [mol/s]"
+   },
+   {
+    "name": "divertor",
+    "description": "tritium implanted in the divertor [mol/s]"
+   }
+  ]
+ },
  "PlasmaFacingComponent": {
   "name": "PlasmaFacingComponent",
   "module": "pathsim_fusion.tritium.fc_14_plasma_facing_component.l0_plasma_facing_component",
@@ -1157,17 +3278,17 @@
    {
     "name": "tau",
     "default": "1000.0",
-    "description": "Residence time [s]. Must be positive. Default 1000.0."
+    "description": "Residence time [s]. Default 1000.0."
    },
    {
     "name": "loss_fraction",
     "default": "0.0",
-    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Default 0.0."
    },
    {
     "name": "decay_constant",
     "default": "0.0",
-    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+    "description": "Radioactive decay constant [1/s]. Default 0.0."
    },
    {
     "name": "source_term",
@@ -1177,7 +3298,7 @@
    {
     "name": "initial_value",
     "default": "0.0",
-    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+    "description": "Initial inventory [unit]. Default 0.0."
    }
   ],
   "inputs": [
@@ -1198,6 +3319,243 @@
    {
     "name": "loss",
     "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "PlasmaFacingDelayLag": {
+  "name": "PlasmaFacingDelayLag",
+  "module": "pathsim_fusion.tritium.fc_14_plasma_facing_component.l1_plasma_facing_delay_lag",
+  "source": "src/pathsim_fusion/tritium/fc_14_plasma_facing_component/l1_plasma_facing_delay_lag.py",
+  "level": "L1",
+  "component": "fc-14-plasma-facing-component",
+  "summary": "Plasma facing component with a dead time and a first-order lag.",
+  "parameters": [
+   {
+    "name": "dead_time",
+    "default": null,
+    "description": "Dead time before the flux starts to rise [s]."
+   },
+   {
+    "name": "lag_time",
+    "default": null,
+    "description": "Time constant of the first-order rise [s]."
+   },
+   {
+    "name": "n_stages",
+    "default": null,
+    "description": "Number of tanks of the delay chain [-]."
+   },
+   {
+    "name": "steady_fraction",
+    "default": null,
+    "description": "Fraction of the inflow that leaves the wall at steady state [-]."
+   },
+   {
+    "name": "decay_constant",
+    "default": null,
+    "description": "Radioactive decay constant [1/s]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial wall inventory, placed in the first tank of the chain (the lag tank without a chain) [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "tritium implanted into the wall, summed [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium held in the wall [mol]"
+   },
+   {
+    "name": "outflow",
+    "description": "tritium leaving the wall, the lagged flux J [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "radioactive decay [mol/s]"
+   }
+  ]
+ },
+ "PlasmaFacingImplantation": {
+  "name": "PlasmaFacingImplantation",
+  "module": "pathsim_fusion.tritium.fc_14_plasma_facing_component.l1_plasma_facing_implantation",
+  "source": "src/pathsim_fusion/tritium/fc_14_plasma_facing_component/l1_plasma_facing_implantation.py",
+  "level": "L1",
+  "component": "fc-14-plasma-facing-component",
+  "summary": "Plasma facing wall at steady state: implanted tritium recycled or permeated.",
+  "parameters": [
+   {
+    "name": "area",
+    "default": null,
+    "description": "Wall area exposed to the plasma [m2]."
+   },
+   {
+    "name": "thickness",
+    "default": null,
+    "description": "Wall thickness [m]."
+   },
+   {
+    "name": "implantation_depth",
+    "default": null,
+    "description": "Mean implantation depth R [m]."
+   },
+   {
+    "name": "tritium_fraction",
+    "default": null,
+    "description": "Tritium fraction of the implanted hydrogen [-]."
+   },
+   {
+    "name": "plasma_side_temperature",
+    "default": null,
+    "description": "Temperature of the plasma-side surface [K]."
+   },
+   {
+    "name": "coolant_side_temperature",
+    "default": null,
+    "description": "Temperature of the coolant-side surface [K]."
+   },
+   {
+    "name": "diffusivity_prefactor",
+    "default": null,
+    "description": "Pre-exponential factor of the diffusivity [m2/s]."
+   },
+   {
+    "name": "diffusion_energy",
+    "default": null,
+    "description": "Activation energy of the diffusivity [eV]."
+   },
+   {
+    "name": "recombination_prefactor",
+    "default": null,
+    "description": "Recombination coefficient at 500 K without the activation term, k0 of Doyle and Brice Eq. 26 [m4/mol/s]."
+   },
+   {
+    "name": "recombination_energy",
+    "default": null,
+    "description": "Activation energy of the recombination coefficient [eV]."
+   },
+   {
+    "name": "heat_of_transport",
+    "default": null,
+    "description": "Heat of transport of the Soret effect, Q* [eV]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "tritium implanted into the wall, summed [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "mobile tritium held in the wall [mol]"
+   },
+   {
+    "name": "permeation",
+    "description": "tritium permeated to the coolant [mol/s]"
+   },
+   {
+    "name": "recycled",
+    "description": "tritium released back to the plasma [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "tritium lost, zero in this model [mol/s]"
+   }
+  ]
+ },
+ "PlasmaFacingTrapping": {
+  "name": "PlasmaFacingTrapping",
+  "module": "pathsim_fusion.tritium.fc_14_plasma_facing_component.l1_plasma_facing_trapping",
+  "source": "src/pathsim_fusion/tritium/fc_14_plasma_facing_component/l1_plasma_facing_trapping.py",
+  "level": "L1",
+  "component": "fc-14-plasma-facing-component",
+  "summary": "Plasma facing component with mobile tritium and tritium held in traps.",
+  "parameters": [
+   {
+    "name": "tau",
+    "default": null,
+    "description": "Residence time of the mobile tritium [s]."
+   },
+   {
+    "name": "loss_fraction",
+    "default": null,
+    "description": "Non-radioactive loss as a fraction of the outflow [-]."
+   },
+   {
+    "name": "decay_constant",
+    "default": null,
+    "description": "Radioactive decay constant [1/s]."
+   },
+   {
+    "name": "temperature",
+    "default": null,
+    "description": "Wall temperature [K]."
+   },
+   {
+    "name": "trap_capacity",
+    "default": null,
+    "description": "Tritium each trap type can hold when full [mol]."
+   },
+   {
+    "name": "trapping_prefactor",
+    "default": null,
+    "description": "Pre-exponential factor of the trapping rate [1/mol/s]."
+   },
+   {
+    "name": "trapping_energy",
+    "default": null,
+    "description": "Activation energy of trapping [eV]."
+   },
+   {
+    "name": "detrapping_prefactor",
+    "default": null,
+    "description": "Pre-exponential factor of the detrapping rate [1/s]."
+   },
+   {
+    "name": "detrapping_energy",
+    "default": null,
+    "description": "Activation energy of detrapping, the trap depth [eV]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial mobile inventory; the traps start empty [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "mobile plus trapped tritium [mol]"
+   },
+   {
+    "name": "outflow",
+    "description": "flow leaving the component, `mobile_inventory / tau` [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "non-radioactive loss plus decay [mol/s]"
+   },
+   {
+    "name": "mobile_inventory",
+    "description": "mobile tritium [mol]"
+   },
+   {
+    "name": "trapped_inventory",
+    "description": "tritium in all the traps [mol]"
    }
   ]
  },
@@ -1257,6 +3615,110 @@
    }
   ]
  },
+ "RegenerativeSorptionBed": {
+  "name": "RegenerativeSorptionBed",
+  "module": "pathsim_fusion.tritium.fc_12_coolant_purification.l1_regenerative_sorption_bed",
+  "source": "src/pathsim_fusion/tritium/fc_12_coolant_purification/l1_regenerative_sorption_bed.py",
+  "level": "L1",
+  "component": "fc-12-coolant-purification",
+  "summary": "Coolant purification by staggered sorption beds that adsorb, then regenerate.",
+  "parameters": [
+   {
+    "name": "coolant_mass",
+    "default": null,
+    "description": "Mass of coolant in the primary loop [kg]."
+   },
+   {
+    "name": "coolant_flow",
+    "default": null,
+    "description": "Mass flow of coolant in the primary loop [kg/s]."
+   },
+   {
+    "name": "bypass_fraction",
+    "default": null,
+    "description": "Fraction of the coolant flow sent through the beds [-]."
+   },
+   {
+    "name": "bed_mass",
+    "default": null,
+    "description": "Mass of sorbent in one bed [kg]."
+   },
+   {
+    "name": "n_beds",
+    "default": null,
+    "description": "Number of beds [-]."
+   },
+   {
+    "name": "n_nodes",
+    "default": null,
+    "description": "Number of nodes along each bed [-]."
+   },
+   {
+    "name": "ldf_coefficient",
+    "default": null,
+    "description": "Linear driving force coefficient [1/s]."
+   },
+   {
+    "name": "isotherm_constant",
+    "default": null,
+    "description": "Slope of the linear isotherm, loading per coolant concentration [kg coolant/kg sorbent]."
+   },
+   {
+    "name": "adsorption_time",
+    "default": null,
+    "description": "Duration of the adsorption phase of a bed [s]."
+   },
+   {
+    "name": "regeneration_time",
+    "default": null,
+    "description": "Duration of the regeneration phase of a bed [s]."
+   },
+   {
+    "name": "release_time",
+    "default": null,
+    "description": "Time constant of the release during regeneration [s]."
+   },
+   {
+    "name": "leak_rate",
+    "default": null,
+    "description": "Fraction of the coolant inventory leaking out per second [1/s]."
+   },
+   {
+    "name": "decay_constant",
+    "default": null,
+    "description": "Radioactive decay constant [1/s]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial inventory in the coolant, beds clean [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "tritium entering the coolant, summed [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium in the coolant and on the beds [mol]"
+   },
+   {
+    "name": "outflow",
+    "description": "tritium released by the regenerating beds [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "tritium leaked plus decayed [mol/s]"
+   },
+   {
+    "name": "bed_inventory",
+    "description": "tritium on the beds [mol]"
+   }
+  ]
+ },
  "SecondaryPump": {
   "name": "SecondaryPump",
   "module": "pathsim_fusion.tritium.fc_09_secondary_pump.l0_secondary_pump",
@@ -1268,17 +3730,17 @@
    {
     "name": "tau",
     "default": "1.0",
-    "description": "Residence time [s]. Must be positive. Default 1.0."
+    "description": "Residence time [s]. Default 1.0."
    },
    {
     "name": "loss_fraction",
     "default": "0.0",
-    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Default 0.0."
    },
    {
     "name": "decay_constant",
     "default": "0.0",
-    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+    "description": "Radioactive decay constant [1/s]. Default 0.0."
    },
    {
     "name": "source_term",
@@ -1288,7 +3750,7 @@
    {
     "name": "initial_value",
     "default": "0.0",
-    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+    "description": "Initial inventory [unit]. Default 0.0."
    }
   ],
   "inputs": [
@@ -1378,12 +3840,12 @@
    {
     "name": "decay_constant",
     "default": "0.0",
-    "description": "Radioactive decay constant of the released tritium [1/s]. Must be non-negative. Default 0.0."
+    "description": "Radioactive decay constant of the released tritium [1/s]. Default 0.0."
    },
    {
     "name": "initial_value",
     "default": "0.0",
-    "description": "Initial cumulative release [unit]. Must be non-negative. Default 0.0."
+    "description": "Initial cumulative release [unit]. Default 0.0."
    }
   ],
   "inputs": [
@@ -1403,6 +3865,204 @@
    }
   ]
  },
+ "StackPlumeDose": {
+  "name": "StackPlumeDose",
+  "module": "pathsim_fusion.tritium.fc_18_stack.l1_stack_plume_dose",
+  "source": "src/pathsim_fusion/tritium/fc_18_stack/l1_stack_plume_dose.py",
+  "level": "L1",
+  "component": "fc-18-stack",
+  "summary": "Dose rate downwind of the stack from a sector-averaged Gaussian plume.",
+  "parameters": [
+   {
+    "name": "stack_height",
+    "default": null,
+    "description": "Effective release height [m]."
+   },
+   {
+    "name": "distance",
+    "default": null,
+    "description": "Distance from the stack to the receptor [m]."
+   },
+   {
+    "name": "wind_speed",
+    "default": null,
+    "description": "Mean wind speed at the release height [m/s]."
+   },
+   {
+    "name": "wind_fraction",
+    "default": null,
+    "description": "Fraction of the time the wind blows towards the receptor's sector [-]."
+   },
+   {
+    "name": "sigma_coefficient",
+    "default": null,
+    "description": "Coefficient E of the vertical dispersion :math:`\\sigma_z = E x^G` [m^(1-G)]."
+   },
+   {
+    "name": "sigma_exponent",
+    "default": null,
+    "description": "Exponent G of the vertical dispersion [-]."
+   },
+   {
+    "name": "breathing_rate",
+    "default": null,
+    "description": "Breathing rate of the receptor [m3/s]."
+   },
+   {
+    "name": "dose_coefficient_ht",
+    "default": null,
+    "description": "Dose per activity inhaled as HT [Sv/Bq]."
+   },
+   {
+    "name": "dose_coefficient_hto",
+    "default": null,
+    "description": "Dose per activity inhaled as HTO [Sv/Bq]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "release_ht",
+    "description": "tritium released as HT [mol/s]"
+   },
+   {
+    "name": "release_hto",
+    "description": "tritium released as HTO [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "dose_rate_ht",
+    "description": "dose rate at the receptor from the HT [Sv/s]"
+   },
+   {
+    "name": "dose_rate_hto",
+    "description": "dose rate at the receptor from the HTO [Sv/s]"
+   },
+   {
+    "name": "air_concentration",
+    "description": "tritium activity in the air at the receptor [Bq/m3]"
+   }
+  ]
+ },
+ "StackReleaseDose": {
+  "name": "StackReleaseDose",
+  "module": "pathsim_fusion.tritium.fc_18_stack.l1_stack_release_dose",
+  "source": "src/pathsim_fusion/tritium/fc_18_stack/l1_stack_release_dose.py",
+  "level": "L1",
+  "component": "fc-18-stack",
+  "summary": "Stack that counts the tritium released as HT and HTO and the dose it gives.",
+  "parameters": [
+   {
+    "name": "dose_factor_ht",
+    "default": null,
+    "description": "Dose per amount of tritium released as HT [Sv/mol]."
+   },
+   {
+    "name": "dose_factor_hto",
+    "default": null,
+    "description": "Dose per amount of tritium released as HTO [Sv/mol]."
+   },
+   {
+    "name": "accounting_period",
+    "default": null,
+    "description": "Length of the accounting period, after which the period release is reset [s]."
+   },
+   {
+    "name": "decay_constant",
+    "default": null,
+    "description": "Radioactive decay constant of the released tritium [1/s]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial cumulative release [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "release_ht",
+    "description": "tritium released as HT [mol/s]"
+   },
+   {
+    "name": "release_hto",
+    "description": "tritium released as HTO [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "cumulative release since the start, with decay [mol]"
+   },
+   {
+    "name": "loss",
+    "description": "decay of the released tritium [mol/s]"
+   },
+   {
+    "name": "cumulative_ht",
+    "description": "HT released since the start of the current period [mol]"
+   },
+   {
+    "name": "cumulative_hto",
+    "description": "HTO released since the start of the current period [mol]"
+   },
+   {
+    "name": "dose",
+    "description": "dose from the release in the current period [Sv]"
+   }
+  ]
+ },
+ "SteamGeneratorPermeation": {
+  "name": "SteamGeneratorPermeation",
+  "module": "pathsim_fusion.tritium.fc_13_heat_exchanger_permeation.l1_steam_generator_permeation",
+  "source": "src/pathsim_fusion/tritium/fc_13_heat_exchanger_permeation/l1_steam_generator_permeation.py",
+  "level": "L1",
+  "component": "fc-13-heat-exchanger-permeation",
+  "summary": "Steam generator: tritium permeating from the coolant gas into the steam.",
+  "parameters": [
+   {
+    "name": "area",
+    "default": null,
+    "description": "Permeation area of the steam generator [m2]."
+   },
+   {
+    "name": "wall_thickness",
+    "default": null,
+    "description": "Wall thickness [m]."
+   },
+   {
+    "name": "permeability",
+    "default": null,
+    "description": "Permeability of the wall [mol/m/s/Pa^0.5]."
+   },
+   {
+    "name": "solubility",
+    "default": null,
+    "description": "Sieverts constant of the wall [mol/m3/Pa^0.5]."
+   },
+   {
+    "name": "recombination_coefficient",
+    "default": null,
+    "description": "Surface recombination coefficient of the wall [m4/mol/s]."
+   },
+   {
+    "name": "permeation_reduction_factor",
+    "default": null,
+    "description": "Permeation reduction factor of a wall barrier, 1 for a bare wall [-]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "partial_pressure",
+    "description": "tritium partial pressure in the coolant gas [Pa]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "permeated",
+    "description": "tritium permeating into the steam [mol/s]"
+   }
+  ]
+ },
  "StorageAndManagement": {
   "name": "StorageAndManagement",
   "module": "pathsim_fusion.tritium.fc_08_storage_and_management.l0_storage_and_management",
@@ -1414,7 +4074,7 @@
    {
     "name": "decay_constant",
     "default": "0.0",
-    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+    "description": "Radioactive decay constant [1/s]. Default 0.0."
    },
    {
     "name": "source_term",
@@ -1424,7 +4084,7 @@
    {
     "name": "initial_value",
     "default": "0.0",
-    "description": "Initial inventory, for example the startup inventory [unit]. Must be non-negative. Default 0.0."
+    "description": "Initial inventory, for example the startup inventory [unit]. Default 0.0."
    }
   ],
   "inputs": [
@@ -1455,17 +4115,17 @@
    {
     "name": "tau",
     "default": "1080.0",
-    "description": "Residence time [s]. Must be positive. Default 1080.0."
+    "description": "Residence time [s]. Default 1080.0."
    },
    {
     "name": "loss_fraction",
     "default": "0.0",
-    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Default 0.0."
    },
    {
     "name": "decay_constant",
     "default": "0.0",
-    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+    "description": "Radioactive decay constant [1/s]. Default 0.0."
    },
    {
     "name": "source_term",
@@ -1475,7 +4135,7 @@
    {
     "name": "initial_value",
     "default": "0.0",
-    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+    "description": "Initial inventory [unit]. Default 0.0."
    }
   ],
   "inputs": [
@@ -1510,22 +4170,22 @@
    {
     "name": "tau",
     "default": "86400.0",
-    "description": "Residence time [s]. Must be positive. Default 86400.0."
+    "description": "Residence time [s]. Default 86400.0."
    },
    {
     "name": "efficiency",
     "default": "0.95",
-    "description": "Fraction of the outflow that is extracted [-]. Must be between 0 and 1. Default 0.95."
+    "description": "Fraction of the outflow that is extracted [-]. Default 0.95."
    },
    {
     "name": "loss_fraction",
     "default": "0.0",
-    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Default 0.0."
    },
    {
     "name": "decay_constant",
     "default": "0.0",
-    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+    "description": "Radioactive decay constant [1/s]. Default 0.0."
    },
    {
     "name": "source_term",
@@ -1535,7 +4195,7 @@
    {
     "name": "initial_value",
     "default": "0.0",
-    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+    "description": "Initial inventory [unit]. Default 0.0."
    }
   ],
   "inputs": [
@@ -1702,6 +4362,169 @@
    }
   ]
  },
+ "WaterDetritiationCECE": {
+  "name": "WaterDetritiationCECE",
+  "module": "pathsim_fusion.tritium.fc_15_water_detritiation_system.l1_water_detritiation_cece",
+  "source": "src/pathsim_fusion/tritium/fc_15_water_detritiation_system/l1_water_detritiation_cece.py",
+  "level": "L1",
+  "component": "fc-15-water-detritiation-system",
+  "summary": "Water detritiation by combined electrolysis and catalytic exchange (CECE).",
+  "parameters": [
+   {
+    "name": "n_stages",
+    "default": null,
+    "description": "Number of equilibrium stages of the exchange column [-]."
+   },
+   {
+    "name": "separation_factor",
+    "default": null,
+    "description": "Liquid-vapour separation factor of the column [-]."
+   },
+   {
+    "name": "electrolysis_separation_factor",
+    "default": null,
+    "description": "Separation factor of the electrolyser, water over hydrogen [-]."
+   },
+   {
+    "name": "gas_flow",
+    "default": null,
+    "description": "Hydrogen flow up the column, vented at the top [mol/s]."
+   },
+   {
+    "name": "liquid_flow",
+    "default": null,
+    "description": "Water flow down the column [mol/s]."
+   },
+   {
+    "name": "iss_flow",
+    "default": null,
+    "description": "Hydrogen flow from the electrolyser to the ISS [mol/s]."
+   },
+   {
+    "name": "electrolyser_holdup",
+    "default": null,
+    "description": "Water held in the electrolyser [mol]."
+   },
+   {
+    "name": "decay_constant",
+    "default": null,
+    "description": "Radioactive decay constant [1/s]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial inventory [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "tritium in the water fed to the electrolyser, summed [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium in the electrolyser water [mol]"
+   },
+   {
+    "name": "outflow",
+    "description": "tritium in the hydrogen sent to the ISS [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "radioactive decay [mol/s]"
+   },
+   {
+    "name": "release",
+    "description": "tritium in the hydrogen vented at the top of the column [mol/s]"
+   }
+  ]
+ },
+ "WaterDetritiationStagedColumn": {
+  "name": "WaterDetritiationStagedColumn",
+  "module": "pathsim_fusion.tritium.fc_15_water_detritiation_system.l1_water_detritiation_staged_column",
+  "source": "src/pathsim_fusion/tritium/fc_15_water_detritiation_system/l1_water_detritiation_staged_column.py",
+  "level": "L1",
+  "component": "fc-15-water-detritiation-system",
+  "summary": "Water detritiation by CECE with a dynamic exchange column of N stages.",
+  "parameters": [
+   {
+    "name": "n_stages",
+    "default": null,
+    "description": "Number of equilibrium stages of the exchange column [-]."
+   },
+   {
+    "name": "separation_factor",
+    "default": null,
+    "description": "Liquid-vapour separation factor of the column [-]."
+   },
+   {
+    "name": "electrolysis_separation_factor",
+    "default": null,
+    "description": "Separation factor of the electrolyser, water over hydrogen [-]."
+   },
+   {
+    "name": "gas_flow",
+    "default": null,
+    "description": "Hydrogen flow up the column, vented at the top [mol/s]."
+   },
+   {
+    "name": "liquid_flow",
+    "default": null,
+    "description": "Water flow down the column [mol/s]."
+   },
+   {
+    "name": "iss_flow",
+    "default": null,
+    "description": "Hydrogen flow from the electrolyser to the ISS [mol/s]."
+   },
+   {
+    "name": "stage_holdup",
+    "default": null,
+    "description": "Water held on each stage of the column [mol]."
+   },
+   {
+    "name": "electrolyser_holdup",
+    "default": null,
+    "description": "Water held in the electrolyser [mol]."
+   },
+   {
+    "name": "decay_constant",
+    "default": null,
+    "description": "Radioactive decay constant [1/s]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial inventory, spread over the stages and the electrolyser at a uniform tritium fraction [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "tritium in the water fed to the electrolyser, summed [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium in the column and the electrolyser water [mol]"
+   },
+   {
+    "name": "outflow",
+    "description": "tritium in the hydrogen sent to the ISS [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "radioactive decay [mol/s]"
+   },
+   {
+    "name": "release",
+    "description": "tritium in the hydrogen vented at the top of the column [mol/s]"
+   }
+  ]
+ },
  "WaterDetritiationSystem": {
   "name": "WaterDetritiationSystem",
   "module": "pathsim_fusion.tritium.fc_15_water_detritiation_system.l0_water_detritiation_system",
@@ -1713,17 +4536,17 @@
    {
     "name": "tau",
     "default": "1.0",
-    "description": "Residence time [s]. Must be positive. Default 1.0."
+    "description": "Residence time [s]. Default 1.0."
    },
    {
     "name": "loss_fraction",
     "default": "0.0",
-    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Default 0.0."
    },
    {
     "name": "decay_constant",
     "default": "0.0",
-    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+    "description": "Radioactive decay constant [1/s]. Default 0.0."
    },
    {
     "name": "source_term",
@@ -1733,7 +4556,7 @@
    {
     "name": "initial_value",
     "default": "0.0",
-    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+    "description": "Initial inventory [unit]. Default 0.0."
    }
   ],
   "inputs": [
@@ -1754,6 +4577,90 @@
    {
     "name": "loss",
     "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "WellMixedBlanket": {
+  "name": "WellMixedBlanket",
+  "module": "pathsim_fusion.tritium.fc_10_breeding_blanket.l1_well_mixed_blanket",
+  "source": "src/pathsim_fusion/tritium/fc_10_breeding_blanket/l1_well_mixed_blanket.py",
+  "level": "L1",
+  "component": "fc-10-breeding-blanket",
+  "summary": "Well-mixed liquid blanket that loses tritium through its wall to the coolant.",
+  "parameters": [
+   {
+    "name": "volume",
+    "default": null,
+    "description": "Breeder volume in the blanket [m3]."
+   },
+   {
+    "name": "flow_rate",
+    "default": null,
+    "description": "Breeder flow rate to the tritium extraction [m3/s]."
+   },
+   {
+    "name": "wall_area",
+    "default": null,
+    "description": "Area of the wall between breeder and coolant [m2]."
+   },
+   {
+    "name": "wall_thickness",
+    "default": null,
+    "description": "Thickness of the wall [m]."
+   },
+   {
+    "name": "mass_transfer_coefficient",
+    "default": null,
+    "description": "Liquid-side mass-transfer coefficient [m/s]."
+   },
+   {
+    "name": "permeability",
+    "default": null,
+    "description": "Permeability of the wall [mol/m/s/Pa^0.5]."
+   },
+   {
+    "name": "solubility_law",
+    "default": null,
+    "description": "Solubility law of the liquid, `\"henry\"` or `\"sieverts\"`."
+   },
+   {
+    "name": "solubility",
+    "default": null,
+    "description": "Solubility of the liquid: the Henry constant [mol/m3/Pa] or the Sieverts constant [mol/m3/Pa^0.5], depending on `solubility_law`."
+   },
+   {
+    "name": "decay_constant",
+    "default": null,
+    "description": "Radioactive decay constant [1/s]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial inventory [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "tritium bred in or returned to the blanket, summed [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium in the breeder [mol]"
+   },
+   {
+    "name": "outflow",
+    "description": "tritium that leaves with the breeder to the extraction [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "radioactive decay [mol/s]"
+   },
+   {
+    "name": "permeated",
+    "description": "tritium that permeates through the wall to the coolant [mol/s]"
    }
   ]
  }
