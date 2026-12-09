@@ -1,0 +1,275 @@
+#########################################################################################
+##
+##                          L1 Palladium-Silver Permeator Block
+##     (tritium/fc_05_tokamak_exhaust_processing/l1_palladium_silver_permeator.py)
+##
+##        Level 1 tokamak exhaust processing (FC-5), with one scalar port per
+##                     species (H, D, T, He, impurities).
+##
+#########################################################################################
+
+# IMPORTS ===============================================================================
+
+from typing import ClassVar
+
+import numpy as np
+from pathsim.blocks import DynamicalSystem
+
+from ...constants import GAS_CONSTANT, MOLECULES_PER_ATOM
+
+# BLOCKS ================================================================================
+
+
+class PalladiumSilverPermeator(DynamicalSystem):
+    """Pd-Ag permeator: hydrogen isotopes permeate from the exhaust into vacuum.
+
+    Model of Hörstensmeyer et al., Fusion Sci. Technol. 76, 232 (2020). The
+    exhaust flows through ``n_tubes`` parallel Pd-Ag tubes (lumen); the
+    hydrogen isotopes permeate through the membrane into the evacuated shell
+    at :math:`p_{perm}`, the other species cannot. Each tube is split along
+    its length into ``n_cells`` well-mixed nodes of volume :math:`V_n` and
+    membrane area :math:`A_n`. The state is the hold-up :math:`I_{n,i}` of
+    each species :math:`i` (H, D, T, He, Z, counted as atoms) in each node
+    :math:`n` (Eq. 1):
+
+    .. math::
+
+        \\frac{dI_{n,i}}{dt} = F_{n-1,i} - J_{n,i} - F_{n,i}
+
+    with the feed as :math:`F_{0,i}`. The gas is ideal, so with
+    :math:`m_i` molecules per atom the partial pressures are
+    :math:`p_{n,i} = m_i I_{n,i} R T / V_n` and the node pressure is
+    :math:`p_n = \\sum_i p_{n,i}`. The flux of each hydrogen isotope
+    :math:`j`, in molecules, follows Sieverts' law (Eqs. 7, 12, 13):
+
+    .. math::
+
+        m_j J_{n,j} = \\frac{A_n}{s} \\frac{p_{n,j}}{p_{Q_2,n}} P_j
+        \\left( \\sqrt{p_{Q_2,n}} - \\sqrt{p_{perm}} \\right)
+
+    with :math:`p_{Q_2,n}` the sum of the hydrogen partial pressures. Back
+    permeation is not modelled: the flux is zero where
+    :math:`p_{Q_2,n} < p_{perm}`.
+
+    The paper holds every node at the lumen pressure :math:`p_{feed}` and
+    closes the outflow as the inflow minus the permeation (Eq. 2). That
+    closure gives a negative outflow when the membrane can permeate more
+    than the feed brings. Here instead the molecules leave each node in
+    proportion to its overpressure above :math:`p_{feed}`, with the
+    conductance :math:`C`, and carry the composition of the node (Eq. 3;
+    own construction):
+
+    .. math::
+
+        F_{n,i} = \\frac{C R T}{V_n}
+        \\max\\left( 1 - \\frac{p_{feed}}{p_n}, 0 \\right) I_{n,i}
+
+    A node below :math:`p_{feed}` holds its gas. At steady state the node
+    pressure exceeds :math:`p_{feed}` by the molecular outflow over
+    :math:`C`, and as :math:`C` grows the model tends to the constant
+    pressure model of the paper.
+
+    The hydrogen isotopes are present as H2, D2 and T2; HD, HT and DT are
+    neglected, as in the paper. The permeabilities are per mole of molecules, as in
+    Table II of the paper. The outputs depend on the state only.
+
+    Parameters
+    ----------
+    length : float
+        Tube length [m].
+    diameter : float
+        Membrane (inner tube) diameter [m].
+    thickness : float
+        Membrane thickness [m].
+    n_tubes : int
+        Number of tubes in parallel [-].
+    temperature : float
+        Temperature of the gas and the membrane [K].
+    feed_pressure : float
+        Lumen pressure that the outflow holds [Pa].
+    permeate_pressure : float
+        Pressure on the shell side [Pa].
+    permeability_h : float
+        Permeability of the membrane to H2 [mol/m/s/Pa^0.5].
+    permeability_d : float
+        Permeability of the membrane to D2 [mol/m/s/Pa^0.5].
+    permeability_t : float
+        Permeability of the membrane to T2 [mol/m/s/Pa^0.5].
+    outflow_conductance : float
+        Molecules that leave a node per second per pascal of overpressure
+        [mol/s/Pa].
+    n_cells : int
+        Number of nodes along the tubes [-].
+    initial_value : array[float]
+        Initial amounts of H, D, T, He and Z in the lumen, spread evenly over
+        the nodes [mol].
+
+    Inputs
+    ------
+    n_H (0) : protium in the feed [mol/s]
+    n_D (1) : deuterium in the feed [mol/s]
+    n_T (2) : tritium in the feed [mol/s]
+    n_He (3) : helium in the feed [mol/s]
+    n_Z (4) : impurities in the feed [mol/s]
+
+    Outputs
+    -------
+    perm_H (0) : protium permeated [mol/s]
+    perm_D (1) : deuterium permeated [mol/s]
+    perm_T (2) : tritium permeated [mol/s]
+    ret_H (3) : protium in the retentate [mol/s]
+    ret_D (4) : deuterium in the retentate [mol/s]
+    ret_T (5) : tritium in the retentate [mol/s]
+    ret_He (6) : helium in the retentate [mol/s]
+    ret_Z (7) : impurities in the retentate [mol/s]
+    efficiency (8) : hydrogen removal efficiency, permeate over permeate plus
+        retentate hydrogen [-]
+    inventory (9) : tritium held in the lumen gas [mol]
+    """
+
+    input_port_labels: ClassVar[dict[str, int]] = {
+        "n_H": 0,
+        "n_D": 1,
+        "n_T": 2,
+        "n_He": 3,
+        "n_Z": 4,
+    }
+
+    output_port_labels: ClassVar[dict[str, int]] = {
+        "perm_H": 0,
+        "perm_D": 1,
+        "perm_T": 2,
+        "ret_H": 3,
+        "ret_D": 4,
+        "ret_T": 5,
+        "ret_He": 6,
+        "ret_Z": 7,
+        "efficiency": 8,
+        "inventory": 9,
+    }
+
+    def __init__(
+        self,
+        length: float,
+        diameter: float,
+        thickness: float,
+        n_tubes: int,
+        temperature: float,
+        feed_pressure: float,
+        permeate_pressure: float,
+        permeability_h: float,
+        permeability_d: float,
+        permeability_t: float,
+        outflow_conductance: float,
+        n_cells: int,
+        initial_value: np.ndarray,
+    ):
+
+        # store parameters
+        self.length = length
+        self.diameter = diameter
+        self.thickness = thickness
+        self.n_tubes = n_tubes
+        self.temperature = temperature
+        self.feed_pressure = feed_pressure
+        self.permeate_pressure = permeate_pressure
+        self.permeability_h = permeability_h
+        self.permeability_d = permeability_d
+        self.permeability_t = permeability_t
+        self.outflow_conductance = outflow_conductance
+        self.n_cells = n_cells
+
+        # rhs of the node balances
+        def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            holdup, feed = x.reshape(self.n_cells, 5), u
+            permeation, outflow, _, _ = self._flows(holdup)
+            inflow = np.vstack((feed, outflow[:-1]))
+            return (inflow - permeation - outflow).ravel()
+
+        # jacobian of rhs wrt x, block lower bidiagonal over the nodes
+        def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            holdup = x.reshape(self.n_cells, 5)
+            _, _, d_permeation, d_outflow = self._flows(holdup)
+            jac = np.zeros((self.n_cells, 5, self.n_cells, 5))
+            for n in range(self.n_cells):
+                jac[n, :, n, :] = -d_permeation[n] - d_outflow[n]
+                if n > 0:
+                    jac[n, :, n - 1, :] = d_outflow[n - 1]
+            return jac.reshape(5 * self.n_cells, 5 * self.n_cells)
+
+        # output function: permeate, retentate, efficiency and inventory
+        def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
+            holdup = x.reshape(self.n_cells, 5)
+            permeation, outflow, _, _ = self._flows(holdup)
+            permeate = np.sum(permeation[:, :3], axis=0)
+            retentate = outflow[-1]
+            hydrogen = np.sum(permeate) + np.sum(retentate[:3])
+            efficiency = np.sum(permeate) / hydrogen if hydrogen > 0 else 0.0
+            inventory = np.sum(holdup[:, 2])
+            return np.concatenate((permeate, retentate, [efficiency, inventory]))
+
+        super().__init__(
+            func_dyn=_fn_d,
+            jac_dyn=_jc_d,
+            func_alg=_fn_a,
+            initial_value=np.tile(np.asarray(initial_value) / n_cells, n_cells),
+        )
+
+    @property
+    def node_area(self) -> float:
+        """Membrane area of one node over all tubes, Eq. 9 [m2]."""
+        return self.n_tubes * np.pi * self.diameter * self.length / self.n_cells
+
+    @property
+    def node_volume(self) -> float:
+        """Lumen volume of one node over all tubes, Eq. 10 [m3]."""
+        return self.n_tubes * np.pi * self.diameter**2 / 4 * self.length / self.n_cells
+
+    def _flows(self, holdup: np.ndarray) -> tuple[np.ndarray, ...]:
+        """Permeation and outflow of each species in each node, in atoms [mol/s].
+
+        Also returns their derivatives with respect to the hold-up of the same
+        node, as arrays of shape (n_cells, 5, 5) [1/s].
+        """
+        permeability = np.array(
+            [self.permeability_h, self.permeability_d, self.permeability_t]
+        )
+        p_perm, p_feed = self.permeate_pressure, self.feed_pressure
+
+        # partial pressures of the ideal gas in each node
+        rt_per_volume = GAS_CONSTANT * self.temperature / self.node_volume
+        pressure_per_atom = MOLECULES_PER_ATOM * rt_per_volume  # [Pa/mol]
+        pressure = holdup @ pressure_per_atom
+        p_q2 = holdup[:, :3] @ pressure_per_atom[:3]
+
+        # sieverts flux of each isotope, zero for He and Z (Eqs. 7, 12, 13); the
+        # bound by the permeate pressure leaves the flux unchanged and zero below it
+        bounded = np.maximum(p_q2, p_perm)
+        drive = (np.sqrt(bounded) - np.sqrt(p_perm)) / bounded
+        d_drive = np.where(
+            p_q2 > p_perm, (np.sqrt(p_perm) - np.sqrt(bounded) / 2) / bounded**2, 0.0
+        )
+        conductance = self.node_area / self.thickness * permeability * rt_per_volume
+        permeation = np.zeros_like(holdup)
+        permeation[:, :3] = conductance * holdup[:, :3] * drive[:, None]
+        d_permeation = np.zeros((self.n_cells, 5, 5))
+        d_permeation[:, :3, :3] = conductance[:, None] * (
+            np.eye(3) * drive[:, None, None]
+            + (holdup[:, :3] * d_drive[:, None])[:, :, None] * pressure_per_atom[:3]
+        )
+
+        # outflow at the node composition, driven by the overpressure
+        bounded = np.maximum(pressure, p_feed)
+        rate = self.outflow_conductance * rt_per_volume * (bounded - p_feed) / bounded
+        d_rate = np.where(
+            pressure > p_feed,
+            self.outflow_conductance * rt_per_volume * p_feed / bounded**2,
+            0.0,
+        )
+        outflow = rate[:, None] * holdup
+        d_outflow = (
+            np.eye(5) * rate[:, None, None]
+            + (holdup * d_rate[:, None])[:, :, None] * pressure_per_atom
+        )
+
+        return permeation, outflow, d_permeation, d_outflow
