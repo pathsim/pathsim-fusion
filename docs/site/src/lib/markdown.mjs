@@ -138,6 +138,32 @@ function blockPanel(name) {
 </section>`;
 }
 
+// ---- one citation for a run of equations ---------------------------------------
+
+// When several equations in a row come from the same source, the sentence that
+// introduces each one cites it: "[Meschini 2023, Eq. 5]". Only the first keeps
+// the citation; the following ones keep the locator alone, "(Eq. 5)". A heading
+// or a different source starts a new run.
+const LEAD_CITATION = /\[([^\];,]+? \d{4}[a-z]?), ([^\];]+)\](:?\s*)$/;
+
+function remarkRepeatedSources() {
+  return (tree) => {
+    let last = null;
+    tree.children.forEach((node, i) => {
+      if (node.type === 'heading') last = null;
+      if (node.type !== 'paragraph') return;
+      let next = i + 1;
+      while (tree.children[next]?.type === 'leafDirective') next += 1;
+      if (tree.children[next]?.type !== 'math') return;
+      const tail = node.children.at(-1);
+      const match = tail?.type === 'text' && tail.value.match(LEAD_CITATION);
+      if (!match) return;
+      if (match[1] === last) tail.value = tail.value.replace(LEAD_CITATION, `(${match[2]})${match[3]}`);
+      last = match[1];
+    });
+  };
+}
+
 // ---- equations ---------------------------------------------------------------
 
 function rehypeEquations() {
@@ -146,6 +172,7 @@ function rehypeEquations() {
     const provenance = { verified: 0, unverified: 0, own: 0 };
     file.data.provenance = provenance;
     let count = 0;
+    let lastMarked = null;
     visit(tree, 'element', (node, index, parent) => {
       const code = node.tagName === 'pre' ? node.children[0] : node;
       const classes = code?.properties?.className ?? [];
@@ -182,7 +209,17 @@ function rehypeEquations() {
         const flag = el('span', { className: ['provenance-flag'] }, [text(PROVENANCE[status] + (given ? '.' : ''))]);
         // a verified equation carries no note: only what is not verified is marked
         if (given && status === 'verified') parent.children.splice(next, 1);
-        else if (given) source.children.unshift(flag, text(' Source: '));
+        else if (given) {
+          // in a run of marked equations with one source, the source is named once
+          const key = `${status}:${toString(source).replace(/^\[|\]$/g, '').split(',')[0]}`;
+          // "[own construction, built on X]" reads "Built on X." after the flag
+          const built = status === 'own' && toString(source).match(/^\[own construction(?:, )?(.*)\]$/i);
+          if (key === lastMarked || (built && !built[1])) source.children = [flag];
+          else if (built) source.children = [flag, text(` ${built[1][0].toUpperCase()}${built[1].slice(1)}.`)];
+          else source.children.unshift(flag, text(' Source: '));
+          lastMarked = key;
+        }
+        if (status === 'verified' || !given) lastMarked = null;
         parent.children[index] = el('div', properties, children);
         if (!given)
           parent.children.splice(index + 1, 0, el('p', { className: ['provenance', `provenance-${status}`] }, [flag]));
@@ -371,6 +408,7 @@ export async function renderMarkdown(source, name = 'page') {
     .use(remarkGfm)
     .use(remarkMath)
     .use(remarkDirective)
+    .use(remarkRepeatedSources)
     .use(remarkContainers)
     .use(remarkRehype, { allowDangerousHtml: true })
     .use(rehypeSlug)
