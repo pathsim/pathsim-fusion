@@ -1,0 +1,1760 @@
+{
+ "AirDetritiationSystem": {
+  "name": "AirDetritiationSystem",
+  "module": "pathsim_fusion.tritium.fc_17_air_detritiation_system.l0_air_detritiation_system",
+  "source": "src/pathsim_fusion/tritium/fc_17_air_detritiation_system/l0_air_detritiation_system.py",
+  "level": "L0",
+  "component": "fc-17-air-detritiation-system",
+  "summary": "Air detritiation system as a residence time model (lowest fidelity).",
+  "parameters": [
+   {
+    "name": "tau",
+    "default": "1.0",
+    "description": "Residence time [s]. Must be positive. Default 1.0."
+   },
+   {
+    "name": "loss_fraction",
+    "default": "0.0",
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "decay_constant",
+    "default": "0.0",
+    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "source_term",
+    "default": "0.0",
+    "description": "Constant generation rate inside the component [unit/s]. Default 0.0."
+   },
+   {
+    "name": "initial_value",
+    "default": "0.0",
+    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed [unit/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "inventory of the air detritiation system [unit]"
+   },
+   {
+    "name": "outflow",
+    "description": "recovered tritium, `inventory / tau` [unit/s]"
+   },
+   {
+    "name": "loss",
+    "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "BreedingBlanket": {
+  "name": "BreedingBlanket",
+  "module": "pathsim_fusion.tritium.fc_10_breeding_blanket.l0_breeding_blanket",
+  "source": "src/pathsim_fusion/tritium/fc_10_breeding_blanket/l0_breeding_blanket.py",
+  "level": "L0",
+  "component": "fc-10-breeding-blanket",
+  "summary": "Breeding blanket as a residence time model (lowest fidelity).",
+  "parameters": [
+   {
+    "name": "tau",
+    "default": "4500.0",
+    "description": "Residence time [s]. Must be positive. Default 4500.0."
+   },
+   {
+    "name": "loss_fraction",
+    "default": "0.0",
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "decay_constant",
+    "default": "0.0",
+    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "source_term",
+    "default": "0.0",
+    "description": "Constant generation rate inside the component [unit/s]. Default 0.0."
+   },
+   {
+    "name": "initial_value",
+    "default": "0.0",
+    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed [unit/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "inventory of the blanket [unit]"
+   },
+   {
+    "name": "outflow",
+    "description": "flow to the tritium extraction, `inventory / tau` [unit/s]"
+   },
+   {
+    "name": "loss",
+    "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "BubbleColumnExtractor": {
+  "name": "BubbleColumnExtractor",
+  "module": "pathsim_fusion.tritium.fc_11_tritium_extraction_system.l1_bubble_column_extractor",
+  "source": "src/pathsim_fusion/tritium/fc_11_tritium_extraction_system/l1_bubble_column_extractor.py",
+  "level": "L1",
+  "component": "fc-11-tritium-extraction-system",
+  "summary": "Bubble column: purge gas bubbled through the breeder, closed-form efficiency.",
+  "parameters": [
+   {
+    "name": "height",
+    "default": null,
+    "description": "Height of the column [m]."
+   },
+   {
+    "name": "diameter",
+    "default": null,
+    "description": "Diameter of the column [m]."
+   },
+   {
+    "name": "flow_rate",
+    "default": null,
+    "description": "Volumetric flow rate of the liquid [m3/s]."
+   },
+   {
+    "name": "gas_holdup",
+    "default": null,
+    "description": "Gas volume fraction [-]."
+   },
+   {
+    "name": "volumetric_transfer_coefficient",
+    "default": null,
+    "description": "Specific area times liquid mass-transfer coefficient, per liquid volume [1/s]."
+   },
+   {
+    "name": "dispersion_coefficient",
+    "default": null,
+    "description": "Axial dispersion coefficient of the liquid, zero for plug flow [m2/s]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial inventory [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "tritium entering with the breeder, summed [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium held in the liquid [mol]"
+   },
+   {
+    "name": "extracted",
+    "description": "tritium carried away by the purge gas [mol/s]"
+   },
+   {
+    "name": "residual",
+    "description": "tritium that leaves with the breeder [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "tritium lost, zero in this model [mol/s]"
+   }
+  ]
+ },
+ "BubbleColumnStaged": {
+  "name": "BubbleColumnStaged",
+  "module": "pathsim_fusion.tritium.fc_11_tritium_extraction_system.l1_bubble_column_staged",
+  "source": "src/pathsim_fusion/tritium/fc_11_tritium_extraction_system/l1_bubble_column_staged.py",
+  "level": "L1",
+  "component": "fc-11-tritium-extraction-system",
+  "summary": "Bubble column in stages, with the back-pressure of tritium in the purge gas.",
+  "parameters": [
+   {
+    "name": "height",
+    "default": null,
+    "description": "Height of the column [m]."
+   },
+   {
+    "name": "diameter",
+    "default": null,
+    "description": "Diameter of the column [m]."
+   },
+   {
+    "name": "flow_rate",
+    "default": null,
+    "description": "Volumetric flow rate of the liquid [m3/s]."
+   },
+   {
+    "name": "gas_holdup",
+    "default": null,
+    "description": "Gas volume fraction [-]."
+   },
+   {
+    "name": "volumetric_transfer_coefficient",
+    "default": null,
+    "description": "Specific area times liquid mass-transfer coefficient, per liquid volume [1/s]."
+   },
+   {
+    "name": "gas_flow_rate",
+    "default": null,
+    "description": "Molar flow rate of the purge gas [mol/s]."
+   },
+   {
+    "name": "gas_pressure",
+    "default": null,
+    "description": "Pressure of the purge gas [Pa]."
+   },
+   {
+    "name": "solubility",
+    "default": null,
+    "description": "Sieverts constant of the liquid [mol/m3/Pa^0.5]."
+   },
+   {
+    "name": "n_cells",
+    "default": null,
+    "description": "Number of stages along the column [-]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial inventory, spread evenly over the stages [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "tritium entering with the breeder, summed [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium held in the liquid [mol]"
+   },
+   {
+    "name": "extracted",
+    "description": "tritium carried out of the top by the purge gas [mol/s]"
+   },
+   {
+    "name": "residual",
+    "description": "tritium that leaves with the breeder [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "tritium lost, zero in this model [mol/s]"
+   },
+   {
+    "name": "y_T2_out",
+    "description": "mole fraction of T2 in the gas leaving the top [-]"
+   }
+  ]
+ },
+ "Bubbler4": {
+  "name": "Bubbler4",
+  "module": "pathsim_fusion.tritium.measurement.bubbler",
+  "source": "src/pathsim_fusion/tritium/measurement/bubbler.py",
+  "level": null,
+  "component": null,
+  "summary": "Tritium bubbling system with sequential vial collection stages.",
+  "parameters": [
+   {
+    "name": "conversion_efficiency",
+    "default": "0.9",
+    "description": ""
+   },
+   {
+    "name": "vial_efficiency",
+    "default": "0.9",
+    "description": ""
+   },
+   {
+    "name": "replacement_times",
+    "default": "None",
+    "description": "Times at which each vial is replaced with a fresh one. If None, no replacement events are created. If a single value is provided, it is used for all vials. If a single list of floats is provided, it will be used for all vials. If a list of four lists is provided, each sublist corresponds to the replacement times for each vial."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "sample_in_soluble",
+    "description": "soluble tritium flow rate into the bubbler"
+   },
+   {
+    "name": "sample_in_insoluble",
+    "description": "insoluble tritium flow rate into the bubbler"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "vial1",
+    "description": "tritium inventory in vial 1"
+   },
+   {
+    "name": "vial2",
+    "description": "tritium inventory in vial 2"
+   },
+   {
+    "name": "vial3",
+    "description": "tritium inventory in vial 3"
+   },
+   {
+    "name": "vial4",
+    "description": "tritium inventory in vial 4"
+   },
+   {
+    "name": "sample_out",
+    "description": "uncaptured tritium flow rate leaving the bubbler"
+   }
+  ]
+ },
+ "CoolantPurification": {
+  "name": "CoolantPurification",
+  "module": "pathsim_fusion.tritium.fc_12_coolant_purification.l0_coolant_purification",
+  "source": "src/pathsim_fusion/tritium/fc_12_coolant_purification/l0_coolant_purification.py",
+  "level": "L0",
+  "component": "fc-12-coolant-purification",
+  "summary": "Coolant purification system as a residence time model (lowest fidelity).",
+  "parameters": [
+   {
+    "name": "tau",
+    "default": "1.0",
+    "description": "Residence time [s]. Must be positive. Default 1.0."
+   },
+   {
+    "name": "loss_fraction",
+    "default": "0.0",
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "decay_constant",
+    "default": "0.0",
+    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "source_term",
+    "default": "0.0",
+    "description": "Constant generation rate inside the component [unit/s]. Default 0.0."
+   },
+   {
+    "name": "initial_value",
+    "default": "0.0",
+    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed [unit/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "inventory of the coolant purification [unit]"
+   },
+   {
+    "name": "outflow",
+    "description": "recovered tritium, `inventory / tau` [unit/s]"
+   },
+   {
+    "name": "loss",
+    "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "DetritiationSystem": {
+  "name": "DetritiationSystem",
+  "module": "pathsim_fusion.tritium.detritiation_system",
+  "source": "src/pathsim_fusion/tritium/detritiation_system.py",
+  "level": null,
+  "component": null,
+  "summary": "Detritiation system as a residence time model (lowest fidelity).",
+  "parameters": [
+   {
+    "name": "tau",
+    "default": "3600.0",
+    "description": "Residence time [s]. Must be positive. Default 3600.0."
+   },
+   {
+    "name": "loss_fraction",
+    "default": "0.0",
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "decay_constant",
+    "default": "0.0",
+    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "source_term",
+    "default": "0.0",
+    "description": "Constant generation rate inside the component [unit/s]. Default 0.0."
+   },
+   {
+    "name": "initial_value",
+    "default": "0.0",
+    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed [unit/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "inventory of the detritiation system [unit]"
+   },
+   {
+    "name": "outflow",
+    "description": "recovered tritium, `inventory / tau` [unit/s]"
+   },
+   {
+    "name": "loss",
+    "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "DirectInternalRecycling": {
+  "name": "DirectInternalRecycling",
+  "module": "pathsim_fusion.tritium.fc_04_direct_internal_recycling.l0_direct_internal_recycling",
+  "source": "src/pathsim_fusion/tritium/fc_04_direct_internal_recycling/l0_direct_internal_recycling.py",
+  "level": "L0",
+  "component": "fc-04-direct-internal-recycling",
+  "summary": "Direct internal recycling as a residence time model (lowest fidelity).",
+  "parameters": [
+   {
+    "name": "tau",
+    "default": "1.0",
+    "description": "Residence time [s]. Must be positive. Default 1.0."
+   },
+   {
+    "name": "loss_fraction",
+    "default": "0.0",
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "decay_constant",
+    "default": "0.0",
+    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "source_term",
+    "default": "0.0",
+    "description": "Constant generation rate inside the component [unit/s]. Default 0.0."
+   },
+   {
+    "name": "initial_value",
+    "default": "0.0",
+    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed [unit/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "inventory of the direct internal recycling [unit]"
+   },
+   {
+    "name": "outflow",
+    "description": "recycled fuel, `inventory / tau` [unit/s]"
+   },
+   {
+    "name": "loss",
+    "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "FuelCycleComponent": {
+  "name": "FuelCycleComponent",
+  "module": "pathsim_fusion.tritium.fuel_cycle",
+  "source": "src/pathsim_fusion/tritium/fuel_cycle.py",
+  "level": null,
+  "component": null,
+  "summary": "Lumped fuel cycle component with a residence time, losses and decay.",
+  "parameters": [
+   {
+    "name": "tau",
+    "default": "1.0",
+    "description": "Residence time [s]. Must be positive. Default 1.0."
+   },
+   {
+    "name": "loss_fraction",
+    "default": "0.0",
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "decay_constant",
+    "default": "0.0",
+    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "source_term",
+    "default": "0.0",
+    "description": "Constant generation rate inside the component [unit/s]. Default 0.0."
+   },
+   {
+    "name": "initial_value",
+    "default": "0.0",
+    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed [unit/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "inventory of the component [unit]"
+   },
+   {
+    "name": "outflow",
+    "description": "flow to the next component, `inventory / tau` [unit/s]"
+   },
+   {
+    "name": "loss",
+    "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "FuellingSystem": {
+  "name": "FuellingSystem",
+  "module": "pathsim_fusion.tritium.fc_02_fuelling_system.l0_fuelling_system",
+  "source": "src/pathsim_fusion/tritium/fc_02_fuelling_system/l0_fuelling_system.py",
+  "level": "L0",
+  "component": "fc-02-fuelling-system",
+  "summary": "Fuelling system as a residence time model (lowest fidelity).",
+  "parameters": [
+   {
+    "name": "tau",
+    "default": "1.0",
+    "description": "Residence time [s]. Must be positive. Default 1.0."
+   },
+   {
+    "name": "loss_fraction",
+    "default": "0.0",
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "decay_constant",
+    "default": "0.0",
+    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "source_term",
+    "default": "0.0",
+    "description": "Constant generation rate inside the component [unit/s]. Default 0.0."
+   },
+   {
+    "name": "initial_value",
+    "default": "0.0",
+    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed [unit/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "inventory of the fuelling system [unit]"
+   },
+   {
+    "name": "outflow",
+    "description": "flow to the plasma, `inventory / tau` [unit/s]"
+   },
+   {
+    "name": "loss",
+    "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "FusionChamberPump": {
+  "name": "FusionChamberPump",
+  "module": "pathsim_fusion.tritium.fc_03_fusion_chamber_pump.l0_fusion_chamber_pump",
+  "source": "src/pathsim_fusion/tritium/fc_03_fusion_chamber_pump/l0_fusion_chamber_pump.py",
+  "level": "L0",
+  "component": "fc-03-fusion-chamber-pump",
+  "summary": "Fusion chamber vacuum pump with direct internal recycling (lowest fidelity).",
+  "parameters": [
+   {
+    "name": "tau",
+    "default": "600.0",
+    "description": "Residence time [s]. Must be positive. Default 600.0."
+   },
+   {
+    "name": "dir_fraction",
+    "default": "0.3",
+    "description": "Fraction of the outflow that is recycled directly [-]. Must be between 0 and 1. Default 0.3."
+   },
+   {
+    "name": "loss_fraction",
+    "default": "0.0",
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "decay_constant",
+    "default": "0.0",
+    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "source_term",
+    "default": "0.0",
+    "description": "Constant generation rate inside the component [unit/s]. Default 0.0."
+   },
+   {
+    "name": "initial_value",
+    "default": "0.0",
+    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed [unit/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "inventory of the pump [unit]"
+   },
+   {
+    "name": "recycled",
+    "description": "directly recycled fuel, `dir_fraction * inventory / tau` [unit/s]"
+   },
+   {
+    "name": "exhaust",
+    "description": "flow to the exhaust processing [unit/s]"
+   },
+   {
+    "name": "loss",
+    "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "GasDetritiationSystem": {
+  "name": "GasDetritiationSystem",
+  "module": "pathsim_fusion.tritium.fc_16_gas_detritiation_system.l0_gas_detritiation_system",
+  "source": "src/pathsim_fusion/tritium/fc_16_gas_detritiation_system/l0_gas_detritiation_system.py",
+  "level": "L0",
+  "component": "fc-16-gas-detritiation-system",
+  "summary": "Gas detritiation system as a residence time model (lowest fidelity).",
+  "parameters": [
+   {
+    "name": "tau",
+    "default": "1.0",
+    "description": "Residence time [s]. Must be positive. Default 1.0."
+   },
+   {
+    "name": "loss_fraction",
+    "default": "0.0",
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "decay_constant",
+    "default": "0.0",
+    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "source_term",
+    "default": "0.0",
+    "description": "Constant generation rate inside the component [unit/s]. Default 0.0."
+   },
+   {
+    "name": "initial_value",
+    "default": "0.0",
+    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed [unit/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "inventory of the gas detritiation system [unit]"
+   },
+   {
+    "name": "outflow",
+    "description": "recovered tritium, `inventory / tau` [unit/s]"
+   },
+   {
+    "name": "loss",
+    "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "GasLiquidContactor": {
+  "name": "GasLiquidContactor",
+  "module": "pathsim_fusion.tritium.fc_11_tritium_extraction_system.l1_gas_liquid_contactor",
+  "source": "src/pathsim_fusion/tritium/fc_11_tritium_extraction_system/l1_gas_liquid_contactor.py",
+  "level": "L1",
+  "component": "fc-11-tritium-extraction-system",
+  "summary": "Counter-current bubble column gas-liquid contactor for tritium extraction.",
+  "parameters": [
+   {
+    "name": "P_in",
+    "default": null,
+    "description": "Inlet operating pressure [Pa]."
+   },
+   {
+    "name": "L",
+    "default": null,
+    "description": "Column height [m]."
+   },
+   {
+    "name": "D",
+    "default": null,
+    "description": "Column diameter [m]."
+   },
+   {
+    "name": "T",
+    "default": null,
+    "description": "Operating temperature [K]. Used to compute temperature-dependent LiPb properties (density, viscosity, Sieverts' constant, etc.)."
+   },
+   {
+    "name": "BCs",
+    "default": null,
+    "description": "Boundary condition type for the BVP: `\"C-C\"` (closed-closed) or `\"O-C\"` (open-closed)."
+   },
+   {
+    "name": "g",
+    "default": "9.80665",
+    "description": "Gravitational acceleration [m/s\u00b2]. Default: `scipy.constants.g`."
+   },
+   {
+    "name": "initial_nb_of_elements",
+    "default": "20",
+    "description": "Number of equidistant mesh elements for the initial BVP grid, which is refined further towards both ends of the column. Default: 20."
+   },
+   {
+    "name": "tol",
+    "default": "1e-05",
+    "description": "Solver tolerance for the BVP. Default: 1e-5."
+   },
+   {
+    "name": "max_nodes",
+    "default": "10000",
+    "description": "Maximum number of mesh nodes allowed during BVP refinement. Default: 10000."
+   }
+  ],
+  "inputs": [],
+  "outputs": []
+ },
+ "HeatExchangerPermeation": {
+  "name": "HeatExchangerPermeation",
+  "module": "pathsim_fusion.tritium.fc_13_heat_exchanger_permeation.l0_heat_exchanger_permeation",
+  "source": "src/pathsim_fusion/tritium/fc_13_heat_exchanger_permeation/l0_heat_exchanger_permeation.py",
+  "level": "L0",
+  "component": "fc-13-heat-exchanger-permeation",
+  "summary": "Heat exchanger tritium holdup with a permeated fraction (lowest fidelity).",
+  "parameters": [
+   {
+    "name": "tau",
+    "default": "1000.0",
+    "description": "Residence time [s]. Must be positive. Default 1000.0."
+   },
+   {
+    "name": "permeation_fraction",
+    "default": "0.0001",
+    "description": "Fraction of the outflow that permeates through the wall [-]. Must be between 0 and 1. Default 1e-4."
+   },
+   {
+    "name": "loss_fraction",
+    "default": "0.0",
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "decay_constant",
+    "default": "0.0",
+    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "source_term",
+    "default": "0.0",
+    "description": "Constant generation rate inside the component [unit/s]. Default 0.0."
+   },
+   {
+    "name": "initial_value",
+    "default": "0.0",
+    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed [unit/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "inventory of the heat exchanger [unit]"
+   },
+   {
+    "name": "permeated",
+    "description": "tritium permeating through the wall [unit/s]"
+   },
+   {
+    "name": "returned",
+    "description": "tritium returning with the fluid [unit/s]"
+   },
+   {
+    "name": "loss",
+    "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "IonisationChamber": {
+  "name": "IonisationChamber",
+  "module": "pathsim_fusion.tritium.measurement.ionisation_chamber",
+  "source": "src/pathsim_fusion/tritium/measurement/ionisation_chamber.py",
+  "level": null,
+  "component": null,
+  "summary": "Flow-through ionisation chamber for tritium detection.",
+  "parameters": [
+   {
+    "name": "detection_efficiency",
+    "default": "1.0",
+    "description": "Constant detection efficiency [-]. Must be non-negative. Unused if `func_efficiency` is given. Default 1.0."
+   },
+   {
+    "name": "detection_threshold",
+    "default": "None",
+    "description": "Detection limit on the concentration, in the units of `flux_in / flow_rate`. Below it the signal is zero. Must be non-negative. Default None (no threshold)."
+   },
+   {
+    "name": "func_efficiency",
+    "default": "None",
+    "description": "Concentration-dependent efficiency `f(c) -> float`. Replaces `detection_efficiency` when given. Default None."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "flux_in",
+    "description": "tritium flux into the chamber [e.g. Bq/s or mol/s]"
+   },
+   {
+    "name": "flow_rate",
+    "description": "volumetric flow rate through the chamber [m\u00b3/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "flux_out",
+    "description": "tritium flux out of the chamber, equal to `flux_in`"
+   },
+   {
+    "name": "signal",
+    "description": "chamber signal, efficiency times concentration"
+   }
+  ]
+ },
+ "IsotopeAdjustmentSystem": {
+  "name": "IsotopeAdjustmentSystem",
+  "module": "pathsim_fusion.tritium.fc_07_isotope_adjustment_system.l0_isotope_adjustment_system",
+  "source": "src/pathsim_fusion/tritium/fc_07_isotope_adjustment_system/l0_isotope_adjustment_system.py",
+  "level": "L0",
+  "component": "fc-07-isotope-adjustment-system",
+  "summary": "Isotope adjustment system as a residence time model (lowest fidelity).",
+  "parameters": [
+   {
+    "name": "tau",
+    "default": "1.0",
+    "description": "Residence time [s]. Must be positive. Default 1.0."
+   },
+   {
+    "name": "loss_fraction",
+    "default": "0.0",
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "decay_constant",
+    "default": "0.0",
+    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "source_term",
+    "default": "0.0",
+    "description": "Constant generation rate inside the component [unit/s]. Default 0.0."
+   },
+   {
+    "name": "initial_value",
+    "default": "0.0",
+    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed [unit/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "inventory of the isotope adjustment system [unit]"
+   },
+   {
+    "name": "outflow",
+    "description": "blended fuel, `inventory / tau` [unit/s]"
+   },
+   {
+    "name": "loss",
+    "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "IsotopeSeparationSystem": {
+  "name": "IsotopeSeparationSystem",
+  "module": "pathsim_fusion.tritium.fc_06_isotope_separation_system.l0_isotope_separation_system",
+  "source": "src/pathsim_fusion/tritium/fc_06_isotope_separation_system/l0_isotope_separation_system.py",
+  "level": "L0",
+  "component": "fc-06-isotope-separation-system",
+  "summary": "Isotope separation system as a residence time model with a waste fraction.",
+  "parameters": [
+   {
+    "name": "tau",
+    "default": "13320.0",
+    "description": "Residence time [s]. Must be positive. Default 13320.0."
+   },
+   {
+    "name": "waste_fraction",
+    "default": "0.1",
+    "description": "Fraction of the outflow that goes to the detritiation [-]. Must be between 0 and 1. Default 0.1."
+   },
+   {
+    "name": "loss_fraction",
+    "default": "0.0",
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "decay_constant",
+    "default": "0.0",
+    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "source_term",
+    "default": "0.0",
+    "description": "Constant generation rate inside the component [unit/s]. Default 0.0."
+   },
+   {
+    "name": "initial_value",
+    "default": "0.0",
+    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed [unit/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "inventory of the isotope separation [unit]"
+   },
+   {
+    "name": "product",
+    "description": "separated fuel to the storage [unit/s]"
+   },
+   {
+    "name": "waste",
+    "description": "waste stream to the detritiation [unit/s]"
+   },
+   {
+    "name": "loss",
+    "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "PermeatorAgainstVacuum": {
+  "name": "PermeatorAgainstVacuum",
+  "module": "pathsim_fusion.tritium.fc_11_tritium_extraction_system.l1_permeator_against_vacuum",
+  "source": "src/pathsim_fusion/tritium/fc_11_tritium_extraction_system/l1_permeator_against_vacuum.py",
+  "level": "L1",
+  "component": "fc-11-tritium-extraction-system",
+  "summary": "Permeator against vacuum: breeder flowing through tubes that tritium permeates.",
+  "parameters": [
+   {
+    "name": "length",
+    "default": null,
+    "description": "Tube length [m]."
+   },
+   {
+    "name": "inner_diameter",
+    "default": null,
+    "description": "Tube inner diameter [m]."
+   },
+   {
+    "name": "outer_diameter",
+    "default": null,
+    "description": "Tube outer diameter [m]."
+   },
+   {
+    "name": "velocity",
+    "default": null,
+    "description": "Liquid velocity in the tubes [m/s]."
+   },
+   {
+    "name": "n_tubes",
+    "default": null,
+    "description": "Number of tubes in parallel [-]."
+   },
+   {
+    "name": "mass_transfer_coefficient",
+    "default": null,
+    "description": "Liquid-side mass-transfer coefficient [m/s]."
+   },
+   {
+    "name": "permeability",
+    "default": null,
+    "description": "Permeability of the tube wall [mol/m/s/Pa^0.5]."
+   },
+   {
+    "name": "solubility_law",
+    "default": null,
+    "description": "Solubility law of the liquid, `\"henry\"` or `\"sieverts\"`."
+   },
+   {
+    "name": "solubility",
+    "default": null,
+    "description": "Solubility of the liquid: the Henry constant [mol/m3/Pa] or the Sieverts constant [mol/m3/Pa^0.5], depending on `solubility_law`."
+   },
+   {
+    "name": "n_cells",
+    "default": null,
+    "description": "Number of cells along the tubes [-]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial inventory, spread evenly over the cells [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "tritium entering with the breeder, summed [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium held in the liquid [mol]"
+   },
+   {
+    "name": "extracted",
+    "description": "tritium permeated into vacuum [mol/s]"
+   },
+   {
+    "name": "residual",
+    "description": "tritium that leaves with the breeder [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "tritium lost, zero in this model [mol/s]"
+   }
+  ]
+ },
+ "Plasma": {
+  "name": "Plasma",
+  "module": "pathsim_fusion.tritium.fc_01_plasma.l0_plasma",
+  "source": "src/pathsim_fusion/tritium/fc_01_plasma/l0_plasma.py",
+  "level": "L0",
+  "component": "fc-01-plasma",
+  "summary": "Plasma as a residence time model (lowest fidelity).",
+  "parameters": [
+   {
+    "name": "tau",
+    "default": "1.0",
+    "description": "Residence time [s]. Must be positive. Default 1.0."
+   },
+   {
+    "name": "loss_fraction",
+    "default": "0.0",
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "decay_constant",
+    "default": "0.0",
+    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "source_term",
+    "default": "0.0",
+    "description": "Constant generation rate inside the component [unit/s]. Default 0.0."
+   },
+   {
+    "name": "initial_value",
+    "default": "0.0",
+    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed [unit/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "inventory of the plasma [unit]"
+   },
+   {
+    "name": "outflow",
+    "description": "flow to the fusion chamber pump, `inventory / tau` [unit/s]"
+   },
+   {
+    "name": "loss",
+    "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "PlasmaFacingComponent": {
+  "name": "PlasmaFacingComponent",
+  "module": "pathsim_fusion.tritium.fc_14_plasma_facing_component.l0_plasma_facing_component",
+  "source": "src/pathsim_fusion/tritium/fc_14_plasma_facing_component/l0_plasma_facing_component.py",
+  "level": "L0",
+  "component": "fc-14-plasma-facing-component",
+  "summary": "Plasma facing component as a residence time model (lowest fidelity).",
+  "parameters": [
+   {
+    "name": "tau",
+    "default": "1000.0",
+    "description": "Residence time [s]. Must be positive. Default 1000.0."
+   },
+   {
+    "name": "loss_fraction",
+    "default": "0.0",
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "decay_constant",
+    "default": "0.0",
+    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "source_term",
+    "default": "0.0",
+    "description": "Constant generation rate inside the component [unit/s]. Default 0.0."
+   },
+   {
+    "name": "initial_value",
+    "default": "0.0",
+    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed [unit/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "inventory of the component [unit]"
+   },
+   {
+    "name": "outflow",
+    "description": "flow leaving the component, `inventory / tau` [unit/s]"
+   },
+   {
+    "name": "loss",
+    "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "PulsedPowerSource": {
+  "name": "PulsedPowerSource",
+  "module": "pathsim_fusion.power.pulsed_power_source",
+  "source": "src/pathsim_fusion/power/pulsed_power_source.py",
+  "level": null,
+  "component": null,
+  "summary": "Thermal power of a pulsed fusion plant, with ramps between pulse and dwell.",
+  "parameters": [
+   {
+    "name": "P_pulse",
+    "default": "630000000.0",
+    "description": "Thermal power during the burn [W]. Must be non-negative."
+   },
+   {
+    "name": "f_dwell",
+    "default": "0.01",
+    "description": "Fraction of `P_pulse` left during the dwell (decay heat) [-]. Must be between 0 and 1."
+   },
+   {
+    "name": "t_burn",
+    "default": "1800.0",
+    "description": "Duration of the burn at full power, ramps not included [s]. Must be non-negative."
+   },
+   {
+    "name": "t_dwell",
+    "default": "120.0",
+    "description": "Duration of the dwell at `f_dwell * P_pulse`, ramps not included [s]. Must be non-negative."
+   },
+   {
+    "name": "t_ramp_up",
+    "default": "100.0",
+    "description": "Duration of the ramp from dwell to pulse power [s]. Must be non-negative."
+   },
+   {
+    "name": "t_ramp_down",
+    "default": "100.0",
+    "description": "Duration of the ramp from pulse to dwell power [s]. Must be non-negative."
+   },
+   {
+    "name": "t_start",
+    "default": "1800.0",
+    "description": "Time at which the first ramp-down begins. The source is at full power before it [s]. Must be non-negative."
+   }
+  ],
+  "inputs": [],
+  "outputs": [
+   {
+    "name": "P",
+    "description": "thermal power [W]"
+   },
+   {
+    "name": "burn",
+    "description": "plasma state, 1 in the burn, 0 in the dwell, linear in the ramps [-]"
+   }
+  ]
+ },
+ "SecondaryPump": {
+  "name": "SecondaryPump",
+  "module": "pathsim_fusion.tritium.fc_09_secondary_pump.l0_secondary_pump",
+  "source": "src/pathsim_fusion/tritium/fc_09_secondary_pump/l0_secondary_pump.py",
+  "level": "L0",
+  "component": "fc-09-secondary-pump",
+  "summary": "Secondary vacuum pump as a residence time model (lowest fidelity).",
+  "parameters": [
+   {
+    "name": "tau",
+    "default": "1.0",
+    "description": "Residence time [s]. Must be positive. Default 1.0."
+   },
+   {
+    "name": "loss_fraction",
+    "default": "0.0",
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "decay_constant",
+    "default": "0.0",
+    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "source_term",
+    "default": "0.0",
+    "description": "Constant generation rate inside the component [unit/s]. Default 0.0."
+   },
+   {
+    "name": "initial_value",
+    "default": "0.0",
+    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed [unit/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "inventory of the pump [unit]"
+   },
+   {
+    "name": "outflow",
+    "description": "flow leaving the pump, `inventory / tau` [unit/s]"
+   },
+   {
+    "name": "loss",
+    "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "ShaftGenerator": {
+  "name": "ShaftGenerator",
+  "module": "pathsim_fusion.power.shaft_generator",
+  "source": "src/pathsim_fusion/power/shaft_generator.py",
+  "level": null,
+  "component": null,
+  "summary": "Turbine-generator shaft whose speed follows the swing equation.",
+  "parameters": [
+   {
+    "name": "H",
+    "default": "4.0",
+    "description": "Inertia constant on the machine rating [s]. Must be positive."
+   },
+   {
+    "name": "D",
+    "default": "0.0",
+    "description": "Damping coefficient, machine plus load [pu power / pu speed]. Must be non-negative."
+   },
+   {
+    "name": "S_base",
+    "default": "307100000.0",
+    "description": "Machine rating used for the per unit powers [W]. Must be positive."
+   },
+   {
+    "name": "f_0",
+    "default": "60.0",
+    "description": "Synchronous (nominal) electrical frequency [Hz]. Must be positive."
+   },
+   {
+    "name": "omega_0",
+    "default": "1.0",
+    "description": "Initial shaft speed in per unit of the synchronous speed [-]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "P_m",
+    "description": "mechanical power from the turbine [W]"
+   },
+   {
+    "name": "P_e",
+    "description": "electrical power drawn by the grid and house load [W]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "omega",
+    "description": "shaft speed in per unit of the synchronous speed [-]"
+   },
+   {
+    "name": "f",
+    "description": "electrical frequency [Hz]"
+   }
+  ]
+ },
+ "Stack": {
+  "name": "Stack",
+  "module": "pathsim_fusion.tritium.fc_18_stack.l0_stack",
+  "source": "src/pathsim_fusion/tritium/fc_18_stack/l0_stack.py",
+  "level": "L0",
+  "component": "fc-18-stack",
+  "summary": "Stack that accumulates the tritium released to the environment.",
+  "parameters": [
+   {
+    "name": "decay_constant",
+    "default": "0.0",
+    "description": "Radioactive decay constant of the released tritium [1/s]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "initial_value",
+    "default": "0.0",
+    "description": "Initial cumulative release [unit]. Must be non-negative. Default 0.0."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed [unit/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "cumulative release [unit]"
+   },
+   {
+    "name": "loss",
+    "description": "decay [unit/s]"
+   }
+  ]
+ },
+ "StorageAndManagement": {
+  "name": "StorageAndManagement",
+  "module": "pathsim_fusion.tritium.fc_08_storage_and_management.l0_storage_and_management",
+  "source": "src/pathsim_fusion/tritium/fc_08_storage_and_management/l0_storage_and_management.py",
+  "level": "L0",
+  "component": "fc-08-storage-and-management",
+  "summary": "Fuel storage that accumulates its inflows and decays (lowest fidelity).",
+  "parameters": [
+   {
+    "name": "decay_constant",
+    "default": "0.0",
+    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "source_term",
+    "default": "0.0",
+    "description": "Constant generation rate inside the component [unit/s]. Default 0.0."
+   },
+   {
+    "name": "initial_value",
+    "default": "0.0",
+    "description": "Initial inventory, for example the startup inventory [unit]. Must be non-negative. Default 0.0."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed, withdrawals negative [unit/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "inventory of the storage [unit]"
+   },
+   {
+    "name": "loss",
+    "description": "decay [unit/s]"
+   }
+  ]
+ },
+ "TokamakExhaustProcessing": {
+  "name": "TokamakExhaustProcessing",
+  "module": "pathsim_fusion.tritium.fc_05_tokamak_exhaust_processing.l0_tokamak_exhaust_processing",
+  "source": "src/pathsim_fusion/tritium/fc_05_tokamak_exhaust_processing/l0_tokamak_exhaust_processing.py",
+  "level": "L0",
+  "component": "fc-05-tokamak-exhaust-processing",
+  "summary": "Tokamak exhaust processing as a residence time model (lowest fidelity).",
+  "parameters": [
+   {
+    "name": "tau",
+    "default": "1080.0",
+    "description": "Residence time [s]. Must be positive. Default 1080.0."
+   },
+   {
+    "name": "loss_fraction",
+    "default": "0.0",
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "decay_constant",
+    "default": "0.0",
+    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "source_term",
+    "default": "0.0",
+    "description": "Constant generation rate inside the component [unit/s]. Default 0.0."
+   },
+   {
+    "name": "initial_value",
+    "default": "0.0",
+    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed [unit/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "inventory of the exhaust processing [unit]"
+   },
+   {
+    "name": "outflow",
+    "description": "flow to the isotope separation, `inventory / tau` [unit/s]"
+   },
+   {
+    "name": "loss",
+    "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "TritiumExtractionSystem": {
+  "name": "TritiumExtractionSystem",
+  "module": "pathsim_fusion.tritium.fc_11_tritium_extraction_system.l0_tritium_extraction_system",
+  "source": "src/pathsim_fusion/tritium/fc_11_tritium_extraction_system/l0_tritium_extraction_system.py",
+  "level": "L0",
+  "component": "fc-11-tritium-extraction-system",
+  "summary": "Tritium extraction system as a residence time model with an efficiency.",
+  "parameters": [
+   {
+    "name": "tau",
+    "default": "86400.0",
+    "description": "Residence time [s]. Must be positive. Default 86400.0."
+   },
+   {
+    "name": "efficiency",
+    "default": "0.95",
+    "description": "Fraction of the outflow that is extracted [-]. Must be between 0 and 1. Default 0.95."
+   },
+   {
+    "name": "loss_fraction",
+    "default": "0.0",
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "decay_constant",
+    "default": "0.0",
+    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "source_term",
+    "default": "0.0",
+    "description": "Constant generation rate inside the component [unit/s]. Default 0.0."
+   },
+   {
+    "name": "initial_value",
+    "default": "0.0",
+    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed [unit/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "inventory of the extraction system [unit]"
+   },
+   {
+    "name": "extracted",
+    "description": "extracted tritium, `efficiency * inventory / tau` [unit/s]"
+   },
+   {
+    "name": "residual",
+    "description": "tritium that stays in the breeder [unit/s]"
+   },
+   {
+    "name": "loss",
+    "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ },
+ "TurbineGovernor": {
+  "name": "TurbineGovernor",
+  "module": "pathsim_fusion.power.turbine_governor",
+  "source": "src/pathsim_fusion/power/turbine_governor.py",
+  "level": null,
+  "component": null,
+  "summary": "Steam turbine governor with droop, valve lag and reheat (TGOV1).",
+  "parameters": [
+   {
+    "name": "R",
+    "default": "0.05",
+    "description": "Droop, per unit speed change for a full per unit power change [-]. Must be positive."
+   },
+   {
+    "name": "T_v",
+    "default": "0.5",
+    "description": "Valve (steam chest) time constant [s]. Must be positive."
+   },
+   {
+    "name": "T_rh",
+    "default": "6.0",
+    "description": "Reheater time constant [s]. Must be positive."
+   },
+   {
+    "name": "F_HP",
+    "default": "0.277",
+    "description": "Fraction of the power from the HP section, ahead of the reheater [-]. Must be between 0 and 1."
+   },
+   {
+    "name": "D_t",
+    "default": "0.0",
+    "description": "Turbine damping [pu power / pu speed]. Must be non-negative."
+   },
+   {
+    "name": "V_min",
+    "default": "0.0",
+    "description": "Lower valve limit [pu of `P_base`]."
+   },
+   {
+    "name": "V_max",
+    "default": "1.0",
+    "description": "Upper valve limit [pu of `P_base`]. Must exceed `V_min`."
+   },
+   {
+    "name": "P_base",
+    "default": "307100000.0",
+    "description": "Base power for the per unit values [W]. Must be positive."
+   },
+   {
+    "name": "P_init",
+    "default": "307100000.0",
+    "description": "Initial mechanical power, the steady state the governor starts in [W]. Must lie within the valve limits."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "omega",
+    "description": "shaft speed in per unit of the synchronous speed [-]"
+   },
+   {
+    "name": "P_ref",
+    "description": "load reference, the power at synchronous speed [W]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "P_m",
+    "description": "mechanical power to the shaft [W]"
+   },
+   {
+    "name": "valve",
+    "description": "valve position [pu of `P_base`]"
+   }
+  ]
+ },
+ "VacuumSieveTray": {
+  "name": "VacuumSieveTray",
+  "module": "pathsim_fusion.tritium.fc_11_tritium_extraction_system.l1_vacuum_sieve_tray",
+  "source": "src/pathsim_fusion/tritium/fc_11_tritium_extraction_system/l1_vacuum_sieve_tray.py",
+  "level": "L1",
+  "component": "fc-11-tritium-extraction-system",
+  "summary": "Vacuum sieve tray: breeder droplets that release tritium while they fall.",
+  "parameters": [
+   {
+    "name": "droplet_diameter",
+    "default": null,
+    "description": "Droplet diameter [m]."
+   },
+   {
+    "name": "fall_height",
+    "default": null,
+    "description": "Height of the fall [m]."
+   },
+   {
+    "name": "nozzle_velocity",
+    "default": null,
+    "description": "Liquid velocity at the nozzle [m/s]."
+   },
+   {
+    "name": "diffusivity",
+    "default": null,
+    "description": "Tritium diffusivity in the liquid [m2/s]."
+   },
+   {
+    "name": "n_terms",
+    "default": null,
+    "description": "Number of terms of the series [-]."
+   },
+   {
+    "name": "initial_value",
+    "default": null,
+    "description": "Initial inventory [mol]."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "tritium entering with the breeder, summed [mol/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "tritium in the falling droplets [mol]"
+   },
+   {
+    "name": "extracted",
+    "description": "tritium released into vacuum [mol/s]"
+   },
+   {
+    "name": "residual",
+    "description": "tritium that leaves with the breeder [mol/s]"
+   },
+   {
+    "name": "loss",
+    "description": "tritium lost, zero in this model [mol/s]"
+   }
+  ]
+ },
+ "WaterDetritiationSystem": {
+  "name": "WaterDetritiationSystem",
+  "module": "pathsim_fusion.tritium.fc_15_water_detritiation_system.l0_water_detritiation_system",
+  "source": "src/pathsim_fusion/tritium/fc_15_water_detritiation_system/l0_water_detritiation_system.py",
+  "level": "L0",
+  "component": "fc-15-water-detritiation-system",
+  "summary": "Water detritiation system as a residence time model (lowest fidelity).",
+  "parameters": [
+   {
+    "name": "tau",
+    "default": "1.0",
+    "description": "Residence time [s]. Must be positive. Default 1.0."
+   },
+   {
+    "name": "loss_fraction",
+    "default": "0.0",
+    "description": "Non-radioactive loss as a fraction of the outflow [-]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "decay_constant",
+    "default": "0.0",
+    "description": "Radioactive decay constant [1/s]. Must be non-negative. Default 0.0."
+   },
+   {
+    "name": "source_term",
+    "default": "0.0",
+    "description": "Constant generation rate inside the component [unit/s]. Default 0.0."
+   },
+   {
+    "name": "initial_value",
+    "default": "0.0",
+    "description": "Initial inventory [unit]. Must be non-negative. Default 0.0."
+   }
+  ],
+  "inputs": [
+   {
+    "name": "inflows",
+    "description": "any number of inflows, summed [unit/s]"
+   }
+  ],
+  "outputs": [
+   {
+    "name": "inventory",
+    "description": "inventory of the water detritiation system [unit]"
+   },
+   {
+    "name": "outflow",
+    "description": "recovered tritium, `inventory / tau` [unit/s]"
+   },
+   {
+    "name": "loss",
+    "description": "non-radioactive loss plus decay [unit/s]"
+   }
+  ]
+ }
+}
