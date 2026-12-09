@@ -78,6 +78,8 @@ PathSim block interface and can be connected into simulation diagrams.
 | `BypassCoolantPurification` | L1 coolant purification: a bypass fraction of the coolant flow is cleaned (Franza 2013 Eq. 3.6); L0 ports plus HT `partial_pressure` | `coolant_mass`, `coolant_flow`, `bypass_fraction`, `efficiency`, `leak_rate` |
 | `RegenerativeSorptionBed` | L1 coolant purification: staggered sorption beds (LDF, linear isotherm, N nodes) that adsorb then regenerate on a schedule; L0 ports plus `bed_inventory` | `bed_mass`, `n_beds`, `n_nodes`, `ldf_coefficient`, `isotherm_constant`, `adsorption_time`, `regeneration_time`, `release_time` |
 | `WaterDetritiationSystem` | Water detritiation system, residence time model | `tau` |
+| `WaterDetritiationCECE` | L1 water detritiation: electrolyser plus quasi-steady exchange column (Kremser factor); L0 ports plus `release` to the stack | `n_stages`, `separation_factor`, `electrolysis_separation_factor`, `gas_flow`, `liquid_flow`, `iss_flow`, `electrolyser_holdup` |
+| `WaterDetritiationStagedColumn` | L1 water detritiation: electrolyser plus dynamic exchange column of N stages; L0 ports plus `release` to the stack | `n_stages`, `separation_factor`, `gas_flow`, `liquid_flow`, `iss_flow`, `stage_holdup`, `electrolyser_holdup` |
 | `GasDetritiationSystem` | Gas detritiation system, residence time model | `tau` |
 | `AirDetritiationSystem` | Air detritiation system, residence time model | `tau` |
 | `Stack` | Stack: accumulates the tritium released to the environment | `decay_constant`, `initial_value` |

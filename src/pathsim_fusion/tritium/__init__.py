@@ -87,6 +87,11 @@ from .fc_14_plasma_facing_component import (
     PlasmaFacingTrapping,
 )
 from .fc_15_water_detritiation_system import WaterDetritiationSystem
+from .fc_15_water_detritiation_system import (
+    WaterDetritiationCECE,
+    WaterDetritiationStagedColumn,
+    WaterDetritiationSystem,
+)
 from .fc_16_gas_detritiation_system import GasDetritiationSystem
 from .fc_17_air_detritiation_system import AirDetritiationSystem
 from .fc_18_stack import Stack
@@ -146,6 +151,8 @@ __all__ = [
     "TokamakExhaustProcessing",
     "TritiumExtractionSystem",
     "VacuumSieveTray",
+    "WaterDetritiationCECE",
+    "WaterDetritiationStagedColumn",
     "WaterDetritiationSystem",
     "WellMixedBlanket",
 ]
