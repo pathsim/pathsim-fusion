@@ -22,8 +22,9 @@ class DetritiationSystem(FuelCycleComponent):
 
         \\frac{dI}{dt} = \\sum_i u_i + S - (1 + \\varepsilon) \\frac{I}{\\tau} - \\lambda I
 
-    The default residence time is that of the detritiation system in the ARC
-    case of Meschini et al., Nucl. Fusion 63, 126005 (2023).
+    This is the component balance of [1]_. The default residence time of
+    1 h is that of the detritiation system in the ARC case of [1]_
+    (:math:`\\tau_{det}`, Table 4).
 
     Parameters
     ----------
@@ -52,6 +53,13 @@ class DetritiationSystem(FuelCycleComponent):
         Recovered tritium, ``inventory / tau`` [unit/s].
     loss
         Non-radioactive loss plus decay [unit/s].
+
+    References
+    ----------
+    .. [1] Meschini, S., Ferry, S. E., Delaporte-Mathurin, R., and Whyte,
+           D. G. (2023). "Modeling and analysis of the tritium fuel cycle for
+           ARC- and STEP-class D-T fusion power plants". Nuclear Fusion,
+           63(12), 126005. :doi:`10.1088/1741-4326/acf3fc`
     """
 
     def __init__(

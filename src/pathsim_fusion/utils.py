@@ -21,18 +21,18 @@ def wall_flux(
     is at :math:`c_i`, and the diffusion-limited wall carries
     :math:`\\beta (\\sqrt{p_i} - \\sqrt{p})` with :math:`\\beta = P_m / \\delta`
     into the gas at the partial pressure :math:`p` behind it, zero for vacuum.
-    For a Sieverts liquid such as PbLi, :math:`c_i = K_S \\sqrt{p_i}` and the
-    flux is linear (Humrickhouse and Merrill, Fusion Sci. Technol. 68, 295
-    (2015)):
+    For a tube, the effective thickness is :math:`\\delta = r_i \\ln(r_o / r_i)`
+    (Eqs. 4 and 5 of [1]_). For a Sieverts liquid such as PbLi,
+    :math:`c_i = K_S \\sqrt{p_i}` and the flux is linear, which is Eq. 8 of
+    [1]_ with :math:`\\zeta = \\beta / (k K_S)` for vacuum:
 
     .. math::
 
         J = \\frac{k \\beta}{k K_S + \\beta} \\left( c - K_S \\sqrt{p} \\right)
 
-    For a Henry liquid such as FLiBe, :math:`c_i = K_H p_i` (Rader et al.,
-    Nucl. Technol. 203, 58 (2018)), and the flux is the positive root of the
-    quadratic in :math:`\\sqrt{p_i}`, written without cancellation at small
-    :math:`c`:
+    For a Henry liquid such as FLiBe, :math:`c_i = K_H p_i` (Eq. 8 of [2]_),
+    and the flux is the positive root of the quadratic in :math:`\\sqrt{p_i}`
+    of Eq. 9 of [2]_, written without cancellation at small :math:`c`:
 
     .. math::
 
@@ -42,7 +42,8 @@ def wall_flux(
     Both are smooth through :math:`c = 0`. An impermeable wall,
     :math:`P_m = 0`, gives no flux. The derivative with respect to :math:`p`
     holds the slope of :math:`\\sqrt{p}`, which is unbounded at :math:`p = 0`
-    and left out there.
+    and left out there. The sources treat a vacuum behind the wall; the back
+    pressure :math:`p` is own construction.
 
     Parameters
     ----------
@@ -69,6 +70,16 @@ def wall_flux(
         Derivative of the flux with respect to the concentration [m/s].
     pressure_derivative : array[float]
         Derivative of the flux with respect to the back pressure [mol/m2/s/Pa].
+
+    References
+    ----------
+    .. [1] Humrickhouse, P. W., and Merrill, B. J. (2015). "Vacuum Permeator
+           Analysis for Extraction of Tritium from DCLL Blankets". Fusion
+           Science and Technology, 68(2), 295-302. :doi:`10.13182/fst14-941`
+    .. [2] Rader, J. D., Greenwood, M. S., and Humrickhouse, P. W. (2018).
+           "Verification of Modelica-Based Models with Analytical Solutions
+           for Tritium Diffusion". Nuclear Technology, 203(1), 58-65.
+           :doi:`10.1080/00295450.2018.1431505`
     """
     c = np.asarray(concentration, dtype=float)
     k = mass_transfer_coefficient
@@ -112,7 +123,12 @@ def kremser_factor(absorption_factor: float, n_stages: int) -> float:
 
         DF = \\sum_{j=0}^{N} A^j = \\frac{A^{N+1} - 1}{A - 1}
 
-    The sum is exact at :math:`A = 1`, where it is :math:`N + 1`.
+    Here :math:`\\alpha` is the equilibrium separation factor, liquid over
+    gas, and :math:`A = \\alpha / \\lambda` with the flow ratio
+    :math:`\\lambda = G / L` of [1]_. The closed form follows from the number
+    of theoretical plates of Eq. 2 of [1]_ with the mass balance of Eq. 3 of
+    [1]_ and a tritium-free liquid feed. The sum is exact at :math:`A = 1`,
+    where it is :math:`N + 1`.
 
     Parameters
     ----------
@@ -125,6 +141,13 @@ def kremser_factor(absorption_factor: float, n_stages: int) -> float:
     -------
     float
         Decontamination factor [-].
+
+    References
+    ----------
+    .. [1] Perevezentsev, A. N., Bell, A. C., Andreev, B. M., Rozenkevich,
+           M. B., Pak, Yu. S., and Ovcharov, A. V. (2009). "Wet Scrubber
+           Column for Air Detritiation". Fusion Science and Technology,
+           56(4), 1455-1461. :doi:`10.13182/fst56-1455`
     """
     return float(np.sum(absorption_factor ** np.arange(n_stages + 1)))
 
@@ -140,15 +163,15 @@ def surface_wall_flux(
     """Flux of tritium from a gas through a metal wall into a gas at zero partial pressure.
 
     The wall has dissociation and recombination at both surfaces and
-    diffusion in between (Franza 2013). With the dimensionless downstream
-    concentration :math:`v`, the flux is
+    diffusion in between ([1]_, [2]_). With the dimensionless downstream
+    concentration :math:`v`, the flux is (Eqs. 3 and 6 of [2]_)
 
     .. math::
 
         J = k_r K_S^2 \\, v^2 p
 
     where :math:`v` is the root in :math:`(0, 1/\\sqrt{2}]` of the quartic of
-    Alberghi et al. (2022):
+    Eq. 8 of [2]_, with the permeation parameter :math:`W` of [2]_:
 
     .. math::
 
@@ -160,9 +183,11 @@ def surface_wall_flux(
     decreases monotonically to the root and stops when it no longer
     decreases. For :math:`W \\gg 1` the flux is the diffusion-limited
     :math:`P_m \\sqrt{p} / (\\mathrm{PRF} \\, \\Delta x)`, and for
-    :math:`W \\ll 1` the surface-limited :math:`k_r K_S^2 p / 2` (Franza 2013
-    Eqs. 3.15 and 3.16). The flux is smooth through :math:`p = 0` with the
-    slope :math:`k_r K_S^2 / 2` and continues linearly below it.
+    :math:`W \\ll 1` the surface-limited :math:`k_r K_S^2 p / 2` (Eqs. 3.15
+    and 3.16 of [1]_, Eqs. 9 and 10 of [2]_). As in [1]_, the permeation
+    reduction factor divides the diffusion term only; carrying it into
+    :math:`W` is own construction. The flux is smooth through :math:`p = 0`
+    with the slope :math:`k_r K_S^2 / 2` and continues linearly below it.
 
     Parameters
     ----------
@@ -185,6 +210,16 @@ def surface_wall_flux(
         Flux through the wall [mol/m2/s].
     derivative : float
         Derivative of the flux with respect to the partial pressure [mol/m2/s/Pa].
+
+    References
+    ----------
+    .. [1] Franza, F. (2013). "Tritium transport analysis in HCPB DEMO blanket
+           with the FUS-TPC Code". KIT Scientific Reports 7642, KIT Scientific
+           Publishing, Karlsruhe. :doi:`10.5445/KSP/1000034375`
+    .. [2] Alberghi, C., Candido, L., Utili, M., and Zucchetti, M. (2022).
+           "Development of new analytical tools for tritium transport
+           modelling". Fusion Engineering and Design, 177, 113083.
+           :doi:`10.1016/j.fusengdes.2022.113083`
     """
     p = partial_pressure
     k_d = recombination_coefficient * solubility**2

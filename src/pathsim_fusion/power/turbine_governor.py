@@ -46,16 +46,19 @@ class TurbineGovernor(DynamicalSystem):
     changes by :math:`-\\Delta\\omega / R`, so a 5 % droop moves the valve
     through its full range for a 5 % speed change.
 
-    This is the TGOV1 model of the IEEE PES-TR1 report (2013, sec. 2.2), with
-    the reference in per unit power, i.e. :math:`P_{ref} = R\\, V_{ref}` of the
-    PSS/E form, and the lead-lag written with the HP fraction
-    :math:`F_{HP} = T_2 / T_3`. It assumes constant steam pressure and an
-    unlimited steam source, and has no valve rate limits or deadband.
+    This is the TGOV1 model of Sec. 2.2 and Fig. 2-1 of [1]_, with the
+    reference in per unit power, i.e. :math:`P_{ref} = V_{ref} / R` of the
+    PSS/E form, and the lead-lag :math:`(1 + s T_2) / (1 + s T_3)` written
+    with the HP fraction :math:`F_{HP} = T_2 / T_3` and :math:`T_{rh} = T_3`,
+    as [1]_ identifies them. It assumes constant steam pressure and
+    temperature, and has no valve rate limits or deadband. The relaxation
+    of a state past the valve limit is own construction.
 
-    The defaults are a 5 % droop and fleet time constants (Overbye, ECEN 667
-    Lecture 13, 2023: valve below 0.5 s, reheater 6 s on average, no turbine
-    damping in about 90 % of models), with the 27.7 % HP share of the ARC
-    turbine (Colliva et al. 2024) and the 307.1 MW ARC gross output as base.
+    The defaults are a 5 % droop and the time constants of the TGOV1 models
+    in the 2022 EI/WECC cases (slide 15 of [2]_: :math:`T_1` below 0.5 s,
+    :math:`T_3` 6 s on average, :math:`D_t` zero in about 90 % of the
+    models), with the HP share of the ARC turbine, 86.4 of 311.8 MW (Table 5
+    of [3]_), and the 307.1 MW ARC gross output (Table 7 of [3]_) as base.
 
     Parameters
     ----------
@@ -94,6 +97,20 @@ class TurbineGovernor(DynamicalSystem):
         Mechanical power to the shaft [W].
     valve
         Valve position [pu of ``P_base``].
+
+    References
+    ----------
+    .. [1] IEEE PES Power System Dynamic Performance Committee (2013).
+           "Dynamic Models for Turbine-Governors in Power System Studies".
+           Technical Report PES-TR1.
+           https://resourcecenter.ieee-pes.org/publications/technical-reports/pestr1
+    .. [2] Overbye, T. J. (2023). "ECEN 667 Power System Stability, Lecture 13:
+           Governors". Texas A&M University.
+           https://overbye.engr.tamu.edu/wp-content/uploads/sites/146/2023/10/ECEN667_Fall2023_Lect13.pdf
+    .. [3] Colliva, F., Ciurluini, C., Iaboni, A., Centomani, G. V., Trotta,
+           A., and Giannetti, F. (2024). "Analysis of Power Conversion System
+           Options for ARC-like Tokamak Fusion Reactor Balance of Plant".
+           Sustainability, 16(17), 7480. :doi:`10.3390/su16177480`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

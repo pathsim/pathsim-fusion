@@ -46,16 +46,21 @@ class WaterDetritiationStagedColumn(DynamicalSystem):
 
     Fractions are mol of tritium per mol of water or hydrogen. At steady
     state the column gives the Kremser detritiation factor of
-    ``WaterDetritiationCECE``.
+    ``WaterDetritiationCECE``, which follows from Eq. 2 of [2]_. The process
+    and the electrolyser relation :math:`y_b = x_{el} / \\alpha_{el}` are
+    those of Sec. II.C and II.D of [1]_. The dynamic stage balances, with
+    the hold-up in the liquid only, are own construction.
 
     Parameters
     ----------
     n_stages : int
         Number of equilibrium stages of the exchange column [-].
     separation_factor : float
-        Liquid-vapour separation factor of the column [-].
+        Separation factor of tritium between the water and the hydrogen in
+        the column [-].
     electrolysis_separation_factor : float
-        Separation factor of the electrolyser, water over hydrogen [-].
+        Separation factor of the electrolyser, water over hydrogen, for
+        example 2 for an SPE electrolyser (Sec. II.C of [1]_) [-].
     gas_flow : float
         Hydrogen flow up the column, vented at the top [mol/s].
     liquid_flow : float
@@ -87,6 +92,15 @@ class WaterDetritiationStagedColumn(DynamicalSystem):
         Radioactive decay [mol/s].
     release
         Tritium in the hydrogen vented at the top of the column [mol/s].
+
+    References
+    ----------
+    .. [1] Perevezentsev, A. N., and Bell, A. C. (2008). "Development of Water
+           Detritiation Facility for JET". Fusion Science and Technology,
+           53(3), 816-829. :doi:`10.13182/fst08-a1737`
+    .. [2] Perevezentsev, A. N., et al. (2009). "Wet Scrubber Column for Air
+           Detritiation". Fusion Science and Technology, 56(4), 1455-1461.
+           :doi:`10.13182/fst56-1455`
     """
 
     input_port_labels = None

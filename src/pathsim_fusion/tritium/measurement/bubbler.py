@@ -22,7 +22,9 @@ class Bubbler4(DynamicalSystem):
     This block models a tritium collection system used in fusion reactor blanket
     purge gas processing. The system bubbles tritium-containing gas through a series
     of liquid-filled vials to capture and concentrate tritium for measurement and
-    inventory tracking.
+    inventory tracking. It is the four-vial bubbler with an oxidation furnace
+    between the two pairs of vials used in the BABY experiments (Fig. 1b of
+    [1]_, Sec. 2.1 of [2]_).
 
 
     Physical Description
@@ -30,14 +32,14 @@ class Bubbler4(DynamicalSystem):
     The bubbler consists of two parallel processing chains:
 
     **Soluble Chain (Vials 1-2):**
-    Tritium already in soluble forms (HTO, HT) flows sequentially through
-    vials 1 and 2. Each vial has a collection efficiency :math:`\\eta_{vial}`,
-    representing the fraction of tritium that dissolves into the liquid phase
-    and is retained.
+    Tritium in water-soluble forms (HTO, and TF or TCl from a salt) flows
+    sequentially through vials 1 and 2. Each vial has a collection efficiency
+    :math:`\\eta_{vial}`, representing the fraction of tritium that dissolves
+    into the liquid phase and is retained.
 
     **Insoluble Chain (Vials 3-4):**
-    Tritium in insoluble forms (T₂, organically bound) first undergoes catalytic
-    conversion to soluble forms with efficiency :math:`\\alpha_{conv}`. The
+    Tritium in insoluble forms (HT, T2) passes the first vials and is then
+    oxidised to HTO in the furnace with efficiency :math:`\\alpha_{conv}`. The
     converted tritium, along with uncaptured soluble tritium from the first chain,
     then flows through vials 3 and 4 with the same collection efficiency.
 
@@ -109,7 +111,18 @@ class Bubbler4(DynamicalSystem):
     ----
     Vial replacement is modeled as instantaneous reset events that set the
     corresponding vial inventory to zero, simulating the physical replacement
-    of a full vial with an empty one.
+    of a full vial with an empty one. The balance with one constant
+    efficiency per vial and per furnace is own construction.
+
+    References
+    ----------
+    .. [1] Delaporte-Mathurin, R., et al. (2025). "Advancing tritium
+           self-sufficiency in fusion power plants: insights from the BABY
+           experiment". Nuclear Fusion, 65(2), 026037.
+           :doi:`10.1088/1741-4326/ada2ab`
+    .. [2] Delaporte-Mathurin, R., et al. (2026). "BABY 1L: first tritium
+           breeding campaign results". Nuclear Fusion, 66(7), 076046.
+           :doi:`10.1088/1741-4326/ae6f31`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

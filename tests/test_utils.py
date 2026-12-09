@@ -156,6 +156,21 @@ class TestKremserFactor(unittest.TestCase):
         """Without stages nothing is removed."""
         self.assertEqual(kremser_factor(2.0, 0), 1.0)
 
+    def test_theoretical_plates(self):
+        """Eq. 2 of Perevezentsev et al. (2009) recovers N from the column ends.
+
+        N = ln(dY_B / dY_T) / ln(alpha / lambda), with dY = Y - X / alpha, a
+        clean liquid feed (X_T = 0), the mass balance G (Y_B - Y_T) = L X_B of
+        their Eq. 3 and DF = Y_B / Y_T.
+        """
+        for alpha, ratio, n in ((1.1, 0.85, 20), (5.0, 2.0, 25), (1.07, 1.2, 40)):
+            with self.subTest(alpha=alpha, ratio=ratio, n=n):
+                y_b = 1.0
+                y_t = y_b / kremser_factor(alpha / ratio, n)
+                x_b = ratio * (y_b - y_t)
+                plates = np.log((y_b - x_b / alpha) / y_t) / np.log(alpha / ratio)
+                self.assertAlmostEqual(plates, n, places=6)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

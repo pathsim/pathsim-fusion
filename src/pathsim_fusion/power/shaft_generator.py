@@ -39,19 +39,21 @@ class ShaftGenerator(DynamicalSystem):
 
         \\omega = 1 + \\Delta\\omega, \\qquad f = f_0 \\, \\omega
 
-    This is the L1-A model of BoP-15 (Fernández-Guillamón et al., Renew.
-    Sustain. Energy Rev. 115, 109369, 2019, eqs. 1 to 6). It has no rotor
-    angle, so it does not describe synchronising torque or loss of
-    synchronism; it suits a grid represented by one aggregate frequency. A
-    load rejection is an electrical power that drops to the house load: with
-    no damping the shaft then accelerates at :math:`\\Delta P / (2 H S_{base})`
-    per unit per second until a governor acts.
+    This is the L1-A model of BoP-15, the swing equation of Eqs. 1 to 6 of
+    [1]_ with :math:`P_e` in the role of the frequency-independent load. The
+    power form takes torque and power as equal in per unit, which holds for
+    small speed deviations. It has no rotor angle, so it does not describe
+    synchronising torque or loss of synchronism; it suits a grid represented
+    by one aggregate frequency. A load rejection is an electrical power that
+    drops to the house load: with no damping the shaft then accelerates at
+    :math:`\\Delta P / (2 H S_{base})` per unit per second until a governor
+    acts.
 
     The defaults are an ARC-class turbine-generator: rated at the 307.1 MW
-    gross output of the ARC Rankine cycle (Colliva et al. 2024, Table 7), a
-    60 Hz grid, :math:`H = 4` s from the 2 to 8 s range of thermal units
-    (Fernández-Guillamón 2019, Table 1), and no damping, as for about 90 % of
-    fleet turbine models (Overbye, ECEN 667 Lecture 13, 2023).
+    gross output of the ARC Rankine cycle (Table 7 of [2]_), a 60 Hz grid,
+    :math:`H = 4` s from the 2 to 8 s range of thermal units (Table 1 of
+    [1]_), and no damping. :math:`D = 0` is a conservative choice; [1]_
+    gives load damping of 0.5 to 2 pu power per pu frequency (Table 2).
 
     Parameters
     ----------
@@ -80,6 +82,18 @@ class ShaftGenerator(DynamicalSystem):
         Shaft speed in per unit of the synchronous speed [-].
     f
         Electrical frequency [Hz].
+
+    References
+    ----------
+    .. [1] Fernandez-Guillamon, A., Gomez-Lazaro, E., Muljadi, E., and
+           Molina-Garcia, A. (2019). "Power systems with high renewable energy
+           sources: A review of inertia and frequency control strategies over
+           time". Renewable and Sustainable Energy Reviews, 115, 109369.
+           :doi:`10.1016/j.rser.2019.109369`
+    .. [2] Colliva, F., Ciurluini, C., Iaboni, A., Centomani, G. V., Trotta,
+           A., and Giannetti, F. (2024). "Analysis of Power Conversion System
+           Options for ARC-like Tokamak Fusion Reactor Balance of Plant".
+           Sustainability, 16(17), 7480. :doi:`10.3390/su16177480`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {
