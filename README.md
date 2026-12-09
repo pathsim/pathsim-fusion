@@ -44,6 +44,7 @@ PathSim block interface and can be connected into simulation diagrams.
 | `VacuumSieveTray` | L1 tritium extraction: droplets releasing tritium during their fall (Mertens 2016); L0 extraction ports | `droplet_diameter`, `fall_height`, `nozzle_velocity`, `diffusivity` |
 | `BubbleColumnExtractor` | L1 tritium extraction: bubble column with closed-form efficiency and axial dispersion (Malara 1995 Eq. 34); L0 extraction ports | `height`, `diameter`, `flow_rate`, `volumetric_transfer_coefficient`, `dispersion_coefficient` |
 | `BubbleColumnStaged` | L1 tritium extraction: staged bubble column with gas back-pressure (DAE); L0 extraction ports plus `y_T2_out` | `gas_flow_rate`, `gas_pressure`, `solubility`, `n_cells` |
+| `LiquidVacuumContactor` | L1 tritium extraction: breeder film with its free surface against vacuum, N cells, liquid transport in series with surface recombination (Alberghi 2022); L0 extraction ports | `height`, `film_thickness`, `velocity`, `mass_transfer_coefficient`, `recombination_coefficient`, `n_cells` |
 | `HeatExchangerPermeation` | Heat exchanger tritium holdup with a permeated fraction (outlets `permeated`, `returned`) | `tau`, `permeation_fraction` |
 | `FusionChamberPump` | Fusion chamber vacuum pump with direct internal recycling (outlets `recycled`, `exhaust`) | `tau`, `dir_fraction` |
 | `BatchCryopump` | L1 fusion chamber pump: staggered cryopumps that alternately pump and regenerate (scheduled phases); L0 pump ports plus `max_pump_inventory` | `n_pumps`, `pumping_time`, `regeneration_time`, `release_time`, `dir_fraction` |
