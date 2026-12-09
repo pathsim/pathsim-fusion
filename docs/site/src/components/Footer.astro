@@ -1,5 +1,5 @@
 ---
-import { url, REPO, PATHVIEW, API_DOCS } from '../lib/url';
+import { url, REPO, PATHVIEW, API_DOCS, PDF_COMPONENTS, PDF_STATE_OF_THE_ART } from '../lib/url';
 ---
 <footer>
   <div class="wrap">
@@ -15,6 +15,8 @@ import { url, REPO, PATHVIEW, API_DOCS } from '../lib/url';
       <a class="link" href={url('studies/')}>Studies</a>
       <a class="link" href={url('references/')}>References</a>
       <a class="link" href={url('verification/')}>Verification</a>
+      <a class="link" href={PDF_COMPONENTS} download>Component reference (PDF)</a>
+      <a class="link" href={PDF_STATE_OF_THE_ART} download>State of the art (PDF)</a>
       <a class="link" href={API_DOCS}>API reference</a>
       <a class="link" href={PATHVIEW}>PathView</a>
       <a class="link" href={REPO}>GitHub</a>

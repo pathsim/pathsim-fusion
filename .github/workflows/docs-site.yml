@@ -56,6 +56,11 @@ jobs:
           npm ci
           npm run build
 
+      # the downloadable PDFs are printed from the built site (runner's Chrome)
+      - name: Print the PDFs
+        working-directory: docs/site
+        run: bash scripts/pdf.sh
+
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         with:

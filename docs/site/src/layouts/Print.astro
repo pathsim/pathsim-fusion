@@ -120,6 +120,9 @@ const date = new Date().toISOString().slice(0, 10);
     margin: 0 0 var(--space-2xs) 6rem;
   }
   @media print {
+    html {
+      font-size: 12px;
+    }
     .sheet {
       max-width: none;
       padding: 0;
@@ -129,12 +132,13 @@ const date = new Date().toISOString().slice(0, 10);
     .sheet h4 {
       break-after: avoid;
     }
-    .sheet figure,
-    .sheet table,
     .sheet .katex-display,
-    .sheet .block-panel,
-    .sheet pre {
+    .sheet tr,
+    .sheet figure:not(.code) {
       break-inside: avoid;
+    }
+    .sheet .katex-display {
+      break-before: avoid;
     }
     .sheet details > summary {
       display: none;

@@ -10,13 +10,17 @@ CHROME="${CHROME:-$(command -v google-chrome || command -v chromium || command -
 PORT="${PORT:-4398}"
 BASE="$(node -e "import('./astro.config.mjs').then(m => console.log((m.default.base ?? '').replace(/\/\$/, '')))")"
 
-npx astro preview --port "$PORT" > /dev/null 2>&1 &
+# serve dist/ under the base path with a plain file server
+ROOT="$(mktemp -d)"
+if [ -n "$BASE" ]; then mkdir -p "$ROOT$(dirname "$BASE")" && ln -s "$PWD/dist" "$ROOT$BASE"; else ROOT="$PWD/dist"; fi
+python3 -m http.server "$PORT" --directory "$ROOT" > /dev/null 2>&1 &
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null || true' EXIT
-for _ in $(seq 40); do curl -sf "http://localhost:$PORT$BASE/" > /dev/null && break; sleep 0.5; done
+for _ in $(seq 40); do curl -sf "http://localhost:$PORT$BASE/" > /dev/null && break; sleep 0.25; done
 
 mkdir -p dist/downloads
 print() {  # print <page under print/> <file name>
+  curl -sf "http://localhost:$PORT$BASE/print/$1/" > /dev/null || { echo "No page print/$1" >&2; exit 1; }
   "$CHROME" --headless --no-sandbox --disable-gpu --no-pdf-header-footer \
     --virtual-time-budget=20000 --run-all-compositor-stages-before-draw \
     --print-to-pdf="dist/downloads/$2" "http://localhost:$PORT$BASE/print/$1/" 2> /dev/null
