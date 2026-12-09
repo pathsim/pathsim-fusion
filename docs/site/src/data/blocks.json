@@ -1570,7 +1570,7 @@
   "source": "src/pathsim_fusion/tritium/fuel_cycle.py",
   "level": null,
   "component": null,
-  "summary": "Lumped fuel cycle component with a residence time, losses and decay.",
+  "summary": "Fuel cycle component as a residence time model.",
   "parameters": [
    {
     "name": "tau",
