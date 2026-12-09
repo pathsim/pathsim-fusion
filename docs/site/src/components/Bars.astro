@@ -70,7 +70,7 @@ const max = Astro.props.max ?? Math.max(...rows.flatMap((r) => r.values));
     display: grid;
     gap: var(--space-md);
     grid-template-columns: var(--label) minmax(0, 1fr);
-    padding: 7px 0;
+    padding: var(--space-xs) 0;
   }
   .row:first-child {
     border-top: var(--rule-hair) solid var(--color-rule);
@@ -84,7 +84,7 @@ const max = Astro.props.max ?? Math.max(...rows.flatMap((r) => r.values));
   }
   .tracks {
     display: grid;
-    gap: 2px;
+    gap: var(--space-3xs);
   }
   .track {
     align-items: center;

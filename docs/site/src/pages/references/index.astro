@@ -75,7 +75,7 @@ const linked = (text: string) =>
     color: var(--color-muted);
     display: grid;
     font-size: var(--text-sm);
-    gap: 2px;
+    gap: var(--space-3xs);
     margin-top: var(--space-lg);
     max-width: 24rem;
   }
@@ -85,7 +85,7 @@ const linked = (text: string) =>
     color: var(--color-ink);
     font: inherit;
     font-size: var(--text-md);
-    padding: 6px 10px;
+    padding: var(--space-2xs) var(--space-sm);
   }
   .bibliography {
     border-top: var(--rule-bar) solid var(--color-rule-2);
@@ -97,6 +97,6 @@ const linked = (text: string) =>
   .cited {
     color: var(--color-muted);
     display: block;
-    margin-top: 2px;
+    margin-top: var(--space-3xs);
   }
 </style>

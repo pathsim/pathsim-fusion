@@ -124,7 +124,7 @@
     color: var(--color-ink);
     font-family: var(--font-body);
     font-size: 100%;
-    scroll-padding-top: calc(var(--nav-height) + 24px);
+    scroll-padding-top: calc(var(--nav-height) + var(--space-lg));
     -webkit-text-size-adjust: 100%;
   }
   body {
@@ -374,12 +374,12 @@
   grid-template-columns: minmax(0, 1fr) auto;
   margin-block: var(--space-lg);
   padding-left: var(--space-lg);
-  scroll-margin-top: calc(var(--nav-height) + 24px);
+  scroll-margin-top: calc(var(--nav-height) + var(--space-lg));
 }
 .equation-body {
   overflow-x: auto;
   overflow-y: hidden;
-  padding-block: 2px;
+  padding-block: var(--space-3xs);
 }
 .equation .katex-display {
   margin: 0;
@@ -589,7 +589,7 @@ figure.code pre {
   margin-top: var(--space-xs);
 }
 .block-panel-head {
-  align-items: baseline;
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-md);

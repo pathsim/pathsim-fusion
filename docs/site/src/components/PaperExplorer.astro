@@ -133,7 +133,7 @@ const tags = [...new Set(papers.flatMap((p) => p.tags))].sort();
     color: var(--color-muted);
     display: grid;
     font-size: var(--text-sm);
-    gap: 2px;
+    gap: var(--space-3xs);
   }
   input,
   select {
@@ -142,7 +142,7 @@ const tags = [...new Set(papers.flatMap((p) => p.tags))].sort();
     color: var(--color-ink);
     font: inherit;
     font-size: var(--text-md);
-    padding: 6px 10px;
+    padding: var(--space-2xs) var(--space-sm);
   }
   input {
     min-width: 16rem;
@@ -189,7 +189,7 @@ const tags = [...new Set(papers.flatMap((p) => p.tags))].sort();
     display: grid;
     gap: var(--space-md);
     grid-template-columns: 8rem 1fr;
-    padding: 3px 0;
+    padding: var(--space-2xs) 0;
   }
   dt {
     color: var(--color-muted);
