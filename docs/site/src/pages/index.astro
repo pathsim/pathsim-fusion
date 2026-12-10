@@ -1,9 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import { url, PATHVIEW, API_DOCS, pathviewModel } from '../lib/url';
-import { collection, allBlocks, blocksOf } from '../lib/content';
+import { collection, blocksOf } from '../lib/content';
 import { renderMarkdown } from '../lib/markdown.mjs';
 import BlockIcon from '../components/BlockIcon.astro';
+import FuelCycleMap from '../components/FuelCycleMap.astro';
 
 const iconOf = (p: (typeof fuelCycle)[number]) =>
   p.data.icon ?? blocksOf(p.slug, 'L0')[0]?.name ?? blocksOf(p.slug)[0]?.name ?? '';
@@ -11,7 +12,6 @@ const iconOf = (p: (typeof fuelCycle)[number]) =>
 const fuelCycle = collection('fuel-cycle');
 const inner = fuelCycle.filter((p) => p.data.order <= 90);
 const outer = fuelCycle.filter((p) => p.data.order > 90);
-const nBlocks = Object.keys(allBlocks).length;
 
 const example = await renderMarkdown(`
 \`\`\`python title="A closed fuel cycle in four blocks"
@@ -87,23 +87,10 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
 
   <section class="wrap section">
     <div class="split-head">
-      <h2>Comparison with the published ARC fuel cycle</h2>
-      <a class="link-strong" href={url('studies/')}>All studies</a>
+      <h2>The fuel cycle in eighteen components</h2>
+      <a class="link-strong" href={url('fuel-cycle/')}>Fuel cycle components</a>
     </div>
-    <div class="figure-row">
-      <figure>
-        <img src={url('figures/arc-meschini.svg')} alt="Tritium inventories of the breeding blanket, tritium extraction, isotope separation and storage over four days. The PathSim-Fusion line passes through every reference point." width="1056" height="278" />
-        <figcaption>
-          The ARC fuel cycle built from eleven L0 blocks (line) against the output of the original Simulink model
-          (discs), first four days. The lines look thick because the plasma is pulsed, 21 minutes on and 9 off. Reference data: Meschini et al., Nucl. Fusion 63, 126005 (2023), Fig. 8(a).
-        </figcaption>
-      </figure>
-      <ul class="ledger facts">
-        <li>The largest relative difference from the published inventories after the first hour is 6 × 10⁻⁵.</li>
-        <li>The released package has {nBlocks} blocks, with a residence time model for each of the eighteen fuel cycle components.</li>
-        <li>Four cross-code studies so far: the original ARC model, TMAP8 and the PathView paper.</li>
-      </ul>
-    </div>
+    <FuelCycleMap />
   </section>
 
   <section class="wrap section">
@@ -248,27 +235,6 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
   .section {
     margin-top: var(--space-3xl);
   }
-  .figure-row {
-    display: grid;
-    gap: var(--space-xl);
-    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
-    margin-top: var(--space-lg);
-  }
-  figure img {
-    background: #fff;
-    height: auto;
-    width: 100%;
-  }
-  figcaption {
-    color: var(--color-muted);
-    font-size: var(--text-sm);
-    margin-top: var(--space-xs);
-  }
-  .facts li {
-    color: var(--color-ink-2);
-    font-size: var(--text-sm);
-    padding: var(--space-sm) 0;
-  }
   .levels,
   .cycle {
     display: grid;
@@ -349,7 +315,6 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
     margin-bottom: var(--space-md);
   }
   @media (max-width: 900px) {
-    .figure-row,
     .levels,
     .cycle,
     .try,
