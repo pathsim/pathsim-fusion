@@ -23,8 +23,8 @@ class DirectRecyclingSplit(Function):
     A metal foil pump in the torus exhaust lets a fixed share :math:`\\eta` of
     each hydrogen isotope through to the direct internal recycling loop. The
     helium and impurities never permeate. Below the cut-off pressure
-    :math:`p_{low}` the foil pump stops and everything goes to the
-    retentate (Schwenzer 2024, Sec. 5.2.3 and Table A.1):
+    :math:`p_{low}` the plasma source of the foil pump cannot operate and
+    everything goes to the retentate (Sec. 3.1.4 and 5.2.3 of [1]_):
 
     .. math::
 
@@ -38,18 +38,22 @@ class DirectRecyclingSplit(Function):
 
         F_{i,ret} = F_{i,in} - F_{i,perm}
 
-    The block holds nothing, so it is algebraic. Schwenzer describes this
-    split in words only; the equations are a transcription. The flows are
-    counted in atoms of each species.
+    The block holds nothing, so it is algebraic. [1]_ describes this split
+    in words only, as a parametric unit with a recovery fraction per
+    molecular hydrogen species; the equations are a transcription. The flows are
+    counted in atoms of each species, which gives the same split when all
+    isotopes share one efficiency. The make-up gas of the dwell bypass is
+    not part of this block.
 
     Parameters
     ----------
     efficiency : float
-        Share of each hydrogen isotope that is permeated [-]. Schwenzer
-        uses 0.8 for all three.
+        Share of each hydrogen isotope that is permeated [-]. Table A.1 of
+        [1]_ uses 0.8 for all three, the DIR ratio that [2]_ (Sec. 3.1)
+        finds optimal.
     cutoff_pressure : float
-        Upstream pressure below which nothing is permeated [Pa]. Schwenzer
-        uses 1 Pa.
+        Upstream pressure below which nothing is permeated [Pa]. Table A.1
+        of [1]_ uses 1 Pa.
 
     Inputs
     ------
@@ -84,6 +88,16 @@ class DirectRecyclingSplit(Function):
         Helium in the retentate [mol/s].
     ret_Z
         Impurities in the retentate [mol/s].
+
+    References
+    ----------
+    .. [1] Schwenzer, J. C. (2024). "A Process Simulator for the Prediction
+           and Optimization of the Operation of the Fuel Cycle of a Fusion
+           Power Plant". PhD thesis, Karlsruhe Institute of Technology.
+           :doi:`10.5445/IR/1000175224`
+    .. [2] Day, C., et al. (2022). "The pre-concept design of the DEMO
+           tritium, matter injection and vacuum systems". Fusion Engineering
+           and Design, 179, 113139. :doi:`10.1016/j.fusengdes.2022.113139`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

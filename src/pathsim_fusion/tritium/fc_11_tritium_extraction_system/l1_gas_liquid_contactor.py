@@ -59,7 +59,9 @@ def _calculate_properties(params):
     g = params["g"]
 
     # --- Fluid Properties (Temperature Dependent) ---
-    # TODO add references
+    # LiPb density and viscosity of Jauch et al. (1986), surface tension of
+    # Mas de les Valls et al. (2008), tritium diffusivity of Terai et al. (1992)
+    # and Sieverts constant of Reiter (1991), see GasLiquidContactor
     rho_l = 10.45e3 * (1 - 1.61e-4 * T)  # kg/m^3, Liquid (LiPb) density
     sigma_l = 0.52 - 0.11e-3 * T  # N/m, Surface tension, liquid-gas interface
     mu_l = 1.87e-4 * np.exp(11640 / (R * T))  # Pa.s, Dynamic viscosity of liquid
@@ -82,7 +84,9 @@ def _calculate_properties(params):
     Fr = u_g0 / (g * D) ** 0.5  # Froude number
 
     # --- Hydrodynamic and Mass Transfer Parameters ---
-    # Gas hold-up (ε_g) from correlation: C = ε_g / (1 - ε_g)^4
+    # Gas hold-up eps_g from the correlation eps_g / (1 - eps_g)^4 = C of Akita and
+    # Yoshida (1973), like the volumetric mass transfer coefficient h_l a below;
+    # bubble diameter of Akita and Yoshida (1974)
     C = 0.2 * (Bn ** (1 / 8)) * (Ga ** (1 / 12)) * Fr
 
     def _f_holdup(e, C_val):
@@ -366,10 +370,9 @@ class GasLiquidContactor(BVP1D):
 
     Solves the coupled, non-linear, second-order boundary value problem that
     describes tritium transport between a liquid metal (LiPb) stream and a
-    purge gas in a counter-current bubble column. The model is based on
-    C. Malara (1995) and accounts for axial dispersion, interfacial mass
-    transfer via Sieverts' law, and hydrostatic pressure variation along
-    the column.
+    purge gas in a counter-current bubble column. The model is that of [1]_
+    and accounts for axial dispersion, interfacial mass transfer via
+    Sieverts' law, and hydrostatic pressure variation along the column.
 
     The block is a specialisation of the native :class:`~pathsim.blocks.BVP1D`
     block: the constructor seeds the parent with the Malara right-hand side and
@@ -395,7 +398,14 @@ class GasLiquidContactor(BVP1D):
     Use :meth:`results` to retrieve the full dimensional result dictionary,
     which additionally contains the tritium balance.
 
-    Reference: https://doi.org/10.13182/FST95-A30485
+    The balance equations and the closed-closed (``"C-C"``) and open-closed
+    (``"O-C"``) boundary conditions follow [1]_ and [2]_, as written out in
+    Eqs. 2 to 6 of [3]_, where the model reproduces the results of [2]_. The
+    LiPb properties are the density and viscosity of [4]_ (Part II), the
+    surface tension of [5]_, the tritium diffusivity of [6]_ and the Sieverts
+    constant of [7]_; the viscosity, diffusivity and Sieverts constant are
+    those of Table II of [8]_. The gas hold-up and the volumetric
+    mass-transfer coefficient follow [9]_, the bubble diameter [10]_.
 
     **Input ports:**
     ``c_T_in`` -- dissolved tritium concentration in liquid inlet [mol/m³],
@@ -442,6 +452,46 @@ class GasLiquidContactor(BVP1D):
     ------
     ValueError
         if a parameter is outside its valid range
+
+    References
+    ----------
+    .. [1] Malara, C. (1995). "Tritium Extraction from Pb-17Li by Bubble
+           Columns". Fusion Technology, 28(3P1), 693-699.
+           :doi:`10.13182/FST95-A30485`
+    .. [2] Mohan, S., Bhanja, K., and Sandeep, K. C. (2010). "Experimental
+           design of tritium extraction loop from lead lithium eutectic".
+           Fusion Engineering and Design, 85(5), 803-808.
+           :doi:`10.1016/j.fusengdes.2010.05.036`
+    .. [3] Delaporte-Mathurin, R., et al. (2026). "Physics-informed tritium
+           fuel cycle modelling workflow for fusion reactors". arXiv preprint.
+           https://arxiv.org/abs/2603.25751
+    .. [4] Jauch, U., Karcher, V., Schulz, B., and Haase, G. (1986).
+           "Thermophysical Properties in the System Li-Pb". Kernforschungszentrum
+           Karlsruhe, KfK 4144.
+           https://publikationen.bibliothek.kit.edu/270023941
+    .. [5] Mas de les Valls, E., et al. (2008). "Lead-lithium eutectic
+           material database for nuclear fusion technology". Journal of
+           Nuclear Materials, 376(3), 353-357.
+           :doi:`10.1016/j.jnucmat.2008.02.016`
+    .. [6] Terai, T., Nagai, S., Yoneoka, T., and Takahashi, Y. (1992).
+           "Diffusion coefficient of tritium in molten lithium-lead alloy
+           (Li17Pb83) under neutron irradiation at elevated temperatures".
+           Journal of Nuclear Materials, 187(3), 247-253.
+           :doi:`10.1016/0022-3115(92)90504-E`
+    .. [7] Reiter, F. (1991). "Solubility and diffusivity of hydrogen isotopes
+           in liquid Pb17Li". Fusion Engineering and Design, 14(3-4), 207-211.
+           :doi:`10.1016/0920-3796(91)90003-9`
+    .. [8] Humrickhouse, P. W., and Merrill, B. J. (2015). "Vacuum Permeator
+           Analysis for Extraction of Tritium from DCLL Blankets". Fusion
+           Science and Technology, 68(2), 295-302. :doi:`10.13182/FST14-941`
+    .. [9] Akita, K., and Yoshida, F. (1973). "Gas Holdup and Volumetric Mass
+           Transfer Coefficient in Bubble Columns. Effects of Liquid
+           Properties". Industrial and Engineering Chemistry Process Design
+           and Development, 12(1), 76-80. :doi:`10.1021/i260045a015`
+    .. [10] Akita, K., and Yoshida, F. (1974). "Bubble Size, Interfacial
+            Area, and Liquid-Phase Mass Transfer Coefficient in Bubble
+            Columns". Industrial and Engineering Chemistry Process Design and
+            Development, 13(1), 84-91. :doi:`10.1021/i260049a016`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

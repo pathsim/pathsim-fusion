@@ -66,12 +66,21 @@ class DoubleWallPermeation(DynamicalSystem):
     At :math:`p = 0` both are the flux of the PermeatorAgainstVacuum. The
     effective inner wall thickness is
     :math:`\\delta = (d_i / 2) \\ln(d_o / d_i)`. The outer flux :math:`J_2` is
-    that of the steam generator wall, with dissociation and recombination at
-    both surfaces, so it is linear in :math:`p` at low pressure. The gap
-    balance is an own construction (FC-13 candidate C, after Colliva 2024).
-    A single-wall tube bank with a barrier into a coolant at zero partial
-    pressure is the PermeatorAgainstVacuum with the permeability divided by
-    the permeation reduction factor.
+    that of the SteamGeneratorPermeation, with dissociation and recombination
+    at both surfaces after Sec. 3.3.4 of [2]_, so it is linear in :math:`p` at
+    low pressure.
+
+    The inner wall follows [1]_: it is diffusion-limited, with Henry's law in
+    FLiBe and continuity of the partial pressure at the interfaces (Eqs. 2
+    and 4 of [1]_), which gives the :math:`\\sqrt{p}` back pressure of the gap
+    at the gap-side surface. The rest is own construction: the well-mixed gap
+    (the counter-flowing helium is resolved in [1]_), the outer wall with
+    recombination at both surfaces (a diffusion-limited wall into water at
+    zero concentration in [1]_), the liquid film through a mass-transfer
+    coefficient, and the well-mixed cells along the tubes (a 2D axisymmetric
+    CFD field in [1]_). A single-wall tube bank with a barrier into a coolant
+    at zero partial pressure is the PermeatorAgainstVacuum with the
+    permeability divided by the permeation reduction factor.
 
     Parameters
     ----------
@@ -136,6 +145,16 @@ class DoubleWallPermeation(DynamicalSystem):
         Tritium that leaves with the primary liquid [mol/s].
     loss
         Tritium permeating the outer wall into the water or steam [mol/s].
+
+    References
+    ----------
+    .. [1] Colliva, F., et al. (2024). "Conceptual design and supporting
+           analysis of a double wall heat exchanger for an ARC-class fusion
+           reactor Primary cooling system". Fusion Engineering and Design,
+           201, 114261. :doi:`10.1016/j.fusengdes.2024.114261`
+    .. [2] Franza, F. (2013). "Tritium transport analysis in HCPB DEMO blanket
+           with the FUS-TPC code". KIT Scientific Reports 7642, KIT Scientific
+           Publishing. :doi:`10.5445/KSP/1000034375`
     """
 
     input_port_labels = None

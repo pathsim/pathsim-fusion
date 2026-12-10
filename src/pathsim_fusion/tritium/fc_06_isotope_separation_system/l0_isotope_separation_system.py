@@ -31,8 +31,9 @@ class IsotopeSeparationSystem(FuelCycleComponent):
         y_{waste} = f_w \\frac{I}{\\tau}
 
     The inventory follows the residence time model of
-    :class:`FuelCycleComponent`. The defaults are those of the ARC case of
-    Meschini et al., Nucl. Fusion 63, 126005 (2023), Table 4.
+    :class:`FuelCycleComponent`. The default residence time is that of
+    Table 4 of [1]_ (3.7 h), the default waste fraction is
+    :math:`f_{9 \\to 6}` of Table A.13 (0.1).
 
     Parameters
     ----------
@@ -64,6 +65,12 @@ class IsotopeSeparationSystem(FuelCycleComponent):
         Waste stream to the detritiation [unit/s].
     loss
         Non-radioactive loss plus decay [unit/s].
+
+    References
+    ----------
+    .. [1] Meschini, S., et al. (2023). "Modeling and analysis of the tritium
+           fuel cycle for ARC- and STEP-class D-T fusion power plants".
+           Nuclear Fusion, 63(12), 126005. :doi:`10.1088/1741-4326/acf3fc`
     """
 
     output_port_labels: ClassVar[dict[str, int]] = {

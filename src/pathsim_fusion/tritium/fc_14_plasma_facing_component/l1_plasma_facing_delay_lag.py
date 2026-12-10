@@ -24,12 +24,11 @@ class PlasmaFacingDelayLag(DynamicalSystem):
     Tritium implanted into a first wall or divertor reaches the coolant only
     after it has diffused through the wall. The response of the permeation
     flux to a step of the implantation flux is a dead time :math:`\\tau_0`
-    followed by a first-order rise with the time constant :math:`\\tau_1`
-    (Yang et al., arXiv:2604.19647 (2026), Eq. 11). As a dynamic model (own
-    construction), the wall is a chain of tanks that hold tritium [mol]. The
-    dead time is a chain of ``n_stages`` tanks :math:`m_k`, each with the
-    outflow :math:`m_k N / \\tau_0` (an Erlang delay, which tends to a pure
-    delay as :math:`N` grows):
+    followed by a first-order rise with the time constant :math:`\\tau_1`,
+    the fit of Eq. 10 of [1]_. As a dynamic model, the wall is a chain of
+    tanks that hold tritium [mol]. The dead time is a chain of ``n_stages``
+    tanks :math:`m_k`, each with the outflow :math:`m_k N / \\tau_0` (an
+    Erlang delay, which tends to a pure delay as :math:`N` grows):
 
     .. math::
 
@@ -50,10 +49,21 @@ class PlasmaFacingDelayLag(DynamicalSystem):
     :math:`dI/dt = u - J - \\lambda I`.
 
     At steady state :math:`J = f u` and, with :math:`f = 1` and no decay,
-    :math:`I = u (\\tau_0 + \\tau_1)`, against :math:`u \\tau` at L0. First
-    estimates are :math:`\\tau_1 \\approx L^2 / (\\pi^2 D)` and
-    :math:`\\tau_0 \\approx x_0^2 / (6 D_{eff})`, with a trap-reduced
-    :math:`D_{eff}` (Doyle and Brice 1985).
+    :math:`I = u (\\tau_0 + \\tau_1)`, against :math:`u \\tau` at L0.
+
+    For a step of the inflow and :math:`N \\to \\infty`, the flux is Eq. 10
+    of [1]_ with :math:`J_\\infty = f u`. The chain of tanks and the retained
+    pool are own construction. The system-level model of [1]_ (Eq. 15) instead
+    multiplies the release :math:`I / \\tau_1` by a smooth step in the time
+    since start-up, which delays only the first rise and not later changes of
+    the inflow, and it has no retained pool. First estimates for a plate of
+    thickness :math:`L` follow from [2]_, which approximates the permeation
+    transient as a saturating exponential with the time constant
+    :math:`\\tau_D = L^2 / (\\pi^2 D_w)` (Eq. 38), with the diffusivity
+    :math:`D_w` of the wall, offset by about :math:`\\tau_D / 2`, so
+    :math:`\\tau_1 \\approx \\tau_D` and :math:`\\tau_0 \\approx \\tau_D / 2`.
+    With traps, :math:`D_w` is replaced by the effective diffusivity of Eq. 39
+    of [2]_.
 
     Parameters
     ----------
@@ -84,6 +94,16 @@ class PlasmaFacingDelayLag(DynamicalSystem):
         Tritium leaving the wall, the lagged flux J [mol/s].
     loss
         Radioactive decay [mol/s].
+
+    References
+    ----------
+    .. [1] Yang, L., et al. (2026). "Multiscale assessment of tritium behavior
+           in preliminary fusion pilot plant design using surrogate models in
+           TMAP8". Nuclear Fusion, 66(10), 106028.
+           :doi:`10.1088/1741-4326/ae9965`
+    .. [2] Longhurst, G. R. (1992). "Tritium permeation model for plasma
+           facing components". Report EGG-FSP-10609, Idaho National
+           Engineering Laboratory. :doi:`10.2172/6741957`
     """
 
     input_port_labels = None

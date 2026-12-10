@@ -19,7 +19,8 @@ from ...constants import AVOGADRO, DT_FUSION_ENERGY
 
 # CONSTANTS =============================================================================
 
-# Bosch and Hale, Nucl. Fusion 32, 611 (1992), Table IV, T(d,n)4He
+# Bosch and Hale, Nucl. Fusion 32, 611 (1992), reactivity fit parameters for
+# T(d,n)4He; they reproduce Table VIII of the erratum, Nucl. Fusion 33, 1919 (1993)
 BH_GAMOW = 34.3827  # Gamow constant B_G [keV^0.5]
 BH_MASS = 1124656.0  # reduced mass m_r c^2 [keV]
 BH_C = (
@@ -50,18 +51,26 @@ class CoreParticleBalance(DynamicalSystem):
         R = \\frac{N_A \\langle \\sigma v \\rangle}{V_p} N_D N_T
 
     with :math:`\\nu_D = \\nu_T = -1`, :math:`\\nu_{He} = +1`. The burn term
-    is :math:`n_D n_T \\langle \\sigma v \\rangle V_p` (Whyte et al. 2023,
-    Eq. 20) with the D-T reactivity of Bosch and Hale (Nucl. Fusion 32, 611
-    (1992)) at the ion temperature :math:`T_i`, valid for 0.2 to 100 keV.
-    H, D and T share the particle confinement time; helium ash has its own
-    :math:`\\tau_{He}^*` (Reiter et al. 1990) and impurities a third one.
-    The fuel balance is own construction. Its exhaust flows carry the burn
-    into the chamber gas, ChamberPumpingVolume (FC-3).
+    is the reaction rate density :math:`n_D n_T \\langle \\sigma v \\rangle`
+    of Eq. 20 of [1]_ (written there as :math:`n_Q^2 / 4` with
+    :math:`n_Q = 2 n_D = 2 n_T`) times :math:`V_p`, with the D-T reactivity
+    of [3]_ at the ion temperature :math:`T_i`, valid for 0.2 to 100 keV.
+    The reactivity fit reproduces Table VIII of [4]_. H, D and T share the
+    particle confinement time; helium ash has its own
+    :math:`\\tau_{He}^* = n_\\alpha / \\dot n_\\alpha` (Eq. 29 of [1]_, [5]_)
+    and impurities a third one.
+
+    The torus model of [6]_ (Sec. 5.2.2) is one balance area with an imposed
+    fusion power. The species balance with confinement times and a burn from
+    the reactivity is own construction, as is the extension to protium and
+    impurities. Its exhaust flows carry the burn into the chamber gas,
+    ChamberPumpingVolume (FC-3).
 
     The fusion power is :math:`P_{fus} = R N_A E_{DT}` with
     :math:`E_{DT} = 17.589` MeV (AME2020), and the ash dilution is
-    :math:`f_{dil} = n_{He} / n_e` (Meschini et al. 2023, Eq. 7), with
-    :math:`n_e = n_H + n_D + n_T + 2 n_{He} + Z n_Z`.
+    :math:`f_{dil} = n_{He} / n_e` (Eq. 7 of [2]_, Eq. 17 of [1]_), with
+    :math:`n_e = n_H + n_D + n_T + 2 n_{He} + Z n_Z`; the impurity term
+    extends Eq. 16 of [1]_.
 
     Parameters
     ----------
@@ -113,6 +122,28 @@ class CoreParticleBalance(DynamicalSystem):
         Helium ash dilution, n_He / n_e [-].
     inventory
         Tritium in the core plasma [mol].
+
+    References
+    ----------
+    .. [1] Whyte, D. G., et al. (2023). "Tritium burn efficiency in
+           deuterium-tritium magnetic fusion". Nuclear Fusion, 63(12),
+           126019. :doi:`10.1088/1741-4326/acf3fb`
+    .. [2] Meschini, S., et al. (2023). "Modeling and analysis of the tritium
+           fuel cycle for ARC- and STEP-class D-T fusion power plants".
+           Nuclear Fusion, 63(12), 126005. :doi:`10.1088/1741-4326/acf3fc`
+    .. [3] Bosch, H.-S., and Hale, G. M. (1992). "Improved formulas for fusion
+           cross-sections and thermal reactivities". Nuclear Fusion, 32(4),
+           611-631. :doi:`10.1088/0029-5515/32/4/I07`
+    .. [4] Bosch, H.-S., and Hale, G. M. (1993). "Improved formulas for fusion
+           cross-sections and thermal reactivities" (erratum). Nuclear
+           Fusion, 33(12), 1919. :doi:`10.1088/0029-5515/33/12/513`
+    .. [5] Reiter, D., Wolf, G. H., and Kever, H. (1990). "Burn condition,
+           helium particle confinement and exhaust efficiency". Nuclear
+           Fusion, 30(10), 2141-2155. :doi:`10.1088/0029-5515/30/10/012`
+    .. [6] Schwenzer, J. C. (2024). "A Process Simulator for the Prediction
+           and Optimization of the Operation of the Fuel Cycle of a Fusion
+           Power Plant". Doctoral thesis, Karlsruhe Institute of Technology.
+           :doi:`10.5445/IR/1000175224`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

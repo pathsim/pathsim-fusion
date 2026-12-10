@@ -23,16 +23,20 @@ class AirDetritiationRoom(DynamicalSystem):
 
     Tritium released into a room as HT and HTO is held in the air (volume
     :math:`V`) and soaks into the painted walls. HT turns into HTO by
-    radiolysis, at a rate of second order in the air concentrations (TMAP8
-    validation case val-2c, Holland and Jalbert 1986, with T2 folded into
-    HT):
+    radiolysis, at a rate of second order in the air concentrations, as in
+    the test cell model of Holland and Jalbert (1986) in TMAP7 [1]_ and in
+    TMAP8 validation case val-2c ([2]_, [3]_):
 
     .. math::
 
         r = K_0 V c_{HT} (c_{HT} + c_{HTO})
 
-    The paint is one lumped node per form with a linear driving force
-    towards equilibrium with the air, :math:`k_i = 3 D_i / l^2`:
+    T2 is folded into HT: with :math:`c_{HT}` the elemental tritium
+    :math:`2 c_{T_2} + c_{HT}` of [3]_, the sum of its two reaction rates
+    is exactly :math:`r`. The paint is one lumped node per form with a
+    linear driving force towards equilibrium with the air,
+    :math:`k_i = 3 D_i / l^2`, which is exact for a parabolic profile in a
+    layer of thickness :math:`l` with no flux at its back face:
 
     .. math::
 
@@ -59,12 +63,19 @@ class AirDetritiationRoom(DynamicalSystem):
 
         \\frac{dW_i}{dt} = j_i - \\lambda W_i
 
-    Amounts count tritium atoms, one per HT or HTO molecule. A TMAP8 rate
-    constant :math:`K_0'` in m3/Ci/s converts as
-    :math:`K_0 = K_0' a_T`, with the specific activity of tritium
+    Amounts count tritium atoms, one per HT or HTO molecule. A rate constant
+    :math:`K_0'` per molecule converts as :math:`K_0 = K_0' N_A`, and one in
+    m3/Ci/s as :math:`K_0 = K_0' a_T`, with the specific activity of tritium
     :math:`a_T \\approx 2.9 \\times 10^4` Ci/mol. TMAP8 val-2c calibrates
-    :math:`K_0' = 2.833 \\times 10^{-11}` m3/Ci/s, which gives
-    :math:`K_0 \\approx 8.2 \\times 10^{-7}` m3/mol/s.
+    :math:`K_0' = 2.833 \\times 10^{-29}` m3/s per molecule (the value
+    2.833e-11 of its input is in um3), which gives
+    :math:`K_0 \\approx 1.7 \\times 10^{-5}` m3/mol/s.
+
+    The single wall node per form, the clean-up unit with its recovery
+    fraction, the leak and the decay are own construction. In val-2c the
+    only flow is a once-through purge, a clean-up flow with
+    :math:`\\eta = 0`. The clean-up of a room with tritium soaking into
+    its walls was measured in [4]_.
 
     Parameters
     ----------
@@ -87,8 +98,9 @@ class AirDetritiationRoom(DynamicalSystem):
         Diffusivity of HTO in the paint [m2/s].
     partition_ht : float
         Equilibrium ratio of HT concentration in the paint to that in the
-        air [-]. A TMAP8 solubility :math:`S` [mol/m3/Pa] gives
-        :math:`S R T`.
+        air [-]. A solubility :math:`S` in mol/m3/Pa gives :math:`S R T`,
+        and a TMAP8 solubility :math:`K_S` in molecules/m3/Pa gives
+        :math:`K_S k_B T`.
     partition_hto : float
         Equilibrium ratio of HTO concentration in the paint to that in the
         air [-].
@@ -122,6 +134,23 @@ class AirDetritiationRoom(DynamicalSystem):
         Leak plus decay [mol/s].
     concentration_hto
         HTO concentration in the air [mol/m3].
+
+    References
+    ----------
+    .. [1] Ambrosek, J., and Longhurst, G. R. (2008). "Verification and
+           Validation of TMAP7". Report INEEL/EXT-04-01657 Rev. 2, Idaho
+           National Engineering and Environmental Laboratory, Sec. 3.3.
+           https://www.osti.gov/biblio/952009
+    .. [2] Simon, P.-C. A., et al. (2025). "MOOSE-based Tritium Migration
+           Analysis Program, Version 8 (TMAP8) for advanced open-source
+           tritium transport and fuel cycle modeling". Fusion Engineering and
+           Design, 214, 114874. :doi:`10.1016/j.fusengdes.2025.114874`
+    .. [3] TMAP8 validation case val-2c, "Test Cell Release Experiment".
+           https://github.com/idaholab/TMAP8/blob/main/doc/content/verification_and_validation/val-2c.md
+    .. [4] Kobayashi, K., Hayashi, T., Iwai, Y., Asanuma, N., and Nishi, M.
+           (2002). "Tritium Behavior Study for Detritiation of Atmosphere in
+           a Room". Fusion Science and Technology, 41(3P2), 673-677.
+           :doi:`10.13182/fst02-a22672`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

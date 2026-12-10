@@ -22,8 +22,10 @@ class WaterDetritiationSystem(FuelCycleComponent):
 
         \\frac{dI}{dt} = \\sum_i u_i + S - (1 + \\varepsilon) \\frac{I}{\\tau} - \\lambda I
 
-    The default residence time is a placeholder, no reference value is set
-    for this component yet.
+    The ARC model of [1]_ lumps the water and the exhaust detritiation into
+    one detritiation system with :math:`\\tau_{det}` = 1 h (Table 4), which
+    is the default of ``DetritiationSystem``. This block keeps a placeholder
+    default residence time.
 
     Parameters
     ----------
@@ -51,6 +53,12 @@ class WaterDetritiationSystem(FuelCycleComponent):
         Recovered tritium, ``inventory / tau`` [unit/s].
     loss
         Non-radioactive loss plus decay [unit/s].
+
+    References
+    ----------
+    .. [1] Meschini, S., et al. (2023). "Modeling and analysis of the tritium
+           fuel cycle for ARC- and STEP-class D-T fusion power plants".
+           Nuclear Fusion, 63(12), 126005. :doi:`10.1088/1741-4326/acf3fc`
     """
 
     def __init__(

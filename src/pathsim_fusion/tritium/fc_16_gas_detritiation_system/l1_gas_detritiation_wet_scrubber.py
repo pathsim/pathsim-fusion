@@ -24,17 +24,20 @@ class GasDetritiationWetScrubber(DynamicalSystem):
     """Gas detritiation by isotope exchange between humid gas and water in a column.
 
     Tritiated water vapour in the gas exchanges with tritium-free water fed at
-    the top of a packed column of :math:`N` equilibrium stages. With the
-    separation factor :math:`\\alpha` and the flow ratio
+    the top of a packed column of :math:`N` equilibrium stages (Eq. 1 of
+    [1]_). With the separation factor :math:`\\alpha` and the flow ratio
     :math:`\\lambda = G_V / L` of vapour to liquid, the column removes HTO
-    from the gas with the Kremser decontamination factor (Perevezentsev et
-    al., Fusion Sci. Technol. 56, 1455 (2009)):
+    from the gas with the Kremser decontamination factor
+    :math:`DF = Y_B / Y_T`, which follows from the number of theoretical
+    plates of Eq. 2 of [1]_ for a tritium-free water feed (see
+    ``kremser_factor``):
 
     .. math::
 
         DF = \\frac{(\\alpha / \\lambda)^{N+1} - 1}{\\alpha / \\lambda - 1}
 
-    HT does not exchange and passes straight to the stack. The tritium caught
+    HT does not exchange and passes straight to the stack; it has to be
+    oxidised upstream to be removed (Sec. I of [1]_). The tritium caught
     from the gas collects in the liquid hold-up :math:`I`, taken as well
     mixed, which drains with the water flow:
 
@@ -83,6 +86,13 @@ class GasDetritiationWetScrubber(DynamicalSystem):
         Tritium leaving as HTO, to the stack [mol/s].
     loss
         Radioactive decay [mol/s].
+
+    References
+    ----------
+    .. [1] Perevezentsev, A. N., Bell, A. C., Andreev, B. M., Rozenkevich,
+           M. B., Pak, Yu. S., and Ovcharov, A. V. (2009). "Wet Scrubber
+           Column for Air Detritiation". Fusion Science and Technology,
+           56(4), 1455-1461. :doi:`10.13182/fst56-1455`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

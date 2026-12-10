@@ -23,14 +23,14 @@ from ...constants import GAS_CONSTANT, MOLECULES_PER_ATOM
 class PalladiumSilverPermeator(DynamicalSystem):
     """Pd-Ag permeator: hydrogen isotopes permeate from the exhaust into vacuum.
 
-    Model of Hörstensmeyer et al., Fusion Sci. Technol. 76, 232 (2020). The
+    Model of [1]_, checked against its summary in Sec. 6.1 of [2]_. The
     exhaust flows through ``n_tubes`` parallel Pd-Ag tubes (lumen); the
     hydrogen isotopes permeate through the membrane into the evacuated shell
     at :math:`p_{perm}`, the other species cannot. Each tube is split along
     its length into ``n_cells`` well-mixed nodes of volume :math:`V_n` and
     membrane area :math:`A_n`. The state is the hold-up :math:`I_{n,i}` of
     each species :math:`i` (H, D, T, He, Z, counted as atoms) in each node
-    :math:`n` (Eq. 1):
+    :math:`n` (Eq. 6.5 of [2]_):
 
     .. math::
 
@@ -40,24 +40,27 @@ class PalladiumSilverPermeator(DynamicalSystem):
     :math:`m_i` molecules per atom the partial pressures are
     :math:`p_{n,i} = m_i I_{n,i} R T / V_n` and the node pressure is
     :math:`p_n = \\sum_i p_{n,i}`. The flux of each hydrogen isotope
-    :math:`j`, in molecules, follows Sieverts' law (Eqs. 7, 12, 13):
+    :math:`j`, in molecules, follows Sieverts' law:
 
     .. math::
 
         m_j J_{n,j} = \\frac{A_n}{s} \\frac{p_{n,j}}{p_{Q_2,n}} P_j
         \\left( \\sqrt{p_{Q_2,n}} - \\sqrt{p_{perm}} \\right)
 
-    with :math:`p_{Q_2,n}` the sum of the hydrogen partial pressures. Back
-    permeation is not modelled: the flux is zero where
-    :math:`p_{Q_2,n} < p_{perm}`.
+    with :math:`p_{Q_2,n}` the sum of the hydrogen partial pressures. Eq.
+    6.4 of [2]_ as printed weights the flux with the fraction of the isotope
+    in the whole gas; taken literally, it does not reproduce the published
+    stage efficiencies, so the block uses the partial-pressure form above.
+    Back permeation is not modelled: the flux is zero where
+    :math:`p_{Q_2,n} < p_{perm}`, which sets the efficiency limit of Eq. 6.8
+    of [2]_.
 
-    The paper holds every node at the lumen pressure :math:`p_{feed}` and
-    closes the outflow as the inflow minus the permeation (Eq. 2). That
-    closure gives a negative outflow when the membrane can permeate more
-    than the feed brings. Here instead the molecules leave each node in
-    proportion to its overpressure above :math:`p_{feed}`, with the
-    conductance :math:`C`, and carry the composition of the node (Eq. 3;
-    own construction):
+    [1]_ and [2]_ hold every node at the lumen pressure :math:`p_{feed}`, so
+    that the outflow is the inflow minus the permeation. That closure gives
+    a negative outflow when the membrane can permeate more than the feed
+    brings. Here instead the molecules leave each node in proportion to its
+    overpressure above :math:`p_{feed}`, with the conductance :math:`C`, and
+    carry the composition of the node (own construction):
 
     .. math::
 
@@ -67,11 +70,19 @@ class PalladiumSilverPermeator(DynamicalSystem):
     A node below :math:`p_{feed}` holds its gas. At steady state the node
     pressure exceeds :math:`p_{feed}` by the molecular outflow over
     :math:`C`, and as :math:`C` grows the model tends to the constant
-    pressure model of the paper.
+    pressure model of [1]_.
 
     The hydrogen isotopes are present as H2, D2 and T2; HD, HT and DT are
-    neglected, as in the paper. The permeabilities are per mole of molecules, as in
-    Table II of the paper. The outputs depend on the state only.
+    not modelled. The permeabilities are per mole of molecules. The H2 and
+    D2 values of [1]_ (Table 6.3 of [2]_) are the fits of [3]_,
+    :math:`7.73 \\cdot 10^{-8} \\exp(-6600 / RT)` and
+    :math:`3.37 \\cdot 10^{-8} \\exp(-3980 / RT)` mol/(m s Pa^0.5); Table 6.3
+    of [2]_ prints 7.63e-8 for H2. The T2 value of
+    :math:`6.6 \\cdot 10^{-9}` mol/(m s Pa^0.5) was measured at 673 K [4]_.
+    With these values the first stage of [1]_, 40 tubes with the geometry
+    and conditions of Table 6.2 of [2]_, removes 53.3 % of the hydrogen in
+    plug flow, while [1]_ reports 95.06 %. The cause of this gap is open.
+    The outputs depend on the state only.
 
     Parameters
     ----------
@@ -140,6 +151,24 @@ class PalladiumSilverPermeator(DynamicalSystem):
         [-].
     inventory
         Tritium held in the lumen gas [mol].
+
+    References
+    ----------
+    .. [1] Hörstensmeyer, Y. N., Tosti, S., Santucci, A., and Bruni, G.
+           (2020). "Permeator Simulations for the EU-DEMO Fuel Cycle". Fusion
+           Science and Technology, 76(3), 232-237.
+           :doi:`10.1080/15361055.2019.1705690`
+    .. [2] Hörstensmeyer, Y. N. (2022). "Holistic fuel cycle modelling of a
+           future fusion reactor". PhD thesis, Karlsruhe Institute of
+           Technology. :doi:`10.5445/IR/1000148749`
+    .. [3] Ackerman, F. J., and Koskinas, G. J. (1972). "Permeation of
+           hydrogen and deuterium through palladium-silver alloys". Journal
+           of Chemical and Engineering Data, 17(1), 51-55.
+           :doi:`10.1021/je60052a011`
+    .. [4] Glugla, M., Cristescu, I. R., Cristescu, I., and Demange, D.
+           (2006). "Hydrogen isotope separation by permeation through
+           palladium membranes". Journal of Nuclear Materials, 355(1-3),
+           47-53. :doi:`10.1016/j.jnucmat.2006.04.003`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {
@@ -232,12 +261,12 @@ class PalladiumSilverPermeator(DynamicalSystem):
 
     @property
     def node_area(self) -> float:
-        """Membrane area of one node over all tubes, Eq. 9 [m2]."""
+        """Membrane area of one node over all tubes [m2]."""
         return self.n_tubes * np.pi * self.diameter * self.length / self.n_cells
 
     @property
     def node_volume(self) -> float:
-        """Lumen volume of one node over all tubes, Eq. 10 [m3]."""
+        """Lumen volume of one node over all tubes [m3]."""
         return self.n_tubes * np.pi * self.diameter**2 / 4 * self.length / self.n_cells
 
     def _flows(self, holdup: np.ndarray) -> tuple[np.ndarray, ...]:
@@ -257,7 +286,7 @@ class PalladiumSilverPermeator(DynamicalSystem):
         pressure = holdup @ pressure_per_atom
         p_q2 = holdup[:, :3] @ pressure_per_atom[:3]
 
-        # sieverts flux of each isotope, zero for He and Z (Eqs. 7, 12, 13); the
+        # sieverts flux of each isotope, zero for He and Z; the
         # bound by the permeate pressure leaves the flux unchanged and zero below it
         bounded = np.maximum(p_q2, p_perm)
         drive = (np.sqrt(bounded) - np.sqrt(p_perm)) / bounded

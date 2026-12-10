@@ -22,8 +22,8 @@ class PelletInjectionLine(DynamicalSystem):
     """Pellet injection line: manifold, liquefier and extruder, with losses returned.
 
     Pellet fuel passes through a gas manifold, a liquefier and a screw
-    extruder before it is shot into the plasma (Schwenzer, KIT thesis 2024,
-    Sec. 5.2.2). Each volume is a linear hold-up with a residence time; the
+    extruder before it is shot into the plasma (Sec. 3.1.3 and Sec. 5.2.2 of
+    [1]_). Each volume is a linear hold-up with a residence time; the
     extruder, where the fuel moves as a plug, is a chain of :math:`N` cells,
     which approximates its dead time :math:`\\tau_e`. The states are the
     tritium in the manifold :math:`I_m`, the liquefier :math:`I_l` and each
@@ -52,9 +52,19 @@ class PelletInjectionLine(DynamicalSystem):
 
     with :math:`d` the ``dwell`` input, 0 in burn and 1 in dwell. The pellets
     to the plasma are :math:`(1 - r) F_e`. The gas puff passes straight
-    through, with no hold-up. The equations are a transcription of the
-    thesis prose, which prints none; the residence times stand in for the
-    volumes because the molar densities of liquid and solid DT are not set.
+    through, with no hold-up, as in [1]_.
+
+    The equations are a transcription of the prose of Sec. 5.2.2 of [1]_,
+    which prints none. The thesis models the manifold as a gas volume held
+    at constant pressure, the liquefier as an ideally mixed hold-up, the
+    extruder as a pure dead time and the pellet selector and guide tube as a
+    splitter that returns rejected pellets and losses to the manifold. Own
+    construction are the linear residence time of the manifold, the cell
+    chain for the dead time and the returned fraction :math:`r` in dwell.
+    The residence times stand in for the volumes of Table A.1 of [1]_
+    (manifold 0.1 m3 at 600 mbar and 300 K, liquefier 2 l, extruder 2 l),
+    because the molar densities of liquid and solid DT are not set. The
+    recoverable pellet loss fraction of Table A.1 is 20 %.
 
     Parameters
     ----------
@@ -92,6 +102,13 @@ class PelletInjectionLine(DynamicalSystem):
         Radioactive decay [mol/s].
     puff_out
         Tritium in the gas puff [mol/s].
+
+    References
+    ----------
+    .. [1] Schwenzer, J. C. (2024). "A Process Simulator for the Prediction
+           and Optimization of the Operation of the Fuel Cycle of a Fusion
+           Power Plant". Doctoral thesis, Karlsruhe Institute of Technology.
+           :doi:`10.5445/IR/1000175224`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

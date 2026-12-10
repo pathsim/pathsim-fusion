@@ -25,8 +25,9 @@ class DirectInternalRecycling(FuelCycleComponent):
 
         \\frac{dI}{dt} = \\sum_i u_i + S - (1 + \\varepsilon) \\frac{I}{\\tau} - \\lambda I
 
-    The default residence time is a placeholder, no reference value is set
-    for this component yet.
+    In the ARC model of [1]_ the directly recycled fuel goes from the
+    vacuum pump to the storage without a residence time (Eq. A.11), so the
+    default residence time is a placeholder.
 
     Parameters
     ----------
@@ -54,6 +55,12 @@ class DirectInternalRecycling(FuelCycleComponent):
         Recycled fuel, ``inventory / tau`` [unit/s].
     loss
         Non-radioactive loss plus decay [unit/s].
+
+    References
+    ----------
+    .. [1] Meschini, S., et al. (2023). "Modeling and analysis of the tritium
+           fuel cycle for ARC- and STEP-class D-T fusion power plants".
+           Nuclear Fusion, 63(12), 126005. :doi:`10.1088/1741-4326/acf3fc`
     """
 
     def __init__(

@@ -25,8 +25,8 @@ class CryogenicDistillationShortcut(DynamicalSystem):
     a heavy pseudo-component: the ``n_light`` lightest species form the light
     key. The state is the hold-up :math:`N_i` of each species. The light-key
     fraction of the hold-up, :math:`\\bar{x}`, sets the top and bottom
-    compositions :math:`x_D` and :math:`x_B` through the Fenske equation at
-    :math:`N` equilibrium stages and the hold-up average:
+    compositions :math:`x_D` and :math:`x_B` through the Fenske equation
+    [1]_ at :math:`N` equilibrium stages and the hold-up average:
 
     .. math::
 
@@ -54,9 +54,14 @@ class CryogenicDistillationShortcut(DynamicalSystem):
         \\frac{dN_i}{dt} = u_i - \\frac{N_i}{\\tau}
 
     At steady state :math:`\\bar{x}` equals the light fraction of the feed,
-    so the products are the Fenske split of the feed. The weighting
-    :math:`w` and the residence-time form are own construction (Fenske
-    shortcut, cf. Schwenzer 2024 Sec. 4.3.6).
+    so the products are the Fenske split of the feed. The Fenske equation
+    holds for a binary mixture at total reflux, where :math:`N` is the
+    minimum number of stages; here :math:`N` is an effective value for the
+    operating column. Sec. 4.3.6 of [2]_ names the Fenske equation as the
+    shortcut for binary systems but models the column stage by stage. The
+    lumping into two pseudo-components, the weighting :math:`w` and the
+    residence-time form are own construction. [1]_ was not accessible; the
+    equation is the standard form of the Fenske equation.
 
     Parameters
     ----------
@@ -99,6 +104,16 @@ class CryogenicDistillationShortcut(DynamicalSystem):
         Tritium in the bottom product [mol/s].
     inventory
         Tritium held in the column [mol].
+
+    References
+    ----------
+    .. [1] Fenske, M. R. (1932). "Fractionation of Straight-Run Pennsylvania
+           Gasoline". Industrial and Engineering Chemistry, 24(5), 482-485.
+           :doi:`10.1021/ie50269a003`
+    .. [2] Schwenzer, J. C. (2024). "A Process Simulator for the Prediction
+           and Optimization of the Operation of the Fuel Cycle of a Fusion
+           Power Plant". PhD thesis, Karlsruhe Institute of Technology.
+           :doi:`10.5445/IR/1000175224`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

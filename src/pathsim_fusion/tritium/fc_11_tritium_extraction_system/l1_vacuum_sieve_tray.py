@@ -25,7 +25,8 @@ class VacuumSieveTray(DynamicalSystem):
 
     The liquid leaves a nozzle plate as droplets that fall through vacuum.
     Tritium diffuses out of each droplet, a rigid sphere, during its time of
-    flight :math:`t_f` (Mertens et al., Fusion Eng. Des. 112, 487 (2016)):
+    flight :math:`t_f` (Eq. 1.1 of [1]_ with the radius :math:`d / 2`; see
+    also [3]_):
 
     .. math::
 
@@ -39,10 +40,13 @@ class VacuumSieveTray(DynamicalSystem):
 
         \\frac{dI}{dt} = \\sum_i u_i - \\frac{I}{t_f}
 
-    with :math:`t_f` from :math:`h = v_0 t_f + g t_f^2 / 2`. The extracted
-    tritium is :math:`\\eta I / t_f` and the residual
-    :math:`(1 - \\eta) I / t_f`. The droplet diameter is about 1.89 times
-    the nozzle diameter (Okino et al. 2012).
+    with :math:`t_f` from :math:`h = v_0 t_f + g t_f^2 / 2`, a fall without
+    drag. The extracted tritium is :math:`\\eta I / t_f` and the residual
+    :math:`(1 - \\eta) I / t_f`. The inventory balance and the fall time are
+    own construction. The droplet diameter is about 1.89 times the nozzle
+    diameter (Eq. 1.9 of [1]_). Falling Pb-17Li droplets release deuterium
+    faster than molecular diffusion predicts; [2]_ fits the effective
+    coefficient 3.4e-7 m2/s for ``diffusivity`` between 648 and 723 K.
 
     Parameters
     ----------
@@ -74,6 +78,21 @@ class VacuumSieveTray(DynamicalSystem):
         Tritium that leaves with the breeder [mol/s].
     loss
         Tritium lost, zero in this model [mol/s].
+
+    References
+    ----------
+    .. [1] Okino, F., Noborio, K., Yamamoto, Y., and Konishi, S. (2012).
+           "Vacuum sieve tray for tritium extraction from liquid Pb-17Li".
+           Fusion Engineering and Design, 87(7-8), 1014-1018.
+           :doi:`10.1016/j.fusengdes.2012.02.071`
+    .. [2] Okino, F., Noborio, K., Kasada, R., and Konishi, S. (2013).
+           "Enhanced Mass Transfer of Deuterium Extracted from Falling Liquid
+           Pb-17Li Droplets". Fusion Science and Technology, 64(3), 543-548.
+           :doi:`10.13182/FST12-546`
+    .. [3] Mertens, M. A. J., Demange, D., and Frances, L. (2016). "Model and
+           simulation of a vacuum sieve tray for T extraction from liquid PbLi
+           breeding blankets". Fusion Engineering and Design, 112, 541-547.
+           :doi:`10.1016/j.fusengdes.2016.05.038`
     """
 
     input_port_labels = None

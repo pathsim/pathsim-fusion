@@ -23,9 +23,10 @@ class StackReleaseDose(DynamicalSystem):
     """Stack that counts the tritium released as HT and HTO and the dose it gives.
 
     The release is tracked in two chemical forms, because HTO gives about
-    24 times the dose of HT per gram (Raskob et al., Fusion Eng. Des. 230,
-    115889 (2026), Table 10). One state holds the release since the start,
-    with radioactive decay, as the L0 ``Stack`` does:
+    24 times the dose of HT per gram (effective dose with ingestion at 1 km
+    for a release at 10 m with building wake, Table 10 of [1]_). One state
+    holds the release since the start, with radioactive decay, as the L0
+    ``Stack`` does:
 
     .. math::
 
@@ -34,7 +35,8 @@ class StackReleaseDose(DynamicalSystem):
     Two more states hold the release over the current accounting period,
     :math:`W_{HT}` and :math:`W_{HTO}`, which follow
     :math:`dW/dt = u` and are reset to zero at the end of each period, as
-    release limits are set per year (ITER: 1 g HT and 0.1 g HTO). The dose is
+    release guidelines are set per year (ITER: 1 g T as HT and 0.1 g T as
+    HTO per year in normal operation, Table 5.2.3-2 of [2]_). The dose is
     that of the release in the current period:
 
     .. math::
@@ -42,10 +44,12 @@ class StackReleaseDose(DynamicalSystem):
         D = d_{HT} W_{HT} + d_{HTO} W_{HTO}
 
     With the ports in mol of tritium, the dose factors are in Sv/mol. For
-    example, Raskob's effective doses with ingestion at 1 km, for 1 g
-    released over one year at 10 m height with building wake, of
+    example, the effective doses with ingestion of Table 10 of [1]_ at 1 km,
+    for 1 g released over one year at 10 m height with building wake, of
     1.49e-2 mSv/g (HTO) and 6.18e-4 mSv/g (HT) are 4.49e-5 and
-    1.86e-6 Sv/mol with 3.016 g/mol of tritium.
+    1.86e-6 Sv/mol with 3.016 g/mol of tritium. These factors hold for the
+    site, weather and building of [1]_. Scaling the dose linearly with the
+    release in a period and resetting it per period are own construction.
 
     Parameters
     ----------
@@ -80,6 +84,16 @@ class StackReleaseDose(DynamicalSystem):
         HTO released since the start of the current period [mol].
     dose
         Dose from the release in the current period [Sv].
+
+    References
+    ----------
+    .. [1] Raskob, W., Hasemann, I., Schichtel, T., and Ottenburger, S.
+           (2026). "Dose to the population from unit releases of tritium and
+           activation products in EU DEMO". Fusion Engineering and Design,
+           230, 115889. :doi:`10.1016/j.fusengdes.2026.115889`
+    .. [2] ITER (2001). "Plant Description Document, Chapter 5: Safety". ITER
+           Final Design Report, G A0 FDR 1 01-07-13 R1.0.
+           https://www.fusion.qst.go.jp/ITER/FDR/PDD/PDD_5_Safety.pdf
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {

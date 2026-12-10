@@ -10,15 +10,14 @@
 
 # IMPORTS ===============================================================================
 
-from typing import ClassVar
-
 import numpy as np
-from pathsim.blocks import DynamicalSystem
+
+from .cell_chain import CellChain
 
 # BLOCKS ================================================================================
 
 
-class LiquidVacuumContactor(DynamicalSystem):
+class LiquidVacuumContactor(CellChain):
     """Liquid vacuum contactor: a breeder film whose free surface faces vacuum.
 
     The liquid runs as a film of thickness :math:`r` and width :math:`w` down
@@ -43,14 +42,16 @@ class LiquidVacuumContactor(DynamicalSystem):
         J^* = \\frac{\\left( \\sqrt{1 + 4 / C} - 1 \\right)^2}{4 / C}, \\qquad
         C = \\frac{K_t}{K_r c}
 
-    (Alberghi et al., Fusion Eng. Des. 177, 113083 (2022)). The block evaluates
-    it as :math:`K_r c_s^2` with the positive root
+    (Eqs. 11 to 18 of [1]_). The block evaluates it as :math:`K_r c_s^2` with
+    the positive root
     :math:`c_s = 2 K_t c / (K_t + \\sqrt{K_t^2 + 4 K_r K_t c})`, which has no
-    cancellation when the surface limits. With
-    :math:`\\tau = H K_t / (v r)`, the steady efficiency tends, as ``n_cells``
-    grows, to :math:`1 - e^{-\\tau}` when the liquid limits
-    (:math:`C \\ll 1`) and to :math:`1 - 1 / (\\tau / C(0) + 1)` when the
-    surface limits (:math:`C \\gg 1`).
+    cancellation when the surface limits. The film has one free surface, as
+    the channel of Eqs. 40 and 41 of [1]_. The chain of cells is own
+    construction. With :math:`\\tau = H K_t / (v r)`, the steady efficiency
+    tends, as ``n_cells`` grows, to :math:`1 - e^{-\\tau}` when the liquid
+    limits (:math:`C \\ll 1`, Eq. 51 of [1]_) and to
+    :math:`1 - 1 / (\\tau / C(0) + 1)` when the surface limits
+    (:math:`C \\gg 1`, Eq. 52 of [1]_).
 
     Parameters
     ----------
@@ -86,16 +87,14 @@ class LiquidVacuumContactor(DynamicalSystem):
         Tritium that leaves with the breeder [mol/s].
     loss
         Tritium lost, zero in this model [mol/s].
+
+    References
+    ----------
+    .. [1] Alberghi, C., Candido, L., Utili, M., and Zucchetti, M. (2022).
+           "Development of new analytical tools for tritium transport
+           modelling". Fusion Engineering and Design, 177, 113083.
+           :doi:`10.1016/j.fusengdes.2022.113083`
     """
-
-    input_port_labels = None
-
-    output_port_labels: ClassVar[dict[str, int]] = {
-        "inventory": 0,
-        "extracted": 1,
-        "residual": 2,
-        "loss": 3,
-    }
 
     def __init__(
         self,
@@ -116,51 +115,15 @@ class LiquidVacuumContactor(DynamicalSystem):
         self.velocity = velocity
         self.mass_transfer_coefficient = mass_transfer_coefficient
         self.recombination_coefficient = recombination_coefficient
-        self.n_cells = n_cells
 
-        # geometry of the film
-        self.flow_rate = velocity * film_thickness * film_width  # [m3/s]
-        self.volume = height * film_thickness * film_width  # [m3]
-        self.specific_area = 1 / film_thickness  # free surface per volume [1/m]
-
-        # rhs of the cell balances
-        def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            concentration, inflows = x, u
-            c_in = np.sum(inflows) / self.flow_rate
-            c_upstream = np.concatenate(([c_in], concentration[:-1]))
-            transport = self.transport_rate * (c_upstream - concentration)
-            flux, _ = self._flux(concentration)
-            return transport - self.specific_area * flux
-
-        # jacobian of rhs wrt x
-        def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            concentration = x
-            _, flux_derivative = self._flux(concentration)
-            diagonal = -self.transport_rate - self.specific_area * flux_derivative
-            upstream = np.full(self.n_cells - 1, self.transport_rate)
-            return np.diag(diagonal) + np.diag(upstream, k=-1)
-
-        # output function: inventory, extracted, residual and loss
-        def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            concentration = x
-            volume_cell = self.volume / self.n_cells
-            flux, _ = self._flux(concentration)
-            inventory = volume_cell * np.sum(concentration)
-            extracted = volume_cell * self.specific_area * np.sum(flux)
-            residual = self.flow_rate * concentration[-1]
-            return np.array([inventory, extracted, residual, 0.0])
-
+        # geometry of the film, free surface per volume 1 / r
         super().__init__(
-            func_dyn=_fn_d,
-            jac_dyn=_jc_d,
-            func_alg=_fn_a,
-            initial_value=np.full(self.n_cells, initial_value / self.volume),
+            flow_rate=velocity * film_thickness * film_width,
+            volume=height * film_thickness * film_width,
+            specific_area=1 / film_thickness,
+            n_cells=n_cells,
+            initial_value=initial_value,
         )
-
-    @property
-    def transport_rate(self) -> float:
-        """Rate at which the liquid moves from one cell to the next [1/s]."""
-        return self.n_cells * self.flow_rate / self.volume
 
     @property
     def tau(self) -> float:

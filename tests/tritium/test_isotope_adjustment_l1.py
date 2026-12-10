@@ -39,7 +39,8 @@ def outputs(blk):
     return np.array([blk.outputs[i] for i in range(len(blk.output_port_labels))])
 
 
-# Schwenzer 2024 stand-alone test: 1 m3 at 300 K, 900 mbar of 99 % DT, 1 % H2
+# vessel and initial state of the stand-alone test of Schwenzer 2024 Sec. 5.2.1:
+# 1 m3 at 300 K, 900 mbar of 99 % DT, 1 % H2; band and flows illustrative
 FBV = {
     "volume": 1.0,
     "temperature": 300.0,
@@ -54,7 +55,7 @@ FBV = {
     "initial_value": atoms_at(0.9e5, 1.0, 300.0, (0.01, 0.0, 0.99, 0.0)),
 }
 
-# Schwenzer 2024 Table 6.2: 2380 s cycles, 8 % exchanged per cycle
+# illustrative cycle: 2380 s, 8 % exchanged per cycle
 IRU = {
     "cycle_time": 2380.0,
     "exchange_fraction": 0.08,
@@ -63,7 +64,6 @@ IRU = {
     "initial_value": [0.0, 0.0, 0.0],
 }
 
-M_T = 3.01605  # molar mass of tritium [g/mol]
 
 # TESTS ================================================================================
 
@@ -322,7 +322,7 @@ class TestIsotopeRebalancingUnit(unittest.TestCase):
         self.assertEqual(len(IsotopeRebalancingUnit(**IRU)), 0)
 
     def test_residence_time(self):
-        """t_cycle / f_exch = 29 750 s (Schwenzer 2024 Table 6.2)."""
+        """t_cycle / f_exch = 2380 s / 0.08 = 29 750 s."""
         self.assertAlmostEqual(IsotopeRebalancingUnit(**IRU).residence_time, 29750.0)
 
     def test_outputs(self):
@@ -375,15 +375,26 @@ class TestIsotopeRebalancingUnit(unittest.TestCase):
         expected = 2e-3 * tau * (1 - np.exp(-29750.0 / tau))
         self.assertAlmostEqual(blk.outputs[6] / expected, 1.0, places=4)
 
-    def test_schwenzer_inventory(self):
-        """11.1 Pa m3/s at x_T = 0.495 holds about 433.7 g of T in the columns."""
-        # Pa m3/s at 273.15 K, Q2 molecules -> T atoms
-        n_t = 2 * 0.495 * 11.1 / (R * 273.15)
-        blk = self.run_constant([0.0, 0.0, n_t], 20 * 29750.0)
-        self.assertAlmostEqual(blk.outputs[6] * M_T, 433.7, delta=1.0)
+    def test_horstensmeyer_holdup(self):
+        """One TSA unit of Horstensmeyer (2022) Sec. 6.2 holds 24.28 mol of Q2.
+
+        5 % of the content is exchanged once per 5 x 1100 s + 1280 s, and the
+        cycle-averaged feed of one unit is 0.41 Pa m3/s (Eq. 6.33, at
+        273.15 K). The bound is the rounding of 0.41 to two digits.
+        """
+        feed = 2 * 0.41 / (R * 273.15)  # Q2 molecules -> atoms [mol/s]
+        tau = (5 * 1100.0 + 1280.0) / 0.05
+        blk = self.run_constant(
+            [0.0, feed, 0.0],
+            20 * tau,
+            cycle_time=5 * 1100.0 + 1280.0,
+            exchange_fraction=0.05,
+        )
+        held = blk.engine.state[1] / 2  # atoms -> Q2 molecules
+        self.assertAlmostEqual(held / 24.28, 1.0, delta=0.005 / 0.41)
         # steady state: all that enters leaves, split into heavy and light
-        self.assertAlmostEqual((blk.outputs[2] + blk.outputs[5]) / n_t, 1.0, places=5)
-        self.assertAlmostEqual(blk.outputs[5] / n_t, 0.1, places=5)
+        self.assertAlmostEqual((blk.outputs[1] + blk.outputs[4]) / feed, 1.0, places=5)
+        self.assertAlmostEqual(blk.outputs[4] / feed, 0.2, places=5)
 
 
 if __name__ == "__main__":

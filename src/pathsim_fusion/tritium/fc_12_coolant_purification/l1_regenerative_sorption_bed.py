@@ -28,8 +28,8 @@ class RegenerativeSorptionBed(DynamicalSystem):
     :math:`W` goes through the beds that are adsorbing, split equally between
     them. Each bed is ``n_nodes`` well-mixed nodes in series, of sorbent mass
     :math:`m_n` each. The loading :math:`q_k` [mol/kg] of node :math:`k`
-    follows a linear driving force (Narcisi et al. 2024, Eq. 4) towards a
-    linear isotherm :math:`q^* = K c`:
+    follows the linear driving force of Eq. 4 of [1]_ towards a linear
+    isotherm :math:`q^* = K c`:
 
     .. math::
 
@@ -64,6 +64,15 @@ class RegenerativeSorptionBed(DynamicalSystem):
     regenerated in one phase is :math:`1 - e^{-t_{reg} / \\tau_{rel}}`.
     Between two switches the balances are linear in the state,
     :math:`\\dot{x} = A x + b`, and each switch rebuilds the matrix :math:`A`.
+
+    Only the linear driving force is taken from [1]_. The rest is own
+    construction: [1]_ solves the gas phase with axial dispersion and hold-up
+    (Eq. 3) and the energy balances (Eqs. 5 to 7), uses a dual-site Langmuir
+    isotherm (Eq. A8) whose low-pressure limit is the linear isotherm used
+    here, and simulates the regeneration with a heated purge loop, which the
+    block replaces by the first-order release. The schedule of Fig. 2 of [1]_
+    also has a standby phase after the regeneration, which the block does not
+    have.
 
     Parameters
     ----------
@@ -112,6 +121,13 @@ class RegenerativeSorptionBed(DynamicalSystem):
         Tritium leaked plus decayed [mol/s].
     bed_inventory
         Tritium on the beds [mol].
+
+    References
+    ----------
+    .. [1] Narcisi, V., & Santucci, A. (2024). "Analysis of the integral
+           zeolite molecular sieve process for helium CPS application". Fusion
+           Engineering and Design, 202, 114321.
+           :doi:`10.1016/j.fusengdes.2024.114321`
     """
 
     input_port_labels = None

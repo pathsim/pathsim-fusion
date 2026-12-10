@@ -44,9 +44,11 @@ class PulsedPowerSource(Block):
     Scheduled events at each corner of the waveform make adaptive solvers step
     onto it, so the energy delivered over a cycle is integrated exactly.
 
-    The defaults are the ARC-like cycle of Colliva (PhD thesis, Sapienza 2025,
-    Sec. 2.4 and 3.2): 630 MWth nominal, a 1800 s burn, a 120 s dwell at 1 % of
-    nominal power, and 100 s ramps, so one cycle lasts 2120 s.
+    The defaults are the ARC-like cycle of [1]_ (Sec. 2.4.1, Fig. 2.7, and
+    Sec. 3.2.2.1): 630 MWth nominal, a 1800 s burn, a 120 s dwell at 1 % of
+    nominal power, and 100 s ramps, so one cycle lasts 2120 s. The
+    piecewise linear form with the dwell floor :math:`f_{dwell}` follows the
+    shape of Fig. 2.7 of [1]_; the default ``t_start`` is own construction.
 
     Parameters
     ----------
@@ -79,6 +81,13 @@ class PulsedPowerSource(Block):
         Thermal power [W].
     burn
         Plasma state, 1 in the burn, 0 in the dwell, linear in the ramps [-].
+
+    References
+    ----------
+    .. [1] Colliva, F. (2025). "Balance of plant design and optimization for
+           Tokamak fusion power plants: applications to ARC-like and EU-DEMO
+           reactors". PhD thesis, Sapienza University of Rome.
+           https://hdl.handle.net/11573/1739987
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {}

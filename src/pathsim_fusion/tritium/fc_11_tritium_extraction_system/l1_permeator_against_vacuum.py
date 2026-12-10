@@ -10,17 +10,15 @@
 
 # IMPORTS ===============================================================================
 
-from typing import ClassVar
-
 import numpy as np
-from pathsim.blocks import DynamicalSystem
 
 from ...utils import wall_flux
+from .cell_chain import CellChain
 
 # BLOCKS ================================================================================
 
 
-class PermeatorAgainstVacuum(DynamicalSystem):
+class PermeatorAgainstVacuum(CellChain):
     """Permeator against vacuum: breeder flowing through tubes that tritium permeates.
 
     The liquid flows through ``n_tubes`` parallel tubes, split along their
@@ -34,16 +32,15 @@ class PermeatorAgainstVacuum(DynamicalSystem):
 
     with :math:`\\tau = L / v`, the inlet concentration
     :math:`c_0 = \\sum_i u_i / Q` and the flux :math:`J` through the wall. For
-    a Sieverts liquid such as PbLi with a diffusion-limited wall
-    (Humrickhouse and Merrill, Fusion Sci. Technol. 68, 295 (2015)):
+    a Sieverts liquid such as PbLi with a diffusion-limited wall (Eqs. 8 and
+    9 of [1]_):
 
     .. math::
 
         J = k_l c \\frac{\\zeta}{1 + \\zeta}, \\qquad
         \\zeta = \\frac{P_m}{k_l K_S \\delta}
 
-    and for a Henry liquid such as FLiBe (Rader et al., Nucl. Technol. 203, 58
-    (2018)):
+    and for a Henry liquid such as FLiBe (Eqs. 9 to 11 of [2]_):
 
     .. math::
 
@@ -51,8 +48,9 @@ class PermeatorAgainstVacuum(DynamicalSystem):
         b = \\frac{P_m}{\\delta \\sqrt{K_H}}
 
     with the effective wall thickness
-    :math:`\\delta = (d_i / 2) \\ln(d_o / d_i)`. As ``n_cells`` grows, the
-    steady efficiency tends to the closed forms of these papers.
+    :math:`\\delta = (d_i / 2) \\ln(d_o / d_i)`. The chain of cells is own
+    construction. As ``n_cells`` grows, the steady efficiency tends to the
+    closed forms of the axial balance, Eq. 19 of [1]_ and Eq. 17 of [2]_.
 
     Parameters
     ----------
@@ -95,16 +93,17 @@ class PermeatorAgainstVacuum(DynamicalSystem):
         Tritium that leaves with the breeder [mol/s].
     loss
         Tritium lost, zero in this model [mol/s].
+
+    References
+    ----------
+    .. [1] Humrickhouse, P. W., and Merrill, B. J. (2015). "Vacuum Permeator
+           Analysis for Extraction of Tritium from DCLL Blankets". Fusion
+           Science and Technology, 68(2), 295-302. :doi:`10.13182/FST14-941`
+    .. [2] Rader, J. D., Greenwood, M. S., and Humrickhouse, P. W. (2018).
+           "Verification of Modelica-Based Models with Analytical Solutions for
+           Tritium Diffusion". Nuclear Technology, 203(1), 58-65.
+           :doi:`10.1080/00295450.2018.1431505`
     """
-
-    input_port_labels = None
-
-    output_port_labels: ClassVar[dict[str, int]] = {
-        "inventory": 0,
-        "extracted": 1,
-        "residual": 2,
-        "loss": 3,
-    }
 
     def __init__(
         self,
@@ -131,55 +130,19 @@ class PermeatorAgainstVacuum(DynamicalSystem):
         self.permeability = permeability
         self.solubility_law = solubility_law
         self.solubility = solubility
-        self.n_cells = n_cells
-
-        # geometry of the tube bank
-        flow_area = n_tubes * np.pi * inner_diameter**2 / 4
-        self.flow_rate = velocity * flow_area  # [m3/s]
-        self.volume = length * flow_area  # [m3]
-        self.specific_area = 4 / inner_diameter  # wall area per liquid volume [1/m]
         self.wall_thickness = (
             inner_diameter / 2 * np.log(outer_diameter / inner_diameter)
         )
 
-        # rhs of the cell balances
-        def _fn_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            concentration, inflows = x, u
-            c_in = np.sum(inflows) / self.flow_rate
-            c_upstream = np.concatenate(([c_in], concentration[:-1]))
-            transport = self.transport_rate * (c_upstream - concentration)
-            flux, _ = self._flux(concentration)
-            return transport - self.specific_area * flux
-
-        # jacobian of rhs wrt x
-        def _jc_d(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            concentration = x
-            _, flux_derivative = self._flux(concentration)
-            diagonal = -self.transport_rate - self.specific_area * flux_derivative
-            upstream = np.full(self.n_cells - 1, self.transport_rate)
-            return np.diag(diagonal) + np.diag(upstream, k=-1)
-
-        # output function: inventory, extracted, residual and loss
-        def _fn_a(x: np.ndarray, u: np.ndarray, t: float) -> np.ndarray:
-            concentration = x
-            volume_cell = self.volume / self.n_cells
-            flux, _ = self._flux(concentration)
-            inventory = volume_cell * np.sum(concentration)
-            extracted = volume_cell * self.specific_area * np.sum(flux)
-            residual = self.flow_rate * concentration[-1]
-            return np.array([inventory, extracted, residual, 0.0])
-
+        # geometry of the tube bank, wall area per liquid volume 4 / d_i
+        flow_area = n_tubes * np.pi * inner_diameter**2 / 4
         super().__init__(
-            func_dyn=_fn_d,
-            jac_dyn=_jc_d,
-            func_alg=_fn_a,
-            initial_value=np.full(self.n_cells, initial_value / self.volume),
+            flow_rate=velocity * flow_area,
+            volume=length * flow_area,
+            specific_area=4 / inner_diameter,
+            n_cells=n_cells,
+            initial_value=initial_value,
         )
-
-    @property
-    def transport_rate(self) -> float:
-        """Rate at which the liquid moves from one cell to the next [1/s]."""
-        return self.n_cells * self.flow_rate / self.volume
 
     def _flux(self, concentration: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Flux into vacuum [mol/m2/s] and its derivative [m/s] at the concentrations."""
