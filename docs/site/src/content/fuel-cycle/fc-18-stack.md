@@ -10,13 +10,13 @@ sends: "A release rate and a cumulative release to the environment, split into H
 technologies:
   - key: A
     name: "Species-resolved release integrator with unit-dose factors"
-    anchor: candidate-a-species-resolved-release-integrator-with-limit-check-and-unit-dose-factors-recommended
+    anchor: model-a-species-resolved-release-integrator-with-limit-check-and-unit-dose-factors-recommended
     how: "HT and HTO releases are summed over the accounting year and multiplied by published dose-per-gram factors."
     reported: "JET stack discharges of typically 50 GBq/month HTO and 200 GBq/month HT during DTE1, under 3 % of the site authorisation (measurement)."
     blocks: ["StackReleaseDose"]
   - key: B
     name: "Gaussian plume dilution factor plus dose conversion"
-    anchor: candidate-b-gaussian-plume-dilution-factor-plus-dose-conversion
+    anchor: model-b-gaussian-plume-dilution-factor-plus-dose-conversion
     how: "The release rate is turned into a ground-level air concentration with the IAEA sector-averaged plume, then into a dose."
     reported: "HT deposition velocities to soil of 0.041 to 0.13 cm/s in the 1986 Chalk River field release, with HTO in air coming from soil re-emission (measurement)."
     blocks: ["StackPlumeDose"]
@@ -29,9 +29,9 @@ Inputs are the cleaned exhausts of the detritiation systems, vented hydrogen fro
 
 Physically it is a tall duct that dilutes the release in the wind before it reaches people. Height matters: a 150 m release gives roughly ten times less dose at 1 km than a 10 m release [Raskob 2026]. Chemical form matters more. Inhaled HTO carries 10 000 times the dose of HT per becquerel [Karajgikar 2023; Raskob 2026]. HT deposited on soil is oxidised by microorganisms and re-emitted as HTO, which narrows the gap in practice [Bartels 1992, abstract].
 
-## L1 candidates
+## L1 model options
 
-### Candidate A: Species-resolved release integrator with limit check and unit-dose factors (recommended)
+### Model A: Species-resolved release integrator with limit check and unit-dose factors (recommended)
 
 Idea: integrate HT and HTO releases separately, compare the running annual totals with published targets, and multiply by published dose-per-gram factors. The balance and the dose sum are own construction; all numbers are sourced.
 
@@ -80,7 +80,7 @@ Where the "about 1 g per year" scale comes from (own arithmetic): 20 to 30 Ci/da
 
 What it shows that a residence time cannot: a stack is not a holdup at all, so tau has no meaning here. Splitting by chemical form shows that an upstream oxidiser can raise the dose while lowering the grams. The annual window exposes maintenance campaigns. ITER's estimate splits effluents between operation and maintenance, and on a reading of the extracted chart labels about 80 % of HTO comes from maintenance [ITER PDD 2001, 5, Fig. 5.4.1-2; chart read from text extraction, so treat the split as approximate].
 
-Main limitation: the unit-dose factors belong to one site model, one distance and one set of weather statistics [Raskob 2026]. They cannot be rescaled for another stack height or boundary distance. That needs Candidate B.
+Main limitation: the unit-dose factors belong to one site model, one distance and one set of weather statistics [Raskob 2026]. They cannot be rescaled for another stack height or boundary distance. That needs Model B.
 
 #### The same relations in Python
 
@@ -152,11 +152,11 @@ Just before the reset the block holds the same 0.86 microSv.
 - [Raskob 2026]: unit-release doses for EU-DEMO by chemical form, height and pathway.
 - [ITER PDD 2001, 5]: ITER release guidelines and effluent estimates split by operation and maintenance.
 
-### Candidate B: Gaussian plume dilution factor plus dose conversion
+### Model B: Gaussian plume dilution factor plus dose conversion
 
 Idea: turn the release rate into a ground-level air concentration with the IAEA screening form of the sector-averaged Gaussian plume, then into dose by inhalation or by the tritium specific-activity model.
 
-State variables: none beyond Candidate A; this is an algebraic output map.
+State variables: none beyond Model A; this is an algebraic output map.
 
 Annual average ground-level air concentration [IAEA SRS-19, Eq. 2]:
 
@@ -315,7 +315,7 @@ Without the skin allowance the block gives 0.74 microSv/yr, two thirds of the 1.
 - [Karajgikar 2023]: stack height, distance and weather choices for accident releases.
 - [Brown 1990]: field measurements of HT oxidation and HTO re-emission after a release.
 
-Recommendation: start with Candidate A, because the fuel cycle model needs grams per year by chemical form against a limit, and published unit-dose factors give a defensible dose without a dispersion model.
+Recommendation: start with Model A, because the fuel cycle model needs grams per year by chemical form against a limit, and published unit-dose factors give a defensible dose without a dispersion model.
 
 ## Unverified leads
 

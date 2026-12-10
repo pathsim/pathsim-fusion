@@ -10,19 +10,19 @@ sends: "Pure hydrogen isotopes back to fuelling; a helium-enriched remainder to 
 technologies:
   - key: A
     name: "Parametric splitter with pressure cut-off"
-    anchor: candidate-a-parametric-splitter-with-pressure-cut-off-and-sieverts-hold-up
+    anchor: model-a-parametric-splitter-with-pressure-cut-off-and-sieverts-hold-up
     how: "The foil pump passes a fixed share of each hydrogen isotope to fuelling and stops below a threshold pressure."
     reported: "A DIR ratio of 0.8 is the EU-DEMO design target; no fusion plant has operated a DIR loop."
     blocks: ["DirectRecyclingSplit"]
   - key: B
     name: "Flux-limited foil area"
-    anchor: candidate-b-flux-limited-foil-area-model
+    anchor: model-b-flux-limited-foil-area-model
     how: "The permeate is capped by the measured superpermeation flux density times the foil area."
     reported: "4 to 6.7 Pa m³ s⁻¹ m⁻² measured on Nb and V foils at KIT; a DIR fraction of 92 % measured continuously with a PdCu foil."
     blocks: ["MetalFoilPump"]
   - key: C
     name: "Surface-limited superpermeation"
-    anchor: candidate-c-surface-limited-superpermeation-balance-own-construction
+    anchor: model-c-surface-limited-superpermeation-balance-own-construction
     how: "The foil absorbs atoms from the plasma and releases them by recombination on both faces; the ratio of the two rates sets the share that permeates."
     reported: "Compression by a factor of about 70 measured with a V foil at KIT; no measured recombination coefficients found."
     blocks: ["MetalFoilPump"]
@@ -35,9 +35,9 @@ Torus exhaust goes in: mostly unburnt D and T, with helium, seeding gases and im
 
 The leading technology is the metal foil pump. A cold plasma makes atomic hydrogen in front of a thin niobium, vanadium or palladium-alloy foil. The atoms cross the foil and leave on the other side, even against a higher pressure; helium cannot pass. This is superpermeation [Peters 2017; Li 2024]. The alternative is a multi-stage cryopump with stage-wise regeneration [Day 2022].
 
-## L1 candidates
+## L1 model options
 
-### Candidate A: Parametric splitter with pressure cut-off and Sieverts hold-up
+### Model A: Parametric splitter with pressure cut-off and Sieverts hold-up
 
 The foil pump is a hold-up-free separator with a fixed recovery fraction for each hydrogen isotopologue. Below a threshold pressure the plasma source goes out and recovery drops to zero. This is how the KIT simulator models it [Schwenzer 2024, Sec. 5.2.3]. An inventory is added from gas volumes and hydrogen dissolved in the foil [Schwenzer 2022, Sec. II.B].
 
@@ -184,7 +184,7 @@ print(f"{perm_t[-1] / feed['n_T_in']:.2f}")  # 0.80
 #### Built or operated
 
 - No fusion device or tritium plant has run a DIR loop. Separating fuel at the torus pumps was not required in earlier fuel cycle architectures, and the EU-DEMO pre-concept design is where it is defined [Day 2022, Sec. 4.3.1].
-- The foil pump itself has been run only in laboratory rigs, at KIT and at the Colorado School of Mines; see Candidates B and C.
+- The foil pump itself has been run only in laboratory rigs, at KIT and at the Colorado School of Mines; see Models B and C.
 - Superpermeable membranes have been driven by the plasma of fusion devices: TEXTOR, and a niobium membrane that pumped deuterium in the JFT-2M tokamak [Peters 2020, Sec. 2.2, citing Shmayda et al. 1989 and Nakamura et al. 2000]. These tests pumped hydrogen; they did not return it to fuelling.
 
 #### Further reading
@@ -195,11 +195,11 @@ print(f"{perm_t[-1] / feed['n_T_in']:.2f}")  # 0.80
 - [Abdou 2021]: required tritium breeding ratio with and without DIR.
 - [Meschini 2023]: ARC- and STEP-class fuel cycle with a DIR fraction swept from 0.1 to 0.9.
 
-### Candidate B: Flux-limited foil area model
+### Model B: Flux-limited foil area model
 
 The permeate flow is limited by the superpermeation flux density times the foil area. The flux density is set by the atomic hydrogen supply (plasma power), not by the pressure difference. The DIR fraction then follows from area, flux and exhaust flow. The flux numbers are published; the min-form closure is own construction.
 
-State variables: none (algebraic), or the Candidate A hold-ups.
+State variables: none (algebraic), or the Model A hold-ups.
 
 Permeate flow capped by foil capacity (own construction using published flux densities):
 
@@ -286,7 +286,7 @@ At the EU-DEMO design point the cap does not bind: 200 m² at the measured flux 
 
 #### As a PathSim block
 
-`MetalFoilPump` caps the hydrogen absorbed upstream at the absorbed flux density times the foil area, which is the min-form above with $\eta_{\max} = 1$ and $\phi_{\mathrm{cap}} = 1$, and counts the cap in molecules. What then leaves downstream is set by the surface model of Candidate C, so the block is described there.
+`MetalFoilPump` caps the hydrogen absorbed upstream at the absorbed flux density times the foil area, which is the min-form above with $\eta_{\max} = 1$ and $\phi_{\mathrm{cap}} = 1$, and counts the cap in molecules. What then leaves downstream is set by the surface model of Model C, so the block is described there.
 
 #### Built or operated
 
@@ -304,7 +304,7 @@ At the EU-DEMO design point the cap does not bind: 200 m² at the measured flux 
 - [Peters 2017]: first superpermeation and compression results in HERMES.
 - [Musyaev 2005]: tritium superpermeation through niobium and the isotope dependence of the pumping rate.
 
-### Candidate C: Surface-limited superpermeation balance (own construction)
+### Model C: Surface-limited superpermeation balance (own construction)
 
 For a physics-based flux, treat the foil as one well-mixed concentration node. Atomic hydrogen is absorbed from the plasma side; dissolved hydrogen leaves by recombination on both surfaces. The published descriptions give the ingredients: flux independent of diffusivity and thickness, near-uniform concentration across the foil, recombination on both sides with different rates [Li 2024, Sec. 1; Peters 2017, Sec. 2]. The equations are own construction in the standard recombination-limited form; the underlying surface model is attributed in Li 2024 to Pick and Sonnenberg (1985) and Livshits et al. (1990), which were not checked for these equations.
 
@@ -344,7 +344,7 @@ $$
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
-| ξ Γ_H | absorbed atomic flux | fit to measured j_SP of Candidate B | [Haertl 2022; Li 2024] |
+| ξ Γ_H | absorbed atomic flux | fit to measured j_SP of Model B | [Haertl 2022; Li 2024] |
 | K_r,u / K_r,d | upstream / downstream recombination coefficients | not found in the sources read; asymmetry is what gives compression | — |
 | T_foil | operating temperature | Nb up to 1000 °C; V at 290 °C in HERMES; PdCu at 75 °C | [Haertl 2022; Peters 2017; Li 2024] |
 | minimum T | lower temperature bound for V | above 200 °C to stay in the α phase and avoid hydrides | [Peters 2017, Sec. 2.2] |
@@ -381,7 +381,7 @@ With equal recombination on both faces, half the absorbed atoms permeate. A larg
 
 #### As a PathSim block
 
-`MetalFoilPump` takes its surface model from [Peters 2020, Sec. 4.2] and differs from the balance above in its state. It holds no foil concentration; its states are the amounts of H, D and T in the downstream volume. The absorbed atoms leave downstream with the share $\chi = 1/(1 + \sigma_u \alpha_{m,u} / \sigma_d \alpha_{m,d})$, written with the products of surface factor and sticking coefficient in place of the recombination coefficients. Downstream gas is re-absorbed by the foil and pumped away at a set speed. The absorption is capped as in Candidate B and stops below the cut-off pressure.
+`MetalFoilPump` takes its surface model from [Peters 2020, Sec. 4.2] and differs from the balance above in its state. It holds no foil concentration; its states are the amounts of H, D and T in the downstream volume. The absorbed atoms leave downstream with the share $\chi = 1/(1 + \sigma_u \alpha_{m,u} / \sigma_d \alpha_{m,d})$, written with the products of surface factor and sticking coefficient in place of the recombination coefficients. Downstream gas is re-absorbed by the foil and pumped away at a set speed. The absorption is capped as in Model B and stops below the cut-off pressure.
 
 Run with the case of [Peters 2020, Fig. 4.8] (equal surfaces, closed downstream volume), the downstream pressure settles at 6.3 Pa against 5 Pa upstream. That is the steady state of the block's own balance, $p_d = \chi j / ((1 - \chi)\, \mu\, \sigma_d \alpha_{m,d})$.
 
@@ -427,7 +427,7 @@ print(f"{p_d[-1]:.1f} Pa")
 
 #### Built or operated
 
-- The rigs of Candidate B are the tests of this model too. In HERMES, plasma-driven permeation through vanadium was surface limited, and the gas-driven permeation grew between runs as the oxide layer on the foil changed [Peters 2017, Sec. 3.4].
+- The rigs of Model B are the tests of this model too. In HERMES, plasma-driven permeation through vanadium was surface limited, and the gas-driven permeation grew between runs as the oxide layer on the foil changed [Peters 2017, Sec. 3.4].
 - Superpermeation has been shown with Pd, Fe, Mo, Ni, V, Nb and coated composite foils, driven by filaments, glow discharges, beams, RF, ECR and multicusp plasmas [Peters 2020, Sec. 2.2].
 - No measured recombination coefficients for the two faces of a pump foil were found.
 
@@ -438,14 +438,14 @@ print(f"{p_d[-1]:.1f} Pa")
 - [Brice 1984]: analytical regimes of steady hydrogen transport in a wall exposed to plasma, with recombination limits on both faces.
 - [Li 2024]: PdCu foil results and a discussion of the surface conditions needed for superpermeation.
 
-**Start with Candidate B**, because it keeps the simple splitter of Candidate A but makes the DIR fraction depend on foil area and measured flux density, which are the quantities the designers actually vary.
+**Start with Model B**, because it keeps the simple splitter of Model A but makes the DIR fraction depend on foil area and measured flux density, which are the quantities the designers actually vary.
 
 ## Unverified leads
 
 - The content of Day and Giegerich 2013 (the spreadsheet fuel cycle model and its inventory numbers) was not read; only the DIR description in the paper, and its description in Giegerich 2016 and Peters 2017, were seen.
-- [Peters 2020] is now held and was read for the hardware notes and the `MetalFoilPump` surface model. The Sieverts constants of Candidate A, which Schwenzer 2022 takes from it, have not yet been checked in it.
+- [Peters 2020] is now held and was read for the hardware notes and the `MetalFoilPump` surface model. The Sieverts constants of Model A, which Schwenzer 2022 takes from it, have not yet been checked in it.
 - S. Hanke et al., "Progress of the R&D programme to develop a metal foil pump for DEMO", Fusion Engineering and Design 161 (2020) 111890: seen as reference 40 of Schwenzer 2024; DOI not confirmed.
-- M. A. Pick, K. Sonnenberg, J. Nucl. Mater. 131 (1985) 208-220, DOI 10.1016/0022-3115(85)90459-3, and A. I. Livshits, M. E. Notkin, A. A. Samartsev, J. Nucl. Mater. 170 (1990) 79-94, DOI 10.1016/0022-3115(90)90329-L: seen in the reference list of Li 2024; Pick 1985 is now held, Livshits 1990 is not. Recombination coefficients for Candidate C should come from these or from the Peters thesis.
+- M. A. Pick, K. Sonnenberg, J. Nucl. Mater. 131 (1985) 208-220, DOI 10.1016/0022-3115(85)90459-3, and A. I. Livshits, M. E. Notkin, A. A. Samartsev, J. Nucl. Mater. 170 (1990) 79-94, DOI 10.1016/0022-3115(90)90329-L: seen in the reference list of Li 2024; Pick 1985 is now held, Livshits 1990 is not. Recombination coefficients for Model C should come from these or from the Peters thesis.
 - C. Li et al., "Low temperature hydrogen plasma permeation in palladium and its alloys for fuel recycling in fusion systems", J. Nucl. Mater. 582 (2023) 154484, DOI 10.1016/j.jnucmat.2023.154484: reference list only.
 - The 2025 SSRN preprint on exhaust bypass and DIR (https://papers.ssrn.com/abstract=5398054) has since appeared as [Hattab 2026], which is held.
 - Luo et al., "Assessment of Metal Foil Pump Configurations for EU-DEMO", Energies (2024): search hit only. (Kathage et al. 2023 is now cited as [Kathage 2023].)

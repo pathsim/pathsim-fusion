@@ -45,7 +45,7 @@ Parameters: `eta_is` default 0.92 in ThermoPower `SteamTurbineStodola`; `eta_mec
 
 Leaves out: the flow-pressure coupling, part-load efficiency loss, moisture loss and all storage dynamics.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: Stodola ellipse with efficiency map (quasi-static stage group)
 

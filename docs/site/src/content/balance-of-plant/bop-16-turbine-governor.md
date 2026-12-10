@@ -33,7 +33,7 @@ Parameters: `R` = 0.05 (5 % droop) [Overbye 2023]; a field-tested large unit als
 
 Leaves out: valve servo lag, rate limits, deadband, turbine lags, steam pressure effects.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: TGOV1 (droop, valve lag with limits, one lead-lag)
 

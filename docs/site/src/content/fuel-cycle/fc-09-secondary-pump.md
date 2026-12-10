@@ -10,19 +10,19 @@ sends: "Gas slightly below ambient pressure to exhaust processing (FC-5), or to 
 technologies:
   - key: A
     name: "Cascade of constant-speed stages"
-    anchor: candidate-a-cascade-of-constant-speed-stages-with-interstage-volumes-schwenzer-vacuum-network
+    anchor: model-a-cascade-of-constant-speed-stages-with-interstage-volumes-schwenzer-vacuum-network
     how: "Mercury liquid ring pumps compress the gas in stages, each moving a fixed volume flow out of the line before it."
     reported: "About 68 g of tritium in the EU-DEMO booster and ring pumps (model); a mercury pump train ran for about 100 h at KIT without tritium."
     blocks: ["LiquidRingPumpCascade"]
   - key: B
     name: "Liquid ring stage with ultimate pressure"
-    anchor: candidate-b-liquid-ring-stage-with-ultimate-pressure-own-construction
+    anchor: model-b-liquid-ring-stage-with-ultimate-pressure-own-construction
     how: "A liquid ring stage loses speed as its inlet approaches the lowest pressure it can reach against its outlet."
     reported: "98.8 m³/h and an ultimate 6 hPa against atmosphere measured on a mercury ring pump at KIT."
     blocks: []
   - key: C
     name: "Batch cryogenic roughing stage"
-    anchor: candidate-c-batch-cryogenic-roughing-stage-iter-type-own-construction
+    anchor: model-c-batch-cryogenic-roughing-stage-iter-type-own-construction
     how: "A cryogenic viscous compressor condenses the gas at 4.5 K and releases it to mechanical pumps when regenerated."
     reported: "A full-scale prototype captured most of the deuterium in a first test at ORNL; no figures found."
     blocks: []
@@ -35,11 +35,11 @@ Gas at a few hundred pascal goes in from the primary pumps or their ring lines. 
 
 In the EU-DEMO KALPUREX process these are liquid ring pumps with mercury as the working fluid, preceded by mercury booster pumps. A rotating liquid ring traps and compresses the gas, and mercury is used because it is tritium compatible [Giegerich 2014; Schwenzer 2024]. ITER instead uses a cryogenic viscous compressor, which condenses the gas, followed by mechanical pumps [Giegerich 2016].
 
-## L1 candidates
+## L1 model options
 
-No dedicated 0-D model of a tritium roughing pump was found in the literature opened. What exists is the constant-speed stage model inside the KIT fuel cycle simulator and an ideal-gas inventory estimate. Candidates B and C are own constructions from standard relations.
+No dedicated 0-D model of a tritium roughing pump was found in the literature opened. What exists is the constant-speed stage model inside the KIT fuel cycle simulator and an ideal-gas inventory estimate. Models B and C are own constructions from standard relations.
 
-### Candidate A: Cascade of constant-speed stages with interstage volumes (Schwenzer vacuum network)
+### Model A: Cascade of constant-speed stages with interstage volumes (Schwenzer vacuum network)
 
 Each pump stage moves gas at a fixed volumetric speed taken at its inlet pressure. Stages are separated by gas volumes (ring line, transfer line) whose pressures are the states. Sequential ring pump stages that sit together are merged into one unit with the speed of the first stage [Schwenzer 2024, Sec. 5.2.3]. The thesis describes this in words; the balance below is a transcription.
 
@@ -201,11 +201,11 @@ print(f"{p_ring[-1]:.0f} Pa, {inventory[-1] * 3.016:.0f} g")
 - [Teichmann 2024]: performance of the inner-loop high-vacuum pumping that the ring pumps back.
 - [Schwenzer 2022]: the stage-by-stage tritium inventory of the EU-DEMO pump train.
 
-### Candidate B: Liquid ring stage with ultimate pressure (own construction)
+### Model B: Liquid ring stage with ultimate pressure (own construction)
 
 A positive displacement stage loses speed as its inlet approaches the ultimate pressure it can reach against a given outlet pressure. The simplest closure uses a fixed stage compression ratio. This is own construction from the standard behaviour of displacement pumps; no textbook source for the formula was confirmed. The measured anchor points are from the mercury ring pump tests at KIT.
 
-State variables: as Candidate A.
+State variables: as Model A.
 
 Stage speed with roll-off toward the ultimate pressure (own construction):
 
@@ -273,9 +273,9 @@ No block in the package yet.
 - [Giegerich 2016]: the analysis of liquid ring pump operation with mercury (Sec. 5.4.3).
 - [Day 2022]: the selection of liquid ring pumps for EU-DEMO and the later MTPS.
 
-### Candidate C: Batch cryogenic roughing stage (ITER type, own construction)
+### Model C: Batch cryogenic roughing stage (ITER type, own construction)
 
-ITER roughs with a cryogenic viscous compressor: gas released by the torus cryopumps is pre-cooled at 80 K and condensed with 4.5 K supercritical helium, then regenerated to a few hundred pascal where piston pumps take over [Giegerich 2016, Sec. 2.3.3]. For a system model this is an accumulator with a regeneration schedule, the same structure as FC-3 Candidate B. The equations are own construction.
+ITER roughs with a cryogenic viscous compressor: gas released by the torus cryopumps is pre-cooled at 80 K and condensed with 4.5 K supercritical helium, then regenerated to a few hundred pascal where piston pumps take over [Giegerich 2016, Sec. 2.3.3]. For a system model this is an accumulator with a regeneration schedule, the same structure as FC-3 Model B. The equations are own construction.
 
 State variables: condensed inventory I_i per species; mode (collecting or regenerating).
 
@@ -336,14 +336,14 @@ No block in the package yet for this component. The FC-3 block `BatchCryopump` h
 - [US ITER 2016]: the first full-scale prototype test.
 - [Giegerich 2016]: the ITER roughing train with the cryogenic viscous compressor and its piston pumps (Sec. 2.3.3).
 
-**Start with Candidate A**, because it is the published simulator model, all its parameters are tabulated, and its ideal-gas hold-up already reproduces the EU-DEMO inventory table.
+**Start with Model A**, because it is the published simulator model, all its parameters are tabulated, and its ideal-gas hold-up already reproduces the EU-DEMO inventory table.
 
 ## Unverified leads
 
 - The THESEUS paper is now cited as [Giegerich 2017], read as its EUROfusion preprint; its 2013 numbers match those quoted from the thesis.
 - T. Giegerich, C. Day, "Conceptuation of a continuously working vacuum pump train for fusion power plants", Fusion Engineering and Design 88 (2013) 2206-2209: seen as reference 55 of Meschini 2023; not opened.
-- Analytic liquid ring pump performance calculation: C. Lauer, PhD thesis, University of Karlsruhe (2008), and H. Bannwarth, "Flüssigkeitsring-Vakuumpumpen, -Kompressoren und -Anlagen", Wiley-VCH (1994). Both are cited in Giegerich 2016 (references 72 and 73); neither was opened. These are where a sourced speed-versus-pressure relation for Candidate B should come from.
-- L. R. Baylor et al. 2011 is now cited as [Baylor 2011] from its abstract only; the full paper, which may contain a lumped model for Candidate C, was not opened.
+- Analytic liquid ring pump performance calculation: C. Lauer, PhD thesis, University of Karlsruhe (2008), and H. Bannwarth, "Flüssigkeitsring-Vakuumpumpen, -Kompressoren und -Anlagen", Wiley-VCH (1994). Both are cited in Giegerich 2016 (references 72 and 73); neither was opened. These are where a sourced speed-versus-pressure relation for Model B should come from.
+- L. R. Baylor et al. 2011 is now cited as [Baylor 2011] from its abstract only; the full paper, which may contain a lumped model for Model C, was not opened.
 - T. Giegerich et al., "Advanced design of the Mechanical Tritium Pumping System for JET DTE2", Fusion Engineering and Design 109-111 (2016) 359, DOI 10.1016/j.fusengdes.2016.02.098: reference list only; a source for all-metal mechanical pump data.
 - Mercury vapour carry-over and its effect on downstream systems were not quantified in the sources read. The mass-percent figure printed next to the mercury solubility value in Giegerich 2016 (8.8e-11 mass%) does not match the 8.5 Ci/kg and "less than 1 g per ton" statements beside it; the latter two are used here.
 - The interstage pressures in Schwenzer 2022 Table I come from a preliminary configuration attributed there to a KALPUREX test stand; the cited source (reference 11 of that paper) appears mismatched in the reference list, so the origin of the per-pump speeds is unclear.

@@ -10,13 +10,13 @@ sends: "Pure hydrogen isotopes to isotope separation or rebalancing (FC-6, FC-7)
 technologies:
   - key: A
     name: "Lumped Pd-Ag permeator stage"
-    anchor: candidate-a-lumped-pd-ag-permeator-stage-rate-based-0-d-or-few-node
+    anchor: model-a-lumped-pd-ag-permeator-stage-rate-based-0-d-or-few-node
     how: "Hydrogen isotopes cross a hot Pd-Ag membrane by Sieverts-law permeation into a pumped permeate; helium and impurities stay in the retentate."
     reported: "Above 95 % hydrogen removal per stage and 99.76 % for two stages in EU-DEMO models; front-end permeators run in tritium at CAPER since 2002."
     blocks: ["PalladiumSilverPermeator"]
   - key: B
     name: "Decontamination-factor chain"
-    anchor: candidate-b-decontamination-factor-chain-with-first-order-stages-own-construction
+    anchor: model-b-decontamination-factor-chain-with-first-order-stages-own-construction
     how: "Each process step holds tritium for a residence time and passes a share 1/DF on to the next step."
     reported: "An overall decontamination factor of 10^8 measured in the CAPER facility with more than 300 g of tritium."
     blocks: ["ExhaustDecontaminationChain"]
@@ -29,11 +29,11 @@ The feed is unburnt D-T with some protium, helium ash, plasma enhancement gases 
 
 All designs start with Pd-Ag permeators, hot membranes that only hydrogen can cross [ITER PDD 2001; Day 2022]. Catalytic reactors then crack water and hydrocarbons, and a second permeator recovers the freed hydrogen [ITER PDD 2001; Schwenzer 2024]. ITER adds a counter-current membrane reactor (PERMCAT) that swaps residual tritium for protium [ITER PDD 2001; Munakata 2005]. This three-step CAPER process was tested at Tritium Laboratory Karlsruhe with more than 300 g of tritium [Bornschein 2005]. EU-DEMO replaces the last step with getter beds and a third permeator, and returns the plasma enhancement gases for re-use [Schwenzer 2024; Day 2022].
 
-## L1 candidates
+## L1 model options
 
-The literature does not offer a ready 0-D model of the whole TEP. Published models are 1-D: a finite-volume permeator model in Aspen Custom Modeler [Hörstensmeyer 2020; Schwenzer 2024] and a 1-D counter-current PERMCAT model [Munakata 2005]. Both candidates below are lumped reductions and are labelled where they are own construction.
+The literature does not offer a ready 0-D model of the whole TEP. Published models are 1-D: a finite-volume permeator model in Aspen Custom Modeler [Hörstensmeyer 2020; Schwenzer 2024] and a 1-D counter-current PERMCAT model [Munakata 2005]. Both models below are lumped reductions and are labelled where they are own construction.
 
-### Candidate A: Lumped Pd-Ag permeator stage (rate-based, 0-D or few-node)
+### Model A: Lumped Pd-Ag permeator stage (rate-based, 0-D or few-node)
 
 Idea: each permeator stage is one well-mixed retentate gas volume that loses hydrogen through the membrane by Sieverts-law permeation. This is the 1-D retentate model of [Schwenzer 2024, section 4.3.1] collapsed to a single node; the lumping is own construction. Use two or three nodes in series if the single node is too pessimistic.
 
@@ -217,7 +217,7 @@ print(f"{efficiency[-1]:.3f}")
 - [Schwenzer 2022]: permeator tritium inventories in the EU-DEMO fuel cycle.
 - [Day 2022]: the EU-DEMO exhaust processing layout and its permeator design.
 
-### Candidate B: Decontamination-factor chain with first-order stages (own construction)
+### Model B: Decontamination-factor chain with first-order stages (own construction)
 
 Idea: represent the three (ITER) or four (EU-DEMO) process steps as tanks in series. Each tank has a time constant and sends a fraction 1/DF of its tritium onward to the next step and the rest to the product line. It is the L0 model with physically anchored parameters and an explicit loss path. No paper writes TEP this way; the structure is own construction and the numbers are published.
 
@@ -340,7 +340,7 @@ print(f"{waste[-1] / 1e-3:.1e}")  # 1.0e-03, the inflow over DF
 
 ### Which to start with
 
-Start with Candidate A for the front-end permeator, because it is the only step with a published rate law and parameter set, and wrap the downstream steps as Candidate B stages.
+Start with Model A for the front-end permeator, because it is the only step with a published rate law and parameter set, and wrap the downstream steps as Model B stages.
 
 ## Unverified leads
 

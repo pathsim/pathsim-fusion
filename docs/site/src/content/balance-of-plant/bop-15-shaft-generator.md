@@ -31,7 +31,7 @@ Parameter: `eta_gen` = 99.8 % is the default of the ThermoSysPro `Generator` blo
 
 Leaves out: speed and frequency dynamics, synchronism, reactive power, load rejection.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: Single-mass swing equation (speed state only)
 

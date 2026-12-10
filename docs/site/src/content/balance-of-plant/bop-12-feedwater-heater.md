@@ -45,7 +45,7 @@ Parameters: TTD typically "around 3 C or less"; it can be negative for heaters w
 
 Leaves out: shell inventory and level, tube-metal thermal lag, variation of TTD with load.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: Equilibrium shell volume plus tube-side effectiveness (own assembly)
 

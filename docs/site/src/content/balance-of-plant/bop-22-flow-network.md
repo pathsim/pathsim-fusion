@@ -36,7 +36,7 @@ Own construction. This is how the ARC primary loop was driven in the RELAP5-3D s
 
 Leaves out: any feedback of pressure on flow; flow splits between parallel paths; trips.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: Algebraic nodal network (global gradient method)
 

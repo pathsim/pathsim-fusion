@@ -37,7 +37,7 @@ Plain energy balance; ξ is a fractional pressure loss (my notation).
 
 Leaves out: dynamics, part-load approach temperature, pressure drop.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: ε-NTU exchanger with lumped tube-wall capacitance
 

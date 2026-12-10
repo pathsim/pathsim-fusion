@@ -42,7 +42,7 @@ Own check: with density 2413 - 0.488 T kg/m3 [Sohal 2013, Eq. 2.13] the expansio
 
 Leaves out: pressure change with level, gas temperature, heat loss.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: Gas-cushion accumulator (liquid plus ideal-gas volume)
 

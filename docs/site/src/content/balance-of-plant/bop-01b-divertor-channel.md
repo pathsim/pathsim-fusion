@@ -52,7 +52,7 @@ Caution (my own check): h_eff is referenced to the plasma-side heat flux in a 3-
 
 Leaves out: wall thermal inertia, temperature gradient through the tungsten, any limit check beyond a single wall temperature.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: Series thermal-resistance channel (steady wall profile, lumped coolant)
 

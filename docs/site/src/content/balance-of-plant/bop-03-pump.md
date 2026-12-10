@@ -37,7 +37,7 @@ Pumping power as the product of volumetric flow and pressure differential is the
 
 Leaves out: the head-flow curve, speed, start-up and coastdown.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: Quasi-static characteristic with affinity laws
 
@@ -145,7 +145,7 @@ Limitation: one extra state per pump for little physical gain.
 
 Fusion-specific points: salt pumps need a cover-gas space in the pump tank, which doubles as a surge volume in MSR practice [Robb 2016]; pumps must sit outside the high magnetic field and the hot tank [Kuang 2018]; freezing at 732 K rules out a stagnant cold pump.
 
-Start with L1-B: one state, physical parameters, and it is the only candidate that gives the trip transient.
+Start with L1-B: one state, physical parameters, and it is the only model that gives the trip transient.
 
 ## Unverified leads
 

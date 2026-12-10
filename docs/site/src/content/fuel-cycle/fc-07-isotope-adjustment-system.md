@@ -9,13 +9,13 @@ sends: "Fuel at the commanded D:T ratio to the fuelling system (FC-2); a protium
 technologies:
   - key: A
     name: "Well-mixed buffer vessel"
-    anchor: candidate-a-well-mixed-buffer-and-mixing-vessels-with-composition-control
+    anchor: model-a-well-mixed-buffer-and-mixing-vessels-with-composition-control
     how: "Recycled gas is blended in a buffer vessel, and deuterium and tritium make-up is metered to hold its pressure and D:T ratio."
     reported: "Mixers hold the D/T ratio within 1 % in the EU-DEMO simulator (model); no measurement found."
     blocks: ["FuelBufferVessel"]
   - key: B
     name: "Bleed-and-separate rebalancing unit"
-    anchor: candidate-b-bleed-and-separate-rebalancing-unit-algebraic-split-plus-cyclic-hold-up
+    anchor: model-b-bleed-and-separate-rebalancing-unit-algebraic-split-plus-cyclic-hold-up
     how: "A small share of the recycle passes through thermally cycled absorption columns that take out protium and the excess isotope."
     reported: "434 g of tritium in the EU-DEMO IRPR columns from a cycle balance (model); TCAP has run in production at Savannah River since 1994."
     blocks: ["IsotopeRebalancingUnit"]
@@ -28,9 +28,9 @@ Inputs are recycled hydrogen from direct recycling and exhaust processing, triti
 
 Two mechanisms do the work. One is blending in buffer and mixing vessels, with make-up metered under composition control [Schwenzer 2024; ITER PDD 2001]. The other is a small separation unit on a bleed of the recycle, which EU-DEMO calls isotope rebalancing and protium removal (IRPR). Its reference technology is membrane-coupled temperature swing absorption, with cryogenic distillation as fall-back [Day 2022]: two columns with opposite isotope effects are thermally cycled against each other [Day 2022; Schwenzer 2024].
 
-## L1 candidates
+## L1 model options
 
-### Candidate A: Well-mixed buffer and mixing vessels with composition control
+### Model A: Well-mixed buffer and mixing vessels with composition control
 
 Idea: each vessel is an isothermal ideal-gas volume with a pressure state and composition states. Make-up flows of deuterium and tritium-rich gas are chosen to hold pressure and isotopic ratio. This is a published control-oriented model [Gómez-Pérez 2026] and matches the gas-volume blocks of [Schwenzer 2024, sections 4.3.7 and 5.2.1].
 
@@ -103,7 +103,7 @@ $$
 
 What it shows that a residence time cannot: the delivered D:T ratio and its transient after a composition step, pressure swings, and how often make-up or over-pressure discharge is triggered. It shows protium build-up as the recycled fraction rises: the fed protium fraction climbs from about 0 to 0.067 as the yield goes from 0 to 0.8 while tritium drawn from storage falls [Gómez-Pérez 2026, Table 2]. Vessel volume sets the response time [Schwenzer 2024, section 5.2.1].
 
-Main limitation: it blends but does not separate, so protium only leaves if a separation block (Candidate B) is attached. The gains and time constants of the hydride-bed lag are not tabulated in the part of [Gómez-Pérez 2026] that was read. The paper is a 2026 preprint, not yet peer reviewed.
+Main limitation: it blends but does not separate, so protium only leaves if a separation block (Model B) is attached. The gains and time constants of the hydride-bed lag are not tabulated in the part of [Gómez-Pérez 2026] that was read. The paper is a 2026 preprint, not yet peer reviewed.
 
 #### The same relations in Python
 
@@ -190,7 +190,7 @@ The pressure cycles between 0.70 and 1.00 bar and the ratio between 0.64 and 0.8
 - [Lennholm 2025]: closed-loop D:T ratio control at JET.
 - [Beloglazov 2008]: supply rates from a full-scale ITER storage bed, which set what a buffer must absorb.
 
-### Candidate B: Bleed-and-separate rebalancing unit (algebraic split plus cyclic hold-up)
+### Model B: Bleed-and-separate rebalancing unit (algebraic split plus cyclic hold-up)
 
 Idea: only a fraction of the recycle flow needs to pass through the separation unit. That fraction follows from an atom balance on the imbalance to be removed. The unit itself is a split-factor separator with a hold-up set by its cycle time.
 
@@ -352,7 +352,7 @@ After ten residence times the column hold-up has settled at the 434 g of the ste
 
 ### Which to start with
 
-Start with Candidate A, because the delivered D:T ratio is the commanded output of this block and the vessel equations are fully specified, then attach Candidate B as its protium sink.
+Start with Model A, because the delivered D:T ratio is the commanded output of this block and the vessel equations are fully specified, then attach Model B as its protium sink.
 
 ## Unverified leads
 

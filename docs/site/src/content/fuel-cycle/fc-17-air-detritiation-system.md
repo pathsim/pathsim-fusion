@@ -10,13 +10,13 @@ sends: "Cleaned air back to the room or to the stack (FC-18); collected tritiate
 technologies:
   - key: A
     name: "Well-mixed room with recirculating clean-up"
-    anchor: candidate-a-well-mixed-room-with-recirculating-clean-up
+    anchor: model-a-well-mixed-room-with-recirculating-clean-up
     how: "One mixed air volume is drawn through a detritiation unit of fixed single-pass efficiency."
     reported: "Over 99.9 % single-pass collection by the TSTA room air clean-up system, in tests without tritium (measurement)."
     blocks: []
   - key: B
     name: "Room with HT to HTO conversion and wall soaking"
-    anchor: candidate-b-room-with-ht-to-hto-conversion-and-wall-soaking-recommended
+    anchor: model-b-room-with-ht-to-hto-conversion-and-wall-soaking-recommended
     how: "HT in the air converts to HTO, and both soak into the wall paint and come back out, which gives the clean-up a long tail."
     reported: "Residual wall contamination in a 12 m3 caisson depended on initial humidity and was removed quickly by adding water vapour (measurement)."
     blocks: ["AirDetritiationRoom"]
@@ -29,9 +29,9 @@ Room air is drawn through blowers, catalytic recombiners and molecular sieve dry
 
 What differs is the physics of the room. Released HT slowly converts to HTO, and HTO soaks into paint, concrete and other surfaces and outgasses for days, so the air concentration has a long tail [Holland 1986, via TMAP8 val-2c; Kobayashi 2002].
 
-## L1 candidates
+## L1 model options
 
-### Candidate A: Well-mixed room with recirculating clean-up
+### Model A: Well-mixed room with recirculating clean-up
 
 Idea: one perfectly mixed volume, a source term, and a detritiation unit that returns air cleaned by a fixed single-pass efficiency. This is own construction from a standard mixed-volume balance; no source gave it in this exact form.
 
@@ -113,7 +113,7 @@ print(f"tau_c = {tau_c / 3600:.2f} h, 99.9 % removed after {np.log(1e3) * tau_c 
 
 #### As a PathSim block
 
-No block implements Candidate A on its own. `AirDetritiationRoom` (Candidate B) with no walls and no conversion comes close, with one difference: its clean-up unit draws $Q C$ out of the room, recovers $\eta Q C$ and exhausts the rest, so its time constant is $V / Q$ rather than $V / (\eta Q)$. For $\eta$ near one the two agree.
+No block implements Model A on its own. `AirDetritiationRoom` (Model B) with no walls and no conversion comes close, with one difference: its clean-up unit draws $Q C$ out of the room, recovers $\eta Q C$ and exhausts the rest, so its time constant is $V / Q$ rather than $V / (\eta Q)$. For $\eta$ near one the two agree.
 
 #### Built or operated
 
@@ -126,7 +126,7 @@ No block implements Candidate A on its own. `AirDetritiationRoom` (Candidate B) 
 - [Patel 1999]: room and enclosure tritium levels, ventilation and detritiation during JET tritium operation.
 - [Edao 2019]: a scrubber column for the ITER room atmosphere detritiation system, tested at 1/5 scale.
 
-### Candidate B: Room with HT to HTO conversion and wall soaking (recommended)
+### Model B: Room with HT to HTO conversion and wall soaking (recommended)
 
 Idea: the Holland and Jalbert test-cell model, as documented in the TMAP8 validation case val-2c. The air is well mixed, T2 and HT convert to HTO, and both elemental and oxide forms dissolve into the wall paint and come back out. For L1 the paint diffusion is lumped into one wall node per species.
 
@@ -243,7 +243,7 @@ With the calibrated rate constant only 4e-6 of the T2 converts to HTO per hour a
 
 #### As a PathSim block
 
-`AirDetritiationRoom` holds HT and HTO in the air and in one lumped paint node each, and differs from the equations above in four ways. T2 is folded into HT, so there is no T2 or H2O species and the conversion is $K_2$ with $c_{T_2} = 0$. The paint node uses the linear driving force above, with the paint concentration in equilibrium taken as $K_i c_i$ and $K_i = S R T$; the sorption law above, as printed, puts $K_S R T$ on the paint side, and which convention TMAP8 uses has not been checked. The clean-up flow is an input, drawn out of the room as in Candidate A's block note. Leak and decay are losses.
+`AirDetritiationRoom` holds HT and HTO in the air and in one lumped paint node each, and differs from the equations above in four ways. T2 is folded into HT, so there is no T2 or H2O species and the conversion is $K_2$ with $c_{T_2} = 0$. The paint node uses the linear driving force above, with the paint concentration in equilibrium taken as $K_i c_i$ and $K_i = S R T$; the sorption law above, as printed, puts $K_S R T$ on the paint side, and which convention TMAP8 uses has not been checked. The clean-up flow is an input, drawn out of the room as in Model A's block note. Leak and decay are losses.
 
 ```python title="Run the block"
 from pathsim import Connection, Simulation
@@ -298,7 +298,7 @@ Three days after an HTO puff, 3e-5 of it is still in the cell, held in the paint
 - [Simon 2025]: the TMAP8 test cell case with recalibrated parameters.
 - [Carlson 1997]: a tritium release into the TSTA experimental area compared with flow calculations.
 
-Recommendation: start with Candidate B in its lumped form, because the surface tail is the feature that decides re-entry time and Candidate A is recovered by setting the wall terms to zero.
+Recommendation: start with Model B in its lumped form, because the surface tail is the feature that decides re-entry time and Model A is recovered by setting the wall terms to zero.
 
 ## Unverified leads
 

@@ -15,7 +15,7 @@ const parts = await Promise.all(
     ),
   })),
 );
-// Anchors repeat from page to page ("references", "candidate-a"), so each
+// Anchors repeat from page to page ("references", "model-a"), so each
 // chapter gets its own prefix.
 const scoped = (html: string, id: string) =>
   html.replace(/\bid="([^"]+)"/g, `id="${id}--$1"`).replace(/href="#([^"]+)"/g, `href="#${id}--$1"`);

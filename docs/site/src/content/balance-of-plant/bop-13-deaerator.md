@@ -38,7 +38,7 @@ Parameters: `p` from the extraction pressure schedule; `m_vent` small (often set
 
 Leaves out: storage, pressure decay and flashing, level, NPSH margin.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: Equilibrium two-phase tank, states pressure and liquid volume
 

@@ -9,19 +9,19 @@ sends: "Most of the tritium back to the blanket with the primary fluid; a small 
 technologies:
   - key: A
     name: "Gas primary side with regime switch and PRF"
-    anchor: candidate-a-gas-primary-side-membrane-flux-with-regime-switch-and-prf
+    anchor: model-a-gas-primary-side-membrane-flux-with-regime-switch-and-prf
     how: "Tritium in the helium coolant permeates the steam generator wall, surface-limited or diffusion-limited, reduced by a barrier."
     reported: "Oxide layers cut permeation through steam-generator alloys by two to three orders of magnitude in laboratory tests."
     blocks: ["SteamGeneratorPermeation"]
   - key: B
     name: "Liquid primary side, series-resistance tube bank"
-    anchor: candidate-b-liquid-primary-side-tube-bank-with-series-resistance-pbli-or-flibe
+    anchor: model-b-liquid-primary-side-tube-bank-with-series-resistance-pbli-or-flibe
     how: "Tritium crosses the liquid film, the solubility jump and the tube wall; integrating along the tube gives the lost fraction."
     reported: "Up to 15 % of MSRE tritium calculated to reach the radiator cooling air, roughly confirmed by measurement."
     blocks: ["PermeatorAgainstVacuum"]
   - key: C
     name: "Double-wall tube with swept gap"
-    anchor: candidate-c-double-wall-tube-with-swept-annulus
+    anchor: model-c-double-wall-tube-with-swept-annulus
     how: "Two walls in series with a swept gas gap that carries permeated tritium to detritiation."
     reported: "No measurement found; an ARC-class design study found very low extraction by the sweep but an effective barrier."
     blocks: ["DoubleWallPermeation"]
@@ -34,11 +34,11 @@ Primary fluid carrying leftover tritium goes in. Most tritium stays in the prima
 
 Tritium crosses a boundary layer in the primary fluid, dissolves in the tube metal, diffuses, and leaves the far surface. Any of these steps can limit the rate. Mitigation options are permeation barriers (oxide or tungsten layers) and double-wall tubes with a sweep gas or getter [Forsberg 2017]. For ARC, a double-walled exchanger with sweep gas is one assumed option [Meschini 2023].
 
-## L1 candidates
+## L1 model options
 
 A heat exchanger is, for tritium, a permeator with a coolant instead of vacuum on the far side [Rader 2018]. The FC-11 relations therefore carry over.
 
-### Candidate A: Gas primary side, membrane flux with regime switch and PRF
+### Model A: Gas primary side, membrane flux with regime switch and PRF
 
 **Idea.** For a helium primary coolant there is no liquid boundary-layer resistance. The wall flux is diffusion-limited or surface-limited, selected by the permeation parameter W. A permeation reduction factor (PRF) scales the diffusion-limited flux.
 
@@ -182,7 +182,7 @@ print(f"{permeated[-1] / flux_diffusion(perm, area, thickness, 0.04):.3f}")  # 0
 - [Oh 2009]: the TPAC tritium code for a helium-cooled reactor and its hydrogen plant, with purification and heat exchanger permeation.
 - [Forsberg 2017]: why barrier performance in large systems falls short of laboratory values.
 
-### Candidate B: Liquid primary side, tube bank with series resistance (PbLi or FLiBe)
+### Model B: Liquid primary side, tube bank with series resistance (PbLi or FLiBe)
 
 **Idea.** Add the liquid boundary layer and the solubility jump to the wall. Integrating along the tube gives the fraction of incoming tritium lost to the secondary side, in closed form. Using the vacuum-permeator solutions for a heat exchanger is **own transfer**, valid while the secondary-side tritium pressure is negligible.
 
@@ -324,7 +324,7 @@ For one 20.74 m tube, the length of the PWR steam generator tubes in the size re
 
 #### As a PathSim block
 
-No FC-13 block covers this candidate. A single-wall tube bank into a sink at zero partial pressure is the `PermeatorAgainstVacuum` block of FC-11: the tubes are split into cells along their length, and its steady efficiency tends to $f_{perm}$. A barrier enters by dividing the wall permeability by the PRF, as above. The block is run on the FC-11 page; with the PbLi conditions above, 50 cells and a 20.74 m tube it gives 0.476 against the closed-form 0.478.
+No FC-13 block covers this model. A single-wall tube bank into a sink at zero partial pressure is the `PermeatorAgainstVacuum` block of FC-11: the tubes are split into cells along their length, and its steady efficiency tends to $f_{perm}$. A barrier enters by dividing the wall permeability by the PRF, as above. The block is run on the FC-11 page; with the PbLi conditions above, 50 cells and a 20.74 m tube it gives 0.476 against the closed-form 0.478.
 
 ::block{name=PermeatorAgainstVacuum}
 
@@ -340,13 +340,13 @@ No FC-13 block covers this candidate. A single-wall tube bank into a sink at zer
 - [Briggs 1970]: the calculated and measured tritium distribution of the MSRE.
 - [Calderoni 2008]: tritium transport properties of FLiBe measured at INL.
 
-### Candidate C: Double-wall tube with swept annulus
+### Model C: Double-wall tube with swept annulus
 
 **Idea.** Two walls in series with a swept gap between them. The gap is a third well-mixed node whose tritium is carried to detritiation. No ready 0-D model was found; this is **own construction** from the wall-flux relations above.
 
 **State variable.** Tritium partial pressure p_gap in the annulus (gas amount n_gap).
 
-**Equations (own construction).** Inner-wall flux J_1 from candidate B with back-pressure neglected. Outer wall from the diffusion-limited form of [Franza 2013, eq. 3.23]:
+**Equations (own construction).** Inner-wall flux J_1 from model B with back-pressure neglected. Outer wall from the diffusion-limited form of [Franza 2013, eq. 3.23]:
 
 $$
 \frac{dn_{gap}}{dt} = A_1 J_1(C_B) - \frac{P_2 A_2}{PRF_2 \, \Delta x_2} \sqrt{p_{gap}} - \dot n_{sweep} \, \frac{p_{gap}}{p_{tot}}
@@ -392,7 +392,7 @@ With these illustrative values the sweep recovers 23 % of what enters the gap; t
 from pathsim.solvers import ESDIRK43
 from pathsim_fusion import DoubleWallPermeation
 
-# 1000 PbLi tubes as in candidate B (zeta = 0.503) with a helium gap; gap and outer wall illustrative
+# 1000 PbLi tubes as in model B (zeta = 0.503) with a helium gap; gap and outer wall illustrative
 d, d_o, k_t = 0.010, 0.011, 0.414e-3
 dw = DoubleWallPermeation(
     length=20.74,
@@ -442,16 +442,16 @@ Of the 25 % that leaves the PbLi, the sweep carries 94 % and 6 % crosses the out
 - [Zhang 2018]: coupled heat transfer and tritium transport model of a double-wall exchanger for salt-cooled reactors.
 - [Forsberg 2017]: sweep gas, getter and vacuum options for the gap.
 
-**Recommendation.** Start with candidate B, because the reference plant has a liquid primary side and the closed forms for PbLi and FLiBe already exist and are numerically verified.
+**Recommendation.** Start with model B, because the reference plant has a liquid primary side and the closed forms for PbLi and FLiBe already exist and are numerically verified.
 
 ## Unverified leads
 
-- [Stempien 2016], TRIDENT: now held. It treats permeation from the salt through the heat exchanger tubes; whether its Sherwood correlations and interface conditions match candidate B has not been checked.
+- [Stempien 2016], TRIDENT: now held. It treats permeation from the salt through the heat exchanger tubes; whether its Sherwood correlations and interface conditions match model B has not been checked.
 - Fuerst, Taylor, Humrickhouse, INL/EXT-21-63108 (2021), https://www.osti.gov/servlets/purl/1777267: downloaded but unreadable text layer. Search results say it reports hydrogen and deuterium permeation through Hastelloy N.
 - Causey, Karnesky, San Marchi, "Tritium barriers and tritium diffusion in fusion reactors", Comprehensive Nuclear Materials 4, 511-549 (2012): seen only in the Rader 2018 reference list. It is the usual source for barrier PRF values; none were taken from it.
 - Measured PRF values for specific coatings (alumina, erbia, aluminide) were not checked in this session.
 - A Sherwood correlation for shell-side or compact (printed-circuit) exchangers in molten salt was not searched.
-- The Ohio State double-wall exchanger tritium code mentioned in Forsberg 2017 may be a ready model for candidate C; its publication was not located.
+- The Ohio State double-wall exchanger tritium code mentioned in Forsberg 2017 may be a ready model for model C; its publication was not located.
 
 ## References
 

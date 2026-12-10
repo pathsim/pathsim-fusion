@@ -38,7 +38,7 @@ Parameters: pulse about 7200 s; dwell 1800 s in 2017 designs, 600 s in later one
 
 Leaves out: tank limits, flow and temperature control loops, ramp-rate limits on the turbine.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: Full two-tank buffering with constant steam-generator flow (indirect coupling)
 

@@ -50,7 +50,7 @@ Eqs. 3.16 and 3.17 of [Lienhard 2024]; C = m_dot c_p and C_min is the smaller of
 
 Leaves out: dependence on flow, thermal inertia, pressure drop.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: Quasi-static ε-NTU with flow-dependent UA, plus a first-order lag
 

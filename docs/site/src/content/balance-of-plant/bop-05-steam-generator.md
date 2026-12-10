@@ -41,7 +41,7 @@ Own check: 645 MW / 344 kg/s gives an enthalpy rise of about 1875 kJ/kg.
 
 Leaves out: all dynamics, the pinch near the pseudo-critical point, flow dependence.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: Fixed-node finite-volume enthalpy model
 

@@ -9,13 +9,13 @@ sends: "Cleaned coolant back to the loop; the removed tritium to water detritiat
 technologies:
   - key: A
     name: "Bypass CPS of fixed efficiency"
-    anchor: candidate-a-well-mixed-coolant-loop-with-a-bypass-cps-of-fixed-efficiency
+    anchor: model-a-well-mixed-coolant-loop-with-a-bypass-cps-of-fixed-efficiency
     how: "A fraction of the coolant flow passes a purification unit that removes a fixed fraction of its tritium."
     reported: "96 % of the hydrogen removed from helium by CuO and zeolite beds in the HYDREX facility (measurement, protium)."
     blocks: ["BypassCoolantPurification"]
   - key: B
     name: "Sorption beds with batch regeneration"
-    anchor: candidate-b-candidate-a-plus-a-lumped-sorption-bed-with-batch-regeneration
+    anchor: model-b-model-a-plus-a-lumped-sorption-bed-with-batch-regeneration
     how: "Sorption beds load up until breakthrough and are then regenerated, releasing their tritium in batches."
     reported: "74.4 % regeneration efficiency of a zeolite bed in a process model; earlier saturation and incomplete regeneration measured in HYDREX."
     blocks: ["RegenerativeSorptionBed"]
@@ -28,9 +28,9 @@ A small slip stream of coolant is taken from the main loop. It returns cleaned. 
 
 For helium, the reference process oxidises hydrogen isotopes on copper oxide beds. The water formed is then adsorbed on zeolite molecular sieve beds, regenerated in batches. An alternative sorbs hydrogen directly on non-evaporable getter beds [Schwenzer 2023]. An ARC-class plant has no separate coolant; there this block applies to a secondary loop or a double-wall sweep gas [Meschini 2023].
 
-## L1 candidates
+## L1 model options
 
-### Candidate A: Well-mixed coolant loop with a bypass CPS of fixed efficiency
+### Model A: Well-mixed coolant loop with a bypass CPS of fixed efficiency
 
 **Idea.** The coolant loop is one node with mass-averaged tritium concentration. A fraction alpha of the loop flow passes through a CPS that removes a fraction eta. This is the CPS model of the FUS-TPC code. A steady-state sizing rule of the same kind is used for the EU-DEMO helium CPS.
 
@@ -100,7 +100,7 @@ For small alpha times eta this reduces to Phi_in / (alpha eta W), and the loop t
 
 **What it shows that a residence time cannot.** The coolant concentration becomes a predicted quantity. It scales as 1/(alpha eta), which is the trade between CPS size and steam-generator losses. The loop time constant follows from coolant mass and CPS flow. Franza's sensitivity study identified the recirculation fraction as an especially influential parameter [Franza 2013].
 
-**Main limitation.** eta is a fixed number, independent of concentration, bed loading and chemical form. The mean-of-inlet-and-outlet closure is an approximation. Isotope exchange and co-permeation with added H2 are outside this candidate.
+**Main limitation.** eta is a fixed number, independent of concentration, bed loading and chemical form. The mean-of-inlet-and-outlet closure is an approximation. Isotope exchange and co-permeation with added H2 are outside this model.
 
 #### The same relations in Python
 
@@ -182,7 +182,7 @@ print(f"{p_ht[-1]:.3f} Pa")  # 0.038 Pa after about 12 time constants of 1700 s
 - [Narcisi 2023]: CPS strategies for a water-cooled DEMO, with target activities and bypass flows.
 - [Schwenzer 2023]: process simulations of the helium CPS with molecular sieves and getter beds.
 
-### Candidate B: Candidate A plus a lumped sorption bed with batch regeneration
+### Model B: Model A plus a lumped sorption bed with batch regeneration
 
 **Idea.** Replace the fixed efficiency by a bed whose loading grows until breakthrough, then is regenerated. The published process models use a linear-driving-force uptake law along a discretised bed. One or a few bed nodes give the L1 version; that reduction is **own construction**.
 
@@ -244,7 +244,7 @@ For a clean bed at a fixed inlet, the single-node efficiency decays as $e^{-k_{L
 
 #### As a PathSim block
 
-`RegenerativeSorptionBed` does not use the single-node efficiency above. Each bed is a chain of well-mixed nodes with the LDF law of [Narcisi 2024, eq. 4] towards a linear isotherm $q^* = K c$, and the gas leaving each node follows from a node balance with no gas hold-up. Several beds are staggered: each adsorbs for a set time, then releases its loading with a time constant $\tau_{rel}$ to the outflow. The states are the coolant inventory and every node loading; the coolant balance is that of Candidate A with the bed uptake in place of the fixed efficiency. The chain of nodes and the release law are own construction.
+`RegenerativeSorptionBed` does not use the single-node efficiency above. Each bed is a chain of well-mixed nodes with the LDF law of [Narcisi 2024, eq. 4] towards a linear isotherm $q^* = K c$, and the gas leaving each node follows from a node balance with no gas hold-up. Several beds are staggered: each adsorbs for a set time, then releases its loading with a time constant $\tau_{rel}$ to the outflow. The states are the coolant inventory and every node loading; the coolant balance is that of Model A with the bed uptake in place of the fixed efficiency. The chain of nodes and the release law are own construction.
 
 ```python title="Run the block"
 from pathsim_fusion import RegenerativeSorptionBed
@@ -290,7 +290,7 @@ Over the last 16 h cycle the beds return the permeated tritium (ratio about 1), 
 - [Schwenzer 2023]: discretised bed models of molecular sieve and getter beds for the HCPB CPS.
 - [Willms 2002]: comparison of three tritiated-water cleanup systems, one based on molecular sieve adsorbers and their regeneration.
 
-**Recommendation.** Start with candidate A, because its two parameters (bypass fraction and efficiency) are exactly the ones design studies quote, and it already yields the coolant concentration that FC-13 needs.
+**Recommendation.** Start with model A, because its two parameters (bypass fraction and efficiency) are exactly the ones design studies quote, and it already yields the coolant concentration that FC-13 needs.
 
 ## Unverified leads
 

@@ -44,7 +44,7 @@ Parameters: `U A` from design. HEI method: `U_HEI = U1 x FW x FM x FC` with corr
 
 Leaves out: hotwell inventory, pressure dynamics, air, subcooling.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: Equilibrium saturated volume with hotwell (two states)
 

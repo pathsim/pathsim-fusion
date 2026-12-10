@@ -10,19 +10,19 @@ sends: "Cleaned gas to the stack (FC-18); tritiated water to water detritiation 
 technologies:
   - key: A
     name: "Catalytic oxidiser plus molecular sieve dryer"
-    anchor: candidate-a-catalytic-oxidiser-plus-molecular-sieve-dryer
+    anchor: model-a-catalytic-oxidiser-plus-molecular-sieve-dryer
     how: "A catalyst turns HT into water, and molecular sieve beds adsorb the water until they are swapped and regenerated."
     reported: "Detritiation factor of 1000 at about 500 m3/h in the JET Exhaust Detritiation System (operating plant)."
     blocks: ["GasDetritiationOxidiserDryer"]
   - key: B
     name: "Wet scrubber column"
-    anchor: candidate-b-wet-scrubber-column-recommended
+    anchor: model-b-wet-scrubber-column-recommended
     how: "Tritiated vapour in the gas exchanges with clean water falling through a packed column, with no beds to regenerate."
     reported: "HETP of 0.045 to 0.116 m measured on copper alloy packing; high DF at G/L = 1 in a 2.88 m pilot column at 1/5 ITER scale."
     blocks: ["GasDetritiationWetScrubber"]
   - key: C
     name: "Bubbler or adsorber with collector tank"
-    anchor: candidate-c-bubbler-or-adsorber-with-collector-tank-hto-only
+    anchor: model-c-bubbler-or-adsorber-with-collector-tank-hto-only
     how: "Water vapour, and the HTO in it, is caught in a bubbler or adsorber and drained to a collector tank; HT passes."
     reported: "No measurement found."
     blocks: []
@@ -35,9 +35,9 @@ Gas enters carrying HT and DT, tritiated water vapour and some tritiated hydroca
 
 The classic route is "oxidise then dry": a catalytic recombiner converts tritium to water, then molecular sieve beds adsorb the water. ITER's 2001 design uses a 150 C stage for elemental tritium and a 500 C stage for hydrocarbons [ITER PDD 2001, 3.1]. Dryer beds must be regenerated, which means cycling valves and heaters. The alternative is a wet scrubber column, where tritiated vapour exchanges with falling clean water and nothing is regenerated [Perevezentsev 2009]. The EU-DEMO inventory study assumes wet scrubbers [Schwenzer 2022].
 
-## L1 candidates
+## L1 model options
 
-### Candidate A: Catalytic oxidiser plus molecular sieve dryer
+### Model A: Catalytic oxidiser plus molecular sieve dryer
 
 Idea: an algebraic conversion factor for the catalyst and a decontamination factor for the dryer, with the dryer bed as the dynamic holdup of water and tritium between regenerations.
 
@@ -180,9 +180,9 @@ The beds swap every 20 h, and each regeneration sends tritium to the WDS at up t
 - [Longhurst 1989]: catalyst temperature tests and dryer performance at TSTA, PPPL and INEL.
 - [Perevezentsev 2009]: why dryer DF drifts from the dehumidification factor, and the case for scrubbers.
 
-### Candidate B: Wet scrubber column (recommended)
+### Model B: Wet scrubber column (recommended)
 
-Idea: a counter-current packed column where tritiated water vapour exchanges isotopically with liquid water. The decontamination factor follows from the number of theoretical plates and the vapour-to-liquid ratio. The liquid holdup is the tritium inventory. An upstream low-temperature oxidiser is treated as in Candidate A.
+Idea: a counter-current packed column where tritiated water vapour exchanges isotopically with liquid water. The decontamination factor follows from the number of theoretical plates and the vapour-to-liquid ratio. The liquid holdup is the tritium inventory. An upstream low-temperature oxidiser is treated as in Model A.
 
 State variables: `x` mean tritium fraction of the column liquid holdup (one node), or a few stage values.
 
@@ -332,7 +332,7 @@ The stack receives 1.3e-4 of the HTO, and the 30 m3 hold-up turns over in about 
 - [Schwenzer 2022]: EU-DEMO EDS column specification and its tritium inventory.
 - [Matsumoto 2024]: HTO removal from air by vapour-liquid exchange, with the separation factor fit.
 
-### Candidate C: Bubbler or adsorber with collector tank (HTO only)
+### Model C: Bubbler or adsorber with collector tank (HTO only)
 
 Idea: for low-cost systems that do not oxidise HT, a lumped tank model of water and HTO build-up, as developed in [Willms 2002].
 
@@ -381,7 +381,7 @@ No hardware found. [Willms 2002] compares the three designs by model only.
 
 - [Willms 2002]: the bubbler/dehumidifier, dehumidifier/collector and adsorber/collector compared; [Longhurst 1989] for bubblers as HTO traps.
 
-Recommendation: start with Candidate B, because it has a published closed-form DF with measured packing data and is the technology assumed for EU-DEMO exhaust detritiation.
+Recommendation: start with Model B, because it has a published closed-form DF with measured packing data and is the technology assumed for EU-DEMO exhaust detritiation.
 
 ## Unverified leads
 

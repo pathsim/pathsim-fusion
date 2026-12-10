@@ -111,7 +111,7 @@ Checked 2026-11-30. Sources: every code named in [the paper lists](/state-of-the
 | IEEE PES-TR1 | Model block diagrams and typical parameters | PDF | Free to download | https://site.ieee.org/fw-pes/files/2013/01/PES_TR1.pdf | Parameter sets for TGOV1 and IEEEG1 |
 | FC-FNS Mendeley record | Data for the 2019 FC-FNS paper | Unknown: file list was empty on the page | CC0 1.0 | https://data.mendeley.com/datasets/4vxfjvgz2m | Unconfirmed |
 
-## Best candidates for comparison
+## Best codes for comparison
 
 Ranked by how easy they are to use from Python.
 

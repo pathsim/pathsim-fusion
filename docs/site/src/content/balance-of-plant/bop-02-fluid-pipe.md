@@ -38,7 +38,7 @@ The residence-time definition (fluid mass over flow) is the variable `Tr` in The
 
 Leaves out: heat loss, wall inertia, flow-dependent pressure drop, variable delay under changing flow.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: Plug-flow pipe with exponential heat loss and lumped wall
 

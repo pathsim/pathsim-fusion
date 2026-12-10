@@ -48,7 +48,7 @@ Illustration for the reference plant (own arithmetic, assumed values): 645 MW fo
 
 Leaves out: tank temperatures, levels, salt flow limits, mixing, freezing.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: Two fully mixed variable-volume tanks (SAM model)
 

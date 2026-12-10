@@ -9,19 +9,19 @@ sends: "Bred tritium in the breeder flow to the extraction system (FC-11); a sma
 technologies:
   - key: A
     name: "Well-mixed breeder with mass-transfer release"
-    anchor: candidate-a-well-mixed-breeder-volume-with-mass-transfer-release-paths
+    anchor: model-a-well-mixed-breeder-volume-with-mass-transfer-release-paths
     how: "One concentration for the breeder; each release path removes area times mass-transfer coefficient times concentration."
     reported: "TBR of 3.57e-4 measured in a 100 mL salt crucible under 14 MeV neutrons, below the simulated value."
     blocks: ["WellMixedBlanket"]
   - key: B
     name: "Well-mixed breeder with series-resistance wall flux"
-    anchor: candidate-b-well-mixed-breeder-with-series-resistance-wall-flux-sieverts-or-henry
+    anchor: model-b-well-mixed-breeder-with-series-resistance-wall-flux-sieverts-or-henry
     how: "The wall loss crosses the liquid film, the solubility jump and the wall in series, for PbLi (Sieverts) or FLiBe (Henry)."
     reported: "No measurement on a blanket found; tritium permeability, diffusivity and solubility of FLiBe measured through a nickel membrane at 500 to 700 °C."
     blocks: ["WellMixedBlanket"]
   - key: C
     name: "Multi-region lumped chain"
-    anchor: candidate-c-multi-region-lumped-chain-breeder-purge-or-structure-coolant
+    anchor: model-c-multi-region-lumped-chain-breeder-purge-or-structure-coolant
     how: "Several well-mixed nodes (breeder, purge or structure, coolant) linked by permeation and extraction fluxes."
     reported: "Models only: 417 mg mean system inventory and about 1.66 mg/h of PbLi-to-helium permeation for the EU DCLL."
     blocks: []
@@ -34,11 +34,11 @@ Neutrons go in. Bred tritium, dissolved in the breeder, comes out with the breed
 
 Physically, tritium is born in the liquid, mixes, and is carried away by flow. At walls it crosses a liquid boundary layer, dissolves in the metal and diffuses through. PbLi follows Sieverts' law, FLiBe follows Henry's law [Rader 2018]. In FLiBe, tritium is born as TF, and the salt redox state sets the TF/T2 split; only T2 permeates metal [Forsberg 2017].
 
-## L1 candidates
+## L1 model options
 
-The L0 model the candidates replace is the residence-time balance [Abdou 2021; Meschini 2023], with source `TBR x burn rate` (Meschini 2023, eq. 26 uses exactly this source for the lumped outer fuel cycle).
+The L0 model the models replace is the residence-time balance [Abdou 2021; Meschini 2023], with source `TBR x burn rate` (Meschini 2023, eq. 26 uses exactly this source for the lumped outer fuel cycle).
 
-### Candidate A: Well-mixed breeder volume with mass-transfer release paths
+### Model A: Well-mixed breeder volume with mass-transfer release paths
 
 **Idea.** One concentration for the whole breeder volume. Each release path (free surface to sweep gas, wall) removes tritium at a rate `area x mass-transfer coefficient x concentration`. This is the model used to interpret the BABY and Kumagai molten-salt irradiation experiments [Delaporte-Mathurin 2025].
 
@@ -129,7 +129,7 @@ Per square metre of interface, the wall takes 3.9 % of the release with the BABY
 
 #### As a PathSim block
 
-`WellMixedBlanket` carries this balance with one release path, the wall, plus the breeder outflow $\dot V c$ to extraction. Its state is the breeder concentration $c$; the bred and returned tritium arrive on its inflow port. With a very large wall permeability its wall flux becomes $k c$, the liquid-limited form of [Delaporte-Mathurin 2025, eqs. 7, 8]. The free surface to a sweep gas is not a path of the block. It is run under Candidate B.
+`WellMixedBlanket` carries this balance with one release path, the wall, plus the breeder outflow $\dot V c$ to extraction. Its state is the breeder concentration $c$; the bred and returned tritium arrive on its inflow port. With a very large wall permeability its wall flux becomes $k c$, the liquid-limited form of [Delaporte-Mathurin 2025, eqs. 7, 8]. The free surface to a sweep gas is not a path of the block. It is run under Model B.
 
 #### Built or operated
 
@@ -141,10 +141,10 @@ Per square metre of interface, the wall takes 3.9 % of the release with the BABY
 #### Further reading
 
 - [Delaporte-Mathurin 2025b]: second BABY campaign, with a proton recoil telescope for the neutron rate and hydrogen added to the carrier gas.
-- [Delaporte-Mathurin 2026]: the ARC residence-time fuel cycle in PathSim, which this candidate refines.
-- [Forsberg 2017]: TF and T2 chemistry in FLiBe, which the single concentration of this candidate ignores.
+- [Delaporte-Mathurin 2026]: the ARC residence-time fuel cycle in PathSim, which this model refines.
+- [Forsberg 2017]: TF and T2 chemistry in FLiBe, which the single concentration of this model ignores.
 
-### Candidate B: Well-mixed breeder with series-resistance wall flux (Sieverts or Henry)
+### Model B: Well-mixed breeder with series-resistance wall flux (Sieverts or Henry)
 
 **Idea.** Keep one breeder node, but compute the wall loss from a physical resistance chain: liquid boundary layer, solubility jump at the interface, diffusion through the wall. The chain has published closed forms for both PbLi (Sieverts) and FLiBe (Henry). Combining them with a tank balance is **own construction**; each flux law is cited.
 
@@ -336,7 +336,7 @@ The steady share $A K_T \tfrac{\zeta}{1+\zeta} / (\dot V + A K_T \tfrac{\zeta}{1
 - [Urgorri 2017]: system model of the EU DCLL blanket with PbLi-to-helium permeation.
 - [Forsberg 2017]: review of tritium control in salt-cooled reactors, with barrier and double-wall options.
 
-### Candidate C: Multi-region lumped chain (breeder, purge or structure, coolant)
+### Model C: Multi-region lumped chain (breeder, purge or structure, coolant)
 
 **Idea.** Several well-mixed nodes linked by permeation and extraction fluxes, as in the FUS-TPC code for the HCPB blanket. Each node has one mass-averaged concentration. The same structure works for a liquid breeder with nodes for breeder, wall and coolant.
 
@@ -404,7 +404,7 @@ No block in the package yet.
 - [Magielsen 2010]: overview of HFR ceramic breeder campaigns for the helium-cooled test blanket module.
 - [Abdou 2021]: review of fuel cycle and blanket conditions for tritium self-sufficiency.
 
-**Recommendation.** Start with candidate B, because one extra relation (the series-resistance wall flux) makes the blanket solubility-aware for both FLiBe and PbLi, and candidate A is its liquid-limited limit.
+**Recommendation.** Start with model B, because one extra relation (the series-resistance wall flux) makes the blanket solubility-aware for both FLiBe and PbLi, and model A is its liquid-limited limit.
 
 ## Unverified leads
 

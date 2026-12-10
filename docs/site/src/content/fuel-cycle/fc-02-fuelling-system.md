@@ -9,19 +9,19 @@ sends: "Frozen pellets and gas to the plasma (FC-1); rejected pellet mass back t
 technologies:
   - key: A
     name: "Pellet line hold-up chain"
-    anchor: candidate-a-hold-up-chain-of-the-pellet-line-schwenzer-pellet-system-model
+    anchor: model-a-hold-up-chain-of-the-pellet-line-schwenzer-pellet-system-model
     how: "Gas is liquefied, frozen and extruded into a rod that is cut into pellets; rejected pellets return to the inlet manifold."
     reported: "Continuous solid deuterium extrusion shown with a one-fifth ITER-scale extruder; no tritium pellet line operated."
     blocks: ["PelletInjectionLine"]
   - key: B
     name: "Efficiency flow split with freeze delay"
-    anchor: candidate-b-efficiency-flow-split-with-freeze-delay-coleman-model
+    anchor: model-b-efficiency-flow-split-with-freeze-delay-coleman-model
     how: "Pellets reach the plasma with a fuelling efficiency, and fuel-line pumps recover part of what is lost."
     reported: "Plasma fuelling efficiency measured on tokamaks: well below 50 % for deep DIII-D pellets without ELM mitigation, under 1 % for gas."
     blocks: ["PelletFuellingSplit"]
   - key: C
     name: "Discrete pellet train with penetration check"
-    anchor: candidate-c-discrete-pellet-train-with-interface-efficiencies-and-penetration-check
+    anchor: model-c-discrete-pellet-train-with-interface-efficiencies-and-penetration-check
     how: "Pellet size and repetition rate set the flux, and a database scaling tells how deep each pellet penetrates."
     reported: "Penetration scaling fitted to pellet ablation data from nine tokamaks; low-field-side launch only."
     blocks: []
@@ -34,9 +34,9 @@ Mixed D-T gas comes in from gas distribution and storage. Frozen pellets and gas
 
 Pellet injection liquefies the gas at about 14 to 20 K, freezes and extrudes it into a rod, and cuts pellets from it. A centrifuge or gas gun accelerates them through a guide tube, ideally from the magnetic high-field side [Schwenzer 2024; Ploeckl 2021]. Gas puffing simply meters gas through valves, but the gas ionises at the plasma edge and hardly fuels the core [Ploeckl 2021; Abdou 2021].
 
-## L1 candidates
+## L1 model options
 
-### Candidate A: Hold-up chain of the pellet line (Schwenzer pellet system model)
+### Model A: Hold-up chain of the pellet line (Schwenzer pellet system model)
 
 The pellet system is a short chain of hold-ups: a gas manifold, a well-mixed liquid volume, a plug-flow solid volume, and a splitter that returns rejected pellets and losses. The KIT EU-DEMO simulator models it this way [Schwenzer 2024, Sec. 5.2.2]. The thesis describes the model in words; the equations below are a transcription of it (own construction).
 
@@ -222,7 +222,7 @@ In steady burn the pellets to the plasma equal the feed, and the 20 % recycle ra
 - [Day 2022]: the EU-DEMO tritium, matter injection and vacuum systems as one design.
 - [Schwenzer 2022]: the pellet system inventory estimate and its scale-up from ITER.
 
-### Candidate B: Efficiency flow-split with freeze delay (Coleman model)
+### Model B: Efficiency flow-split with freeze delay (Coleman model)
 
 Fuelling is a set of algebraic flow splits. Injection must exceed the burn rate by the burn fraction and the fuelling efficiency. Lost pellet mass is partly recovered by dedicated fuel-line pumps. One delay, the freeze time, represents pellet production. Equations are the flow definitions of [Coleman 2019, Table 1].
 
@@ -362,7 +362,7 @@ After four freezing times the line passes 70 % of its feed to the plasma and hol
 - [Meschini 2023]: why TBE, not fuelling efficiency times burn fraction, is the quantity a fuel cycle model needs.
 - [Ploeckl 2021]: guide tube survival limits and the speed classes of injectors.
 
-### Candidate C: Discrete pellet train with interface efficiencies and penetration check
+### Model C: Discrete pellet train with interface efficiencies and penetration check
 
 The pellet flow is pellet size times frequency. Delivery efficiency is the product of the efficiencies of all interfaces between storage and plasma [Ploeckl 2021, Sec. II.A]. A scaling law tells whether a pellet penetrates deep enough to fuel at all.
 
@@ -454,12 +454,12 @@ No block in the package yet.
 - [Abdou 2021]: pellet penetration against fuelling efficiency, from DIII-D data.
 - [Ploeckl 2021]: penetration window and pellet size choice for EU-DEMO.
 
-**Start with Candidate A**, because it is the only one with a complete published parameter set and it reproduces the dead-time-plus-lag response that a single residence time cannot.
+**Start with Model A**, because it is the only one with a complete published parameter set and it reproduces the dead-time-plus-lag response that a single residence time cannot.
 
 ## Unverified leads
 
 - A search snippet attributed to Ploeckl/Lang says the overall technological efficiency from supply to plasma core "can be as low as about 0.1". The source could not be opened (P. T. Lang et al., "Considerations on the DEMO pellet fuelling system", Fusion Eng. Des. 96 (2015) 123; the MPG repository returned 403).
-- Implied pellet rate: 380 Pa m³/s of DT is about 2e23 atoms/s, which with 2e21-atom pellets means about 100 pellets per second in total. This is own arithmetic (the Python of Candidate C) and sits well above the 4 to 16 Hz quoted for ITER-size pellets, so the published throughput and pellet parameters may refer to different scenarios or include losses. Not resolved.
+- Implied pellet rate: 380 Pa m³/s of DT is about 2e23 atoms/s, which with 2e21-atom pellets means about 100 pellets per second in total. This is own arithmetic (the Python of Model C) and sits well above the 4 to 16 Hz quoted for ITER-size pellets, so the published throughput and pellet parameters may refer to different scenarios or include losses. Not resolved.
 - Liquid and solid D-T densities (needed for molar hold-ups) should come from P. C. Souers, "Hydrogen Properties for Fusion Energy", University of California Press, 1986, not consulted.
 - ITER pellet injector throughput figures (for example 120 Pa m³/s for two injectors, quoted in Meschini 2023 from Combs et al., Fusion Eng. Des. 87 (2012) 634-640) were seen only second-hand.
 

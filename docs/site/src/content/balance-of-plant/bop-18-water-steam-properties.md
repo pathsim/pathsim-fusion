@@ -33,7 +33,7 @@ Parameters: critical point `T_c = 647.096 K`, `p_c = 22.064 MPa`, `rho_c = 322 k
 
 Leaves out: real-gas behaviour, which is large at 250 bar; the ideal-gas form is unusable for the supercritical steam generator and HP turbine of the reference plant.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: IAPWS-IF97 evaluated directly
 

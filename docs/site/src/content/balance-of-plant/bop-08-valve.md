@@ -42,7 +42,7 @@ Flow equation and conversion constants (Av in m2, Kv in m3/h, Cv in US gal/min) 
 
 Leaves out: characteristic shape, choking, actuator dynamics.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: Liquid valve with characteristic, flashing limit and actuator lag
 

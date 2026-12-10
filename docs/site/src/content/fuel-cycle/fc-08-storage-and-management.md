@@ -10,13 +10,13 @@ sends: "Gas of set composition and flow rate to fuelling (FC-2)"
 technologies:
   - key: A
     name: "Lumped thermal hydride bed"
-    anchor: candidate-a-lumped-thermal-hydride-bed-with-van-t-hoff-equilibrium
+    anchor: model-a-lumped-thermal-hydride-bed-with-van-t-hoff-equilibrium
     how: "A getter metal holds the isotopes as a solid hydride; heating raises the equilibrium pressure and drives the gas out."
     reported: "A full-scale ITER ZrCo bed delivered 10 Pa m3/s on average and 30 Pa m3/s at peak, against a 200 Pa m3/s target (measurement)."
     blocks: ["HydrideBed"]
   - key: B
     name: "First-order delivery lag"
-    anchor: candidate-b-first-order-delivery-lag-with-inventory-integrator
+    anchor: model-b-first-order-delivery-lag-with-inventory-integrator
     how: "The delivered flow follows the demand with a time constant, and the inventory is the integral of what goes in and out."
     reported: "No measurement found; the time constant is not published."
     blocks: ["HydrideBedDeliveryLag"]
@@ -29,11 +29,11 @@ Gas goes in and comes out; in between, the isotopes sit as a solid metal hydride
 
 The getter absorbs hydrogen when cool and releases it when heated. Depleted uranium is the classic choice: below 0.1 Pa at room temperature, above 1 bar at 400-450 C [Shugard 2010]. ZrCo, non-nuclear and less pyrophoric, became the ITER reference [Nagasaki 1986, from abstract; ITER PDD 2001], but can disproportionate into ZrCo2 and ZrH2 at high temperature and hydrogen pressure [Konishi 1994, from abstract]. EU-DEMO stores outer-loop product on uranium beds and keeps the inner loop in gas vessels [Schwenzer 2024].
 
-## L1 candidates
+## L1 model options
 
-Published bed models are 3-D transient heat and mass transfer simulations [Kyoung 2015; Yun 2020, from abstract]. No published lumped bed model with a full parameter set was found. Candidate A assembles one from confirmed relations and is labelled where it is own construction. Candidate B is a published control-oriented simplification.
+Published bed models are 3-D transient heat and mass transfer simulations [Kyoung 2015; Yun 2020, from abstract]. No published lumped bed model with a full parameter set was found. Model A assembles one from confirmed relations and is labelled where it is own construction. Model B is a published control-oriented simplification.
 
-### Candidate A: Lumped thermal hydride bed with van 't Hoff equilibrium
+### Model A: Lumped thermal hydride bed with van 't Hoff equilibrium
 
 Idea: one bed is a solid hold-up, a small gas hold-up and one temperature. The equilibrium pressure follows the van 't Hoff relation, and exchange between gas and solid is first-order in the pressure difference. Heating raises the equilibrium pressure and drives gas out.
 
@@ -220,7 +220,7 @@ In 2 h the bed delivers 63 g of its 70 g, at up to 5.3 Pa m³/s. Heat loss and t
 - [Jat 2013]: ZrCo isotherms and the enthalpy and entropy of desorption.
 - [Beloglazov 2008]: test results of the full-scale ITER bed against its requirements.
 
-### Candidate B: First-order delivery lag with inventory integrator
+### Model B: First-order delivery lag with inventory integrator
 
 Idea: the bed answers a flow demand with a first-order lag, because chemisorption is taken to follow first-order kinetics [Gómez-Pérez 2026]. The inventory is the integral of what went in and out. This is the hydride-bed actuator model of a published control study.
 
@@ -313,7 +313,7 @@ No hardware is specific to this model. The supply runs of the full-scale ITER be
 
 ### Which to start with
 
-Start with Candidate A, because the van 't Hoff relation and decay heat are the physics that make a getter bed differ from a tank, and the constants for uranium are published.
+Start with Model A, because the van 't Hoff relation and decay heat are the physics that make a getter bed differ from a tank, and the constants for uranium are published.
 
 ## Unverified leads
 

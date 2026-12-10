@@ -39,7 +39,7 @@ $$
 
 Leaves out: the factor-of-two change of viscosity across the 800-908 K loop; thermal expansion (needed for the pressuriser and natural circulation).
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: FLiBe temperature-dependent correlations (INL / ORNL compilation)
 

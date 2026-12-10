@@ -87,7 +87,7 @@ block = ${block.name}(${args})
 
 `;
   // a function, because '$$' in a replacement string means a single '$'
-  const body = p.body.replace(/^## L1 candidates/m, () => l0 + '## L1 candidates');
+  const body = p.body.replace(/^## L1 model options/m, () => l0 + '## L1 model options');
   // the balance cites its source, so the page needs the entry
   return !residence || body.includes('- [Meschini 2023]') ? body : `${body.trimEnd()}\n${MESCHINI_2023}\n`;
 }
@@ -99,7 +99,7 @@ export async function render(p: Page) {
   return cache.get(key)!;
 }
 
-// The candidate models of a component page, read from its "Candidate" heads
+// The model options of a component page, read from its "Model" heads
 // and the "Idea." line under each.
 export async function technologies(p: Page) {
   const { headings } = await render(p);
@@ -113,11 +113,11 @@ export async function technologies(p: Page) {
     ideas.set(match[1].trim(), first);
   }
   return headings
-    .filter((h: any) => h.depth === 3 && /^(Candidate [A-Z]|L1-[A-Z])\b/.test(h.text))
+    .filter((h: any) => h.depth === 3 && /^(Model [A-Z]|L1-[A-Z])\b/.test(h.text))
     .map((h: any) => ({
       id: h.id,
-      key: h.text.match(/^(?:Candidate |L1-)([A-Z])/)![1],
-      name: h.text.replace(/^(Candidate [A-Z]|L1-[A-Z])\s*[-:]\s*/, ''),
+      key: h.text.match(/^(?:Model |L1-)([A-Z])/)![1],
+      name: h.text.replace(/^(Model [A-Z]|L1-[A-Z])\s*[-:]\s*/, ''),
       idea: ideas.get(h.text) ?? '',
     }));
 }

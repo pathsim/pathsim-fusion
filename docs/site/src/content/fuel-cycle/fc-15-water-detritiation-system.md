@@ -10,13 +10,13 @@ sends: "Detritiated hydrogen and oxygen to the vents; a tritium-enriched hydroge
 technologies:
   - key: A
     name: "Quasi-steady Kremser column plus electrolyser holdup"
-    anchor: candidate-a-quasi-steady-kremser-column-plus-electrolyser-holdup-recommended
+    anchor: model-a-quasi-steady-kremser-column-plus-electrolyser-holdup-recommended
     how: "An electrolyser feeds hydrogen up an exchange column whose steady detritiation factor follows from its number of stages and G/L."
     reported: "DF above 50 000 measured on heavy water in the Chalk River pilot CECE facility; 5e7 measured in a 25 m heavy-water column."
     blocks: ["WaterDetritiationCECE"]
   - key: B
     name: "Few-node dynamic equilibrium-stage column"
-    anchor: candidate-b-few-node-dynamic-equilibrium-stage-column
+    anchor: model-b-few-node-dynamic-equilibrium-stage-column
     how: "The same process with each column stage holding water, so the tritium profile builds up and recovers in time."
     reported: "A column profile destroyed by a trip took about 3 t of processed heavy water to re-establish (measurement)."
     blocks: ["WaterDetritiationStagedColumn"]
@@ -29,11 +29,11 @@ In ITER the feed is condensate from the atmosphere detritiation dryers, HVAC coo
 
 The reference technology is combined electrolysis and catalytic exchange (CECE). An electrolyser splits tritium-rich water into hydrogen, which rises through a liquid phase catalytic exchange (LPCE) column against falling clean water. HT passes its tritium to water vapour on a hydrophobic catalyst, and the vapour to the liquid on hydrophilic packing, so the tritium is washed back down to the electrolyser [ITER PDD 2001, 3.1]. CANDU plants feed cryogenic distillation with related front ends: vapour phase catalytic exchange at Darlington [Sood 1985, abstract] and LPCE at Wolsong [Ahn 2006]. Water distillation is the simpler, bulkier alternative [Busigin 2014].
 
-## L1 candidates
+## L1 model options
 
-No ready-made 0-D dynamic WDS model was found in the literature opened in this session. The published models are steady-state column models (stage or mass-transfer based). Both candidates below are therefore own constructions, assembled from the standard counter-current stage relations and from published parameter values.
+No ready-made 0-D dynamic WDS model was found in the literature opened in this session. The published models are steady-state column models (stage or mass-transfer based). Both models below are therefore own constructions, assembled from the standard counter-current stage relations and from published parameter values.
 
-### Candidate A: Quasi-steady Kremser column plus electrolyser holdup (recommended)
+### Model A: Quasi-steady Kremser column plus electrolyser holdup (recommended)
 
 Idea: the LPCE column is treated as a fixed number of theoretical stages in steady state, giving an algebraic detritiation factor. The only dynamic state is the tritium in the electrolyser water, which is the largest and slowest holdup at the highest concentration [Schwenzer 2022].
 
@@ -197,7 +197,7 @@ After 48 h the electrolyser holds 0.13 g of tritium and sends 0.999 of the feed 
 - [Ovcharov 2017]: separation factors for water-hydrogen exchange as 2D fits in temperature and deuterium content, for CECE models.
 - [Busigin 2014]: a mass-transfer model of an LPCE column, compared with water distillation.
 
-### Candidate B: Few-node dynamic equilibrium-stage column
+### Model B: Few-node dynamic equilibrium-stage column
 
 Idea: split the column into a handful of stages, each with a liquid holdup, so the concentration profile has its own dynamics. The electrolyser is the bottom node.
 
@@ -258,7 +258,7 @@ print(f"DF = {4.9 / x[-1]:.0f} (Kremser {kremser_df(4.9, gas / liquid, 5):.0f}),
       f"slowest time constant {slowest / 60:.0f} min")
 ```
 
-At steady state five stages give a DF of 269, the same as the Kremser form of Candidate A. The slowest column time constant is 17 min for the illustrative holdup, short against the 6 h of the electrolyser.
+At steady state five stages give a DF of 269, the same as the Kremser form of Model A. The slowest column time constant is 17 min for the illustrative holdup, short against the 6 h of the electrolyser.
 
 #### As a PathSim block
 
@@ -301,9 +301,9 @@ With only five stages the stack takes 2.5 % of the feed, as the steady relation 
 
 - [Shmayda 2019]: operating experience, including start-up and loss of the column profile.
 - [Ahn 2006]: a design model of the Wolsong LPCE with separate catalyst and packing stages.
-- [Busigin 2014]: a two-film mass-transfer column model, the step above this candidate.
+- [Busigin 2014]: a two-film mass-transfer column model, the step above this model.
 
-Recommendation: start with Candidate A, because one state plus an algebraic DF already links column height, G/L and electrolyser holdup to the stack release.
+Recommendation: start with Model A, because one state plus an algebraic DF already links column height, G/L and electrolyser holdup to the stack release.
 
 ## Unverified leads
 

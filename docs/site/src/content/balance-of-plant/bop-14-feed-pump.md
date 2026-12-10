@@ -38,7 +38,7 @@ Parameters: hydraulic efficiency 0.8 (default of ThermoPower `constantEfficiency
 
 Leaves out: the head-flow curve, speed, NPSH, start-up and trip behaviour.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: Characteristic curve with affinity-law speed scaling (ThermoPower)
 

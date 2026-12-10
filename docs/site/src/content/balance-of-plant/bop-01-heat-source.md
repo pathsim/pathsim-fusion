@@ -58,7 +58,7 @@ Own check: 645 MW over 108 K with c_p = 2.4 kJ/kg/K [Sorbom 2015, Table 5] gives
 
 Leaves out: all thermal storage, so the outlet follows the plasma instantly, which is wrong by minutes.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: Single mixed volume with wall node (two-state lump)
 

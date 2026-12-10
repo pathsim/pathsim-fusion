@@ -15,7 +15,7 @@ const { html, headings, provenance } = await render(page);
 const equations = provenance.verified + provenance.unverified + provenance.own;
 const d = page.data;
 // Written out in the frontmatter where the page has been worked through,
-// otherwise read from the page's candidate headings.
+// otherwise read from the page's model headings.
 const techs: { key: string; id: string; name: string; idea: string; reported?: string; blocks?: string[] }[] = d.technologies
   ? d.technologies.map((t: any) => ({ key: t.key, id: t.anchor, name: t.name, idea: t.how, reported: t.reported, blocks: t.blocks }))
   : await technologies(page);

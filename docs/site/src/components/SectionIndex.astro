@@ -43,7 +43,7 @@ const pages = await Promise.all(
                 <span class="what">
                   <span class="num">{page.data.id}</span>
                   <span class="name">{page.data.title}{page.data.aka && <span class="aka"> ({page.data.aka})</span>}</span>
-                  <span class="models">{models} candidate {models === 1 ? 'model' : 'models'} on the page{page.data.status === 'extended' && ', with Python and block listings'}</span>
+                  <span class="models">{models} {models === 1 ? 'model' : 'models'} on the page{page.data.status === 'extended' && ', with Python and block listings'}</span>
                 </span>
                 <span class="blocks">
                   {[...l0.map((b) => [b, 'L0']), ...l1.map((b) => [b, 'L1'])].map(([b, level]) => (

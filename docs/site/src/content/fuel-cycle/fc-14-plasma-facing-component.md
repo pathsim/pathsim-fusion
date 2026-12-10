@@ -9,19 +9,19 @@ sends: "Most straight back to the plasma as recycled gas; the remainder held in 
 technologies:
   - key: A
     name: "Delay plus first-order lag"
-    anchor: candidate-a-delay-plus-first-order-lag-for-the-coolant-side-flux-two-parameter-residence-time
+    anchor: model-a-delay-plus-first-order-lag-for-the-coolant-side-flux-two-parameter-residence-time
     how: "The coolant-side flux stays at zero for a breakthrough delay, then rises to its steady value with one time constant."
     reported: "Surrogate errors of 9.9 %, 23.9 % and 31.3 % for steady flux, delay and time constant against TMAP8 (model)."
     blocks: ["PlasmaFacingDelayLag"]
   - key: B
     name: "Steady implantation-driven permeation"
-    anchor: candidate-b-steady-implantation-driven-permeation-with-regime-check-doyle-and-brice
+    anchor: model-b-steady-implantation-driven-permeation-with-regime-check-doyle-and-brice
     how: "Implanted tritium splits between recombination at the plasma side and permeation to the coolant, set by the transport parameter W."
     reported: "About 18 g/d through a bare steel DEMO first wall and below 0.1 g/d with 2 mm of tungsten (model)."
     blocks: ["PlasmaFacingImplantation"]
   - key: C
     name: "Mobile and trapped inventories"
-    anchor: candidate-c-mobile-and-trapped-inventories-0-d-trapping
+    anchor: model-c-mobile-and-trapped-inventories-0-d-trapping
     how: "The wall inventory is split into mobile tritium, which leaves after a residence time, and tritium held in traps."
     reported: "16 % of the injected tritium retained long term in TFTR and 12 % in JET, both with carbon walls (measurement)."
     blocks: ["PlasmaFacingTrapping"]
@@ -32,13 +32,13 @@ The first wall and divertor face the plasma. For the fuel cycle they are a sink 
 
 Ions of keV energy stop about ten nanometres deep [FESTIM V&V]. From there tritium diffuses both ways. It recombines to gas at the plasma-side surface, or crosses the armour and structure to the coolant. Traps, including those made by neutron damage, hold tritium and slow the response [Meschini 2025]. Typical builds are tungsten armour on a steel or vanadium-alloy structure [Yang 2026; Franza 2013].
 
-## L1 candidates
+## L1 model options
 
 The L0 treatment gives each wall component a residence time (1000 s for first wall and divertor) and a fixed fraction of the plasma exhaust (1e-4) [Meschini 2023, Tables 4 and A.13].
 
-### Candidate A: Delay plus first-order lag for the coolant-side flux (two-parameter residence time)
+### Model A: Delay plus first-order lag for the coolant-side flux (two-parameter residence time)
 
-**Idea.** The coolant-side flux does not start at once. It stays at zero for a breakthrough delay, then rises exponentially to a steady value. Three numbers describe a component: steady flux, delay and time constant. They come from a detailed model or from candidate B.
+**Idea.** The coolant-side flux does not start at once. It stays at zero for a breakthrough delay, then rises exponentially to a steady value. Three numbers describe a component: steady flux, delay and time constant. They come from a detailed model or from model B.
 
 **State variables.** Wall inventory I, and the lagged coolant-side flux J_back.
 
@@ -96,7 +96,7 @@ Its slowest mode has time constant L^2 / (pi^2 D), which is a first estimate of 
 
 **What it shows that a residence time cannot.** No tritium leaves during the delay, so inventory first rises faster and then levels at a different value. The paper reports lower predicted wall inventories with the two-parameter form than with one parameter [Yang 2026]. Pulsed operation interacts with the delay.
 
-**Main limitation.** The three numbers are fits to one operating point. They change with flux, temperature and trap filling, so they need a surrogate or candidate B to supply them. The published tau values for the three components are not printed in the paper.
+**Main limitation.** The three numbers are fits to one operating point. They change with flux, temperature and trap filling, so they need a surrogate or model B to supply them. The published tau values for the three components are not printed in the paper.
 
 #### The same relations in Python
 
@@ -162,7 +162,7 @@ At t = tau_0 + tau_1 the block with 20 tanks gives 0.631 of the steady flux, aga
 - [Arredondo 2021]: permeation flux densities and retained amounts for the WCLL and HCPB first walls of DEMO, computed with TESSIM-X.
 - [Simon 2025]: TMAP8, the code behind the surrogate of [Yang 2026], with its verification and validation cases.
 
-### Candidate B: Steady implantation-driven permeation with regime check (Doyle and Brice)
+### Model B: Steady implantation-driven permeation with regime check (Doyle and Brice)
 
 **Idea.** In steady state the implanted flux splits between the two surfaces. A single transport parameter W tells whether each surface is limited by diffusion or by recombination. Each regime has a simple closed form for the permeating fraction.
 
@@ -334,7 +334,7 @@ With the same parameters the block passes 9.2e-4 of the implanted tritium to the
 - [Pick 1985]: a model of atomic hydrogen at metal surfaces and a theoretical recombination rate constant.
 - [Dolan 1994]: the database of tritium transport properties for ITER plasma-facing materials.
 
-### Candidate C: Mobile and trapped inventories (0-D trapping)
+### Model C: Mobile and trapped inventories (0-D trapping)
 
 **Idea.** Split the wall inventory into mobile and trapped parts that exchange through trapping and detrapping rates. Trap density can grow with irradiation. This is a published extension of the residence-time model.
 
@@ -433,7 +433,7 @@ The block reaches the same 1.0e-3 mol mobile and 1.3e-3 mol trapped.
 
 - TFTR and JET (DTE1), carbon walls: 51 % and 17 % of the injected tritium were retained over the campaigns including deuterium fuelling, and 16 % and 12 % remained long term. Most of it was co-deposited with carbon; in JET more than 95 % sat in loose flakes and dust, more on the inner divertor wall than the outer [Skinner 2001].
 - JET with the ITER-like wall (beryllium main chamber, tungsten divertor): the long-term retention rate fell by about a factor of ten from the carbon wall, in global gas balance. Co-deposition with beryllium is the likely main mechanism; implantation dominates in tungsten [Brezinsek 2013].
-- Co-deposition in growing layers is not a fixed trap population, so the measured tokamak retention is not the process this candidate describes; it tests the inventory scale only.
+- Co-deposition in growing layers is not a fixed trap population, so the measured tokamak retention is not the process this model describes; it tests the inventory scale only.
 
 #### Further reading
 
@@ -441,7 +441,7 @@ The block reaches the same 1.0e-3 mol mobile and 1.3e-3 mol trapped.
 - [Skinner 2001]: tritium retention budgets of TFTR and JET and where the tritium was found.
 - [Brezinsek 2013]: retention with the beryllium and tungsten wall of JET.
 
-**Recommendation.** Start with candidate A fed by candidate B for the steady flux, because that needs only three numbers per component and gives the correct transient shape.
+**Recommendation.** Start with model A fed by model B for the steady flux, because that needs only three numbers per component and gives the correct transient shape.
 
 ## Unverified leads
 

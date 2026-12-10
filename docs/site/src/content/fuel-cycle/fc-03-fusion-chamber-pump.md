@@ -10,19 +10,19 @@ sends: "Compressed gas to the secondary pumps (FC-9); with direct internal recyc
 technologies:
   - key: A
     name: "Continuous pumping train (KALPUREX type)"
-    anchor: candidate-a-gas-volume-network-with-effective-pumping-speed-continuous-pump-kalpurex-type
+    anchor: model-a-gas-volume-network-with-effective-pumping-speed-continuous-pump-kalpurex-type
     how: "Metal foil pumps, mercury diffusion pumps and mercury liquid ring pumps run continuously, so the torus sees a constant effective speed."
     reported: "25 to 28 m³/s per port computed against 6.3 m³/s required (model); a mercury liquid ring pump measured 98.8 m³/h in proof-of-principle tests."
     blocks: ["ChamberPumpingVolume"]
   - key: B
     name: "Batch cryopumps with staggered regeneration (ITER type)"
-    anchor: candidate-b-batch-cryopump-with-staggered-regeneration-iter-type
+    anchor: model-b-batch-cryopump-with-staggered-regeneration-iter-type
     how: "Charcoal panels at 4.5 K hold the gas until a warm-up releases it, and several pumps take turns."
     reported: "About 80 m³/s per ITER torus pump for hydrogen (design value); speeds of a model pump measured in TIMO matched Monte Carlo."
     blocks: ["BatchCryopump"]
   - key: C
     name: "Series flow resistances (Oatley)"
-    anchor: candidate-c-series-flow-resistances-oatley-for-the-effective-speed
+    anchor: model-c-series-flow-resistances-oatley-for-the-effective-speed
     how: "The capture coefficients of duct, foil pump section, baffle and diffusion pump are combined like resistors in series."
     reported: "Effective capture coefficient of 0.003 to 0.013 for DT, computed; no measurement found."
     blocks: []
@@ -35,9 +35,9 @@ Neutral gas at about 1 to 10 Pa goes in: unburnt D and T, helium, seeding gases 
 
 Two technology families exist. ITER uses cryosorption pumps that freeze gas onto charcoal-coated 4.5 K panels and must be warmed up to release it, so several pumps take turns [Giegerich 2016]. EU-DEMO plans the continuous KALPUREX train: metal foil pumps, then mercury vapour diffusion pumps, then mercury liquid ring pumps [Giegerich 2014; Day 2022].
 
-## L1 candidates
+## L1 model options
 
-### Candidate A: Gas-volume network with effective pumping speed (continuous pump, KALPUREX type)
+### Model A: Gas-volume network with effective pumping speed (continuous pump, KALPUREX type)
 
 The pump is a throughput device with a constant effective pumping speed at its inlet, connected to gas volumes whose pressure follows from the ideal gas law. The KIT simulator models the whole vacuum system this way [Schwenzer 2024, Sec. 5.2.3]. The effective speed comes from capture coefficients and duct transmission probabilities [Teichmann 2024].
 
@@ -244,7 +244,7 @@ print(f"{time[np.argmax(pressure < 2e-3)]:.0f} s")  # 174 s, as the closed form
 - [Peters 2020]: the metal foil pump and its superpermeation experiments.
 - [Haertl 2022]: the pumping concept with direct internal recycling and the comparison with cryopumps.
 
-### Candidate B: Batch cryopump with staggered regeneration (ITER type)
+### Model B: Batch cryopump with staggered regeneration (ITER type)
 
 Each cryopump accumulates everything it pumps and releases it in a short regeneration. Several pumps are phased so that the torus sees near-constant speed. No published 0-D equations were found for this; the model below is own construction from the published cycle descriptions.
 
@@ -402,7 +402,7 @@ print(f"{max_inventory.max() * 3.016:.0f} g")  # 40 g, the peak above
 - [Kalinine 2004]: the cryogenic system behind fast regeneration of the ITER cryopumps.
 - [Wykes 2005]: the inventory limits that bound the pumping time.
 
-### Candidate C: Series flow resistances (Oatley) for the effective speed
+### Model C: Series flow resistances (Oatley) for the effective speed
 
 The effective capture coefficient of duct, foil pump section, baffle and diffusion pump is combined analytically from the parts, like resistors in series with corrections for area changes. Teichmann 2024 does this with the generalised "Ansatz of Oatley", for an isothermal system of N - 1 subsystems connected to a pump (subsystem N) [Teichmann 2024, Eq. 3]:
 
@@ -412,7 +412,7 @@ $$
 
 ::source[Teichmann 2024, eq. 3]{status=verified}
 
-Here ς_eff is the effective capture coefficient at the inlet of the system, ω_i the transmission probability of subsystem i (including its inflow resistance), ς_N the capture coefficient of the pump, and A_i,in, A_i,out the inlet and outlet cross sections of subsystem i. The first two terms on the right are the flow resistances of the parts; the last treats reductions of cross section in the flow direction as orifices. The effective speed follows from ς_eff with the capture-coefficient relation of Candidate A.
+Here ς_eff is the effective capture coefficient at the inlet of the system, ω_i the transmission probability of subsystem i (including its inflow resistance), ς_N the capture coefficient of the pump, and A_i,in, A_i,out the inlet and outlet cross sections of subsystem i. The first two terms on the right are the flow resistances of the parts; the last treats reductions of cross section in the flow direction as orifices. The effective speed follows from ς_eff with the capture-coefficient relation of Model A.
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -421,7 +421,7 @@ Here ς_eff is the effective capture coefficient at the inlet of the system, ω_
 | A_2,in / A_3,in | baffle inlet / diffusion pump inlet cross sections | 3.04 m² / 1.68 m² | [Teichmann 2024, Tables II and III] |
 | sensitivity | gain in ς_eff if the diffusion pump were perfect (ς = 1) | only 14 to 16 % | [Teichmann 2024, Sec. IV.B] |
 
-What it shows: which part limits the pumping (the foil pump section, not the diffusion pump) and how speed changes with geometry. Limitation: free molecular flow only; it supplies S_eff to Candidate A rather than being a dynamic model itself.
+What it shows: which part limits the pumping (the foil pump section, not the diffusion pump) and how speed changes with geometry. Limitation: free molecular flow only; it supplies S_eff to Model A rather than being a dynamic model itself.
 
 #### The same relations in Python
 
@@ -455,7 +455,7 @@ No block in the package yet. The result is a parameter: it gives $S_{\mathrm{eff
 - [Hauer 2007]: Monte Carlo pumping probabilities of the ITER torus pump and its duct.
 - [Haertl 2022]: pumping speeds of the DEMO pump options seen through the port.
 
-**Start with Candidate A**, because one pressure state per volume with a constant effective speed already reproduces burn pressure and dwell pump-down, and Candidate B is the same block with a schedule and an accumulator added.
+**Start with Model A**, because one pressure state per volume with a constant effective speed already reproduces burn pressure and dwell pump-down, and Model B is the same block with a schedule and an accumulator added.
 
 ## Unverified leads
 

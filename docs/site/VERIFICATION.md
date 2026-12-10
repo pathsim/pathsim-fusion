@@ -32,7 +32,7 @@ change of units is said in the text.
 
 - A block is only added to the package from `verified` equations.
 - An `own` equation is a gap: find a published source for it, replace it with a published
-  model, or publish it. Until then it stays on the page as a marked candidate and out of the
+  model, or publish it. Until then it stays on the page as a marked model and out of the
   package.
 - The site counts the states at build time on the [Verification page](src/pages/verification/index.astro),
   per component, so the count cannot drift from the content.

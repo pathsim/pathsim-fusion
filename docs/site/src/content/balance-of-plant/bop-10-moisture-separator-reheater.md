@@ -46,7 +46,7 @@ Parameters: `eta` = 1 by default (perfect separation) [ThermoSysPro SteamDryer].
 
 Leaves out: reheater heat-transfer limits, steam storage (pressure lag), metal thermal mass, salt-side freezing limit.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: Separator plus lumped reheater pressure volume (Kulkowski)
 

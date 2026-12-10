@@ -32,7 +32,7 @@ Parameters: `f_0` 50 or 60 Hz. House load as a schedule over pulse and dwell.
 
 Leaves out: any frequency or angle response; islanding; grid strength.
 
-## L1 candidates
+## L1 model options
 
 ### L1-A: Single machine against an infinite bus (SMIB)
 

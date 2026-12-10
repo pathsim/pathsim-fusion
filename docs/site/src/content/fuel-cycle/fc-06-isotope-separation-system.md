@@ -10,19 +10,19 @@ sends: "Tritium-rich and deuterium-rich products to storage (FC-8); stripped pro
 technologies:
   - key: A
     name: "Fenske-split column"
-    anchor: candidate-a-fenske-split-column-with-physically-sized-hold-up-own-construction
+    anchor: model-a-fenske-split-column-with-physically-sized-hold-up-own-construction
     how: "Cryogenic distillation lumped into one hold-up whose top and bottom compositions are tied by the Fenske relation."
     reported: "JET columns gave protium above 99.9996 % and deuterium above 99.998 % purity in inactive tests (measurement); the shortcut itself is not compared with data."
     blocks: ["CryogenicDistillationShortcut"]
   - key: B
     name: "Equilibrium-stage column"
-    anchor: candidate-b-equilibrium-stage-dynamic-column-few-node-if-stages-are-lumped
+    anchor: model-b-equilibrium-stage-dynamic-column-few-node-if-stages-are-lumped
     how: "Cryogenic distillation resolved stage by stage, each stage a liquid hold-up in equilibrium with its vapour."
     reported: "JET sent 0.948 MPa m3 of hydrogen to the stack at well under 1 ppm tritium in 1997-98 (measurement); stage models give 592 g of tritium in the EU-DEMO ISS (model)."
     blocks: ["CryogenicDistillationColumn"]
   - key: C
     name: "Cyclic absorption separator (TCAP)"
-    anchor: candidate-c-cyclic-absorption-separator-tcap-or-tsa-alternative
+    anchor: model-c-cyclic-absorption-separator-tcap-or-tsa-alternative
     how: "Palladium-packed columns are heated and cooled in cycles, and the isotopes separate chromatographically along the column."
     reported: "In production at Savannah River since 1994; replacing the cryogenic still cut tritium emission by an order of magnitude (measurement)."
     blocks: []
@@ -35,11 +35,11 @@ Feeds come from exhaust processing, water detritiation, neutral beams and tritiu
 
 The reference technology is cryogenic distillation near 20 K, which uses the vapour-pressure differences of the six isotopologues [Schwenzer 2024; Xiao 2022]. Distillation cannot split HT or DT, so room-temperature catalytic equilibrators between columns reshuffle the atoms [Bartlit 1978; ITER PDD 2001]. The liquid held in the columns makes the ISS a dominant tritium inventory [Schwenzer 2022; Bartlit 1978]. The main alternative is the thermal cycling absorption process (TCAP), a palladium-column process used at Savannah River since 1994 [Xiao 2022].
 
-## L1 candidates
+## L1 model options
 
-Published column models are stage-by-stage codes: CRYDIS [Kinoshita 1984], a dynamic code using the Ballard-Brosilow integrator [Kinoshita 1986], FLOSHEET and its dynamic successor DYNSIM [Busigin 1988; Busigin 1995], and the Aspen Custom Modeler model of [Schwenzer 2024]. No published 0-D shortcut model for a hydrogen-isotope column was found. [Schwenzer 2024] notes that Fenske-Underwood and McCabe-Thiele apply to binary systems only. Candidate A is therefore own construction from standard relations.
+Published column models are stage-by-stage codes: CRYDIS [Kinoshita 1984], a dynamic code using the Ballard-Brosilow integrator [Kinoshita 1986], FLOSHEET and its dynamic successor DYNSIM [Busigin 1988; Busigin 1995], and the Aspen Custom Modeler model of [Schwenzer 2024]. No published 0-D shortcut model for a hydrogen-isotope column was found. [Schwenzer 2024] notes that Fenske-Underwood and McCabe-Thiele apply to binary systems only. Model A is therefore own construction from standard relations.
 
-### Candidate A: Fenske-split column with physically sized hold-up (own construction)
+### Model A: Fenske-split column with physically sized hold-up (own construction)
 
 Idea: treat each column as one hold-up whose two product compositions are tied together by a fixed separation power alpha^N between a light and a heavy pseudo-component. Size the hold-up from packing data, so inventory follows from geometry and throughput.
 
@@ -177,7 +177,7 @@ A D2/T2 split to 99 % at both ends needs at least 22 stages at total reflux.
 
 #### As a PathSim block
 
-`CryogenicDistillationShortcut` follows this candidate on an atom basis: H, D and T, with the lightest `n_light` species as the light key. It differs from the page in two ways. Its states are the hold-ups $N_i$ of each species, which empty with a residence time, $dN_i/dt = u_i - N_i/\tau$, so the total hold-up is not fixed but settles at $F_{\mathrm{feed}}\,\tau$. The closure is fixed as $\bar{x} = w\,x_D + (1-w)\,x_B$ with $w$ the distillate fraction, which makes the split drop out of the balance. At steady state the products are the Fenske split of the feed. The run below uses the H2/D2 volatility for H against D and T, and illustrative flows.
+`CryogenicDistillationShortcut` follows this model on an atom basis: H, D and T, with the lightest `n_light` species as the light key. It differs from the page in two ways. Its states are the hold-ups $N_i$ of each species, which empty with a residence time, $dN_i/dt = u_i - N_i/\tau$, so the total hold-up is not fixed but settles at $F_{\mathrm{feed}}\,\tau$. The closure is fixed as $\bar{x} = w\,x_D + (1-w)\,x_B$ with $w$ the distillate fraction, which makes the split drop out of the balance. At steady state the products are the Fenske split of the feed. The run below uses the H2/D2 volatility for H against D and T, and illustrative flows.
 
 ```python title="Run the block"
 from pathsim import Connection, Simulation
@@ -230,7 +230,7 @@ About one part in a million of the tritium fed leaves with the protium at the to
 - [Xiao 2022]: Savannah River experience with the cryogenic still, thermal diffusion and TCAP.
 - [Schwenzer 2022]: ISS inventories for EU-DEMO and their sensitivity to the composition profile.
 
-### Candidate B: Equilibrium-stage dynamic column (few-node if stages are lumped)
+### Model B: Equilibrium-stage dynamic column (few-node if stages are lumped)
 
 Idea: the standard literature model. Each theoretical stage has a constant liquid hold-up, negligible vapour hold-up, and vapour in equilibrium with the liquid [Schwenzer 2024, section 4.3.6]. Same structure as [Kinoshita 1986] and [Busigin 1995]. To keep it cheap, group stages into a few compartments (a suggestion, not from the literature).
 
@@ -260,7 +260,7 @@ $$
 
 ::source[Schwenzer 2024, eq. 4.30]{status=verified}
 
-Parameters: as in the Candidate A table; virial and interaction parameters for the non-ideal version are in [Schwenzer 2024, Tables B.5 and B.6].
+Parameters: as in the Model A table; virial and interaction parameters for the non-ideal version are in [Schwenzer 2024, Tables B.5 and B.6].
 
 What it shows that a residence time cannot: full isotopologue profiles, start-up transients, response to pulsed feeds, and the profile-dependent inventory of [Schwenzer 2022, eq. 1].
 
@@ -320,7 +320,7 @@ After 83 h the tritium leaving at the top is 2.4e-10 of the feed, and the column
 
 #### Built or operated
 
-The hardware is that of Candidate A. Two results bear on the stage model.
+The hardware is that of Model A. Two results bear on the stage model.
 
 - Regulatory material-balance controls were added to the four-column TSTA cascade, tuned one by one, and shown to work together [Scott 1995, abstract only].
 - The JET columns were run far from their design feed, mainly deuterium instead of protium, and their operating parameters had to be reset for it [Bainbridge 1999].
@@ -332,7 +332,7 @@ The hardware is that of Candidate A. Two results bear on the stage model.
 - [Busigin 1995]: steady-state and dynamic simulation of the ITER ISS.
 - [Cristescu 2007]: ITER fuel cycle inventories, with the ISS as a dynamic cascade of four columns.
 
-### Candidate C: Cyclic absorption separator (TCAP or TSA alternative)
+### Model C: Cyclic absorption separator (TCAP or TSA alternative)
 
 Idea: for thermal-cycling absorption, the inventory follows from a material balance over the cycle. The column holds many cycles' worth of feed because only a small fraction is exchanged per cycle [Schwenzer 2022].
 
@@ -391,12 +391,12 @@ No block in the package yet for the ISS. The same cycle-averaged hold-up is the 
 
 ### Which to start with
 
-Start with Candidate A, because it adds purity, cut and geometry-based inventory with a handful of algebraic relations, and Candidate B can later calibrate its effective stage number.
+Start with Model A, because it adds purity, cut and geometry-based inventory with a handful of algebraic relations, and Model B can later calibrate its effective stage number.
 
 ## Unverified leads
 
 - ITER ISS tritium inventory and column data: [Schwenzer 2022] takes its ITER packing numbers from A. Busigin et al., "ITER hydrogen isotope separation system conceptual design description", Fusion Engineering and Design 13, 77 (1990), https://doi.org/10.1016/0920-3796(90)90035-5. I did not open it and give no ITER inventory figure.
-- A JAEA report titled "Derivation of Basic Equations for Rigorous Dynamic Simulation of Cryogenic Distillation Column for Hydrogen Isotope Separation" (2023) appeared in a library search result. Title only; authors and report number not confirmed. It may contain the stage equations I transcribed for Candidate B.
+- A JAEA report titled "Derivation of Basic Equations for Rigorous Dynamic Simulation of Cryogenic Distillation Column for Hydrogen Isotope Separation" (2023) appeared in a library search result. Title only; authors and report number not confirmed. It may contain the stage equations I transcribed for Model B.
 - I recall Yamanishi and Kinoshita papers on column cascades and on HETP in JAERI columns, and Cristescu's TRENTA facility papers. None was confirmed in this session.
 - I recall Underwood and Gilliland shortcut correlations that would turn the Fenske minimum stage number into a finite-reflux estimate. Not confirmed here, so not used.
 - Pressure or temperature swing absorption as an ISS option is named in [Meschini 2023, Table 2] and ranked in [Day 2022]. I found no model or data for it.
