@@ -1,15 +1,15 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
+import relativeLinks from './src/lib/relative-links.mjs';
 
-// Where the site is served from. Defaults to GitHub Pages under the repository
-// name; override at build time for another host:
-//   SITE_URL=https://fusion.pathsim.org BASE_PATH=/ npm run build
-const site = process.env.SITE_URL ?? 'https://pathsim.github.io';
-const base = process.env.BASE_PATH ?? '/pathsim-fusion';
+// The built site links every page and asset relatively (src/lib/relative-links.mjs),
+// so it does not depend on the domain or the path it is served from. `site` is
+// only the public address printed in the PDFs; override it with SITE_URL.
+const site = process.env.SITE_URL ?? 'https://fusion.pathsim.org';
 
 export default defineConfig({
   site,
-  base,
   trailingSlash: 'always',
+  integrations: [relativeLinks()],
   vite: { plugins: [tailwindcss()] },
 });
