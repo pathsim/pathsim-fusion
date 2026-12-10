@@ -1,5 +1,6 @@
 ---
 import SectionIndex from '../../components/SectionIndex.astro';
+import FuelCycleMap from '../../components/FuelCycleMap.astro';
 ---
 <SectionIndex
   name="fuel-cycle"
@@ -10,15 +11,15 @@ import SectionIndex from '../../components/SectionIndex.astro';
       title: 'Inner fuel cycle: from the plasma exhaust back to the fuelling',
       from: 0,
       to: 95,
-      loop: 'inner',
       intro: 'The inner loop handles the fuel that was injected and not burnt, which is most of it. It is pumped out of the chamber, cleaned, brought back to the right mix of deuterium and tritium, stored and injected again. Its residence times are minutes to hours, so it sets how much tritium the plant holds at any moment.',
     },
     {
       title: 'Outer fuel cycle: breeding, extraction and losses',
       from: 95,
       to: 1000,
-      loop: 'outer',
       intro: 'The outer loop makes new tritium and keeps it inside the plant. The blanket breeds it, the extraction system recovers it, and the detritiation systems catch what permeates into coolants, rooms and vents before it reaches the stack. Its residence times are hours to days, so it sets how fast the plant becomes self-sufficient.',
     },
   ]}
-/>
+>
+  <FuelCycleMap />
+</SectionIndex>

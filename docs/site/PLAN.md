@@ -20,7 +20,7 @@ when it will; and it is open, so they can run it now.
 | Block icons, animated on hover | Section indexes, component headers and technology tables, block panels, home page |
 | "Studies", not "validation"; external links in a new tab | Home and Studies pages; `src/layouts/Base.astro` |
 | State of the art first; GitHub and light/dark icons | `src/components/Nav.astro` |
-| Inner and outer fuel cycle: overview and flow diagram each | `src/components/CycleDiagram.astro`, fuel cycle index |
+| The whole fuel cycle as one flow diagram, inner and outer loop joined | `src/components/FuelCycleMap.astro`, fuel cycle index |
 | Verification status on every equation, counted per page | `src/lib/markdown.mjs`, Verification page |
 | First two verification passes over all 450 equations | Every equation has a `::source` line; see the Verification page for the count |
 | A PathView model for every study and example | `public/models/`, `scripts/pathview_models.py`, `scripts/check_models.py` |

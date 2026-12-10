@@ -1,0 +1,267 @@
+---
+// The whole fuel cycle as one flow diagram: the plasma in the middle, the inner
+// loop on its left, the outer loop on its right, and the streams that join them.
+// Each node is the component's icon and links to its page. Arrows are routed at
+// right angles on a grid so that none cross.
+import { url } from '../lib/url';
+import { collection, blocksOf } from '../lib/content';
+import { iconSvg } from '../lib/icon.mjs';
+
+// component number: [column, row, label lines]
+const NODES: Record<number, [number, number, string[]]> = {
+  6: [0, 0, ['Isotope', 'separation']],
+  8: [1, 0, ['Storage and', 'management']],
+  7: [2, 0, ['Isotope', 'adjustment']],
+  2: [3, 0, ['Fuelling']],
+  1: [3, 1, ['Plasma']],
+  5: [0, 2, ['Exhaust', 'processing']],
+  9: [1, 2, ['Secondary', 'pump']],
+  4: [2, 2, ['Direct internal', 'recycling']],
+  3: [3, 2, ['Chamber', 'pump']],
+  10: [4, 0, ['Breeding', 'blanket']],
+  11: [5, 0, ['Tritium', 'extraction']],
+  13: [6, 0, ['Heat', 'exchanger']],
+  14: [4, 1, ['Plasma-facing', 'components']],
+  12: [5, 1, ['Coolant', 'purification']],
+  15: [4, 2, ['Water', 'detritiation']],
+  16: [5, 2, ['Gas', 'detritiation']],
+  18: [6, 2, ['Stack']],
+  17: [5, 3, ['Air', 'detritiation']],
+};
+
+const CW = 168; // column pitch
+const RH = 172; // row pitch
+const ML = 44; // left margin: the return line from water detritiation runs here
+const MT = 84; // top margin: the line from extraction to storage runs here
+const HW = 60; // half width of a node, where side arrows attach
+const UP = 54; // node centre to its top edge
+const DOWN = 62; // node centre to the foot of its label
+const MID = -14; // height of the icon centre, where side arrows attach
+const ICON_W = 96;
+const ICON_H = 64;
+const GAP = 72; // extra room between the plasma and the outer loop, for the flux arrows
+const W = ML + 7 * CW + GAP + 8;
+const H = MT + 3 * RH + 60 + DOWN + 12;
+
+const X = (n: number) => ML + NODES[n][0] * CW + CW / 2 + (NODES[n][0] > 3 ? GAP : 0);
+const Y = (n: number) => MT + NODES[n][1] * RH + 60;
+type Pt = [number, number];
+const L = (n: number, off = 0): Pt => [X(n) - HW, Y(n) + MID + off];
+const R = (n: number, off = 0): Pt => [X(n) + HW, Y(n) + MID + off];
+const T = (n: number, off = 0): Pt => [X(n) + off, Y(n) - UP];
+const B = (n: number, off = 0): Pt => [X(n) + off, Y(n) + DOWN];
+
+const yTop = 44; // above the first row
+const yBelow0 = Y(6) + DOWN + 28; // between rows 0 and 1
+const yBelow1 = Y(1) + DOWN + 28; // between rows 1 and 2
+const yBelow2 = Y(5) + DOWN + 26; // between rows 2 and 3
+const xLeft = 20;
+const xMid = (X(1) + X(14)) / 2 + 10; // between the plasma and the outer loop
+
+type Kind = 'flow' | 'choice' | 'neutron' | 'ion';
+interface Edge {
+  pts: Pt[];
+  kind?: Kind;
+  label?: string;
+  at?: Pt; // where the label sits
+  anchor?: 'start' | 'middle' | 'end';
+}
+const EDGES: Edge[] = [
+  // inner loop
+  { pts: [R(6), L(8)] },
+  { pts: [R(8), L(7)] },
+  { pts: [R(7), L(2)] },
+  { pts: [B(2), T(1)], label: 'fuel', at: [X(2) + 8, (Y(2) + DOWN + Y(1) - UP) / 2 + 4], anchor: 'start' },
+  { pts: [B(1), T(3)], label: 'exhaust', at: [X(1) + 8, (Y(1) + DOWN + Y(3) - UP) / 2 + 4], anchor: 'start' },
+  { pts: [L(3), R(4)] },
+  { pts: [L(4), R(9)] },
+  { pts: [L(9), R(5)] },
+  { pts: [T(5), B(6)] },
+  { pts: [T(4), B(7)], kind: 'choice', label: 'recycled', at: [X(4) + 8, Y(1) + MID], anchor: 'start' },
+  // breeder loop
+  { pts: [R(10), L(11)] },
+  { pts: [R(11), L(13)] },
+  { pts: [B(13, -20), [X(13) - 20, yBelow0], [X(10), yBelow0], B(10)], label: 'breeder returns', at: [X(11), yBelow0 - 7] },
+  { pts: [T(11), [X(11), yTop], [X(8), yTop], T(8)], label: 'extracted tritium', at: [(X(8) + X(11)) / 2, yTop - 7] },
+  // permeation into the coolant, and its clean-up
+  { pts: [B(13, 20), [X(13) + 20, Y(12) + MID], R(12)], label: 'permeation', at: [X(13) + 28, Y(12) + MID - 34], anchor: 'start' },
+  { pts: [R(14), L(12)] },
+  { pts: [B(12), [X(12), yBelow1], [X(15), yBelow1], T(15)] },
+  // detritiation
+  { pts: [L(16), R(15)] },
+  { pts: [R(16), L(18)] },
+  { pts: [L(17), [X(15) + 18, Y(17) + MID], B(15, 18)] },
+  { pts: [R(17), [X(18), Y(17) + MID], B(18)] },
+  { pts: [B(15, -18), [X(15) - 18, yBelow2], [xLeft, yBelow2], [xLeft, Y(6) + MID], L(6)], label: 'recovered tritium', at: [X(9), yBelow2 - 7] },
+  // what the plasma sends to the first wall and the blanket
+  { pts: [R(1, -9), L(14, -9)], kind: 'neutron', label: 'neutrons', at: [xMid + 8, Y(10) + MID + 60], anchor: 'start' },
+  { pts: [[xMid, Y(1) + MID - 9], [xMid, Y(10) + MID], L(10)], kind: 'neutron' },
+  { pts: [R(1, 9), L(14, 9)], kind: 'ion', label: 'ions, neutrals', at: [(X(1) + HW + X(14) - HW) / 2, Y(1) + MID + 28] },
+];
+
+// A path through the points with rounded corners.
+const path = (pts: Pt[], r = 10) => {
+  let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [p, c, n] = [pts[i - 1], pts[i], pts[i + 1]];
+    const unit = (a: Pt, b: Pt): Pt => {
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      return [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+    };
+    const [u, v] = [unit(c, p), unit(c, n)];
+    d += ` L${c[0] + u[0] * r} ${c[1] + u[1] * r} Q${c[0]} ${c[1]} ${c[0] + v[0] * r} ${c[1] + v[1] * r}`;
+  }
+  const last = pts[pts.length - 1];
+  return `${d} L${last[0]} ${last[1]}`;
+};
+
+const pages = collection('fuel-cycle');
+const pageOf = (n: number) => pages.find((p) => p.data.id === `FC-${n}`)!;
+const icon = (n: number) => {
+  const p = pageOf(n);
+  const name = p.data.icon ?? blocksOf(p.slug, 'L0')[0]?.name ?? '';
+  return iconSvg(name).replace(
+    '<svg ',
+    `<svg x="${X(n) - ICON_W / 2}" y="${Y(n) + MID - ICON_H / 2}" width="${ICON_W}" height="${ICON_H}" `,
+  );
+};
+const alt =
+  'The fuel cycle as a flow diagram. Inner loop: storage feeds isotope adjustment, fuelling and the plasma; the chamber pump takes the exhaust; direct internal recycling returns part of it to isotope adjustment and the rest goes through the secondary pump, exhaust processing and isotope separation back to storage. Outer loop: neutrons from the plasma reach the breeding blanket and the plasma-facing components; the breeder carries bred tritium to extraction, which sends it to storage, then through the heat exchanger and back to the blanket. Tritium that permeates into the coolant is removed by coolant purification and sent to water detritiation, which also takes the water from gas and air detritiation and returns the recovered tritium to isotope separation. Cleaned gas leaves by the stack.';
+---
+<figure class="map">
+  <div class="scroll">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={alt}>
+      <defs>
+        <marker id="map-head" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" fill="context-stroke" />
+        </marker>
+      </defs>
+      <text class="loop" x={X(6) - HW} y="18">Inner fuel cycle</text>
+      <text class="loop" x={X(10) - HW} y="18">Outer fuel cycle</text>
+      {EDGES.map((e) => (
+        <g class={`edge ${e.kind ?? 'flow'}`}>
+          <path d={path(e.pts)} marker-end="url(#map-head)" />
+          {e.kind === 'ion' && <path class="gap" d={path([e.pts[0], [e.pts[1][0] - 9, e.pts[1][1]]])} />}
+          {e.label && e.at && <text x={e.at[0]} y={e.at[1]} text-anchor={e.anchor ?? 'middle'}>{e.label}</text>}
+        </g>
+      ))}
+      <circle class="joint" cx={xMid} cy={Y(1) + MID - 9} r="3" />
+      {Object.entries(NODES).map(([key, [, , lines]]) => {
+        const n = Number(key);
+        return (
+          <a class:list={['node', { plasma: n === 1 }]} href={url(`fuel-cycle/${pageOf(n).slug}/`)}>
+            <rect x={X(n) - HW} y={Y(n) - UP} width={HW * 2} height={UP + DOWN} fill="transparent" />
+            <g class="block-icon" set:html={icon(n)} />
+            {lines.map((line, i) => (
+              <text class="name" x={X(n)} y={Y(n) + 36 + i * 17} text-anchor="middle">{line}</text>
+            ))}
+          </a>
+        );
+      })}
+    </svg>
+  </div>
+  <figcaption>
+    <span><svg viewBox="0 0 36 8" aria-hidden="true"><path class="k-flow" d="M0 4H36" /></svg>Tritium flow</span>
+    <span><svg viewBox="0 0 36 8" aria-hidden="true"><path class="k-choice" d="M0 4H36" /></svg>Present only with this technology</span>
+    <span><svg viewBox="0 0 36 8" aria-hidden="true"><path class="k-neutron" d="M0 4H36" /></svg>Neutrons</span>
+    <span><svg viewBox="0 0 36 8" aria-hidden="true"><path class="k-neutron" d="M0 1.5H36M0 6.5H36" /></svg>Tritium ions and neutrals</span>
+  </figcaption>
+</figure>
+
+<style>
+  .map {
+    margin: var(--space-xl) 0 0;
+  }
+  .scroll {
+    overflow-x: auto;
+  }
+  .scroll svg {
+    display: block;
+    height: auto;
+    min-width: 46rem;
+    width: 100%;
+  }
+  .loop {
+    fill: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .edge path {
+    fill: none;
+    stroke: var(--color-grey);
+    stroke-width: 1.5;
+  }
+  .edge.choice path {
+    stroke-dasharray: 5 4;
+  }
+  .edge.neutron path,
+  .joint {
+    stroke: var(--color-accent);
+  }
+  .joint {
+    fill: var(--color-accent);
+  }
+  .edge.ion path {
+    stroke: var(--color-accent);
+    stroke-width: 5;
+  }
+  .edge.ion path.gap {
+    stroke: var(--color-paper);
+    stroke-width: 2;
+  }
+  .edge text {
+    fill: var(--color-muted);
+    font-size: 12px;
+    paint-order: stroke;
+    stroke: var(--color-paper);
+    stroke-width: 4px;
+  }
+  .node {
+    text-decoration: none;
+  }
+  .node .name {
+    fill: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .node:is(:hover, :focus-visible) .name {
+    fill: var(--color-accent);
+  }
+  .node :global(.block-icon) {
+    color: var(--color-grey);
+  }
+  .node.plasma :global(.block-icon) {
+    color: var(--color-signal);
+  }
+  figcaption {
+    color: var(--color-muted);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--text-sm);
+    gap: var(--space-xs) var(--space-lg);
+    margin-top: var(--space-md);
+  }
+  figcaption span {
+    align-items: center;
+    display: inline-flex;
+    gap: var(--space-xs);
+  }
+  figcaption svg {
+    flex: none;
+    height: 8px;
+    width: 36px;
+  }
+  figcaption path {
+    fill: none;
+    stroke: var(--color-grey);
+    stroke-width: 1.5;
+  }
+  figcaption .k-choice {
+    stroke-dasharray: 5 4;
+  }
+  figcaption .k-neutron {
+    stroke: var(--color-accent);
+  }
+</style>
