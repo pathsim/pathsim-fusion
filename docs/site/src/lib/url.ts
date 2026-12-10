@@ -1,5 +1,5 @@
-// Build an internal link that respects the configured `base`, so the site
-// works both on GitHub Pages (/pathsim-fusion/...) and at a domain root.
+// Build an internal link from the site root. The build rewrites it relative to
+// the page (src/lib/relative-links.mjs), so the site works at any address.
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 export const url = (path = '') => `${base}/${path.replace(/^\//, '')}`;
