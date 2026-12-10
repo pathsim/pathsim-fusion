@@ -19,12 +19,6 @@ technologies:
     how: "The wall loss crosses the liquid film, the solubility jump and the wall in series, for PbLi (Sieverts) or FLiBe (Henry)."
     reported: "No measurement on a blanket found; tritium permeability, diffusivity and solubility of FLiBe measured through a nickel membrane at 500 to 700 °C."
     blocks: ["WellMixedBlanket"]
-  - key: C
-    name: "Multi-region lumped chain"
-    anchor: model-c-multi-region-lumped-chain-breeder-purge-or-structure-coolant
-    how: "Several well-mixed nodes (breeder, purge or structure, coolant) linked by permeation and extraction fluxes."
-    reported: "Models only: 417 mg mean system inventory and about 1.66 mg/h of PbLi-to-helium permeation for the EU DCLL."
-    blocks: []
 ---
 ## What it is
 
@@ -340,77 +334,6 @@ The steady share $A K_T \tfrac{\zeta}{1+\zeta} / (\dot V + A K_T \tfrac{\zeta}{1
 - [Urgorri 2017]: system model of the EU DCLL blanket with PbLi-to-helium permeation.
 - [Forsberg 2017]: review of tritium control in salt-cooled reactors, with barrier and double-wall options.
 
-### Model C: Multi-region lumped chain (breeder, purge or structure, coolant)
-
-**Idea.** Several well-mixed nodes linked by permeation and extraction fluxes, as in the FUS-TPC code for the HCPB blanket. Each node has one mass-averaged concentration. The same structure works for a liquid breeder with nodes for breeder, wall and coolant.
-
-**State variables.** One concentration per node and per chemical form (HT, HTO in FUS-TPC).
-
-**Equations.** Breeder node and coolant HT node of the FUS-TPC system [Franza 2013, eq. 3.1]:
-
-$$
-\frac{dC_T^{br}}{dt} = \dot G_v^{br} - \frac{C_T^{br}}{\tau_{res}}
-$$
-
-::source[Franza 2013, eq. 3.1]{status=verified}
-
-$$
-\frac{dC_{HT}^{c}}{dt} = \frac{\Phi_{perm}^{CP} + \Phi_{imp}^{FW} - \Phi_{perm}^{SG} - \dot\Delta_{HT}^{c} - \Phi_{leak,HT}^{c} - \Phi_{CPS}^{HT}}{m_{He}^{c}}
-$$
-
-::source[Franza 2013, eq. 3.1]{status=verified}
-
-Here CP is the cooling-plate permeation, FW the implantation-driven first-wall flux, SG the steam-generator permeation, Delta the isotope-exchange term and CPS the purification flux.
-
-| Symbol | Meaning | Typical value | Source |
-|---|---|---|---|
-| eta_TES | extraction efficiency (HCPB purge) | 0.90 | [Franza 2013, Table 4-3] |
-| PRF_CP | permeation reduction factor on cooling channels | 10 (range 1-100 in earlier studies) | [Franza 2013] |
-| eta_TES (DCLL) | PbLi extraction, treated as a black box | 0.80 | [Urgorri 2017, publisher page] |
-| - | DCLL result for scale: mean system inventory; PbLi-to-helium permeation | 417 mg; about 1.66 mg/h | [Urgorri 2017, abstract/publisher page] |
-
-**What it shows that a residence time cannot.** Coolant tritium concentration becomes a state. That makes FC-12 and FC-13 physically coupled to the blanket instead of fed by a fixed fraction.
-
-**Main limitation.** More parameters than data. The published system models that go further (EcosimPro for DCLL) use 1-D components, not lumped nodes [Urgorri 2017], so node counts need checking against such a model.
-
-#### The same relations in Python
-
-```python title="FUS-TPC breeder and coolant nodes as functions"
-def breeder_rhs(c_br, generation, tau_res):
-    """Breeder node of FUS-TPC, dC/dt = G - C / tau_res."""
-    return generation - c_br / tau_res
-
-
-def coolant_rhs(perm_cp, imp_fw, perm_sg, exchange, leak, cps, m_he):
-    """Coolant HT node of FUS-TPC [per kg of helium per s]."""
-    return (perm_cp + imp_fw - perm_sg - exchange - leak - cps) / m_he
-
-
-# breeder node from empty: after one residence time it holds 63 % of its steady value
-tau, dt = 4500.0, 1.0
-c = 0.0
-for _ in range(int(tau / dt)):
-    c += dt * breeder_rhs(c, generation=1.0, tau_res=tau)
-print(f"{c / tau:.3f}")  # 0.632
-```
-
-From empty, the breeder node holds 63 % of its steady value after one residence time, as a first-order node should.
-
-No block in the package yet.
-
-#### Built or operated
-
-- EXOTIC and PBA irradiations in the HFR Petten, 1985 to 2010: in-pile tritium release from purged lithium ceramics (aluminate, zirconate, titanate, silicate) and thermo-mechanical tests of pebble beds [Magielsen 2010].
-- No test of a complete breeder, purge and coolant chain in a fusion neutron field was found.
-
-#### Further reading
-
-- [Urgorri 2017]: EcosimPro system model of the DCLL blanket, the 1-D counterpart of these nodes.
-- [Magielsen 2010]: overview of HFR ceramic breeder campaigns for the helium-cooled test blanket module.
-- [Abdou 2021]: review of fuel cycle and blanket conditions for tritium self-sufficiency.
-
-**Recommendation.** Start with model B, because one extra relation (the series-resistance wall flux) makes the blanket solubility-aware for both FLiBe and PbLi, and model A is its liquid-limited limit.
-
 ## Unverified leads
 
 - Abdou 2021 and Forsberg 2017 author lists are truncated to the eight names shown in the metadata record seen.
@@ -428,7 +351,6 @@ No block in the package yet.
 - [Humrickhouse 2015] P.W. Humrickhouse, B.J. Merrill. Vacuum permeator analysis for extraction of tritium from DCLL blankets. Fusion Science and Technology 68, 295-302 (2015). https://doi.org/10.13182/FST14-941 (full text read as preprint INL/CON-14-32207, https://www.osti.gov/servlets/purl/1236843; equation numbers may differ from the journal version)
 - [Rader 2018] J.D. Rader, M.S. Greenwood, P.W. Humrickhouse. Verification of Modelica-based models with analytical solutions for tritium diffusion. Nuclear Technology 203, 58-65 (2018). https://doi.org/10.1080/00295450.2018.1431505 (full text read as accepted manuscript, https://www.osti.gov/servlets/purl/1454407; equation numbers may differ from the journal version)
 - [Alberghi 2022] C. Alberghi, L. Candido, M. Utili, M. Zucchetti. Development of new analytical tools for tritium transport modelling. Fusion Engineering and Design 177, 113083 (2022). https://doi.org/10.1016/j.fusengdes.2022.113083 (full text read as postprint, https://iris.polito.it/handle/11583/2957914; equation numbers may differ from the journal version)
-- [Franza 2013] F. Franza. Tritium transport analysis in HCPB DEMO blanket with the FUS-TPC code. KIT Scientific Reports 7642 (2013). https://publikationen.bibliothek.kit.edu/1000034375
 - [Urgorri 2017] F.R. Urgorri, C. Moreno, E. Carella, D. Rapisarda, I. Fernandez-Berceruelo, I. Palermo, A. Ibarra. Tritium transport modeling at system level for the EUROfusion dual coolant lithium-lead breeding blanket. Nuclear Fusion 57, 116045 (2017). https://doi.org/10.1088/1741-4326/aa7f9d
 - [Forsberg 2017] C. Forsberg, S. Lam, D. Carpenter, D. Whyte, R. Scarlat, C. Contescu, L. Wei, J. Stempien, et al. Tritium control and capture in salt-cooled fission and fusion reactors: status, challenges, and path forward. Nuclear Technology 197, 119-139 (2017). https://doi.org/10.13182/NT16-101 (read at https://www.osti.gov/pages/servlets/purl/1394392)
 - [Diaz-Alvarez 2021] E. Diaz-Alvarez. Experimental study on deuterium extraction from liquid Pb-Li with the vacuum sieve tray technique for the European DEMO fusion reactor. Doctoral thesis, KIT (2021). https://publikationen.bibliothek.kit.edu/1000142627
@@ -439,4 +361,3 @@ No block in the package yet.
 - [Delaporte-Mathurin 2025b] R. Delaporte-Mathurin, N. Goles, C. Dunn, E. Edwards, S. Ferry, R. MacDonald, E. Peterson, D. Pettinari, S. Segantin, W. Zhou, K.B. Woller. BABY 1L: first tritium breeding campaign results. arXiv:2509.26174 (2025). https://arxiv.org/abs/2509.26174 (abstract only)
 - [Delaporte-Mathurin 2026] R. Delaporte-Mathurin, R. MacDonald, J. Dark, M. Rother, T. Zulfiqar, K.B. Woller. Physics-informed tritium fuel cycle modelling workflow for fusion reactors. arXiv:2603.25751 (2026). https://arxiv.org/abs/2603.25751 (abstract read)
 - [Stempien 2016] J.D. Stempien, R.G. Ballinger, C.W. Forsberg. An integrated model of tritium transport and corrosion in Fluoride Salt-Cooled High-Temperature Reactors (FHRs), Part I: theory and benchmarking. Nuclear Engineering and Design 310, 258-272 (2016). https://doi.org/10.1016/j.nucengdes.2016.10.051 (abstract and introduction read)
-- [Magielsen 2010] A.J. Magielsen, J.G. van der Laan, S. van Til, A.V. Fedorov. Overview of irradiation campaigns in the HFR on ceramic breeder candidates. 26th Symposium on Fusion Technology, abstract P4-126 (2010). https://www.ipfn.tecnico.ulisboa.pt/soft2010_abstractbook/pdf/P4-126.pdf (abstract only)

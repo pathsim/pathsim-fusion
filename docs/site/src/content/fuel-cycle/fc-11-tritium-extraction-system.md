@@ -31,7 +31,7 @@ technologies:
     anchor: d-liquid-vacuum-contactor
     how: "The breeder runs as a film whose free surface faces a vacuum."
     reported: "No measurement found."
-    blocks: ["LiquidVacuumContactor (in review)"]
+    blocks: ["LiquidVacuumContactor"]
 ---
 ## What it does
 
@@ -945,7 +945,7 @@ No recombination coefficient for a free surface of PbLi or FLiBe was found, and 
 
 #### As a PathSim block
 
-`LiquidVacuumContactor` is in review ([pull request 190](https://github.com/pathsim/pathsim-fusion/pull/190)). Like the permeator it splits the film into $N$ well-mixed cells, each the stirred-tank balance of [Hattab 2026, eq. 23] divided by the cell volume and losing tritium through its free surface; for a film of thickness $r$ the free surface over the volume is $1/r$:
+Like the permeator, `LiquidVacuumContactor` it splits the film into $N$ well-mixed cells, each the stirred-tank balance of [Hattab 2026, eq. 23] divided by the cell volume and losing tritium through its free surface; for a film of thickness $r$ the free surface over the volume is $1/r$:
 
 $$
 \frac{dc_k}{dt} = \frac{N v}{H} \left( c_{k-1} - c_k \right) - \frac{1}{r} \, J(c_k) , \qquad J = K_t \, (c - c_s) = K_r \, c_s^2
@@ -1000,6 +1000,8 @@ class LiquidVacuumContactor(DynamicalSystem):
             initial_value=np.full(n_cells, initial_value / volume),
         )
 ```
+
+::block{name=LiquidVacuumContactor}
 
 #### Built or operated
 

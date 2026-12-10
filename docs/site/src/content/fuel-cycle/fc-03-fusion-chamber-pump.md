@@ -20,12 +20,6 @@ technologies:
     how: "Charcoal panels at 4.5 K hold the gas until a warm-up releases it, and several pumps take turns."
     reported: "About 80 m³/s per ITER torus pump for hydrogen (design value); speeds of a model pump measured in TIMO matched Monte Carlo."
     blocks: ["BatchCryopump"]
-  - key: C
-    name: "Series flow resistances (Oatley)"
-    anchor: model-c-series-flow-resistances-oatley-for-the-effective-speed
-    how: "The capture coefficients of duct, foil pump section, baffle and diffusion pump are combined like resistors in series."
-    reported: "Effective capture coefficient of 0.003 to 0.013 for DT, computed; no measurement found."
-    blocks: []
 ---
 ## What it is
 
@@ -407,64 +401,6 @@ print(f"{max_inventory.max() * 3.016:.0f} g")  # 40 g, the peak above
 - [Scannapiego 2017]: charcoal adsorption measurements for cryopump design.
 - [Kalinine 2004]: the cryogenic system behind fast regeneration of the ITER cryopumps.
 - [Wykes 2005]: the inventory limits that bound the pumping time.
-
-### Model C: Series flow resistances (Oatley) for the effective speed
-
-The effective capture coefficient of duct, foil pump section, baffle and diffusion pump is combined analytically from the parts, like resistors in series with corrections for area changes. Teichmann 2024 does this with the generalised "Ansatz of Oatley", for an isothermal system of N - 1 subsystems connected to a pump (subsystem N) [Teichmann 2024, Eq. 3]:
-
-$$
-\frac{1}{A_{1,\mathrm{in}}}\left(\frac{1}{\varsigma_{\mathrm{eff}}} - 1\right) = \sum_{i=1}^{N-1} \frac{1}{A_{i,\mathrm{in}}}\left(\frac{1}{\omega_i} - 1\right) + \frac{1}{A_{N,\mathrm{in}}}\left(\frac{1}{\varsigma_N} - 1\right) + \sum_{i=2}^{N} \frac{1}{A_{i-1,\mathrm{out}}}\left(\max\left\{\frac{A_{i-1,\mathrm{out}}}{A_{i,\mathrm{in}}},\, 1\right\} - 1\right)
-$$
-
-::source[Teichmann 2024, eq. 3]{status=verified}
-
-Here ς_eff is the effective capture coefficient at the inlet of the system, ω_i the transmission probability of subsystem i (including its inflow resistance), ς_N the capture coefficient of the pump, and A_i,in, A_i,out the inlet and outlet cross sections of subsystem i. The first two terms on the right are the flow resistances of the parts; the last treats reductions of cross section in the flow direction as orifices. The effective speed follows from ς_eff with the capture-coefficient relation of Model A.
-
-| Symbol | Meaning | Typical value | Source |
-|---|---|---|---|
-| ω_1 | transmission probability, duct plus foil pump tubes | 0.0036 to 0.031 depending on tube number and diameter | [Teichmann 2024, Table I] |
-| ω_2 | transmission probability, mercury baffle | 0.052 to 0.056 | [Teichmann 2024, Table II] |
-| A_2,in / A_3,in | baffle inlet / diffusion pump inlet cross sections | 3.04 m² / 1.68 m² | [Teichmann 2024, Tables II and III] |
-| sensitivity | gain in ς_eff if the diffusion pump were perfect (ς = 1) | only 14 to 16 % | [Teichmann 2024, Sec. IV.B] |
-
-What it shows: which part limits the pumping (the foil pump section, not the diffusion pump) and how speed changes with geometry. Limitation: free molecular flow only; it supplies S_eff to Model A rather than being a dynamic model itself.
-
-#### The same relations in Python
-
-```python title="Series flow resistances as a function"
-def capture_series(omegas, areas_in, areas_out, capture_pump, area_pump):
-    """Effective capture coefficient at the inlet of N - 1 subsystems and a pump."""
-    a_in = list(areas_in) + [area_pump]
-    total = sum((1 / w - 1) / a for w, a in zip(omegas, areas_in))
-    total += (1 / capture_pump - 1) / area_pump
-    total += sum(
-        (max(a_out / a_next, 1) - 1) / a_out
-        for a_out, a_next in zip(areas_out, a_in[1:])
-    )
-    return 1 / (1 + a_in[0] * total)
-
-
-# duct with foil pump tubes, then baffle, then diffusion pump; equal areas (a simplification)
-real = capture_series([0.031, 0.054], [1.68, 1.68], [1.68, 1.68], 0.21, 1.68)
-perfect = capture_series([0.031, 0.054], [1.68, 1.68], [1.68, 1.68], 1.0, 1.68)
-print(f"capture {real:.4f}; a perfect pump adds {perfect / real - 1:.0%}")
-```
-
-With equal cross sections, a perfect diffusion pump raises the effective capture coefficient by only 8 %; the foil pump section limits the train. Teichmann's real cross sections give 14 % to 16 % [Teichmann 2024, Sec. IV.B].
-
-No block in the package yet. The result is a parameter: it gives $S_{\mathrm{eff}}$ for `ChamberPumpingVolume`.
-
-#### Built or operated
-
-- No hardware found for this combination rule. The Monte Carlo transmission probabilities it combines are of the kind checked against speeds measured with the model torus cryopump in TIMO [Hauer 2007].
-
-#### Further reading
-
-- [Giegerich 2016]: transmission probability and effective speed of a pump behind a duct.
-- [Hauer 2007]: Monte Carlo pumping probabilities of the ITER torus pump and its duct.
-- [Haertl 2022]: pumping speeds of the DEMO pump options seen through the port.
-
-**Start with Model A**, because one pressure state per volume with a constant effective speed already reproduces burn pressure and dwell pump-down, and Model B is the same block with a schedule and an accumulator added.
 
 ## Unverified leads
 

@@ -20,12 +20,6 @@ technologies:
     how: "Cryogenic distillation resolved stage by stage, each stage a liquid hold-up in equilibrium with its vapour."
     reported: "JET sent 0.948 MPa m3 of hydrogen to the stack at well under 1 ppm tritium in 1997-98 (measurement); stage models give 592 g of tritium in the EU-DEMO ISS (model)."
     blocks: ["CryogenicDistillationColumn"]
-  - key: C
-    name: "Cyclic absorption separator (TCAP)"
-    anchor: model-c-cyclic-absorption-separator-tcap-or-tsa-alternative
-    how: "Palladium-packed columns are heated and cooled in cycles, and the isotopes separate chromatographically along the column."
-    reported: "In production at Savannah River since 1994; replacing the cryogenic still cut tritium emission by an order of magnitude (measurement)."
-    blocks: []
 ---
 ## What it is
 
@@ -351,65 +345,6 @@ The hardware is that of Model A. Two results bear on the stage model.
 - [Busigin 1995]: steady-state and dynamic simulation of the ITER ISS.
 - [Cristescu 2007]: ITER fuel cycle inventories, with the ISS as a dynamic cascade of four columns.
 
-### Model C: Cyclic absorption separator (TCAP or TSA alternative)
-
-Idea: for thermal-cycling absorption, the inventory follows from a material balance over the cycle. The column holds many cycles' worth of feed because only a small fraction is exchanged per cycle [Schwenzer 2022].
-
-State variable: column tritium inventory I.
-
-Effective residence time from cycle time and exchanged fraction, as used in [Schwenzer 2022], which gives the numbers in the text but no equation:
-
-$$
-\tau = \frac{t_{\mathrm{cycle}}}{f_{\mathrm{exch}}}, \qquad I = F_{\mathrm{feed}}\, x_{T}\, \tau
-$$
-
-::source[own construction, built on Schwenzer 2022 p. 668]{status=own}
-
-| Symbol | Meaning | Typical value | Source |
-|---|---|---|---|
-| t_cycle | cycle time | 30-60 min for comparable systems; 2380 s assumed for EU-DEMO | [Schwenzer 2022] citing [Heung 2011] |
-| f_exch | fraction of column inventory fed and extracted per cycle | 8 % | [Schwenzer 2022] |
-| tau | resulting residence time | 29 750 s | [Schwenzer 2022] |
-| - | inventory benefit claimed against cryogenic distillation | factor of about 90 | [Xiao 2022] |
-| - | scale-up target | up to 100 standard litres per minute | [Xiao 2022] |
-
-What it shows that a residence time cannot: it ties the residence time to cycle time and exchanged fraction, so heat-transfer improvements translate into inventory. Published 1-D column models exist [Ducret 2001; Zhou 2014] and a rate-based version is in [Schwenzer 2024, section 4.3.2].
-
-Main limitation: product compositions are inputs, not results. Getting them needs the 1-D column model.
-
-#### The same relations in Python
-
-```python title="Cycle-averaged hold-up as functions"
-def tcap_residence_time(t_cycle, f_exch):
-    """tau = t_cycle / f_exch [s]."""
-    return t_cycle / f_exch
-
-
-def tcap_inventory(f_feed, x_t, tau):
-    """I = F x_T tau, in the units of F times seconds."""
-    return f_feed * x_t * tau
-
-
-print(f"tau = {tcap_residence_time(2380, 0.08):.0f} s")
-```
-
-A 2380 s cycle that exchanges 8 % of the column gives the 29 750 s of [Schwenzer 2022].
-
-No block in the package yet for the ISS. The same cycle-averaged hold-up is the `IsotopeRebalancingUnit` of FC-7.
-
-#### Built or operated
-
-- TCAP has been in round-the-clock production at Savannah River since 1994. Replacing the cryogenic still with the first-generation TCAP cut tritium emission by an order of magnitude, and the current design holds almost two orders of magnitude less tritium than the still [Xiao 2022].
-- Palladium on kieselguhr was heat treated to fill the TCAP units of the Replacement Tritium Facility and Building 232-H, after particle breakdown restricted the flow in a laboratory unit [Mosley 1991, abstract only].
-- No temperature or pressure swing absorption unit for an ISS was found in operation.
-
-#### Further reading
-
-- [Xiao 2022]: TCAP principle, its development at Savannah River and the inventory comparison with distillation.
-- [Schwenzer 2022]: the cycle-time and exchanged-fraction estimate of TCAP inventory for EU-DEMO.
-- [Schwenzer 2024]: a rate-based column model of thermal cycling absorption (section 4.3.2).
-- [Mosley 1991]: the palladium on kieselguhr packing of the Savannah River units.
-
 ### Which to start with
 
 Start with Model A, because it adds purity, cut and geometry-based inventory with a handful of algebraic relations, and Model B can later calibrate its effective stage number.
@@ -420,7 +355,6 @@ Start with Model A, because it adds purity, cut and geometry-based inventory wit
 - A JAEA report titled "Derivation of Basic Equations for Rigorous Dynamic Simulation of Cryogenic Distillation Column for Hydrogen Isotope Separation" (2023) appeared in a library search result. Title only; authors and report number not confirmed. It may contain the stage equations I transcribed for Model B.
 - I recall Yamanishi and Kinoshita papers on column cascades and on HETP in JAERI columns, and Cristescu's TRENTA facility papers. None was confirmed in this session.
 - I recall Underwood and Gilliland shortcut correlations that would turn the Fenske minimum stage number into a finite-reflux estimate. Not confirmed here, so not used.
-- Pressure or temperature swing absorption as an ISS option is named in [Meschini 2023, Table 2] and ranked in [Day 2022]. I found no model or data for it.
 - The Table B.3 equilibrator constants are as printed in the thesis but need checking against their source, as noted above.
 
 ## References
@@ -439,15 +373,9 @@ Start with Model A, because it adds purity, cut and geometry-based inventory wit
 - [Busigin 1988] A. Busigin, S. K. Sood, "FLOSHEET - A Computer Program for Simulating Hydrogen Isotope Separation Systems", Fusion Technology 14, 529 (1988). https://doi.org/10.13182/FST88-A25187 (full text read)
 - [Busigin 1995] A. Busigin, S. K. Sood, "Steady State and Dynamic Simulation of the ITER Hydrogen Isotope Separation System", Fusion Technology 28(3P1), 544 (1995). https://doi.org/10.13182/FST95-A30459 (full text read)
 - [Xiao 2022] X. Xiao, H. T. Sessions, R. Rabun, "Advanced Isotope Separation Technology for Fusion Fuel", Fusion Science and Technology 78(3) (2022). https://doi.org/10.1080/15361055.2021.1982331 ; accepted manuscript read at https://www.osti.gov/servlets/purl/1846758
-- [Heung 2011] L. K. Heung, H. T. Sessions, X. Xiao, "TCAP Hydrogen Isotope Separation Using Palladium and Inverse Columns", Fusion Science and Technology 60(4), 1331 (2011). https://doi.org/10.13182/FST11-T39 (not opened; cited through Schwenzer 2022 and Xiao 2022)
-- [Ducret 2001] D. Ducret, A. Ballanger, J. Steimetz, C. Laquerbe, O. Baudouin, P. Sere Peyrigain, "Hydrogen isotopes separation by thermal cycling absorption process", Fusion Engineering and Design 58-59, 417 (2001). https://doi.org/10.1016/S0920-3796(01)00475-6 (not opened; cited through Schwenzer 2024)
-- [Zhou 2014] J. Zhou, X. Zhang, S. Hao, W. Huang, "Dynamic simulation of Thermal Cycling Absorption Process with twin columns for hydrogen isotopes separation", International Journal of Hydrogen Energy 39(25), 13873 (2014). https://doi.org/10.1016/j.ijhydene.2014.04.025 (not opened; cited through Schwenzer 2024)
 - [Pillinger 1961] W. L. Pillinger, J. J. Hentges, J. A. Blair, "Tritium Decay Energy", Physical Review 121, 232 (1961). https://doi.org/10.1103/PhysRev.121.232 (not opened; value as quoted in Schwenzer 2024)
-- [Meschini 2023] S. Meschini, S. E. Ferry, R. Delaporte-Mathurin, D. G. Whyte, "Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants", Nuclear Fusion 63 (2023) 126005. https://doi.org/10.1088/1741-4326/acf3fc (full text read from https://iris.polito.it/handle/11583/2995586)
-- [Day 2022] C. Day et al., "The pre-concept design of the DEMO tritium, matter injection and vacuum systems", Fusion Engineering and Design 179 (2022) 113139. https://doi.org/10.1016/j.fusengdes.2022.113139
 - [Bainbridge 1999] N. Bainbridge et al., "Operational Experience with the JET AGHS Cryodistillation System during and after DTE1", JET Joint Undertaking, JET-P(98)87 (1999), preprint submitted to Fusion Engineering and Design. https://scipub.euro-fusion.org/wp-content/uploads/2014/11/JETP98087.pdf (full text read)
 - [Sherman 1984] R. H. Sherman, J. R. Bartlit, D. K. Veirs, "Experimental results from hydrogen/deuterium distillations at the Tritium Systems Test Assembly", Fusion Technology 6(3) (1984). https://www.osti.gov/biblio/6485034 (abstract only)
 - [Scott 1995] W. R. Scott, R. H. Sherman, S. P. Cole, J. B. Riggs, K. Okuno, "Demonstration of regulatory process controls on the TSTA cryogenic distillation system", Fusion Technology 28(3P1) (1995). https://www.osti.gov/biblio/196716 (abstract only)
-- [Mosley 1991] W. C. Mosley, "Pd/k for RTF and 232-H TCAP units", Westinghouse Savannah River Company, WSRC-TR-90-554 (1991). https://www.osti.gov/biblio/10133984 (abstract only)
 - [Halvorsen 2001] I. J. Halvorsen, "Minimum Energy Requirements in Complex Distillation Arrangements", Dr. ing. thesis 2001:43, Norwegian University of Science and Technology (2001). https://hdl.handle.net/11250/244482 (full text read from https://skoge.folk.ntnu.no/publications/thesis/2001_halvorsen/ThesisHalvorsen2001-www.pdf)
 - [Cristescu 2007] I. R. Cristescu et al., "Tritium inventories and tritium safety design principles for the fuel cycle of ITER", Nuclear Fusion 47, S458 (2007). https://doi.org/10.1088/0029-5515/47/7/S08 (full text read)
