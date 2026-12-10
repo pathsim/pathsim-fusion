@@ -356,7 +356,7 @@
   "cites": 39,
   "plant": "EU DEMO 2014, HCPB blanket",
   "components": "breeding blanket, tritium extraction system, coolant purification system",
-  "modelType": "lumped physics-based ODE (release, diffusion, permeation, recombination)",
+  "modelType": "physics-based ODE (release, diffusion, permeation, recombination)",
   "tool": "EcosimPro",
   "contribution": "Permeation to coolant is about 0.2 g/d in the reference case.",
   "tags": [
@@ -583,7 +583,7 @@
   "cites": 28,
   "plant": "EU DEMO, DCLL blanket",
   "components": "breeding blanket (PbLi channels, structures, flow channel inserts), He coolant, extraction, ancillary systems",
-  "modelType": "lumped physics-based ODE (diffusion, dissociation, recombination, solubilisation)",
+  "modelType": "physics-based ODE (diffusion, dissociation, recombination, solubilisation)",
   "tool": "not stated in abstract",
   "contribution": "Pulsed operation gives oscillating inventories; mean system inventory is 417 mg.",
   "tags": [
@@ -813,7 +813,7 @@
   "cites": 24,
   "plant": "EU-DEMO",
   "components": "isotope separation (temperature swing absorption for rebalancing and protium removal)",
-  "modelType": "lumped physics-based ODE (column performance model); detail not stated in abstract",
+  "modelType": "physics-based ODE (column performance model); detail not stated in abstract",
   "tool": "not stated in abstract",
   "contribution": "Simulated Pd and V columns reach 92.5% tritium purity; optimum of 22 cycles.",
   "tags": [
@@ -847,7 +847,7 @@
   "cites": 23,
   "plant": "EU DEMO, WCLL blanket",
   "components": "breeding blanket (PbLi, structures), water coolant, extraction",
-  "modelType": "lumped physics-based ODE (diffusion, dissociation, recombination)",
+  "modelType": "physics-based ODE (diffusion, dissociation, recombination)",
   "tool": "EcosimPro",
   "contribution": "Tracks inventories, permeation to water and extracted tritium under pulsed operation.",
   "tags": [
@@ -965,7 +965,7 @@
   "cites": 21,
   "plant": "ARC-class plant",
   "components": "plasma facing first wall, vacuum vessel, breeding blanket, component replacement",
-  "modelType": "lumped physics-based ODE trapping model inside a dynamic system-level model",
+  "modelType": "physics-based ODE trapping model inside a dynamic system-level model",
   "tool": "not stated in abstract",
   "contribution": "Trapping raises doubling time by 50%, start-up inventory by 30% and required TBR by 2 to 5%.",
   "tags": [
@@ -1229,7 +1229,7 @@
   "cites": 4,
   "plant": "EU DEMO",
   "components": "tritium extraction (PAV), PbLi loop",
-  "modelType": "lumped physics-based ODE (Modelica) with uncertainty propagation",
+  "modelType": "physics-based ODE (Modelica) with uncertainty propagation",
   "tool": "GETTHEM",
   "contribution": "PbLi solubility dominates output variance of extraction efficiency.",
   "tags": [
@@ -1323,7 +1323,7 @@
   "cites": 2,
   "plant": "ARC-class plant",
   "components": "full fuel cycle; bubble column extraction; FESTIM components",
-  "modelType": "residence time; lumped physics-based ODE; multi-D transport coupled to system model",
+  "modelType": "residence time; physics-based ODE; multi-D transport coupled to system model",
   "tool": "PathSim/PathView, FESTIM (open source)",
   "contribution": "Combines three fidelity levels in one open-source dynamic framework.",
   "tags": [
@@ -1452,7 +1452,7 @@
   "cites": 0,
   "plant": "EU-DEMO",
   "components": "DIR loop, gas distribution and storage, fuelling",
-  "modelType": "lumped physics-based ODE (control-oriented) with MIMO and SISO control design",
+  "modelType": "physics-based ODE (control-oriented) with MIMO and SISO control design",
   "tool": "not stated in abstract",
   "contribution": "Storage control is hard because of input-output interactions; three schemes compared.",
   "tags": [
@@ -1492,7 +1492,7 @@
   "cites": 0,
   "plant": "SCYLLA self-cooled PbLi blanket, UNITY-2",
   "components": "PbLi loop, tritium removal, He removal, corrosion control, permeation",
-  "modelType": "lumped physics-based ODE with trapping and surface kinetics",
+  "modelType": "physics-based ODE with trapping and surface kinetics",
   "tool": "EcosimPro",
   "contribution": "System-level outer fuel cycle model supporting UNITY test facilities.",
   "tags": [
