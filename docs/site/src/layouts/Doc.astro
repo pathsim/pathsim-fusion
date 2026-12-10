@@ -1,57 +1,57 @@
 ---
-// A long reading page: section list on the left, the page in the middle,
-// "On this page" on the right.
+// A long reading page: the page on the left, "On this page" on the right.
+// The sections are in the top bar, so there is no second sidebar: a page in a
+// section has a breadcrumb above it and the previous and next page below it.
+// Below 1100 px the "On this page" list folds into a disclosure above the page.
 import Base from './Base.astro';
-import { url } from '../lib/url';
 
+type Link = { href: string; label: string };
 interface Props {
   title: string;
   description?: string;
-  sectionTitle?: string;
-  sectionHref?: string;
-  siblings?: { href: string; label: string; key?: string; current?: boolean }[];
+  crumbs?: (Link | { label: string; href?: undefined })[];
+  prev?: Link;
+  next?: Link;
   headings?: { depth: number; id: string; text: string }[];
 }
-const { title, description, sectionTitle, sectionHref, siblings = [], headings = [] } = Astro.props;
+const { title, description, crumbs = [], prev, next, headings = [] } = Astro.props;
 ---
 <Base title={title} description={description}>
-  <div class:list={['wrap doc', { 'no-side': siblings.length === 0 }]}>
-    {siblings.length > 0 && (
-      <aside class="side" aria-label={sectionTitle}>
-        <details open>
-          <summary><a href={url(sectionHref ?? '')}>{sectionTitle}</a></summary>
-          <ul>
-            {siblings.map((s) => (
-              <li>
-                <a href={s.href} aria-current={s.current ? 'page' : undefined}>
-                  {s.key && <span class="num">{s.key}</span>}
-                  <span>{s.label}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </details>
-      </aside>
-    )}
-    <article class="main">
-      <slot />
-    </article>
+  <div class:list={['wrap doc', { 'no-toc': headings.length === 0 }]}>
     {headings.length > 0 && (
-      <aside class="rail" aria-label="On this page">
-        <p>On this page</p>
+      <details class="toc" open>
+        <summary>On this page</summary>
         <ul>
           {headings.map((h) => (
             <li class={`d${h.depth}`}><a href={`#${h.id}`}>{h.text}</a></li>
           ))}
         </ul>
-      </aside>
+      </details>
     )}
+    {crumbs.length > 0 && (
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          {crumbs.map((c) => (
+            <li>{c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>
+          ))}
+        </ol>
+      </nav>
+    )}
+    <article class="main">
+      <slot />
+      {(prev || next) && (
+        <nav class="pager" aria-label="Previous and next">
+          {prev ? <a class="prev" href={prev.href}><span>Previous</span>{prev.label}</a> : <span />}
+          {next && <a class="next" href={next.href}><span>Next</span>{next.label}</a>}
+        </nav>
+      )}
+    </article>
   </div>
 </Base>
 
 <script>
   // Mark the section in view in the "On this page" list.
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('.rail a')];
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
   const targets = links
     .map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
     .filter((t): t is HTMLElement => t !== null);
@@ -65,114 +65,175 @@ const { title, description, sectionTitle, sectionHref, siblings = [], headings =
     mark();
     document.addEventListener('scroll', mark, { passive: true });
   }
-  if (window.matchMedia('(max-width: 1000px)').matches) {
-    document.querySelector('.side details')?.removeAttribute('open');
-  }
+  // A rail on wide screens, a closed disclosure on narrow ones.
+  const toc = document.querySelector<HTMLDetailsElement>('.toc');
+  const wide = window.matchMedia('(min-width: 1100px)');
+  const fit = () => toc && (toc.open = wide.matches);
+  fit();
+  wide.addEventListener('change', fit);
+  toc?.addEventListener('click', (event) => {
+    if (!wide.matches && (event.target as HTMLElement).closest('a')) toc.open = false;
+  });
 </script>
 
 <style>
   .doc {
     display: grid;
-    gap: var(--space-xl);
-    grid-template-columns: 220px minmax(0, 1fr) 210px;
+    gap: 0 var(--space-2xl);
+    grid-template-columns: minmax(0, 52rem) 14rem;
+    justify-content: space-between;
     padding-top: var(--space-xl);
   }
-  .doc.no-side {
-    grid-template-columns: minmax(0, 1fr) 210px;
+  .doc.no-toc {
+    grid-template-columns: minmax(0, 52rem);
   }
-  .side,
-  .rail {
+  .doc {
+    grid-template-areas: 'crumbs toc' 'main toc';
+    grid-template-rows: auto 1fr;
+  }
+  .doc.no-toc {
+    grid-template-areas: 'crumbs' 'main';
+  }
+  .main {
+    grid-area: main;
+  }
+  .crumbs {
+    grid-area: crumbs;
+  }
+  .toc {
     align-self: start;
     font-size: var(--text-sm);
+    grid-area: toc;
     max-height: calc(100vh - var(--nav-height) - 2 * var(--space-lg));
     overflow-y: auto;
     position: sticky;
     top: calc(var(--nav-height) + var(--space-lg));
   }
   summary {
-    color: var(--color-accent);
-    cursor: pointer;
-    font-family: var(--font-display);
-    font-weight: 700;
+    color: var(--color-muted);
     list-style: none;
     margin-bottom: var(--space-xs);
+    pointer-events: none;
   }
-  summary a {
-    text-decoration: none;
+  summary::-webkit-details-marker {
+    display: none;
   }
-  ul {
+  ul,
+  ol {
     list-style: none;
     margin: 0;
     padding: 0;
   }
-  .side a {
-    border-left: 3px solid transparent;
-    color: var(--color-ink-2);
-    display: grid;
-    gap: var(--space-xs);
-    grid-template-columns: auto 1fr;
-    line-height: 1.3;
-    padding: 5px 0 5px var(--space-xs);
-    text-decoration: none;
-  }
-  .side a .num {
-    color: var(--color-muted);
-    min-width: 2.4em;
-  }
-  .side a:hover,
-  .rail a:hover {
-    color: var(--color-accent);
-  }
-  .side a[aria-current='page'] {
-    border-left-color: var(--color-signal);
-    color: var(--color-accent);
-    font-weight: 700;
-  }
-  .rail p {
-    color: var(--color-accent);
-    font-family: var(--font-display);
-    font-weight: 700;
-    margin-bottom: var(--space-xs);
-  }
-  .rail a {
+  .toc a {
     border-left: var(--rule-hair) solid var(--color-rule);
     color: var(--color-muted);
     display: block;
     line-height: 1.3;
     padding: var(--space-2xs) 0 var(--space-2xs) var(--space-sm);
     text-decoration: none;
+    transition: color var(--dur-micro);
   }
-  .rail .d3 a {
+  .toc .d3 a {
     padding-left: var(--space-lg);
   }
-  .rail a[data-active] {
-    border-left: 3px solid var(--color-signal);
+  .toc a:hover {
     color: var(--color-accent);
-    font-weight: 700;
   }
-  @media (max-width: 1250px) {
+  .toc a[data-active] {
+    border-left-color: var(--color-signal);
+    box-shadow: inset 1px 0 0 var(--color-signal);
+    color: var(--color-ink);
+  }
+
+  .crumbs {
+    font-size: var(--text-sm);
+    margin-bottom: var(--space-sm);
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .crumbs li + li::before {
+    color: var(--color-muted);
+    content: '/';
+    padding-inline: var(--space-xs);
+  }
+  .crumbs a {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    text-decoration: underline;
+  }
+  .crumbs [aria-current] {
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+  }
+
+  .pager {
+    border-top: var(--rule-hair) solid var(--color-rule);
+    display: grid;
+    gap: var(--space-lg);
+    grid-template-columns: 1fr 1fr;
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-md);
+  }
+  .pager a {
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  .pager a:hover {
+    text-decoration: underline;
+  }
+  .pager span {
+    color: var(--color-muted);
+    display: block;
+    font-size: var(--text-sm);
+    font-weight: 400;
+    margin-bottom: var(--space-3xs);
+  }
+  .pager .next {
+    text-align: right;
+  }
+
+  @media (max-width: 1099px) {
     .doc,
-    .doc.no-side {
-      grid-template-columns: 230px minmax(0, 1fr);
-    }
-    .doc.no-side {
+    .doc.no-toc {
+      gap: var(--space-md);
+      grid-template-areas: 'crumbs' 'toc' 'main';
       grid-template-columns: minmax(0, 1fr);
-    }
-    .rail {
-      display: none;
-    }
-  }
-  @media (max-width: 1000px) {
-    .doc {
-      gap: var(--space-lg);
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto;
       padding-top: var(--space-lg);
     }
-    .side {
-      border-bottom: var(--rule-hair) solid var(--color-rule);
+    .toc {
+      border-block: var(--rule-hair) solid var(--color-rule);
       max-height: none;
-      padding-bottom: var(--space-sm);
+      padding-block: var(--space-sm);
       position: static;
+    }
+    .crumbs {
+      margin-bottom: 0;
+    }
+    summary {
+      color: var(--color-accent);
+      cursor: pointer;
+      font-family: var(--font-display);
+      font-weight: 600;
+      margin-bottom: 0;
+      pointer-events: auto;
+    }
+    summary::after {
+      color: var(--color-muted);
+      content: ' +';
+    }
+    .toc[open] summary {
+      margin-bottom: var(--space-xs);
+    }
+    .toc[open] summary::after {
+      content: ' \2212';
     }
   }
 </style>

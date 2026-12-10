@@ -16,7 +16,7 @@ const current = (href: string) => path.startsWith(url(href));
     <a class="brand" href={url('')} aria-label="PathSim-Fusion home">
       <img src={url('logo.svg')} alt="PathSim-Fusion" width="92" height="42" />
     </a>
-    <nav aria-label="Sections">
+    <nav id="sections" aria-label="Sections">
       <ul>
         {sections.map((s) => (
           <li><a href={url(s.href)} aria-current={current(s.href) ? 'page' : undefined}>{s.label}</a></li>
@@ -39,6 +39,7 @@ const current = (href: string) => path.startsWith(url(href));
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
         </svg>
       </button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="sections">Menu</button>
     </div>
   </div>
 </header>
@@ -54,6 +55,15 @@ const current = (href: string) => path.startsWith(url(href));
       document.documentElement.dataset.theme = next;
       try { localStorage.setItem('theme', next); } catch {}
       label();
+    });
+    // on small screens the sections fold behind one button
+    const header = button.closest('.nav');
+    const menu = header.querySelector('.menu-button');
+    header.classList.add('has-menu');
+    menu.addEventListener('click', () => {
+      const open = menu.getAttribute('aria-expanded') !== 'true';
+      menu.setAttribute('aria-expanded', String(open));
+      header.toggleAttribute('data-open', open);
     });
   })();
 </script>
@@ -93,7 +103,7 @@ const current = (href: string) => path.startsWith(url(href));
   button {
     color: var(--color-ink);
     font-family: var(--font-display);
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
   }
@@ -137,6 +147,9 @@ const current = (href: string) => path.startsWith(url(href));
   .nav-end {
     gap: var(--space-xs);
   }
+  .menu-button {
+    display: none;
+  }
   .nav-end > a:first-child {
     margin-right: var(--space-sm);
   }
@@ -151,18 +164,44 @@ const current = (href: string) => path.startsWith(url(href));
   @media (max-width: 900px) {
     .nav-row {
       flex-wrap: wrap;
-      gap: 0 var(--space-lg);
-      padding-top: var(--space-xs);
+      gap: 0 var(--space-md);
     }
     nav {
       flex-basis: 100%;
       order: 3;
     }
+    ul {
+      flex-direction: column;
+      gap: 0;
+      padding-bottom: var(--space-sm);
+    }
     nav a {
+      border-bottom: 0;
+      border-left: 3px solid transparent;
       line-height: 40px;
+      padding: 0 0 0 var(--space-sm);
+    }
+    nav a[aria-current='page'] {
+      border-left-color: var(--color-signal);
+    }
+    .has-menu:not([data-open]) nav {
+      display: none;
     }
     .nav-end {
       margin-left: auto;
+    }
+    .nav-end > a:first-child {
+      margin-right: 0;
+    }
+    .has-menu .menu-button {
+      background: none;
+      border: 0;
+      color: var(--color-ink);
+      display: inline-flex;
+      font-size: var(--text-md);
+      height: 40px;
+      align-items: center;
+      padding: 0 var(--space-xs);
     }
   }
 </style>

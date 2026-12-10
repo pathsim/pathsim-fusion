@@ -41,7 +41,7 @@ changes. `npm run build` writes the production site to `dist/`, and
 | Figures | `public/figures/`, drawn by `scripts/figures.py` |
 | Design tokens and shared classes | `src/styles/global.css`, explained in `DESIGN.md` |
 | PathView models of the notebooks | `public/models/*.pvm`, written by `scripts/pathview_models.py`, checked by `scripts/check_models.py` |
-| Logo and favicon | `public/logo.svg`, `public/favicon.svg`, written by `scripts/logo.py` |
+| Logo and favicons | `public/logo.svg`, `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, written by `scripts/logo.py` |
 | Block icons | `src/components/BlockIcon.astro`, inlined from `src/pathsim_fusion/icons/` |
 | Equation status counts, papers to obtain | `src/pages/verification/index.astro` |
 | The Markdown conventions | `src/lib/markdown.mjs` |

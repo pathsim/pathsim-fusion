@@ -1,5 +1,5 @@
 ---
-import { url, REPO, PATHVIEW, API_DOCS, PDF_COMPONENTS, PDF_STATE_OF_THE_ART } from '../lib/url';
+import { url, API_DOCS, PDF_COMPONENTS, PDF_STATE_OF_THE_ART } from '../lib/url';
 ---
 <footer>
   <div class="wrap">
@@ -9,24 +9,17 @@ import { url, REPO, PATHVIEW, API_DOCS, PDF_COMPONENTS, PDF_STATE_OF_THE_ART } f
       source, and is marked until it has been read in the published paper.
     </p>
     <p class="links">
-      <a class="link" href={url('state-of-the-art/')}>State of the art</a>
-      <a class="link" href={url('fuel-cycle/')}>Fuel cycle</a>
-      <a class="link" href={url('balance-of-plant/')}>Balance of plant</a>
-      <a class="link" href={url('studies/')}>Studies</a>
-      <a class="link" href={url('references/')}>References</a>
       <a class="link" href={url('verification/')}>Verification</a>
       <a class="link" href={PDF_COMPONENTS} download>Component reference (PDF)</a>
       <a class="link" href={PDF_STATE_OF_THE_ART} download>State of the art (PDF)</a>
       <a class="link" href={API_DOCS}>API reference</a>
-      <a class="link" href={PATHVIEW}>PathView</a>
-      <a class="link" href={REPO}>GitHub</a>
     </p>
   </div>
 </footer>
 
 <style>
   footer {
-    border-top: var(--rule-bar) solid var(--color-rule-2);
+    border-top: var(--rule-hair) solid var(--color-rule);
     color: var(--color-ink-2);
     font-size: var(--text-sm);
     margin-top: var(--space-3xl);

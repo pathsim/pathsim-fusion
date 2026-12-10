@@ -65,16 +65,15 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
 <Base>
   <section class="hero band">
     <div class="wrap">
-      <h1>Fusion fuel cycle and power plant models you can read, check and run</h1>
+      <h1>Fusion fuel cycle and power plant models, with the source of every equation</h1>
       <p class="lead">
         PathSim-Fusion is an open-source library of blocks for the tritium fuel cycle and the balance of plant of a
         fusion power plant. This site gives the equations behind every block, where they come from, the same
         equations in Python, and the published models and codes the blocks are compared with.
       </p>
       <p class="actions">
-        <a class="btn btn-primary-on-band" href={url('fuel-cycle/')}>Explore the fuel cycle</a>
-        <a class="btn btn-on-band" href={url('studies/')}>See the studies</a>
-        <a class="btn btn-on-band" href={PATHVIEW}>Open PathView</a>
+        <a class="btn btn-primary-on-band" href={url('fuel-cycle/')}>Fuel cycle components</a>
+        <a class="btn btn-on-band" href={url('studies/')}>Studies</a>
       </p>
       <p class="install"><code>pip install pathsim-fusion</code></p>
     </div>
@@ -94,9 +93,9 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
         </figcaption>
       </figure>
       <ul class="ledger facts">
-        <li><strong>6 × 10⁻⁵</strong> largest relative difference from the published inventories after the first hour.</li>
-        <li><strong>{nBlocks} blocks</strong> in the released package, with a residence time model for each of the eighteen fuel cycle components.</li>
-        <li><strong>4 cross-code studies</strong> run so far, against the original ARC model, TMAP8 and the PathView paper.</li>
+        <li>The largest relative difference from the published inventories after the first hour is 6 × 10⁻⁵.</li>
+        <li>The released package has {nBlocks} blocks, with a residence time model for each of the eighteen fuel cycle components.</li>
+        <li>Four cross-code studies so far: the original ARC model, TMAP8 and the PathView paper.</li>
       </ul>
     </div>
   </section>
@@ -106,29 +105,28 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
       <h2>Every component, at more than one level of detail</h2>
       <a class="link-strong" href={url('fuel-cycle/fc-11-tritium-extraction-system/')}>A worked example: tritium extraction</a>
     </div>
-    <div class="levels">
+    <dl class="ledger levels">
       <div>
-        <h3>L0: a residence time</h3>
-        <p>
+        <dt>L0, a residence time</dt>
+        <dd>
           The component holds an inventory that leaves after a residence time, split by fixed fractions. Enough to
           close a plant-wide tritium balance and ask how much tritium a plant needs to start.
-        </p>
+        </dd>
       </div>
       <div>
-        <h3>L1: lumped physics</h3>
-        <p>
+        <dt>L1, lumped physics</dt>
+        <dd>
           The role splits into technologies. A few states and closed-form relations give the performance from
           geometry, flows and material properties, so a design change has a consequence.
-        </p>
+        </dd>
       </div>
       <div>
-        <h3>Same ports</h3>
-        <p>
-          Every level of a component has the same ports. A block is replaced by a more detailed one without
-          rewiring the plant model, and the plant keeps running.
-        </p>
+        <dt>Same ports at every level</dt>
+        <dd>
+          A block is replaced by a more detailed one without rewiring the plant model, and the plant keeps running.
+        </dd>
       </div>
-    </div>
+    </dl>
   </section>
 
   <section class="wrap section">
@@ -144,10 +142,9 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
             {(pages as typeof fuelCycle).map((p) => (
               <li>
                 <a href={url(`fuel-cycle/${p.slug}/`)}>
-                  <BlockIcon name={iconOf(p)} size={72} />
+                  <BlockIcon name={iconOf(p)} size={104} />
                   <span class="num">{p.data.id}</span>
                   <span class="name">{p.data.title}</span>
-                  {blocksOf(p.slug).length > 1 && <span class="count">{blocksOf(p.slug).length} blocks</span>}
                 </a>
               </li>
             ))}
@@ -180,18 +177,18 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
     </div>
   </section>
 
-  <section class="band section-band">
-    <div class="wrap">
-      <div class="split-head on-band">
-        <h2>Designed from a survey of the field</h2>
-        <a class="link-strong on-band" href={url('state-of-the-art/')}>State of the art</a>
-      </div>
-      <ul class="survey">
-        <li><strong>80 papers</strong> tabulated: the fifty most cited fuel cycle modelling papers and thirty recent ones.</li>
-        <li><strong>18 codes</strong> found, of which three are open source.</li>
-        <li><strong>3 % to 70 %</strong> spread in one component's efficiency from published material data alone.</li>
-      </ul>
-      <p class="honest">
+  <section class="wrap section">
+    <div class="split-head">
+      <h2>Designed from a survey of the field</h2>
+      <a class="link-strong" href={url('state-of-the-art/')}>State of the art</a>
+    </div>
+    <div class="survey">
+      <p>
+        Eighty fuel cycle modelling papers are tabulated: the fifty most cited and thirty recent ones. They name
+        eighteen codes, of which three are open source. Published material data alone spread one component's
+        efficiency from 3 % to 70 %.
+      </p>
+      <p>
         Where a published model could not be reproduced, or a number could not be checked against its source, the page
         says so in a marked box. Every citation links to its entry, with a DOI or a direct link.
       </p>
@@ -221,14 +218,14 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
     margin-top: var(--space-xl);
   }
   .btn-primary-on-band {
-    background: #0070c0;
-    border-color: #0070c0;
-    color: #ffffff;
+    background: var(--color-band-action);
+    border-color: var(--color-band-action);
+    color: var(--color-on-band);
   }
   .btn-primary-on-band:hover {
-    background: #2a8ad4;
-    border-color: #2a8ad4;
-    color: #ffffff;
+    background: var(--color-band-action-2);
+    border-color: var(--color-band-action-2);
+    color: var(--color-on-band);
   }
   .install {
     color: var(--color-on-band-2);
@@ -259,14 +256,9 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
     max-width: 90ch;
   }
   .facts li {
+    color: var(--color-ink-2);
     font-size: var(--text-sm);
     padding: var(--space-sm) 0;
-  }
-  .facts strong {
-    color: var(--color-accent);
-    display: block;
-    font-size: 1.5rem;
-    line-height: 1.2;
   }
   .levels,
   .cycle {
@@ -275,7 +267,20 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
     margin-top: var(--space-lg);
   }
   .levels {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 0;
+    gap: 0;
+    max-width: 62rem;
+  }
+  .levels div {
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+    display: grid;
+    gap: var(--space-2xs) var(--space-lg);
+    grid-template-columns: 16rem minmax(0, 1fr);
+    padding: var(--space-md) 0;
+  }
+  .levels dt {
+    font-family: var(--font-display);
+    font-weight: 600;
   }
   .cycle {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -287,7 +292,7 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
   .icons {
     display: grid;
     gap: var(--space-lg) var(--space-md);
-    grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
     list-style: none;
     margin: var(--space-md) 0 0;
     padding: 0;
@@ -301,15 +306,18 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
   .cycle a :global(.block-icon) {
     margin-bottom: var(--space-xs);
   }
-  .cycle .num,
-  .cycle .count {
+  .cycle .num {
     color: var(--color-muted);
     font-size: var(--text-sm);
   }
   .cycle .name {
-    color: var(--color-accent);
+    color: var(--color-ink);
     font-family: var(--font-display);
-    font-weight: 700;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .cycle a:hover .name {
+    color: var(--color-accent);
   }
   .try {
     display: grid;
@@ -323,49 +331,21 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
   .try :global(figure.code) {
     margin-top: var(--space-xs);
   }
-  .section-band {
-    margin-top: var(--space-3xl);
-    padding-block: var(--space-2xl);
-  }
-  .split-head.on-band {
-    border-bottom-color: var(--color-on-band);
-  }
-  .link-strong.on-band {
-    color: var(--color-on-band);
-  }
   .survey {
-    display: grid;
-    gap: var(--space-xl);
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    list-style: none;
-    margin: var(--space-lg) 0 0;
-    padding: 0;
+    columns: 2 22rem;
+    column-gap: var(--space-xl);
+    margin-top: var(--space-lg);
   }
-  .survey li {
-    color: var(--color-on-band-2);
-  }
-  .survey strong {
-    color: var(--color-on-band);
-    display: block;
-    font-size: 2rem;
-    line-height: 1.2;
-  }
-  .honest {
-    border-top: var(--rule-hair) solid var(--color-on-band-rule);
-    color: var(--color-on-band-2);
-    margin-top: var(--space-xl);
-    max-width: 80ch;
-    padding-top: var(--space-md);
-  }
-  :global(footer) {
-    margin-top: 0 !important;
+  .survey p {
+    break-inside: avoid;
+    margin-bottom: var(--space-md);
   }
   @media (max-width: 900px) {
     .figure-row,
     .levels,
     .cycle,
     .try,
-    .survey {
+    .levels div {
       grid-template-columns: 1fr;
     }
   }

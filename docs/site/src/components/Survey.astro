@@ -322,10 +322,9 @@ const { print = false } = Astro.props;
       public <a href={SCOPE}>scope list</a>; nothing here carries a date.
     </p>
     <div class="roadmap">
-      {roadmap.map(([stage, sub, items]) => (
+      {roadmap.map(([stage, , items]) => (
         <section>
           <h3>{stage}</h3>
-          <p class="sub">{sub}</p>
           <ul class="ledger">
             {items.map(([what, why]) => (<li><strong>{what}.</strong> {why}</li>))}
           </ul>
@@ -384,17 +383,6 @@ const { print = false } = Astro.props;
   .roadmap h3 {
     margin-top: 0;
   }
-  .roadmap .sub {
-    color: var(--color-muted);
-    font-size: var(--text-sm);
-    margin: 0;
-  }
-  .roadmap section:first-child h3 {
-    color: var(--color-verified);
-  }
-  .roadmap section:nth-child(2) h3 {
-    color: var(--color-accent);
-  }
   @media (max-width: 900px) {
     .roadmap,
     .two.even {
@@ -426,7 +414,7 @@ const { print = false } = Astro.props;
     min-width: 11rem;
   }
   td.open {
-    font-weight: 700;
+    font-weight: 600;
   }
   @media (max-width: 900px) {
     .two {

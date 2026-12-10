@@ -39,15 +39,15 @@ const pages = await Promise.all(
           {pages.filter(({ page }) => page.data.order >= g.from && page.data.order < g.to).map(({ page, l0, l1, models }) => (
             <li>
               <a class="row" href={url(`${name}/${page.slug}/`)}>
-                <BlockIcon name={page.data.icon ?? l0[0] ?? l1[0] ?? ''} size={80} />
+                <BlockIcon name={page.data.icon ?? l0[0] ?? l1[0] ?? ''} size={112} />
                 <span class="what">
                   <span class="num">{page.data.id}</span>
                   <span class="name">{page.data.title}{page.data.aka && <span class="aka"> ({page.data.aka})</span>}</span>
-                  <span class="models">{models} {models === 1 ? 'model' : 'models'} on the page{page.data.status === 'extended' && ', with Python and block listings'}</span>
+                  <span class="models">{models} {models === 1 ? 'model' : 'models'}</span>
                 </span>
                 <span class="blocks">
                   {[...l0.map((b) => [b, 'L0']), ...l1.map((b) => [b, 'L1'])].map(([b, level]) => (
-                    <span class="block"><BlockIcon name={b} size={40} /><span><code>{b}</code><span class="level">{level}</span></span></span>
+                    <span class="block"><BlockIcon name={b} size={72} /><span><code>{b}</code><span class="level">{level}</span></span></span>
                   ))}
                   {l0.length + l1.length === 0 && <span class="level">No block in the package yet</span>}
                 </span>
@@ -84,18 +84,16 @@ const pages = await Promise.all(
     margin-top: var(--space-2xl);
   }
   h2 {
-    border-bottom: var(--rule-bar) solid var(--color-rule-2);
     font-size: var(--text-section);
-    padding-bottom: var(--space-xs);
   }
   .ledger {
-    border-top: 0;
+    margin-top: var(--space-lg);
   }
   .row {
     align-items: center;
     display: grid;
     gap: var(--space-xs) var(--space-lg);
-    grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-columns: 112px minmax(0, 1fr) minmax(0, 1.4fr);
     padding: var(--space-md) 0;
     text-decoration: none;
     transition: background-color var(--dur-micro);
@@ -128,7 +126,7 @@ const pages = await Promise.all(
     display: block;
     font-family: var(--font-display);
     font-size: var(--text-title);
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.2;
     transition: color var(--dur-micro);
   }
@@ -139,7 +137,7 @@ const pages = await Promise.all(
     display: grid;
     gap: var(--space-xs) var(--space-lg);
     grid-column: 3;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   }
   .block {
     align-items: center;
@@ -149,15 +147,20 @@ const pages = await Promise.all(
     min-width: 0;
   }
   .block code {
+    color: var(--color-ink-2);
     display: block;
+    font-size: 0.85rem;
     overflow-wrap: anywhere;
+  }
+  .block .level {
+    display: block;
   }
   @media (max-width: 800px) {
     .row {
-      grid-template-columns: 56px 1fr;
+      grid-template-columns: 72px 1fr;
     }
     .row > :global(.block-icon:first-child) {
-      width: 56px !important;
+      width: 72px !important;
     }
     .blocks {
       grid-column: 2;

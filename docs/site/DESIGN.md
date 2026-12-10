@@ -61,8 +61,9 @@ Data series, in this order: blue, vermilion, green, plasma, sky `#56b4e9`, grey.
 - The website bundles its font so it looks the same on every machine. Source Sans 3 is a
   humanist sans in the family of Gill Sans whose figures cannot be misread: a zero is never
   taken for a capital O, which matters on pages of numbers.
-- Two weights, regular and bold. No italics for emphasis, no all-caps labels, no letter
-  spacing.
+- Two weights, regular (400) and semibold (600), used for headings, labels and `strong`.
+  Hierarchy comes from size first. No 700 or heavier, no italics for emphasis, no all-caps
+  labels, no letter spacing.
 - Mono only for things that are code or tabular numbers.
 - Body 17 px, line height 1.6, measure at most 75 characters. Headings 1.15 line height.
 - Headings are ink, not blue. A heading states the finding, not the category.
@@ -79,17 +80,38 @@ Data series, in this order: blue, vermilion, green, plasma, sky `#56b4e9`, grey.
 
 In this order: whitespace, then a hairline, then type weight or size, then a tinted well.
 No cards, no nested boxes, no coloured side stripes, no icon tiles above headings, no
-big-number tiles, no eyebrow labels above headings. Lists are ruled rows. A note box is a
-tinted well under a 2 px rule.
+big-number tiles, no eyebrow labels above headings, no rows of equal columns. Lists are ruled
+rows. A note box is a tinted well under a 2 px rule; that is the only 2 px rule. Section
+heads and tables use hairlines (`rule`; `ink-2` under a table head), never a black bar. A
+code block is one well with its caption above it, not a framed box. Running text stops at
+75 characters; tables, equations and code may use the full column.
+
+## Navigation
+
+- Sections are in the top bar, and nowhere else. Below 900 px they fold behind one Menu
+  button.
+- A page has at most one sidebar: "On this page", on the right, on long pages. Below
+  1100 px it folds into a closed disclosure above the page.
+- A component page has a breadcrumb (section / id) above its title and the previous and
+  next component at its foot. The full list of components is the section index, with the
+  cycle diagram; it is not repeated as a second column on every page.
+- The footer holds only what the top bar does not: verification, the PDFs, the API reference.
 
 ## Icons and logo
 
-- `public/logo.svg` (wordmark with the atom) and `public/favicon.svg` (the atom alone) are
-  written by `scripts/logo.py` from the geometry of the PathSim-Fusion logo. They use the
-  deck's blue and grey in both light and dark mode.
+- `public/logo.svg` (wordmark with the atom) and the favicons are written by
+  `scripts/logo.py` from the geometry of the PathSim-Fusion logo, in the deck's blue and grey.
+  The favicon is simplified so it reads at 16 px: three heavy orbits and two solid nuclei,
+  off centre (one centred dot would read as the React logo). `favicon.svg` switches to the
+  dark-mode tokens on a dark system; `favicon.ico` (16, 32, 48 px) and
+  `apple-touch-icon.png` (180 px on white) are the raster fallbacks, drawn with Pillow.
 - Every block has a line-drawn icon in `src/pathsim_fusion/icons/`. The site inlines them
   with `<BlockIcon name="..." />`, so they take the text colour. Use them wherever a block or
   component is named in a list or a header, not only its name.
+- The icons are the one rich element of the site, so they are shown large and the chrome
+  around them stays quiet: 144 px in a block panel (each L0 and L1 model), 128 px in a
+  component page title, 104 to 112 px in the home grid and the section index, 72 to 88 px
+  for the blocks listed beside a component or a technology.
 - Interface icons (GitHub, light and dark) are simple line or solid SVGs, 22 px in a 40 px
   hit target, with an `aria-label`.
 - No emoji, no decorative illustration.

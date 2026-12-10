@@ -4,6 +4,7 @@
 @import '@fontsource-variable/source-sans-3/wght-italic.css';
 @import '@fontsource-variable/inconsolata';
 @import 'katex/dist/katex.min.css';
+@import './icon-motion.css';
 
 /* PathSim-Fusion design tokens. The rules are in docs/site/DESIGN.md.
    The core is the PathSim branding deck: blue #0070c0, grey #808090, dark
@@ -36,6 +37,8 @@
   --color-on-band: #ffffff;
   --color-on-band-2: #b4b4c2;
   --color-on-band-rule: #3a3a48;
+  --color-band-action: #0070c0; /* the primary button on the dark band, both modes */
+  --color-band-action-2: #2a8ad4;
   --color-header: #f0f0f4;
 
   /* data series, in this order (blue, vermilion, green and plasma follow the
@@ -137,12 +140,16 @@
   h4 {
     color: var(--color-ink);
     font-family: var(--font-display);
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.15;
     text-wrap: balance;
   }
   a {
     color: inherit;
+  }
+  b,
+  strong {
+    font-weight: 600;
   }
   :focus-visible {
     outline: 2px solid var(--color-focus);
@@ -189,7 +196,7 @@
 .link-strong {
   color: var(--color-accent);
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.22em;
@@ -203,7 +210,7 @@
   color: var(--color-accent);
   display: inline-block;
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   padding: var(--space-sm) var(--space-lg);
   text-decoration: none;
@@ -233,7 +240,7 @@
 /* A section head on the left, its line or link on the right, a firm rule under. */
 .split-head {
   align-items: baseline;
-  border-bottom: var(--rule-bar) solid var(--color-rule-2);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-xs) var(--space-lg);
@@ -279,11 +286,17 @@
 .prose > * + * {
   margin-top: var(--space-md);
 }
+/* running text keeps a readable measure; tables, equations and code use the column */
+.prose > p,
+.prose > ul,
+.prose > ol {
+  max-width: 75ch;
+}
 .prose h2 {
-  border-top: var(--rule-bar) solid var(--color-rule-2);
+  border-top: var(--rule-hair) solid var(--color-rule);
   font-size: var(--text-section);
   margin-top: var(--space-2xl);
-  padding-top: var(--space-md);
+  padding-top: var(--space-lg);
 }
 .prose h3 {
   font-size: var(--text-title);
@@ -316,7 +329,7 @@
   margin-top: var(--space-2xs);
 }
 .prose strong {
-  font-weight: 700;
+  font-weight: 600;
 }
 .prose :not(pre) > code {
   background: var(--color-paper-2);
@@ -348,10 +361,10 @@
 }
 .prose th,
 .table th {
-  border-bottom: var(--rule-bar) solid var(--color-rule-2);
+  border-bottom: var(--rule-hair) solid var(--color-ink-2);
   color: var(--color-ink);
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
   padding: var(--space-xs) var(--space-md) var(--space-xs) 0;
   text-align: left;
   vertical-align: bottom;
@@ -449,7 +462,7 @@
 .callout-title {
   color: var(--color-accent);
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
 }
 .callout-caution,
 .callout-discrepancy,
@@ -472,7 +485,7 @@
 }
 .provenance-flag {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
   margin-right: var(--space-xs);
 }
 .provenance-verified .provenance-flag {
@@ -513,14 +526,14 @@
   .block-icon:hover {
     color: var(--color-accent);
   }
-  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon svg > :not([fill='currentColor']),
-  .block-icon:hover svg > :not([fill='currentColor']) {
+  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon svg:not([data-motion]) > :not([fill='currentColor']),
+  .block-icon:hover svg:not([data-motion]) > :not([fill='currentColor']) {
     animation: icon-draw var(--dur-long) var(--ease-out) both;
     animation-delay: calc(var(--i, 0) * 40ms);
     stroke-dasharray: 1;
   }
-  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon svg > [fill='currentColor'],
-  .block-icon:hover svg > [fill='currentColor'] {
+  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon svg:not([data-motion]) > [fill='currentColor'],
+  .block-icon:hover svg:not([data-motion]) > [fill='currentColor'] {
     animation: icon-pop var(--dur-long) var(--ease-out) both;
     animation-delay: calc(200ms + var(--i, 0) * 30ms);
     transform-box: fill-box;
@@ -548,23 +561,20 @@
 
 /* code */
 figure.code {
-  border: var(--rule-hair) solid var(--color-rule);
   margin-block: var(--space-lg);
 }
 figure.code figcaption {
-  align-items: center;
-  border-bottom: var(--rule-hair) solid var(--color-rule);
+  align-items: baseline;
   color: var(--color-muted);
   display: flex;
   font-size: var(--text-sm);
   justify-content: space-between;
-  padding: var(--space-xs) var(--space-md);
+  padding-bottom: var(--space-2xs);
 }
 figure.code .copy {
   color: var(--color-accent);
   cursor: pointer;
   font-family: var(--font-display);
-  font-weight: 700;
 }
 figure.code .copy:hover {
   text-decoration: underline;
@@ -586,26 +596,30 @@ figure.code pre {
   color: var(--shiki-dark);
 }
 
-/* the ports and parameters of a block */
+/* the ports and parameters of a block, beside its drawing */
 .block-panel {
+  align-items: start;
   border-block: var(--rule-hair) solid var(--color-rule);
+  display: grid;
+  gap: var(--space-md) var(--space-lg);
+  grid-template-columns: 144px minmax(0, 1fr);
   margin-block: var(--space-lg);
-  padding-block: var(--space-md);
+  padding-block: var(--space-lg);
 }
-.block-panel > * + * {
+.block-panel-body > * + * {
   margin-top: var(--space-xs);
 }
 .block-panel-head {
-  align-items: center;
+  align-items: baseline;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-md);
+  gap: var(--space-xs) var(--space-md);
 }
 .block-panel-head > code {
   background: none !important;
-  color: var(--color-accent);
+  color: var(--color-ink);
   font-size: 1.125rem !important;
-  font-weight: 700;
+  font-weight: 600;
   padding: 0 !important;
 }
 .block-panel-head > span {
@@ -620,10 +634,18 @@ figure.code pre {
   color: var(--color-accent);
   cursor: pointer;
   font-family: var(--font-display);
-  font-weight: 700;
+  font-size: var(--text-sm);
 }
 .block-panel details > * + * {
   margin-top: var(--space-md);
+}
+@media (max-width: 640px) {
+  .block-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .block-panel > .block-icon {
+    width: 112px !important;
+  }
 }
 
 /* bibliography */
@@ -645,7 +667,7 @@ figure.code pre {
 .ref-label {
   color: var(--color-accent);
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
 }
 .ref-link {
   font-family: var(--font-mono);

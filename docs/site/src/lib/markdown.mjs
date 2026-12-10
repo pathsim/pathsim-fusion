@@ -127,14 +127,18 @@ function blockPanel(name) {
     ...block.inputs.map((p) => ({ ...p, name: `in: ${p.name}` })),
     ...block.outputs.map((p) => ({ ...p, name: `out: ${p.name}` })),
   ];
+  // the block's drawing is the large thing in the panel, the text sits beside it
   return `<section class="block-panel icon-host">
-<p class="block-panel-head">${iconHtml(block.name, 56)}<code>${block.name}</code> <span>${block.level ?? ''} block</span>
+${iconHtml(block.name, 144)}
+<div class="block-panel-body">
+<p class="block-panel-head"><code>${block.name}</code> <span>${block.level ?? ''} block</span>
 <a href="${REPO}/blob/master/${block.source}">Source</a></p>
 <p>${inlineMath(block.summary)}</p>
 <details><summary>Ports and parameters</summary>
 <div class="table-wrap"><table><thead><tr><th>Port</th><th>Carries</th></tr></thead><tbody>${rows(ports, false)}</tbody></table></div>
 <div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Default</th><th>Meaning</th></tr></thead><tbody>${rows(block.parameters, true)}</tbody></table></div>
 </details>
+</div>
 </section>`;
 }
 
