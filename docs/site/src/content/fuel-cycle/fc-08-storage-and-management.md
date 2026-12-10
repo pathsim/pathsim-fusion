@@ -146,21 +146,26 @@ import numpy as np
 R = 8.314  # [J/mol/K]
 PA_M3 = 1 / (R * 273.15)  # 1 Pa m3/s at 273.15 K [mol/s]
 
+
 def log10_plateau(T, A, B):
     """Shugard fits, log10(p / Pa) = B - A / T [-]."""
     return B - A / T
+
 
 def vant_hoff_pressure(T, dH, dS, p_ref=1e5):
     """p*(T) from ln(p*/p_ref) = -dH/(R T) + dS/R [Pa]."""
     return p_ref * np.exp(-dH / (R * T) + dS / R)
 
+
 def exchange_rate(k, v_bed, p, p_eq):
     """Phi = k V_bed (p - p*), absorption positive [mol/s]."""
     return k * v_bed * (p - p_eq)
 
+
 def bed_temperature_rhs(T, q_heater, dH, phi, q_decay, n_t2, ua, t_amb, c_bed):
     """dT/dt of the lumped bed [K/s]."""
     return (q_heater + dH * phi + q_decay * n_t2 - ua * (T - t_amb)) / c_bed
+
 
 print(f"U, desorption fit, 1 bar at {4216 / (11.08 - 5.0) - 273.15:.0f} C")
 print(f"ZrCo at 673 K: {vant_hoff_pressure(673, 83.7e3, 122) / 1e5:.2f} bar")
@@ -182,23 +187,42 @@ from pathsim_fusion import HydrideBed
 from pathsim_fusion.constants import TRITIUM_DECAY_CONSTANT
 
 bed = HydrideBed(
-    plateau_intercept=11.39, plateau_slope=4369.4,  # ZrCo, Jat 2013
-    conductance=1e-6, plateau_end=3.0,
-    heat_capacity=5e3, heat_transfer_coefficient=4.0, ambient_temperature=300.0,
-    decay_constant=TRITIUM_DECAY_CONSTANT, initial_value=70 / 6.032, initial_temperature=300.0,
+    plateau_intercept=11.39,
+    plateau_slope=4369.4,  # ZrCo, Jat 2013
+    conductance=1e-6,
+    plateau_end=3.0,
+    heat_capacity=5e3,
+    heat_transfer_coefficient=4.0,
+    ambient_temperature=300.0,
+    decay_constant=TRITIUM_DECAY_CONSTANT,
+    initial_value=70 / 6.032,
+    initial_temperature=300.0,
 )
-sources = [Constant(0.0), Constant(1200.0), Constant(1e3), Constant(1.0)]  # in, heater, p_down, open
+sources = [
+    Constant(0.0),
+    Constant(1200.0),
+    Constant(1e3),
+    Constant(1.0),
+]  # in, heater, p_down, open
 scope = Scope(labels=["inventory", "outflow", "temperature"])
 sim = Simulation(
     blocks=[*sources, bed, scope],
     connections=[Connection(src, bed[i]) for i, src in enumerate(sources)]
-    + [Connection(bed[name], scope[i]) for i, name in enumerate(["inventory", "outflow", "temperature"])],
-    Solver=ESDIRK43, dt=10, dt_max=60, log=False,
+    + [
+        Connection(bed[name], scope[i])
+        for i, name in enumerate(["inventory", "outflow", "temperature"])
+    ],
+    Solver=ESDIRK43,
+    dt=10,
+    dt_max=60,
+    log=False,
 )
 sim.run(7200)
 
 time, (inventory, outflow, temperature) = scope.read()
-print(f"{70 - inventory[-1] * 6.032:.0f} g out, peak {outflow.max() / PA_M3:.1f} Pa m3/s, {temperature.max():.0f} K at most")  # 63 g, 5.3 Pa m3/s, 567 K
+print(
+    f"{70 - inventory[-1] * 6.032:.0f} g out, peak {outflow.max() / PA_M3:.1f} Pa m3/s, {temperature.max():.0f} K at most"
+)  # 63 g, 5.3 Pa m3/s, 567 K
 ```
 
 In 2 h the bed delivers 63 g of its 70 g, at up to 5.3 Pa m³/s. Heat loss and the heat of desorption keep it at or below 567 K (294 C), so the rate is set by how hot the heater can make the bed, and the bed stays under the 350 C limit suggested for ZrCo [Beloglazov 2008].
@@ -261,9 +285,11 @@ def lag_step(t, u, kappa, tau):
     """Delivered flow after a demand step u, N(s) = kappa U(s) / (tau s + 1) [mol/s]."""
     return kappa * u * (1 - np.exp(-t / tau))
 
+
 def inventory_rhs(inventory, m_in, m_del, lam):
     """dI/dt = m_in - m_del - lambda I [mol/s]."""
     return m_in - m_del - lam * inventory
+
 
 # one 70 g bed at the ITER design rate of 20 Pa m3/s of T2
 print(f"a full bed lasts {70 / 6.032 / (20 * PA_M3) / 60:.0f} min")
@@ -280,8 +306,12 @@ from pathsim_fusion import HydrideBedDeliveryLag
 
 demand = 20 * PA_M3  # [mol/s]
 lag = HydrideBedDeliveryLag(
-    time_constant=300.0, gain=1.0, max_flow=demand, low_inventory=1.0,
-    decay_constant=TRITIUM_DECAY_CONSTANT, initial_value=70 / 6.032,
+    time_constant=300.0,
+    gain=1.0,
+    max_flow=demand,
+    low_inventory=1.0,
+    decay_constant=TRITIUM_DECAY_CONSTANT,
+    initial_value=70 / 6.032,
 )
 sources = [Constant(0.0), Constant(demand)]  # inflow, demand
 scope = Scope(labels=["inventory", "outflow"])
@@ -289,12 +319,15 @@ sim = Simulation(
     blocks=[*sources, lag, scope],
     connections=[Connection(src, lag[i]) for i, src in enumerate(sources)]
     + [Connection(lag["inventory"], scope[0]), Connection(lag["outflow"], scope[1])],
-    dt=5, log=False,
+    dt=5,
+    log=False,
 )
 sim.run(2400)
 
 time, (inventory, outflow) = scope.read()
-print(f"{np.interp(691, time, outflow) / demand:.2f} of demand at 691 s, {np.interp(1500, time, inventory) * 6.032:.0f} g left at 1500 s")  # 0.90, 6 g
+print(
+    f"{np.interp(691, time, outflow) / demand:.2f} of demand at 691 s, {np.interp(1500, time, inventory) * 6.032:.0f} g left at 1500 s"
+)  # 0.90, 6 g
 ```
 
 The delivered flow reaches 90 % of the demand after $\tau \ln 10$ = 691 s. The bed then runs down, with 6 g left at 1500 s, and the flow tapers off once less than `low_inventory` (1 mol, 6 g) remains.

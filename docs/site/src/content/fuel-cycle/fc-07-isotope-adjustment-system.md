@@ -113,22 +113,27 @@ import numpy as np
 R = 8.314  # [J/mol/K]
 PA_M3 = 1 / (R * 273.15)  # 1 Pa m3/s at 273.15 K [mol/s]
 
+
 def pressure_rhs(n_in, n_out, T, V):
     """dP/dt from the total mole balance [Pa/s]."""
     return R * T / V * (np.sum(n_in) - np.sum(n_out))
+
 
 def fraction_rhs(x, P, x_in, n_in, n_out, T, V):
     """dx_i/dt of the well-mixed vessel; x_in holds one column per inflow [1/s]."""
     dp = pressure_rhs(n_in, n_out, T, V)
     return R * T / (V * P) * (x_in @ n_in - x * np.sum(n_out)) - x / P * dp
 
+
 def isotope_ratio(x_t, x_d):
     """IR = x_T / x_D [-]."""
     return x_t / x_d
 
+
 def bed_supply(t, u, kappa, tau):
     """Step response of the bed lag N(s) = kappa U(s) / (tau s + 1) [mol/s]."""
     return kappa * u * (1 - np.exp(-t / tau))
+
 
 # 1 m3 at 1 bar and 300 K against the 380 + 50 Pa m3/s flat-top fuel demand
 held = 1e5 * 1.0 / (R * 300)
@@ -149,10 +154,16 @@ from pathsim_fusion import FuelBufferVessel
 
 atoms = 2 * held * 0.9  # 0.9 bar of D2/T2 at a ratio of 1 [mol]
 vessel = FuelBufferVessel(
-    volume=1.0, temperature=300.0,
-    pressure_low=0.7e5, pressure_high=1.0e5, pressure_max=1.5e5,
-    makeup_flow=0.05, discharge_flow=0.1,
-    isotope_ratio_setpoint=1.0, ratio_gain=2.0, decay_constant=0.0,
+    volume=1.0,
+    temperature=300.0,
+    pressure_low=0.7e5,
+    pressure_high=1.0e5,
+    pressure_max=1.5e5,
+    makeup_flow=0.05,
+    discharge_flow=0.1,
+    isotope_ratio_setpoint=1.0,
+    ratio_gain=2.0,
+    decay_constant=0.0,
     initial_value=[0.0, atoms / 2, atoms / 2, 0.0, 0.0],
 )
 inputs = [0.001, 0.05, 0.03, 0.0, 0.0, 0.1]  # H, D, T, He, Z in; demand [mol/s]
@@ -162,7 +173,10 @@ scope = Scope(labels=["pressure", "isotope ratio"])
 sim = Simulation(
     blocks=[*sources, vessel, scope],
     connections=[Connection(src, vessel[i]) for i, src in enumerate(sources)]
-    + [Connection(vessel["pressure"], scope[0]), Connection(vessel["isotope_ratio"], scope[1])],
+    + [
+        Connection(vessel["pressure"], scope[0]),
+        Connection(vessel["isotope_ratio"], scope[1]),
+    ],
     dt=10,
     log=False,
 )
@@ -170,7 +184,9 @@ sim.run(40000)
 
 time, (pressure, ratio) = scope.read()
 late = time > 32000
-print(f"{pressure[late].min() / 1e5:.2f}-{pressure[late].max() / 1e5:.2f} bar, IR {ratio[late].min():.2f}-{ratio[late].max():.2f}")
+print(
+    f"{pressure[late].min() / 1e5:.2f}-{pressure[late].max() / 1e5:.2f} bar, IR {ratio[late].min():.2f}-{ratio[late].max():.2f}"
+)
 ```
 
 The pressure cycles between 0.70 and 1.00 bar and the ratio between 0.64 and 0.83. The make-up runs only while the pressure recovers, so with recycle this far off-ratio the set-point is not reached in this run.
@@ -286,17 +302,21 @@ def processed_fraction(delta_f, z, f_fuel):
     """R = max_i dF_i / (z_i F_fuel + dF_i) over the isotopes [-]."""
     return np.max(delta_f / (z * f_fuel + delta_f))
 
+
 def split_flow(X, delta, alpha):
     """Exhaust flow to split off for separation [mol/h]."""
     return delta / (X + delta) * (2 * X + delta + alpha)
+
 
 def protium_removed(X, delta, alpha):
     """x_H F, to be compared with the protium ingress beta [mol/h]."""
     return alpha * delta / (X + delta)
 
+
 def column_inventory(f_feed, x_t, t_cycle, f_exch):
     """I_col = F x_T t_cycle / f_exch, in the units of F times seconds."""
     return f_feed * x_t * t_cycle / f_exch
+
 
 # IRPR: 11.1 Pa m3/s of molecules (F in atoms is twice that), x_T = 0.495
 inventory_t = column_inventory(2 * 11.1 * PA_M3, 0.495, 2380, 0.08)
@@ -315,8 +335,11 @@ from pathsim_fusion import IsotopeRebalancingUnit
 f_atoms = 2 * 11.1 * PA_M3
 feed = [0.01 * f_atoms, 0.495 * f_atoms, 0.495 * f_atoms]  # H, D, T [mol/s]
 unit = IsotopeRebalancingUnit(
-    cycle_time=2380, exchange_fraction=0.08, light_fractions=[0.5, 0.15, 0.1],
-    decay_constant=0.0, initial_value=[0.0, 0.0, 0.0],
+    cycle_time=2380,
+    exchange_fraction=0.08,
+    light_fractions=[0.5, 0.15, 0.1],
+    decay_constant=0.0,
+    initial_value=[0.0, 0.0, 0.0],
 )
 sources = [Constant(value) for value in feed]
 scope = Scope(labels=["inventory"])

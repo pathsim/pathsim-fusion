@@ -124,10 +124,13 @@ def bed_rate(ht_in, hto_in, cf, df_dry, i_bed, lam_d=0.0):
     out = ht_out(ht_in, cf) + hto_out(ht_in, hto_in, cf, df_dry)
     return ht_in + hto_in - out - lam_d * i_bed
 
+
 # ITER first stage CF 1e4 with a dryer DF of 1e3, all tritium entering as HT
 ht_in = 1.0
 slip = ht_out(ht_in, 1e4) + hto_out(ht_in, 0.0, 1e4, 1e3)
-print(f"system DF = {ht_in / slip:.0f}, HT share of the slip {ht_out(ht_in, 1e4) / slip:.2f}")
+print(
+    f"system DF = {ht_in / slip:.0f}, HT share of the slip {ht_out(ht_in, 1e4) / slip:.2f}"
+)
 ```
 
 With the ITER catalyst figure and a dryer DF of 1e3, the system DF is 909, set by the dryer; 9 % of what reaches the stack is HT.
@@ -163,7 +166,9 @@ sim = Simulation([ht, hto, eds, scope], links, dt=60.0, log=False)
 sim.run(3 * eds.bed_capacity / water)
 
 time, (outflow,) = scope.read()
-print(f"swap every {eds.bed_capacity / water / h:.0f} h, peak to WDS {outflow.max() / 1e-6:.0f} x feed")
+print(
+    f"swap every {eds.bed_capacity / water / h:.0f} h, peak to WDS {outflow.max() / 1e-6:.0f} x feed"
+)
 ```
 
 The beds swap every 20 h, and each regeneration sends tritium to the WDS at up to 20 times the feed rate. The bed loading and water content are illustrative.
@@ -277,10 +282,13 @@ def htu(hetp, alpha, lam):
     """Height of a transfer unit from the plate height [m]."""
     return hetp * (1 - lam / alpha) / np.log(alpha / lam)
 
+
 # EU-DEMO EDS column: 30 stages at 320 K, liquid to vapour 1.2 mol/mol, HETP 0.4 m
 a320 = alpha_hto(320.0)
-print(f"alpha = {a320:.3f}, DF = {scrubber_df(a320, 1 / 1.2, 30):.0f}, "
-      f"HTU = {htu(0.4, a320, 1 / 1.2):.2f} m")
+print(
+    f"alpha = {a320:.3f}, DF = {scrubber_df(a320, 1 / 1.2, 30):.0f}, "
+    f"HTU = {htu(0.4, a320, 1 / 1.2):.2f} m"
+)
 ```
 
 For the EU-DEMO column of [Schwenzer 2022, Table IV], alpha is 1.068 at 320 K and the 30 stages give a DF of about 7800 (own arithmetic).
@@ -313,8 +321,10 @@ sim = Simulation([ht, feed, scrubber, scope], links, dt=600.0, log=False)
 sim.run(h)
 
 time, (release,) = scope.read()
-print(f"stack gets {release[-1] / feed.value:.1e} of the HTO; hold-up drains in "
-      f"{scrubber.liquid_holdup / scrubber.water_flow / 86400:.1f} d")
+print(
+    f"stack gets {release[-1] / feed.value:.1e} of the HTO; hold-up drains in "
+    f"{scrubber.liquid_holdup / scrubber.water_flow / 86400:.1f} d"
+)
 ```
 
 The stack receives 1.3e-4 of the HTO, and the 30 m3 hold-up turns over in about 7 days.
@@ -367,6 +377,7 @@ def collector_water(f_1, x_1w, x_3w, t, m_0=0.0):
     """Water in the bubbler or collector, m = A F_1 t + m_0 [mol]."""
     a = (x_1w - x_3w) / (1 - x_3w)
     return a * f_1 * t + m_0
+
 
 # 1 mol/s of gas saturated at 20 C (2.34 kPa) leaving at a 0 C dew point (0.61 kPa)
 m_day = collector_water(1.0, 2.34 / 101.3, 0.61 / 101.3, 86400.0)

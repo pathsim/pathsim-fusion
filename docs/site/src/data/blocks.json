@@ -50,7 +50,7 @@
    {
     "name": "partition_ht",
     "default": null,
-    "description": "Equilibrium ratio of HT concentration in the paint to that in the air [-]. A TMAP8 solubility :math:`S` [mol/m3/Pa] gives :math:`S R T`."
+    "description": "Equilibrium ratio of HT concentration in the paint to that in the air [-]. A solubility :math:`S` in mol/m3/Pa gives :math:`S R T`, and a TMAP8 solubility :math:`K_S` in molecules/m3/Pa gives :math:`K_S k_B T`."
    },
    {
     "name": "partition_hto",
@@ -616,7 +616,7 @@
    {
     "name": "pumping_speed",
     "default": null,
-    "description": "Effective pumping speed of one port [m3/s]."
+    "description": "Effective pumping speed of one port [m3/s]. [1]_ obtains it from the capture coefficient of Eq. 4 through Eq. 1, with 6.8 to 29.5 m3/s for DT in dwell at 570 K (Table V)."
    },
    {
     "name": "initial_value",
@@ -1145,12 +1145,12 @@
    {
     "name": "efficiency",
     "default": null,
-    "description": "Share of each hydrogen isotope that is permeated [-]. Schwenzer uses 0.8 for all three."
+    "description": "Share of each hydrogen isotope that is permeated [-]. Table A.1 of [1]_ uses 0.8 for all three, the DIR ratio that [2]_ (Sec. 3.1) finds optimal."
    },
    {
     "name": "cutoff_pressure",
     "default": null,
-    "description": "Upstream pressure below which nothing is permeated [Pa]. Schwenzer uses 1 Pa."
+    "description": "Upstream pressure below which nothing is permeated [Pa]. Table A.1 of [1]_ uses 1 Pa."
    }
   ],
   "inputs": [
@@ -2494,32 +2494,32 @@
    {
     "name": "ring_volume",
     "default": null,
-    "description": "Volume of the ring line [m3]."
+    "description": "Volume of the ring line [m3]. Table A.1 of [1]_: 52.5 (DIRL), 21.4 (INTL)."
    },
    {
     "name": "transfer_volume",
     "default": null,
-    "description": "Volume of the transfer line [m3]."
+    "description": "Volume of the transfer line [m3]. Table A.1 of [1]_: 5.4 (DIRL), 2.3 (INTL)."
    },
    {
     "name": "ring_pumping_speed",
     "default": null,
-    "description": "Pumping speed of the first stages, from the ring line into the transfer line [m3/s]."
+    "description": "Pumping speed of the first stages, from the ring line into the transfer line [m3/s]. Table A.1 of [1]_: 1.197 (DIRL), 0.532 (INTL)."
    },
    {
     "name": "transfer_pumping_speed",
     "default": null,
-    "description": "Pumping speed of the last stages, out of the transfer line [m3/s]."
+    "description": "Pumping speed of the last stages, out of the transfer line [m3/s]. Table A.1 of [1]_: 0.532 (DIRL), 0.266 (INTL)."
    },
    {
     "name": "temperature",
     "default": null,
-    "description": "Gas temperature in both lines [K]."
+    "description": "Gas temperature in both lines [K]. 300 K in [1]_."
    },
    {
     "name": "minimum_ring_pressure",
     "default": null,
-    "description": "Ring line pressure held by the bypass [Pa]. Zero for no bypass."
+    "description": "Ring line pressure held by the bypass [Pa]. Table A.1 of [1]_: 100 (DIRL). Zero for no bypass."
    },
    {
     "name": "initial_value",
@@ -2689,12 +2689,12 @@
    {
     "name": "sticking_upstream",
     "default": null,
-    "description": "Upstream surface factor times sticking coefficient :math:`\\sigma_u \\alpha_{m,u}` [-]."
+    "description": "Upstream surface roughness factor times sticking coefficient :math:`\\sigma_u \\alpha_{m,u}` [-]."
    },
    {
     "name": "sticking_downstream",
     "default": null,
-    "description": "Downstream surface factor times sticking coefficient :math:`\\sigma_d \\alpha_{m,d}` [-]."
+    "description": "Downstream surface roughness factor times sticking coefficient :math:`\\sigma_d \\alpha_{m,d}` [-]."
    },
    {
     "name": "absorbed_flux",
@@ -2936,7 +2936,7 @@
    {
     "name": "freeze_time",
     "default": null,
-    "description": "Freezing time of the pellets, the mean delay of the line [s]."
+    "description": "Freezing time of the pellets, the mean delay of the line [s]. Value of [2]_: 0.5 h (Table 2)."
    },
    {
     "name": "n_tanks",
@@ -2946,12 +2946,12 @@
    {
     "name": "fuelling_efficiency",
     "default": null,
-    "description": "Fraction of the pellets that enters the plasma [-]."
+    "description": "Fraction of the pellets that enters the plasma [-]. Value of [2]_: 0.7 (Table 2)."
    },
    {
     "name": "pump_efficiency",
     "default": null,
-    "description": "Fraction of the lost pellets recovered by the fuel line pumps [-]."
+    "description": "Fraction of the lost pellets recovered by the fuel line pumps [-]. Value of [2]_: 0.6 (Table 2)."
    },
    {
     "name": "decay_constant",
@@ -3225,17 +3225,17 @@
    {
     "name": "burn_efficiency",
     "default": null,
-    "description": "Tritium burn efficiency, TBE [-]."
+    "description": "Tritium burn efficiency, TBE [-]. ARC case: 0.02 (Table 3 of [1]_)."
    },
    {
     "name": "first_wall_fraction",
     "default": null,
-    "description": "Fraction of the injected tritium that implants in the first wall [-]."
+    "description": "Fraction of the injected tritium that implants in the first wall [-]. ARC case: :math:`f_{p \\to 3} = 10^{-4}` (Table A.13 of [1]_)."
    },
    {
     "name": "divertor_fraction",
     "default": null,
-    "description": "Fraction of the injected tritium that implants in the divertor [-]."
+    "description": "Fraction of the injected tritium that implants in the divertor [-]. ARC case: :math:`f_{p \\to 4} = 10^{-4}` (Table A.13 of [1]_)."
    }
   ],
   "inputs": [
@@ -3433,7 +3433,7 @@
    {
     "name": "recombination_prefactor",
     "default": null,
-    "description": "Recombination coefficient at 500 K without the activation term, k0 of Doyle and Brice Eq. 26 [m4/mol/s]."
+    "description": "Recombination coefficient at 500 K without the activation term, k0 of Eq. 26 of [1]_ [m4/mol/s]."
    },
    {
     "name": "recombination_energy",
@@ -4378,12 +4378,12 @@
    {
     "name": "separation_factor",
     "default": null,
-    "description": "Liquid-vapour separation factor of the column [-]."
+    "description": "Separation factor of tritium between the water and the hydrogen in the column [-]."
    },
    {
     "name": "electrolysis_separation_factor",
     "default": null,
-    "description": "Separation factor of the electrolyser, water over hydrogen [-]."
+    "description": "Separation factor of the electrolyser, water over hydrogen, for example 2 for an SPE electrolyser (Sec. II.C of [2]_) [-]."
    },
    {
     "name": "gas_flow",
@@ -4457,12 +4457,12 @@
    {
     "name": "separation_factor",
     "default": null,
-    "description": "Liquid-vapour separation factor of the column [-]."
+    "description": "Separation factor of tritium between the water and the hydrogen in the column [-]."
    },
    {
     "name": "electrolysis_separation_factor",
     "default": null,
-    "description": "Separation factor of the electrolyser, water over hydrogen [-]."
+    "description": "Separation factor of the electrolyser, water over hydrogen, for example 2 for an SPE electrolyser (Sec. II.C of [1]_) [-]."
    },
    {
     "name": "gas_flow",

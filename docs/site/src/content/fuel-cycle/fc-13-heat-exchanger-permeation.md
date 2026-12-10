@@ -131,6 +131,7 @@ def scaled_flux(w):
     c = roots[(abs(roots.imag) < 1e-12) & (roots.real > 0)].real[0]
     return w * c**2
 
+
 # J* against its two limits, W / 2 and 1
 for w in (0.07, 1.0, 400.0):
     print(f"W = {w}: J* = {scaled_flux(w):.3f}")  # 0.033, 0.296, 0.950
@@ -161,11 +162,15 @@ sg = SteamGeneratorPermeation(
 p_ht = Constant(0.04)
 scope = Scope(labels=["permeated"])
 
-sim = Simulation([p_ht, sg, scope], [Connection(p_ht, sg), Connection(sg, scope[0])], log=False)
+sim = Simulation(
+    [p_ht, sg, scope], [Connection(p_ht, sg), Connection(sg, scope[0])], log=False
+)
 sim.run(2)
 
 time, (permeated,) = scope.read()
-print(f"{permeated[-1] / flux_diffusion(perm, area, thickness, 0.04):.3f}")  # 0.296, as J* at W = 1
+print(
+    f"{permeated[-1] / flux_diffusion(perm, area, thickness, 0.04):.3f}"
+)  # 0.296, as J* at W = 1
 ```
 
 ::block{name=SteamGeneratorPermeation}
@@ -315,9 +320,12 @@ def lost_fraction_henry(k_t, length, v, d, xi):
         return 1 - np.exp(-tau)  # liquid limited, xi >> 1
     return 1 - (1 - tau * np.sqrt(xi)) ** 2  # wall limited, sqrt(xi) << 1
 
+
 # one 20.74 m tube, with the Rader Table III conditions
 print(f"FLiBe: {lost_fraction_henry(0.171e-3, 20.74, 2.5, 0.0254, 174):.3f}")  # 0.200
-print(f"PbLi: {lost_fraction_sieverts(0.414e-3, 20.74, 1.768, 0.010, 0.503):.3f}")  # 0.478
+print(
+    f"PbLi: {lost_fraction_sieverts(0.414e-3, 20.74, 1.768, 0.010, 0.503):.3f}"
+)  # 0.478
 ```
 
 For one 20.74 m tube, the length of the PWR steam generator tubes in the size reference, the conditions of [Rader 2018, Table III] lose 20 % of the incoming tritium for FLiBe and 48 % for PbLi. This is own arithmetic with the tabulated values.
@@ -377,6 +385,7 @@ def steady_gap_pressure(into_gap, perm_2, area_2, prf_2, dx_2, sweep, p_tot):
     a, b = perm_2 * area_2 / (prf_2 * dx_2), sweep / p_tot
     return ((np.sqrt(a**2 + 4 * b * into_gap) - a) / (2 * b)) ** 2
 
+
 # illustrative: 1e-6 mol/s into the gap, 1000 m2 of 2 mm outer wall, 1 mol/s of sweep at 1 bar
 p = steady_gap_pressure(1e-6, 1e-11, 1000.0, 1.0, 2e-3, 1.0, 1e5)
 print(f"swept: {1.0 * p / 1e5 / 1e-6:.2f}")  # 0.23; the rest crosses the outer wall
@@ -419,7 +428,11 @@ dw = DoubleWallPermeation(
 )
 inflow = Constant(1e-3)  # tritium carried in by the PbLi [mol/s]
 scope = Scope(labels=["permeated", "loss"])
-links = [Connection(inflow, dw), Connection(dw["permeated"], scope[0]), Connection(dw["loss"], scope[1])]
+links = [
+    Connection(inflow, dw),
+    Connection(dw["permeated"], scope[0]),
+    Connection(dw["loss"], scope[1]),
+]
 
 sim = Simulation([inflow, dw, scope], links, Solver=ESDIRK43, dt=1.0, log=False)
 sim.run(600)

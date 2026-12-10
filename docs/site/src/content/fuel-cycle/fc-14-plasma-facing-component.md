@@ -103,19 +103,23 @@ Its slowest mode has time constant L^2 / (pi^2 D), which is a first estimate of 
 ```python title="Delay plus lag as functions"
 import numpy as np
 
+
 def flux_two_parameter(t, j_inf, tau_0, tau_1):
     """Coolant-side flux after a step, zero until tau_0, then a lag (Yang 2026, eq. 11)."""
     return np.where(t > tau_0, j_inf * (1 - np.exp(-(t - tau_0) / tau_1)), 0.0)
+
 
 def flux_one_parameter(t, j_inf, tau):
     """One-parameter form it replaces (Yang 2026, eq. 12)."""
     return j_inf * (1 - np.exp(-t / tau))
 
+
 def slab_flux(t, diffusivity, length, n_modes=200):
     """Normalised downstream flux of a slab after a step (Delaporte-Mathurin 2026, eq. 7)."""
     n = np.arange(1, n_modes + 1)[:, None]
-    modes = (-1.0) ** n * np.exp(-np.pi**2 * diffusivity * n**2 * t / length**2)
+    modes = (-1.0) ** n * np.exp(-(np.pi**2) * diffusivity * n**2 * t / length**2)
     return 1 + 2 * np.sum(modes, axis=0)
+
 
 # illustrative trap-free layer: 6 mm, D = 1e-10 m2/s
 length, diffusivity = 6e-3, 1e-10
@@ -136,8 +140,14 @@ from pathsim import Connection, Simulation
 from pathsim.blocks import Constant, Scope
 from pathsim_fusion import PlasmaFacingDelayLag
 
-wall = PlasmaFacingDelayLag(dead_time=tau_0, lag_time=tau_1, n_stages=20,
-                            steady_fraction=1.0, decay_constant=0.0, initial_value=0.0)
+wall = PlasmaFacingDelayLag(
+    dead_time=tau_0,
+    lag_time=tau_1,
+    n_stages=20,
+    steady_fraction=1.0,
+    decay_constant=0.0,
+    initial_value=0.0,
+)
 step = Constant(1e-6)  # implanted tritium [mol/s]
 scope = Scope(labels=["outflow"])
 links = [Connection(step, wall), Connection(wall["outflow"], scope[0])]
@@ -277,13 +287,16 @@ def transport_parameter(phi, k_r1, depth, d_1):
     """W = (phi k_r1)^(1/2) R / D_1 (Brice 1984, eqs. 20a and 21a)."""
     return np.sqrt(phi * k_r1) * depth / d_1
 
+
 def regime(w, alpha, gamma):
     """DD, RD or RR from W and the boundaries of Brice 1984, section 4."""
     return "DD" if w > 1 else ("RD" if w > gamma**2 * alpha else "RR")
 
+
 def permeated_flux(phi, w, alpha, gamma):
     """J_perm = phi alpha (1 + W) / (W + alpha (gamma^2 + 1)) (Doyle 1985, eq. 35, r = 2)."""
     return phi * alpha * (1 + w) / (w + alpha * (gamma**2 + 1))
+
 
 # 3 keV D in steel: R = 11 nm, phi = 4.9e19 /m2/s; illustrative D, k_r and L
 phi, depth, d, k_r, wall = 4.9e19, 11e-9, 1e-10, 1e-27, 0.5e-3
@@ -303,10 +316,17 @@ from pathsim_fusion import PlasmaFacingImplantation
 
 N_A = 6.022e23  # [1/mol]
 pfc = PlasmaFacingImplantation(
-    area=1.0, thickness=wall, implantation_depth=depth, tritium_fraction=0.5,
-    plasma_side_temperature=500.0, coolant_side_temperature=500.0,  # no gradient
-    diffusivity_prefactor=d, diffusion_energy=0.0, heat_of_transport=0.0,
-    recombination_prefactor=k_r * N_A, recombination_energy=0.0,  # [m4/mol/s]
+    area=1.0,
+    thickness=wall,
+    implantation_depth=depth,
+    tritium_fraction=0.5,
+    plasma_side_temperature=500.0,
+    coolant_side_temperature=500.0,  # no gradient
+    diffusivity_prefactor=d,
+    diffusion_energy=0.0,
+    heat_of_transport=0.0,
+    recombination_prefactor=k_r * N_A,
+    recombination_energy=0.0,  # [m4/mol/s]
 )
 print(f"{pfc.permeated_fraction(0.5 * phi / N_A):.2e}")  # same phi as above
 ```
@@ -374,15 +394,18 @@ $$
 ```python title="Mobile and trapped balances as functions"
 K_B = 8.617e-5  # Boltzmann constant [eV/K]
 
+
 def arrhenius(prefactor, energy, temperature):
     """Trapping rate k or detrapping rate p (Meschini 2025, eqs. 6 and 7)."""
     return prefactor * np.exp(-energy / (K_B * temperature))
+
 
 def wall_rhs(i_m, i_t, s_m, tau, k, p, n_t, alpha=1.0, eps=0.0, lam=1.78e-9):
     """Mobile and trapped balances of one component (Meschini 2025, eqs. 4, 5)."""
     trapping = k * i_m * (n_t - alpha * i_t) - p * i_t
     d_mobile = s_m - (1 + eps) * i_m / tau - lam * i_m - trapping
     return d_mobile, trapping - lam * i_t
+
 
 # illustrative: 1e-6 mol/s in, tau = 1000 s, one trap of 1 mol, 1.5 eV, 500 K
 k, p = arrhenius(1e-2, 0.0, 500.0), arrhenius(1e13, 1.5, 500.0)
@@ -403,14 +426,24 @@ With these illustrative values the mobile inventory settles at the L0 value u ta
 from pathsim_fusion import PlasmaFacingTrapping
 
 traps = PlasmaFacingTrapping(
-    tau=1000.0, loss_fraction=0.0, decay_constant=1.78e-9, temperature=500.0,
-    trap_capacity=[1.0], trapping_prefactor=[1e-2], trapping_energy=[0.0],
-    detrapping_prefactor=[1e13], detrapping_energy=[1.5], initial_value=0.0,
+    tau=1000.0,
+    loss_fraction=0.0,
+    decay_constant=1.78e-9,
+    temperature=500.0,
+    trap_capacity=[1.0],
+    trapping_prefactor=[1e-2],
+    trapping_energy=[0.0],
+    detrapping_prefactor=[1e13],
+    detrapping_energy=[1.5],
+    initial_value=0.0,
 )
 step = Constant(1e-6)
 scope = Scope(labels=["mobile", "trapped"])
-links = [Connection(step, traps), Connection(traps["mobile_inventory"], scope[0]),
-         Connection(traps["trapped_inventory"], scope[1])]
+links = [
+    Connection(step, traps),
+    Connection(traps["mobile_inventory"], scope[0]),
+    Connection(traps["trapped_inventory"], scope[1]),
+]
 Simulation([step, traps, scope], links, dt=10.0, log=False).run(2e5)
 
 time, (mobile, trapped) = scope.read()

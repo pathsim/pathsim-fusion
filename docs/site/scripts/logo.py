@@ -62,7 +62,7 @@ Path(out, "logo.svg").write_text(logo)
 # strokes and two solid nuclei off centre, the fusing pair of the logo (its
 # hollow circles vanish at that size). Mid grey and blue read on light and dark browser tabs; the SVG
 # also switches to the dark-mode tokens when the system is dark.
-FAV_ORBIT = dict(rx=28.5, ry=10.5, sw=6.0, angles=(10, 70, 130))
+FAV_ORBIT = {"rx": 28.5, "ry": 10.5, "sw": 6.0, "angles": (10, 70, 130)}
 FAV_NUCLEI = ((36.5, 34.5, 8.5), (24.5, 25.5, 6.0))  # (cx, cy, r)
 
 
@@ -72,7 +72,9 @@ def favicon_svg():
         f'<ellipse cx="32" cy="32" rx="{o["rx"]:g}" ry="{o["ry"]:g}" transform="rotate({a} 32 32)"/>'
         for a in o["angles"]
     )
-    nuclei = "".join(f'<circle cx="{x:g}" cy="{y:g}" r="{r:g}"/>' for x, y, r in FAV_NUCLEI)
+    nuclei = "".join(
+        f'<circle cx="{x:g}" cy="{y:g}" r="{r:g}"/>' for x, y, r in FAV_NUCLEI
+    )
     style = (
         f".o{{fill:none;stroke:{GREY};stroke-width:{o['sw']:g}}}.n{{fill:{BLUE}}}"
         "@media (prefers-color-scheme:dark){.o{stroke:#a6a6b6}.n{fill:#56b4e9}}"
@@ -102,7 +104,12 @@ def favicon_png(size, background=None, inset=0.0):
         for i in range(361):
             p = math.radians(i)
             x, y = o["rx"] * math.cos(p), o["ry"] * math.sin(p)
-            pts.append((off + (32 + x * math.cos(t) - y * math.sin(t)) * unit, off + (32 + x * math.sin(t) + y * math.cos(t)) * unit))
+            pts.append(
+                (
+                    off + (32 + x * math.cos(t) - y * math.sin(t)) * unit,
+                    off + (32 + x * math.sin(t) + y * math.cos(t)) * unit,
+                )
+            )
         draw.line(pts, fill=GREY, width=round(o["sw"] * unit), joint="curve")
     for x, y, r in FAV_NUCLEI:
         x, y, r = off + x * unit, off + y * unit, r * unit
@@ -114,7 +121,9 @@ def write_favicons(out):
     Path(out, "favicon.svg").write_text(favicon_svg())
     favicon_png(48).save(Path(out, "favicon.ico"), sizes=[(16, 16), (32, 32), (48, 48)])
     # iOS puts the touch icon on its own tile, so it gets an opaque background
-    favicon_png(180, background="#ffffff", inset=0.1).save(Path(out, "apple-touch-icon.png"))
+    favicon_png(180, background="#ffffff", inset=0.1).save(
+        Path(out, "apple-touch-icon.png")
+    )
 
 
 write_favicons(out)

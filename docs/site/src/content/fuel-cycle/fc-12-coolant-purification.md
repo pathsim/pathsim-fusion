@@ -129,6 +129,7 @@ def steady_concentration(phi_in, w_he, alpha, eta):
     """Coolant concentration when the CPS is the only sink [mol/kg] (own rearrangement)."""
     return phi_in / w_he * (2 - alpha * eta) / (2 * alpha * eta)
 
+
 # EU-DEMO HCPB: 0.36 g/d permeating, 1.297 of 1777.76 kg/s to a CPS of 90 %, 8 MPa
 phi_in = 0.36e-3 / M_T / 86400  # [mol T/s]
 c_ss = steady_concentration(phi_in, 1777.76, 1.297 / 1777.76, 0.90)
@@ -230,6 +231,7 @@ def bed_efficiency(m_bed, k_ldf, q_eq, q, feed, y_in):
     """Single-node bed efficiency, uptake over feed (own construction) [-]."""
     return m_bed * k_ldf * (q_eq - q) / (feed * y_in)
 
+
 # a clean bed at a fixed inlet: the efficiency halves after ln 2 / k_LDF
 k_ldf, dt = 1e-3, 1.0  # illustrative coefficient [1/s]
 q, t = 0.0, 0.0
@@ -272,7 +274,9 @@ sim.run(10 * 16 * 3600.0)
 
 time, (outflow,) = scope.read()
 last = time > time[-1] - 16 * 3600.0  # last cycle
-print(f"{np.mean(outflow[last]) / phi_in:.2f}, peak {np.max(outflow[last]) / phi_in:.1f}")
+print(
+    f"{np.mean(outflow[last]) / phi_in:.2f}, peak {np.max(outflow[last]) / phi_in:.1f}"
+)
 ```
 
 Over the last 16 h cycle the beds return the permeated tritium (ratio about 1), in batches that peak at 8 times the permeation rate. All bed values in this example are illustrative.

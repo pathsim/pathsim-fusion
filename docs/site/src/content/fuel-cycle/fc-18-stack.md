@@ -97,6 +97,7 @@ def annual_dose(r_ht, r_hto, d_ht, d_hto):
     """Dose from the year's releases, D = d_HT R_HT + d_HTO R_HTO [mSv]."""
     return d_ht * r_ht + d_hto * r_hto
 
+
 # ITER end-of-life estimate (0.18 g HT, 0.05 g HTO a year), Raskob factors for a 10 m release
 dose = annual_dose(0.18, 0.05, 6.18e-4, 1.49e-2)
 print(f"{dose * 1e3:.2f} microSv per year, {0.05 * 1.49e-2 / dose:.0%} of it from HTO")
@@ -238,7 +239,9 @@ A_T = 3.57e14  # specific activity of tritium [Bq/g]
 def diffusion_factor(h, x, e, g):
     """Sector-averaged diffusion factor with sigma_z = E x^G [1/m2]."""
     sigma_z = e * x**g
-    return 12 / np.sqrt(2 * np.pi**3) * np.exp(-(h**2) / (2 * sigma_z**2)) / (x * sigma_z)
+    return (
+        12 / np.sqrt(2 * np.pi**3) * np.exp(-(h**2) / (2 * sigma_z**2)) / (x * sigma_z)
+    )
 
 
 def air_concentration(q, f, p_p=0.25, u_a=2.0):
@@ -255,13 +258,16 @@ def body_water_dose(c_a, h_abs=6e-3, g=2.6e-8):
     """Specific-activity dose for HTO, D_T = g C_A / H_abs [Sv/a]."""
     return g * c_a / h_abs
 
+
 # 1 g/yr of HTO from a 150 m stack, receptor at 1 km
 q = A_T / year
 f_150 = diffusion_factor(150.0, 1000.0, 0.265, 0.818)
 c_a = air_concentration(q, f_150)
 inhaled = inhalation_dose_rate(c_a, 2.7e-11) * year
-print(f"F = {f_150:.1e} m-2, C_A = {c_a:.1f} Bq/m3, inhalation {inhaled * 1e6:.1f}, "
-      f"body water {body_water_dose(c_a) * 1e6:.0f} microSv/yr")
+print(
+    f"F = {f_150:.1e} m-2, C_A = {c_a:.1f} Bq/m3, inhalation {inhaled * 1e6:.1f}, "
+    f"body water {body_water_dose(c_a) * 1e6:.0f} microSv/yr"
+)
 ```
 
 At 150 m the formula gives F = 2.8e-6 m-2, below the tabulated 1e-5 m-2 of the worked example, so all three numbers drop by a factor of 3.6: 3.9 Bq/m3, 1.1 microSv/yr by inhalation with skin allowance and 17 microSv/yr from body water (own arithmetic).

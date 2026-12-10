@@ -131,6 +131,7 @@ def foil_tritium(v_foil, k_s, p_t2_lumen, p_t2_perm):
     """Tritium dissolved in the foil, linear profile [mol]."""
     return 0.5 * v_foil * k_s * (np.sqrt(p_t2_lumen) + np.sqrt(p_t2_perm))
 
+
 # Pd-Ag at 723.15 K, Schwenzer 2024 Table B.9
 T = 723.15
 pe_h = permeability(5.58e-8, -6304, T)
@@ -281,6 +282,7 @@ def split(inventory, tau, df):
 
 def overall_df(dfs):
     return np.prod(dfs)
+
 
 # EU-DEMO converter: 17.5 min residence time at 0.34 g/min of tritium
 inventory = 0.34 * 17.5  # steady state of one step without decay, I = m tau [g]

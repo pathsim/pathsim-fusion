@@ -330,7 +330,9 @@ from pathsim.blocks import Constant, Scope
 
 from pathsim_fusion import ChamberPumpingVolume
 
-q2 = 430 / (R_GAS * 273.15)  # Q2 molecules at flat-top [mol/s], so q2 atoms each of D and T
+q2 = 430 / (
+    R_GAS * 273.15
+)  # Q2 molecules at flat-top [mol/s], so q2 atoms each of D and T
 he = 2.68 / (R_GAS * 273.15)  # helium [mol/s]
 
 torus = ChamberPumpingVolume(
@@ -340,7 +342,9 @@ torus = ChamberPumpingVolume(
     pumping_speed=30.1,  # per port, 301 m3/s in total
     initial_value=[0, 0, 0, 0, 0],
 )
-sources = [Constant(v) for v in (0.0, q2, q2, he, 0.0, 0.0)]  # H, D, T, He, Z, outgassing
+sources = [
+    Constant(v) for v in (0.0, q2, q2, he, 0.0, 0.0)
+]  # H, D, T, He, Z, outgassing
 scope = Scope(labels=["pressure"])
 
 sim = Simulation(
@@ -420,7 +424,13 @@ def reactivity_dt(t_kev):
     """D-T <sigma v> from the Bosch-Hale fit, 0.2 to 100 keV [m3/s]."""
     b_g, mrc2 = 34.3827, 1124656.0
     c1, c2, c3, c4, c5, c6, c7 = (
-        1.17302e-9, 1.51361e-2, 7.51886e-2, 4.60643e-3, 1.35000e-2, -1.06750e-4, 1.36600e-5
+        1.17302e-9,
+        1.51361e-2,
+        7.51886e-2,
+        4.60643e-3,
+        1.35000e-2,
+        -1.06750e-4,
+        1.36600e-5,
     )
     t = t_kev
     theta = t / (1 - t * (c2 + t * (c4 + t * c6)) / (1 + t * (c3 + t * (c5 + t * c7))))
@@ -469,7 +479,9 @@ core = CoreParticleBalance(
     impurity_charge=10,
     initial_value=[0.0, 0.03, 0.03, 0.0, 0.0],
 )
-fuel = [Constant(v) for v in (0.0, 0.01, 0.01, 0.0, 0.0)]  # H, D, T, He, Z reaching the core [mol/s]
+fuel = [
+    Constant(v) for v in (0.0, 0.01, 0.01, 0.0, 0.0)
+]  # H, D, T, He, Z reaching the core [mol/s]
 scope = Scope(labels=["p_fus", "f_dil"])
 
 sim = Simulation(

@@ -133,6 +133,7 @@ def stack_release(x_el, gas, alpha_el, df):
     """Tritium vented with the hydrogen at the column top [mol/s]."""
     return gas * x_el / (alpha_el * df)
 
+
 # ITER 2001: 20 kg/h feed and 20 kg/h clean water, 280 mol/h of H2 to the ISS
 h = 3600.0
 liquid = 20e3 / 18.0 / h  # [mol/s]
@@ -169,12 +170,18 @@ wds = WaterDetritiationCECE(
     initial_value=0.0,
 )
 scope = Scope(labels=["inventory", "outflow"])
-links = [Connection(feed, wds), Connection(wds[0], scope[0]), Connection(wds[1], scope[1])]
+links = [
+    Connection(feed, wds),
+    Connection(wds[0], scope[0]),
+    Connection(wds[1], scope[1]),
+]
 sim = Simulation([feed, wds, scope], links, dt=60.0, log=False)
 sim.run(48 * h)
 
 time, (inventory, outflow) = scope.read()
-print(f"{inventory[-1] * 3.016:.2f} g, ISS gets {outflow[-1] / feed.value:.3f} of the feed")
+print(
+    f"{inventory[-1] * 3.016:.2f} g, ISS gets {outflow[-1] / feed.value:.3f} of the feed"
+)
 ```
 
 After 48 h the electrolyser holds 0.13 g of tritium and sends 0.999 of the feed to the ISS. In the EU-DEMO estimate the electrolyser holds 1.65 g of a WDS inventory of up to 35 g [Schwenzer 2022].
@@ -250,12 +257,15 @@ def stage_matrix(n, liquid, gas, alpha_col, hold):
     b[0] = gas  # electrolyser gas enters stage 1
     return a / hold, b / hold
 
+
 # five stages of 100 mol (illustrative): the steady profile gives the Kremser DF
 a, b = stage_matrix(5, liquid, gas, 4.9, hold=100.0)
 x = np.linalg.solve(a, -b)
 slowest = 1 / np.min(np.abs(np.linalg.eigvals(a)))
-print(f"DF = {4.9 / x[-1]:.0f} (Kremser {kremser_df(4.9, gas / liquid, 5):.0f}), "
-      f"slowest time constant {slowest / 60:.0f} min")
+print(
+    f"DF = {4.9 / x[-1]:.0f} (Kremser {kremser_df(4.9, gas / liquid, 5):.0f}), "
+    f"slowest time constant {slowest / 60:.0f} min"
+)
 ```
 
 At steady state five stages give a DF of 269, the same as the Kremser form of Model A. The slowest column time constant is 17 min for the illustrative holdup, short against the 6 h of the electrolyser.
@@ -285,7 +295,9 @@ sim = Simulation([feed, staged, scope], links, dt=60.0, log=False)
 sim.run(48 * h)
 
 time, (release,) = scope.read()
-print(f"stack gets {release[-1] / feed.value:.1e} of the feed")  # (G / DF) / (G / DF + G_ISS)
+print(
+    f"stack gets {release[-1] / feed.value:.1e} of the feed"
+)  # (G / DF) / (G / DF + G_ISS)
 ```
 
 With only five stages the stack takes 2.5 % of the feed, as the steady relation predicts.

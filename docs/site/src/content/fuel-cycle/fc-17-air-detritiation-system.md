@@ -106,9 +106,12 @@ def stack_rate(c, eta, q):
     """Tritium sent to the stack through the unit, (1 - eta) Q C [mol/s]."""
     return (1 - eta) * q * c
 
+
 # ITER glovebox: 30 m3 cleaned at 150 m3/h by a unit of DF 1e3
 tau_c = cleanup_time(30.0, 1 - 1e-3, 150.0 / 3600)
-print(f"tau_c = {tau_c / 3600:.2f} h, 99.9 % removed after {np.log(1e3) * tau_c / 3600:.1f} h")
+print(
+    f"tau_c = {tau_c / 3600:.2f} h, 99.9 % removed after {np.log(1e3) * tau_c / 3600:.1f} h"
+)
 ```
 
 #### As a PathSim block
@@ -232,11 +235,14 @@ def wall_rate(c_wall, c_eq, d, thickness):
     """Lumped paint node, linear driving force with k = 3 D / l^2 (own construction)."""
     return 3 * d / thickness**2 * (c_eq - c_wall)
 
+
 # Holland test cell: 10 Ci/m3 of T2, calibrated K0 = 2.8e-11 m3/Ci/s, l = 0.16 mm
 _, _, hto_rate = air_rates(10.0, 0.0, 0.0, 2.8e-11, 0.0, 0.96)
 l = 0.16e-3
-print(f"HTO formed {hto_rate * 3600 / 10:.0e} of the T2 per hour; "
-      f"l^2/D = {l**2 / 4e-12 / 3600:.1f} h (HT), {l**2 / 1e-14 / 86400:.0f} d (HTO)")
+print(
+    f"HTO formed {hto_rate * 3600 / 10:.0e} of the T2 per hour; "
+    f"l^2/D = {l**2 / 4e-12 / 3600:.1f} h (HT), {l**2 / 1e-14 / 86400:.0f} d (HTO)"
+)
 ```
 
 With the calibrated rate constant only 4e-6 of the T2 converts to HTO per hour at the start, slow against the 1.8 h air exchange time of the cell (own arithmetic).
@@ -278,7 +284,9 @@ sim = Simulation([zero, purge, room, scope], links, dt=60.0, log=False)
 sim.run(3 * 86400.0)
 
 time, (inventory,) = scope.read()
-print(f"left after 3 days: {inventory[-1] / inventory[0]:.1e}, purge alone {np.exp(-72 / 1.78):.0e}")
+print(
+    f"left after 3 days: {inventory[-1] / inventory[0]:.1e}, purge alone {np.exp(-72 / 1.78):.0e}"
+)
 ```
 
 Three days after an HTO puff, 3e-5 of it is still in the cell, held in the paint; the purge alone would leave 3e-18. The wall area is illustrative.

@@ -151,26 +151,33 @@ SOUERS = {
     "T2": (15.8148, 164.486, 0.707997),
 }
 
+
 def vapour_pressure(species, T):
     """Pure-component vapour pressure p*(T) [Pa]."""
     c1, c2, c3 = SOUERS[species]
     return np.exp(c1 - c2 / T + c3 * np.log(T))
 
+
 def relative_volatility(light, heavy, T):
     """Ideal relative volatility p*_light / p*_heavy [-]."""
     return vapour_pressure(light, T) / vapour_pressure(heavy, T)
+
 
 def fenske_stages(x_d, x_b, alpha):
     """Minimum number of stages at total reflux [-]."""
     return np.log(x_d / (1 - x_d) * (1 - x_b) / x_b) / np.log(alpha)
 
+
 def stage_holdup(hetp, area, h_l, rho_liq):
     """Liquid hold-up of one theoretical stage [mol]."""
     return hetp * area * h_l * rho_liq
 
+
 alpha = relative_volatility("D2", "T2", 24.0)
 print(f"alpha D2/T2 at 24 K: {alpha:.2f}")
-print(f"N_min, 99 % D2 at the top, 1 % at the bottom: {fenske_stages(0.99, 0.01, alpha):.0f}")
+print(
+    f"N_min, 99 % D2 at the top, 1 % at the bottom: {fenske_stages(0.99, 0.01, alpha):.0f}"
+)
 ```
 
 A D2/T2 split to 99 % at both ends needs at least 22 stages at total reflux.
@@ -185,6 +192,7 @@ from pathsim.blocks import Constant, Scope
 
 from pathsim_fusion import CryogenicDistillationShortcut
 
+
 def run_column(column, feed, t_end, **options):
     """Constant feed into a column; tritium share at the top and inventory at the end."""
     sources = [Constant(f) for f in feed]
@@ -192,13 +200,17 @@ def run_column(column, feed, t_end, **options):
     sim = Simulation(
         blocks=[*sources, column, scope],
         connections=[Connection(src, column[i]) for i, src in enumerate(sources)]
-        + [Connection(column["n_T_top"], scope[0]), Connection(column["inventory"], scope[1])],
+        + [
+            Connection(column["n_T_top"], scope[0]),
+            Connection(column["inventory"], scope[1]),
+        ],
         log=False,
         **options,
     )
     sim.run(t_end)
     _, (t_top, inventory) = scope.read()
     return t_top[-1] / feed[2], inventory[-1]
+
 
 feed = [0.5, 0.05, 0.05]  # H, D, T atoms [mol/s], protium-rich
 column = CryogenicDistillationShortcut(
@@ -273,13 +285,18 @@ def equilibrium_vapour(x, alpha):
     """Vapour fractions over the liquid x, ideal and constant volatilities [-]."""
     return alpha * x / np.sum(alpha * x)
 
-def stage_rhs(x, x_above, y, y_below, holdup, l_in, l_out, v_in, v_out, feed=0.0, z=0.0):
+
+def stage_rhs(
+    x, x_above, y, y_below, holdup, l_in, l_out, v_in, v_out, feed=0.0, z=0.0
+):
     """dx_i,n/dt of one stage with constant molal hold-up [1/s]."""
     return (l_in * x_above - l_out * x + v_in * y_below - v_out * y + feed * z) / holdup
+
 
 def reflux_over_distillate(rr, dtf):
     """L/D from the simulator's RR = F_l,0 / F_feed and DTF = F_top / F_feed [-]."""
     return rr / dtf
+
 
 x = np.array([0.5, 0.5])  # D2, T2
 y = equilibrium_vapour(x, np.array([relative_volatility("D2", "T2", 24.0), 1.0]))
@@ -302,7 +319,9 @@ feed = [0.594, 0.003, 0.003]  # H, D, T atoms [mol/s]
 column = CryogenicDistillationColumn(
     n_stages=42,
     feed_stage=20,
-    relative_volatility=[relative_volatility(s, "T2", 24.0) for s in ("H2", "D2", "T2")],
+    relative_volatility=[
+        relative_volatility(s, "T2", 24.0) for s in ("H2", "D2", "T2")
+    ],
     reflux_ratio=reflux_over_distillate(4, 0.9895),
     distillate_fraction=0.9895,
     stage_holdup=9.4,
@@ -365,9 +384,11 @@ def tcap_residence_time(t_cycle, f_exch):
     """tau = t_cycle / f_exch [s]."""
     return t_cycle / f_exch
 
+
 def tcap_inventory(f_feed, x_t, tau):
     """I = F x_T tau, in the units of F times seconds."""
     return f_feed * x_t * tau
+
 
 print(f"tau = {tcap_residence_time(2380, 0.08):.0f} s")
 ```

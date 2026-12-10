@@ -137,11 +137,14 @@ def effective_processing_time(m_total, flows, times):
     """t_p,eff from the loop flows and their processing times [s]."""
     return np.dot(flows, times) / m_total
 
+
 # 54 pumps of 2.83 m2 and 0.1 mm, 53 Pa of T2 downstream, 1000 K
 area, thickness = 54 * 2.83, 1e-4
 for metal, k in (("V", 13.78), ("Nb", 19.39)):
     c_t = foil_concentration(k, p_t2=53.0)
-    print(f"{metal}: {foil_inventory(c_t, c_t, area, thickness) * 1e3:.1f} g")  # 4.6 g, 6.5 g
+    print(
+        f"{metal}: {foil_inventory(c_t, c_t, area, thickness) * 1e3:.1f} g"
+    )  # 4.6 g, 6.5 g
 ```
 
 With the foil data of the table, the dissolved inventory of all 54 pumps comes out at 4.6 g for vanadium and 6.5 g for niobium; [Schwenzer 2022, Sec. II.B] gives 4.6 g and 6.4 g.
@@ -273,6 +276,7 @@ def helium_in_retentate(dir_f):
     """Helium concentration of the retentate for a 1 % He feed [%]."""
     return 100 / (100 - 99 * dir_f)
 
+
 # EU-DEMO: 341 Pa m3/s at 80 % DIR, 200 m2 of foil at the measured 4.3 Pa m3/s/m2
 feed = 341 / 0.8
 recycled = permeate_capped(feed, eta_max=0.8, j_sp=4.3, area=200, phi_cap=0.9)
@@ -372,6 +376,7 @@ def permeation_fraction(k_r_up, k_r_down):
 def arrhenius(prefactor, energy_ev, temperature):
     """S or D from its prefactor and activation energy (k in eV/K)."""
     return prefactor * np.exp(-energy_ev / (8.617e-5 * temperature))
+
 
 # equal recombination on both faces: half the absorbed atoms permeate
 print(f"{permeation_fraction(1.0, 1.0):.2f}")  # 0.50

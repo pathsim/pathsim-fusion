@@ -120,9 +120,12 @@ def residence_time(volume, flow, areas, ks, decay=0.0):
     """Time constant of the own flow-through balance, V / (V_dot + sum A k + lambda V) [s]."""
     return volume / (flow + np.dot(areas, ks) + decay * volume)
 
+
 # share of the release that goes through the wall, per m2 of interface
 for case, k_top, k_wall in (("BABY", 9.11e-7, 3.65e-8), ("Kumagai", 4.9e-7, 1.9e-8)):
-    print(f"{case}: {release(1, k_wall, 1) / (release(1, k_wall, 1) + release(1, k_top, 1)):.1%}")  # 3.9 %, 3.7 %
+    print(
+        f"{case}: {release(1, k_wall, 1) / (release(1, k_wall, 1) + release(1, k_top, 1)):.1%}"
+    )  # 3.9 %, 3.7 %
 ```
 
 Per square metre of interface, the wall takes 3.9 % of the release with the BABY fit and 3.7 % with the Kumagai values; the free surface takes the rest.
@@ -275,6 +278,7 @@ def k_from_sherwood(d, d_l, re, sc, a=0.023, b=0.83, g=1 / 3):
     """K_T from Sh = a Re^b Sc^g = d K_T / D_l [m/s]."""
     return a * re**b * sc**g * d_l / d
 
+
 # PbLi in a RAFM tube at 743.15 K: 10 mm bore, 0.5 mm wall, K_T = 0.414 mm/s
 T = 743.15
 k_l = 1.26e-3 * np.exp(-1350 / (R * T))  # Sieverts constant, lower bound
@@ -380,6 +384,7 @@ def breeder_rhs(c_br, generation, tau_res):
 def coolant_rhs(perm_cp, imp_fw, perm_sg, exchange, leak, cps, m_he):
     """Coolant HT node of FUS-TPC [per kg of helium per s]."""
     return (perm_cp + imp_fw - perm_sg - exchange - leak - cps) / m_he
+
 
 # breeder node from empty: after one residence time it holds 63 % of its steady value
 tau, dt = 4500.0, 1.0

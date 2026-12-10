@@ -121,6 +121,7 @@ def stage_holdup(n, v_pump, p_in, p_out, temperature, x_t2, molar_mass=M_T2):
     moles = n * v_pump * 0.5 * (p_in + p_out) / (R * temperature)
     return moles * x_t2 * molar_mass
 
+
 # EU-DEMO stages (pumps, inlet and outlet pressure [Pa]), 0.1 m3 each, 300 K, 49 % T2
 stages = {
     "booster": (54, 105, 280),
@@ -131,7 +132,10 @@ stages = {
     "LRP 5": (3, 22_000, 75_000),
     "LRP 6": (3, 75_000, 95_000),
 }
-holdups = {k: stage_holdup(n, 0.1, pi, po, 300, 0.49) * 1e3 for k, (n, pi, po) in stages.items()}
+holdups = {
+    k: stage_holdup(n, 0.1, pi, po, 300, 0.49) * 1e3
+    for k, (n, pi, po) in stages.items()
+}
 print({k: round(v, 1) for k, v in holdups.items()})
 print(f"{sum(holdups.values()):.0f} g")
 ```
@@ -251,6 +255,7 @@ def stage_speed_rolloff(s0, p_in, p_out, k0):
 def ultimate_pressure(p_out, k0):
     return p_out / k0
 
+
 # zero-flow compression ratios from the two mercury tests [mbar]
 k0_atm = 1013 / 6.0  # against atmosphere
 k0_15 = 15 / 0.65  # outlet held at 15 mbar
@@ -314,6 +319,7 @@ def collecting(f_in):
 def regenerating(inventory, tau_rel):
     """dI/dt while it releases into the mechanical pumps [mol/s]."""
     return -inventory / tau_rel
+
 
 # release over three time constants, stepped with Euler: about exp(-3) is left
 inventory, tau, dt = 1.0, 1.0, 1e-3

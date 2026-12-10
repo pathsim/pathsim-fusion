@@ -434,7 +434,9 @@ def penetration(t_e, n_e, m_p, v_p):
 # EU-DEMO: 380 Pa m3/s of DT at 273.15 K in pellets of 2e21 atoms
 atoms = 2 * 380 / (8.314462618 * 273.15) * 6.02214076e23  # [atoms/s]
 print(f"{atoms / 2e21:.0f} pellets/s")
-print(f"tenfold speed: lambda/a x {penetration(1, 1, 20, 3000) / penetration(1, 1, 20, 300):.1f}")
+print(
+    f"tenfold speed: lambda/a x {penetration(1, 1, 20, 3000) / penetration(1, 1, 20, 300):.1f}"
+)
 ```
 
 The flat-top pellet throughput needs about 100 pellets of 2e21 atoms per second (see "Unverified leads"). A tenfold increase in speed raises the penetration by only a factor of 2.1, whatever the plasma.

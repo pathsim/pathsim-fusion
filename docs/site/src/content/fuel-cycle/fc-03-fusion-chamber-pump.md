@@ -203,7 +203,9 @@ from pathsim.blocks import Constant, Scope
 
 from pathsim_fusion import ChamberPumpingVolume
 
-d2_t2 = 3 * 6400 / (R_GAS * 570)  # molecules at 3 Pa, so this many D atoms and T atoms [mol]
+d2_t2 = (
+    3 * 6400 / (R_GAS * 570)
+)  # molecules at 3 Pa, so this many D atoms and T atoms [mol]
 torus = ChamberPumpingVolume(
     volume=6400,
     temperature=570,
@@ -211,7 +213,9 @@ torus = ChamberPumpingVolume(
     pumping_speed=28,
     initial_value=[0, d2_t2, d2_t2, 0, 0],
 )
-sources = [Constant(0.0) for _ in range(5)] + [Constant(0.15)]  # species, then outgassing
+sources = [Constant(0.0) for _ in range(5)] + [
+    Constant(0.15)
+]  # species, then outgassing
 scope = Scope(labels=["pressure"])
 
 sim = Simulation(
@@ -342,7 +346,9 @@ def installed_pumps(n_open, t_regen, t_pump):
 # ITER pattern: 4 of 8 pumps open, 600 s pumping; 200 Pa m3/s taken as 50:50 DT
 m_dot_t = 200 / (R_GAS * 273.15) * 3.016  # tritium [g/s]
 print(f"peak per pump: {peak_inventory(m_dot_t, 4, 600):.0f} g")
-print(f"DEMO, 8 open: {installed_pumps(8, 600, 600):.0f} to {installed_pumps(8, 1800, 600):.0f} pumps")
+print(
+    f"DEMO, 8 open: {installed_pumps(8, 600, 600):.0f} to {installed_pumps(8, 1800, 600):.0f} pumps"
+)
 ```
 
 If the whole ITER average throughput were 50:50 DT, each pump would end its 600 s pumping phase holding 40 g of tritium. For EU-DEMO, eight open pumps with pumping-to-regeneration ratios of 1/1 to 1/3 need 16 to 32 installed pumps.
@@ -431,7 +437,10 @@ def capture_series(omegas, areas_in, areas_out, capture_pump, area_pump):
     a_in = list(areas_in) + [area_pump]
     total = sum((1 / w - 1) / a for w, a in zip(omegas, areas_in))
     total += (1 / capture_pump - 1) / area_pump
-    total += sum((max(a_out / a_next, 1) - 1) / a_out for a_out, a_next in zip(areas_out, a_in[1:]))
+    total += sum(
+        (max(a_out / a_next, 1) - 1) / a_out
+        for a_out, a_next in zip(areas_out, a_in[1:])
+    )
     return 1 / (1 + a_in[0] * total)
 
 
