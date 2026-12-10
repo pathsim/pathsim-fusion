@@ -5,6 +5,7 @@ import Doc from '../layouts/Doc.astro';
 import { url, REPO } from '../lib/url';
 import { collection, render, technologies, blocksOf, type Page } from '../lib/content';
 import BlockIcon from './BlockIcon.astro';
+import FuelCycleMap from './FuelCycleMap.astro';
 
 interface Props {
   page: Page;
@@ -39,6 +40,7 @@ const showSummary = d.summary && !flat(page.body).includes(flat(d.summary));
   next={link(all[at + 1])}
   headings={headings}
 >
+  {page.collection === 'fuel-cycle' && <FuelCycleMap slot="top" current={Number(d.id.replace('FC-', ''))} />}
   <header class="head">
     <div class="title icon-host">
       <BlockIcon name={pageIcon} size={128} />

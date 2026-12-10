@@ -3,9 +3,16 @@
 // loop on its left, the outer loop on its right, and the streams that join them.
 // Each node is the component's icon and links to its page. Arrows are routed at
 // right angles on a grid so that none cross.
+// On a component page, `current` is that component's number: it and the arrows
+// that reach it stay at full strength and the rest of the map fades back.
 import { url } from '../lib/url';
 import { collection, blocksOf } from '../lib/content';
 import { iconSvg } from '../lib/icon.mjs';
+
+interface Props {
+  current?: number;
+}
+const { current } = Astro.props;
 
 // component number: [column, row, label lines]
 const NODES: Record<number, [number, number, string[]]> = {
@@ -115,6 +122,14 @@ const path = (pts: Pt[], r = 10) => {
   return `${d} L${last[0]} ${last[1]}`;
 };
 
+// the node whose box an arrow starts or ends on, if any
+const nodeAt = ([x, y]: Pt) =>
+  Object.keys(NODES)
+    .map(Number)
+    .find((n) => Math.abs(x - X(n)) <= HW + 1 && y >= Y(n) - UP - 1 && y <= Y(n) + DOWN + 1);
+const touches = (e: Edge) => current !== undefined && [nodeAt(e.pts[0]), nodeAt(e.pts[e.pts.length - 1])].includes(current);
+const dim = (on: boolean) => current !== undefined && !on;
+
 const pages = collection('fuel-cycle');
 const pageOf = (n: number) => pages.find((p) => p.data.id === `FC-${n}`)!;
 const icon = (n: number) => {
@@ -128,7 +143,7 @@ const icon = (n: number) => {
 const alt =
   'The fuel cycle as a flow diagram. Inner loop: storage feeds isotope adjustment, fuelling and the plasma; the chamber pump takes the exhaust; direct internal recycling returns part of it to isotope adjustment and the rest goes through the secondary pump, exhaust processing and isotope separation back to storage. Outer loop: neutrons from the plasma reach the breeding blanket and the plasma-facing components; the breeder carries bred tritium to extraction, which sends it to storage, then through the heat exchanger and back to the blanket. Tritium that permeates into the coolant is removed by coolant purification and sent to water detritiation, which also takes the water from gas and air detritiation and returns the recovered tritium to isotope separation. Cleaned gas leaves by the stack.';
 ---
-<figure class="map">
+<figure class:list={['map', { focused: current !== undefined }]}>
   <div class="scroll">
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={alt}>
       <defs>
@@ -139,17 +154,21 @@ const alt =
       <text class="loop" x={X(6) - HW} y="18">Inner fuel cycle</text>
       <text class="loop" x={X(10) - HW} y="18">Outer fuel cycle</text>
       {EDGES.map((e) => (
-        <g class={`edge ${e.kind ?? 'flow'}`}>
+        <g class:list={['edge', e.kind ?? 'flow', { dim: dim(touches(e)) }]}>
           <path d={path(e.pts)} marker-end="url(#map-head)" />
           {e.kind === 'ion' && <path class="gap" d={path([e.pts[0], [e.pts[1][0] - 9, e.pts[1][1]]])} />}
           {e.label && e.at && <text x={e.at[0]} y={e.at[1]} text-anchor={e.anchor ?? 'middle'}>{e.label}</text>}
         </g>
       ))}
-      <circle class="joint" cx={xMid} cy={Y(1) + MID - 9} r="3" />
+      <circle class:list={['joint', { dim: dim([1, 10, 14].includes(current ?? 0)) }]} cx={xMid} cy={Y(1) + MID - 9} r="3" />
       {Object.entries(NODES).map(([key, [, , lines]]) => {
         const n = Number(key);
         return (
-          <a class:list={['node', { plasma: n === 1 }]} href={url(`fuel-cycle/${pageOf(n).slug}/`)}>
+          <a
+            class:list={['node', { plasma: n === 1, dim: dim(n === current) }]}
+            href={url(`fuel-cycle/${pageOf(n).slug}/`)}
+            aria-current={n === current ? 'page' : undefined}
+          >
             <rect x={X(n) - HW} y={Y(n) - UP} width={HW * 2} height={UP + DOWN} fill="transparent" />
             <g class="block-icon" set:html={icon(n)} />
             {lines.map((line, i) => (
@@ -234,6 +253,16 @@ const alt =
   }
   .node.plasma :global(.block-icon) {
     color: var(--color-signal);
+  }
+  .dim {
+    opacity: 0.25;
+    transition: opacity var(--dur-micro);
+  }
+  .node.dim:is(:hover, :focus-visible) {
+    opacity: 1;
+  }
+  .node[aria-current] :global(.block-icon) {
+    color: var(--color-accent);
   }
   figcaption {
     color: var(--color-muted);

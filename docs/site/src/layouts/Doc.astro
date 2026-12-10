@@ -3,6 +3,7 @@
 // The sections are in the top bar, so there is no second sidebar: a page in a
 // section has a breadcrumb above it and the previous and next page below it.
 // Below 1100 px the "On this page" list folds into a disclosure above the page.
+// The "top" slot runs the full width between the breadcrumb and the page.
 import Base from './Base.astro';
 
 type Link = { href: string; label: string };
@@ -36,6 +37,11 @@ const { title, description, crumbs = [], prev, next, headings = [] } = Astro.pro
           ))}
         </ol>
       </nav>
+    )}
+    {Astro.slots.has('top') && (
+      <div class="top">
+        <slot name="top" />
+      </div>
     )}
     <article class="main">
       <slot />
@@ -88,14 +94,21 @@ const { title, description, crumbs = [], prev, next, headings = [] } = Astro.pro
     grid-template-columns: minmax(0, var(--measure));
   }
   .doc {
-    grid-template-areas: 'crumbs toc' 'main toc';
-    grid-template-rows: auto 1fr;
+    grid-template-areas: 'crumbs crumbs' 'top top' 'main toc';
+    grid-template-rows: auto auto 1fr;
   }
   .doc.no-toc {
-    grid-template-areas: 'crumbs' 'main';
+    grid-template-areas: 'crumbs' 'top' 'main';
   }
   .main {
     grid-area: main;
+  }
+  .top {
+    grid-area: top;
+    margin-bottom: var(--space-2xl);
+  }
+  .top > :global(:first-child) {
+    margin-top: 0;
   }
   .crumbs {
     grid-area: crumbs;
@@ -203,7 +216,7 @@ const { title, description, crumbs = [], prev, next, headings = [] } = Astro.pro
     .doc,
     .doc.no-toc {
       gap: var(--space-md);
-      grid-template-areas: 'crumbs' 'toc' 'main';
+      grid-template-areas: 'crumbs' 'top' 'toc' 'main';
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto;
       padding-top: var(--space-lg);
@@ -215,6 +228,9 @@ const { title, description, crumbs = [], prev, next, headings = [] } = Astro.pro
       position: static;
     }
     .crumbs {
+      margin-bottom: 0;
+    }
+    .top {
       margin-bottom: 0;
     }
     summary {
