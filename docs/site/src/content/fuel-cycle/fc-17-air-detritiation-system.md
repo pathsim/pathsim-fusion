@@ -114,6 +114,9 @@ Main limitation: the solubilities and K^0 had to be recalibrated by orders of ma
 #### The same relations in Python
 
 ```python title="Room conversion and wall node as functions"
+import numpy as np
+
+
 def conversion_rates(c_t2, c_ht, c_hto, k0):
     """T2 and HT conversion rates K1, K2 [Ci/m3/s for K0 in m3/Ci/s]."""
     total = 2 * c_t2 + c_ht + c_hto
