@@ -1,0 +1,178 @@
+/* Block icon motion. While the pointer is on an icon, or on the link, button
+   or .icon-host that holds it, or that host has keyboard focus, the shapes
+   picked in src/data/icon-motion.json run a calm loop that acts out what the
+   component does: rotors spin, pellets fly, bubbles rise, flows run. Off
+   hover they return to rest. src/lib/icon.mjs puts the class m-<motion> and
+   the parameters (--m-*, in viewBox units) on each shape. With reduced
+   motion the icon only takes the accent colour. */
+
+:is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon,
+.block-icon:hover {
+  color: var(--color-accent);
+}
+
+/* rotation about a point of the drawing */
+.block-icon .m-spin,
+.block-icon .m-rock,
+.block-icon .m-turn {
+  transform-box: view-box;
+  transform-origin: var(--m-cx, 48px) var(--m-cy, 32px);
+}
+/* scaling or moving a shape about its own centre */
+.block-icon .m-travel,
+.block-icon .m-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* circling a point offset from the shape's centre (round shapes only) */
+.block-icon .m-orbit {
+  transform-box: fill-box;
+  transform-origin: calc(50% + var(--m-ox, 0px)) calc(50% + var(--m-oy, 0px));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon .m,
+  .block-icon:hover .m {
+    animation-delay: calc(var(--m-phase, 0s) * -1);
+    animation-direction: var(--m-dir, normal);
+    animation-duration: var(--m-dur, 2s);
+    animation-iteration-count: infinite;
+    animation-timing-function: var(--m-ease, linear);
+  }
+  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon :is(.m-rock, .m-turn, .m-bob, .m-pulse, .m-breathe),
+  .block-icon:hover :is(.m-rock, .m-turn, .m-bob, .m-pulse, .m-breathe) {
+    animation-direction: var(--m-dir, alternate);
+    animation-timing-function: var(--m-ease, ease-in-out);
+  }
+  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon .m-spin,
+  .block-icon:hover .m-spin {
+    animation-name: icon-spin;
+  }
+  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon .m-orbit,
+  .block-icon:hover .m-orbit {
+    animation-name: icon-spin;
+  }
+  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon .m-rock,
+  .block-icon:hover .m-rock {
+    animation-name: icon-rock;
+  }
+  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon .m-turn,
+  .block-icon:hover .m-turn {
+    animation-name: icon-turn;
+  }
+  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon .m-bob,
+  .block-icon:hover .m-bob {
+    animation-name: icon-bob;
+  }
+  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon .m-pulse,
+  .block-icon:hover .m-pulse {
+    animation-name: icon-pulse;
+  }
+  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon .m-breathe,
+  .block-icon:hover .m-breathe {
+    animation-name: icon-breathe;
+  }
+  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon .m-travel,
+  .block-icon:hover .m-travel {
+    animation-name: icon-travel;
+  }
+  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon .m-march,
+  .block-icon:hover .m-march {
+    animation-name: icon-march;
+    stroke-dasharray: var(--m-dash, 3 3);
+  }
+  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon .m-trace,
+  .block-icon:hover .m-trace {
+    animation-name: icon-trace;
+    stroke-dasharray: 1 1;
+  }
+}
+
+/* spin and orbit: a full turn about --m-cx, --m-cy (or the orbit origin) */
+@keyframes icon-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* rock: swing between two angles, e.g. a needle or a balance beam */
+@keyframes icon-rock {
+  from {
+    transform: rotate(var(--m-a0, -10deg));
+  }
+  to {
+    transform: rotate(var(--m-a1, 10deg));
+  }
+}
+/* turn: a part spinning about a vertical axis, seen side on */
+@keyframes icon-turn {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(-1);
+  }
+}
+/* bob: a liquid level rising and falling, or an arrow pushing forward */
+@keyframes icon-bob {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(var(--m-dx, 0px), var(--m-dy, 0px));
+  }
+}
+/* pulse: a glow, from the shape's own opacity down to --m-lo of it */
+@keyframes icon-pulse {
+  from {
+    opacity: var(--m-o, 1);
+  }
+  to {
+    opacity: calc(var(--m-o, 1) * var(--m-lo, 0.3));
+  }
+}
+/* breathe: a bed, bead or valve swelling and easing about its centre */
+@keyframes icon-breathe {
+  from {
+    transform: scale(1, 1);
+  }
+  to {
+    transform: scale(var(--m-sx, 1.15), var(--m-sy, 1.15));
+  }
+}
+/* travel: a pellet, bubble, droplet or atom moving along its path, fading
+   in at the start and out at the end so the loop has no visible jump */
+@keyframes icon-travel {
+  0% {
+    opacity: 0;
+    transform: translate(var(--m-x0, 0px), var(--m-y0, 0px)) scale(var(--m-s0, 1));
+  }
+  15%,
+  85% {
+    opacity: var(--m-o, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--m-x1, 0px), var(--m-y1, 0px)) scale(var(--m-s1, 1));
+  }
+}
+/* march: dashes running along a pipe or streamline, in drawing units */
+@keyframes icon-march {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: calc(var(--m-period, 6) * -1);
+  }
+}
+/* trace: a signal drawing itself and then running off, like a scope trace */
+@keyframes icon-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: -1;
+  }
+}
