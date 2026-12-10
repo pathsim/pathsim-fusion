@@ -78,10 +78,11 @@
   --space-xl: 40px;
   --space-2xl: 64px;
   --space-3xl: 96px;
-  /* Two widths only. --page: the outer edge of every page and of the nav.
-     --measure: running text, and the whole column of a document page, so
-     text, tables, equations and code share one right edge. A document page
-     is --measure plus its contents list, which together make --page. */
+  /* Two widths only. --page: the outer edge of every page and of the nav;
+     on a page without a contents list everything, text included, runs to it.
+     --measure: the column of a document page, which with its contents list
+     makes --page. Within a page, text, figures, tables and code share one
+     right edge. */
   --measure: 57rem;
   --toc: 15rem;
   --page: calc(var(--measure) + var(--space-2xl) + var(--toc));
@@ -186,7 +187,6 @@
   color: var(--color-ink-2);
   font-size: var(--text-lead);
   line-height: 1.45;
-  max-width: var(--measure);
 }
 
 .link,

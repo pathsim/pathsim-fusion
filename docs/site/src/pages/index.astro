@@ -65,7 +65,7 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
 <Base>
   <section class="hero band">
     <div class="wrap">
-      <h1>Fusion fuel cycle and power plant models, with the source of every equation</h1>
+      <h1>PathSim-Fusion: fuel cycle and balance of plant models</h1>
       <p class="lead">
         PathSim-Fusion is an open-source library of blocks for the tritium fuel cycle and the balance of plant of a
         fusion power plant. This site gives the equations behind every block, where they come from, the same
@@ -79,9 +79,15 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
     </div>
   </section>
 
+  <div class="wrap">
+    <p class="notice">
+      This site is under construction. Pages are still being written and checked, and the layout is not final.
+    </p>
+  </div>
+
   <section class="wrap section">
     <div class="split-head">
-      <h2>It reproduces the published ARC fuel cycle</h2>
+      <h2>Comparison with the published ARC fuel cycle</h2>
       <a class="link-strong" href={url('studies/')}>All studies</a>
     </div>
     <div class="figure-row">
@@ -102,7 +108,7 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
 
   <section class="wrap section">
     <div class="split-head">
-      <h2>Every component, at more than one level of detail</h2>
+      <h2>Fidelity levels</h2>
       <a class="link-strong" href={url('fuel-cycle/fc-11-tritium-extraction-system/')}>A worked example: tritium extraction</a>
     </div>
     <dl class="ledger levels">
@@ -131,7 +137,7 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
 
   <section class="wrap section">
     <div class="split-head">
-      <h2>The fuel cycle, component by component</h2>
+      <h2>Fuel cycle components</h2>
       <a class="link-strong" href={url('balance-of-plant/')}>Balance of plant</a>
     </div>
     <div class="cycle">
@@ -156,7 +162,7 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
 
   <section class="wrap section">
     <div class="split-head">
-      <h2>Try it</h2>
+      <h2>Example</h2>
       <a class="link-strong" href={API_DOCS}>API reference and notebooks</a>
     </div>
     <div class="try">
@@ -179,7 +185,7 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
 
   <section class="wrap section">
     <div class="split-head">
-      <h2>Designed from a survey of the field</h2>
+      <h2>State of the art</h2>
       <a class="link-strong" href={url('state-of-the-art/')}>State of the art</a>
     </div>
     <div class="survey">
@@ -197,6 +203,12 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
 </Base>
 
 <style>
+  .notice {
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    padding-block: var(--space-sm);
+  }
   .hero {
     padding-block: var(--space-3xl) var(--space-2xl);
   }
@@ -204,12 +216,10 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
     color: var(--color-on-band);
     font-size: var(--text-display);
     line-height: 1.05;
-    max-width: 20ch;
   }
   .hero .lead {
     color: var(--color-on-band-2);
     margin-top: var(--space-lg);
-    max-width: var(--measure);
   }
   .actions {
     display: flex;
@@ -253,7 +263,6 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
     color: var(--color-muted);
     font-size: var(--text-sm);
     margin-top: var(--space-xs);
-    max-width: var(--measure);
   }
   .facts li {
     color: var(--color-ink-2);

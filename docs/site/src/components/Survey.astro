@@ -189,7 +189,7 @@ const { print = false } = Astro.props;
       </p>
     </aside>
 
-    <h2 id="questions"><a class="heading-link" href="#questions">The field asks about inventory first</a></h2>
+    <h2 id="questions"><a class="heading-link" href="#questions">Questions studied</a></h2>
     <p>
       Five questions recur: can the plant breed enough, how much tritium does it need to start and how fast can it
       double, where does the inventory sit, how much reaches the coolant and the environment, and how does a
@@ -204,7 +204,7 @@ const { print = false } = Astro.props;
       caption="Share of papers whose title or abstract addresses each question."
     />
 
-    <h2 id="methods"><a class="heading-link" href="#methods">A third of the abstracts do not say how</a></h2>
+    <h2 id="methods"><a class="heading-link" href="#methods">Methods used</a></h2>
     <p>
       Of the eighty papers, 27 do not name their method in the abstract. Several of the most used system models are
       in that group (Abdou 2021, Meschini 2023, Coleman 2019); later papers call that family residence time models.
@@ -212,7 +212,7 @@ const { print = false } = Astro.props;
     </p>
     <Bars rows={modelTypes} max={30} caption="Number of the 80 papers by model type, as stated in the abstract. Counts for lumped and coupled-transport models are approximate." />
 
-    <h2 id="history"><a class="heading-link" href="#history">How the field moved</a></h2>
+    <h2 id="history"><a class="heading-link" href="#history">History</a></h2>
     <p>
       Each decade followed the machine of its time: reactor studies, then ITER, then DEMO, then the private and
       national pilot plants.
@@ -224,7 +224,7 @@ const { print = false } = Astro.props;
       </ol>
     </div>
 
-    <h2 id="components"><a class="heading-link" href="#components">Component by component</a></h2>
+    <h2 id="components"><a class="heading-link" href="#components">Coverage by component</a></h2>
     <p>
       The inner cycle (pumping, exhaust processing, isotope separation) is modelled by process engineers, the outer
       cycle (blanket, extraction, coolant) by permeation codes. The two are rarely in one model. Each component name
@@ -241,7 +241,7 @@ const { print = false } = Astro.props;
       </table>
     </div>
 
-    <h2 id="tools"><a class="heading-link" href="#tools">Codes named in the eighty abstracts</a></h2>
+    <h2 id="tools"><a class="heading-link" href="#tools">Codes named in the abstracts</a></h2>
     <p>
       Availability is as stated in an abstract or title. What can actually be downloaded and run, with licences and
       the data sets behind published figures, is on the <a href={url('state-of-the-art/code-availability/')}>code availability</a> page.
@@ -257,7 +257,7 @@ const { print = false } = Astro.props;
       </table>
     </div>
 
-    <h2 id="scales"><a class="heading-link" href="#scales">Codes work at different scales</a></h2>
+    <h2 id="scales"><a class="heading-link" href="#scales">Codes by scale</a></h2>
     <p>
       A code that follows tritium through a millimetre of tungsten and a code that sizes a whole plant are not
       alternatives. They answer different questions and feed each other. PathSim-Fusion works at the level of the
@@ -266,7 +266,7 @@ const { print = false } = Astro.props;
     </p>
     <CodeAtlas print={print} />
 
-    <h2 id="comparison"><a class="heading-link" href="#comparison">Against the system-level codes</a></h2>
+    <h2 id="comparison"><a class="heading-link" href="#comparison">Comparison with system-level codes</a></h2>
     <p>
       The comparison a reader with a commercial process simulator will want: the same capabilities, code by code.
       PathSim-Fusion is judged on what is in the repository today. Many cells for the commercial and in-house codes
@@ -275,26 +275,26 @@ const { print = false } = Astro.props;
     <CapabilityMatrix print={print} />
     <div class="two even">
       <div>
-        <h3>Where PathSim-Fusion is ahead or level</h3>
+        <h3>PathSim-Fusion ahead or level</h3>
         <ul class="ledger">
           {ahead.map(([what, why]) => (<li><strong>{what}.</strong> {why}</li>))}
         </ul>
       </div>
       <div>
-        <h3>Where it is behind</h3>
+        <h3>PathSim-Fusion behind</h3>
         <ul class="ledger">
           {behind.map(([what, why]) => (<li><strong>{what}.</strong> {why}</li>))}
         </ul>
       </div>
     </div>
 
-    <h2 id="gaps"><a class="heading-link" href="#gaps">Where the field has nothing</a></h2>
+    <h2 id="gaps"><a class="heading-link" href="#gaps">Gaps in the literature</a></h2>
     <p>A gap here means that none of the eighty tabulated papers does it.</p>
     <ul class="ledger gaps">
       {gaps.map(([what, why]) => (<li><strong>{what}.</strong> {why}</li>))}
     </ul>
 
-    <h2 id="data"><a class="heading-link" href="#data">Material data, not equations, limit accuracy</a></h2>
+    <h2 id="data"><a class="heading-link" href="#data">Material data</a></h2>
     <p>
       Working through the models component by component, the largest uncertainties were not in the model equations
       but in the property data and definitions they take. Blocks therefore take named property sets as inputs, and
@@ -306,7 +306,7 @@ const { print = false } = Astro.props;
       ))}
     </ul>
 
-    <h2 id="beyond"><a class="heading-link" href="#beyond">What this survey does not cover yet</a></h2>
+    <h2 id="beyond"><a class="heading-link" href="#beyond">Scope of the survey</a></h2>
     <p>
       The eighty papers are a survey of the tritium fuel cycle. Balance of plant studies, plant systems codes, safety
       and thermal-hydraulic system codes and the commercial simulators as used in fusion are in the code table above
@@ -332,7 +332,7 @@ const { print = false } = Astro.props;
       ))}
     </div>
 
-    <h2 id="papers"><a class="heading-link" href="#papers">The 80 papers</a></h2>
+    <h2 id="papers"><a class="heading-link" href="#papers">Papers surveyed</a></h2>
     <p>
       Search and filter the tabulated papers. Component tags are matched by keyword from the abstract-based
       "components included" entry, so they are a search aid, not a classification. The
