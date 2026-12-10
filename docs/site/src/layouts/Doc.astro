@@ -80,12 +80,12 @@ const { title, description, crumbs = [], prev, next, headings = [] } = Astro.pro
   .doc {
     display: grid;
     gap: 0 var(--space-2xl);
-    grid-template-columns: minmax(0, 52rem) 14rem;
+    grid-template-columns: minmax(0, var(--measure)) var(--toc);
     justify-content: space-between;
     padding-top: var(--space-xl);
   }
   .doc.no-toc {
-    grid-template-columns: minmax(0, 52rem);
+    grid-template-columns: minmax(0, var(--measure));
   }
   .doc {
     grid-template-areas: 'crumbs toc' 'main toc';

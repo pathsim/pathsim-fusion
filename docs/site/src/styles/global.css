@@ -78,7 +78,14 @@
   --space-xl: 40px;
   --space-2xl: 64px;
   --space-3xl: 96px;
-  --container: 1440px;
+  /* Two widths only. --page: the outer edge of every page and of the nav.
+     --measure: running text, and the whole column of a document page, so
+     text, tables, equations and code share one right edge. A document page
+     is --measure plus its contents list, which together make --page. */
+  --measure: 46rem;
+  --toc: 14rem;
+  --page: calc(var(--measure) + var(--space-2xl) + var(--toc));
+  --container: calc(var(--page) + 2 * var(--gutter));
   --gutter: clamp(20px, 4vw, 64px);
   --rule-hair: 1px;
   --rule-bar: 2px;
@@ -179,6 +186,7 @@
   color: var(--color-ink-2);
   font-size: var(--text-lead);
   line-height: 1.45;
+  max-width: var(--measure);
 }
 
 .link,
@@ -285,12 +293,6 @@
 }
 .prose > * + * {
   margin-top: var(--space-md);
-}
-/* running text keeps a readable measure; tables, equations and code use the column */
-.prose > p,
-.prose > ul,
-.prose > ol {
-  max-width: 75ch;
 }
 .prose h2 {
   border-top: var(--rule-hair) solid var(--color-rule);

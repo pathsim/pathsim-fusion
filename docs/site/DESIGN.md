@@ -65,7 +65,7 @@ Data series, in this order: blue, vermilion, green, plasma, sky `#56b4e9`, grey.
   Hierarchy comes from size first. No 700 or heavier, no italics for emphasis, no all-caps
   labels, no letter spacing.
 - Mono only for things that are code or tabular numbers.
-- Body 17 px, line height 1.6, measure at most 75 characters. Headings 1.15 line height.
+- Body 17 px, line height 1.6. Headings 1.15 line height.
 - Headings are ink, not blue. A heading states the finding, not the category.
 
 ## Spacing and shape
@@ -83,8 +83,15 @@ No cards, no nested boxes, no coloured side stripes, no icon tiles above heading
 big-number tiles, no eyebrow labels above headings, no rows of equal columns. Lists are ruled
 rows. A note box is a tinted well under a 2 px rule; that is the only 2 px rule. Section
 heads and tables use hairlines (`rule`; `ink-2` under a table head), never a black bar. A
-code block is one well with its caption above it, not a framed box. Running text stops at
-75 characters; tables, equations and code may use the full column.
+code block is one well with its caption above it, not a framed box.
+
+### Widths
+
+Two widths, and no others. `--page` (64 rem) is the outer edge of every page and of the top
+bar. `--measure` (46 rem) is the width of running text everywhere and of the whole column of
+a document page, so text, tables, equations, code and block panels share one right edge. A
+document page is `--measure` plus its contents list, which together make `--page`. Never
+give an element its own `max-width` in `ch` or `rem`; use one of the two.
 
 ## Navigation
 

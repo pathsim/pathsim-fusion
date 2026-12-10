@@ -5,7 +5,7 @@
 // acts out what the component does (styles/icon-motion.css): the selected
 // shapes get a class m-<motion> and the motion's parameters as custom
 // properties. Icons without an entry fall back to the draw-on in global.css.
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const ICONS = resolve(process.cwd(), '../../src/pathsim_fusion/icons');
@@ -37,10 +37,14 @@ const PARAMS = {
   period: ['--m-period', ''],
 };
 
+// Read again when the file changes, so the dev server follows edits.
 let motionCache;
+let motionStamp = -1;
 function motions() {
-  if (motionCache === undefined) {
-    motionCache = existsSync(MOTION_FILE) ? JSON.parse(readFileSync(MOTION_FILE, 'utf8')) : {};
+  const stamp = existsSync(MOTION_FILE) ? statSync(MOTION_FILE).mtimeMs : 0;
+  if (stamp !== motionStamp) {
+    motionCache = stamp ? JSON.parse(readFileSync(MOTION_FILE, 'utf8')) : {};
+    motionStamp = stamp;
   }
   return motionCache;
 }
