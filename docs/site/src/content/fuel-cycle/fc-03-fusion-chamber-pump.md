@@ -99,13 +99,13 @@ $$
 
 ::source[Teichmann 2024, eq. 9]{status=verified}
 
-Largest gas load at which the terminal pressure can still be reached, from the steady state of the pressure balance. [Teichmann 2024, Sec. IV.D] describes this in words and does not print it:
+Largest gas load at which the terminal pressure can still be reached, from the steady state of the pressure balance [Teichmann 2024, Sec. IV.D]. Teichmann prints the same steady balance for the burn phase as the required speed S_eff,req = Q_INTL / (N_ports p_burn) [Teichmann 2024, Eq. 7]; here it is solved for the gas load, with the terminal pressure p_1 in place of p_burn:
 
 $$
 Q_{\mathrm{crit}} = N_{\mathrm{ports}}\; S_{\mathrm{eff}}\; p_1
 $$
 
-::source[own construction, built on Teichmann 2024 eq. 8]{status=own}
+::source[Teichmann 2024, eq. 7]{status=verified}
 
 Gaseous tritium hold-up of a pump stage, ideal gas at the mean of inlet and outlet pressure. [Schwenzer 2022, Sec. II.B] states the assumptions in words; the formula is written out here:
 

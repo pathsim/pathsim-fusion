@@ -45,23 +45,23 @@ Idea: treat each column as one hold-up whose two product compositions are tied t
 
 State variables: per column, the hold-up-averaged light-key mole fraction x_bar (or equivalently the tritium inventory); hold-up N_hold is a sized constant.
 
-Fenske relation between distillate and bottoms at total reflux, x being the mole fraction of the more volatile component [Fenske 1932, as given on the cited encyclopedia page]:
+Fenske relation between distillate and bottoms at total reflux, x being the mole fraction of the more volatile component [Fenske 1932, as printed in Halvorsen 2001, Eqs. 2.27-2.28]. Halvorsen writes the separation factor between top and bottom as S = (x_L/x_H)_T / (x_L/x_H)_B = alpha^N, with N_min = ln S / ln alpha; here S is written out for a binary mixture, x_H = 1 - x:
 
 $$
 N_{\min} = \frac{\ln\!\left[\left(\dfrac{x_D}{1-x_D}\right)\left(\dfrac{1-x_B}{x_B}\right)\right]}{\ln \alpha_{\mathrm{avg}}}
 $$
 
-::source[Fenske 1932, not read]{status=unverified}
+::source[Halvorsen 2001, eqs. 2.27-2.28]{status=verified}
 
-Relative volatility from pure-component vapour pressures (ideal Raoult-Dalton limit of the vapour-liquid model in [Schwenzer 2024, section 4.2.2]):
+Relative volatility from pure-component vapour pressures, for an ideal mixture obeying Raoult's law [Halvorsen 2001, Eq. 2.8]; this is the ideal limit of the vapour-liquid model in [Schwenzer 2024, section 4.2.2]:
 
 $$
 \alpha_{ij} = \frac{p_i^{*}(T)}{p_j^{*}(T)}
 $$
 
-::source[own construction, built on Schwenzer 2024 eq. 4.10]{status=own}
+::source[Halvorsen 2001, eq. 2.8]{status=verified}
 
-Vapour pressure correlation for all six isotopologues [Schwenzer 2024, eq. 4.7, after Souers 1979], written here in logarithmic form:
+Vapour pressure correlation for all six isotopologues [Schwenzer 2024, Eq. 4.7, after Souers 1979], written here in logarithmic form:
 
 $$
 \ln\!\left(\frac{p_i^{*}}{\mathrm{Pa}}\right) = C_{1,i} - \frac{C_{2,i}}{T} + C_{3,i}\,\ln\!\left(\frac{T}{\mathrm{K}}\right)
@@ -69,7 +69,7 @@ $$
 
 ::source[Schwenzer 2024, eq. 4.7]{status=verified}
 
-Column mass balance, as in [Schwenzer 2024, eqs. 4.28-4.29] with distillate-to-feed ratio DTF:
+Column mass balance, as in [Schwenzer 2024, Eqs. 4.28-4.29] with distillate-to-feed ratio DTF:
 
 $$
 F_{\mathrm{feed}} = F_{\mathrm{top}} + F_{\mathrm{bot}}, \qquad DTF = \frac{F_{\mathrm{top}}}{F_{\mathrm{feed}}}
@@ -93,7 +93,7 @@ $$
 
 ::source[Schwenzer 2022, p. 670]{status=verified}
 
-Total tritium inventory of a column with n stages, reboiler and condenser [Schwenzer 2022, eq. 1]:
+Total tritium inventory of a column with n stages, reboiler and condenser [Schwenzer 2022, Eq. 1]:
 
 $$
 m_{T_2,\mathrm{tot}} = \left[\sum_{n}\left(I_{\mathrm{liq},n}\,x_{n,T_2} + I_{\mathrm{gas},n}\,y_{n,T_2}\right) + I_{\mathrm{liq,reb}}\,x_{\mathrm{bot},T_2} + I_{\mathrm{gas,cond}}\,y_{\mathrm{cond},T_2}\right] MW_{T_2}
@@ -101,7 +101,7 @@ $$
 
 ::source[Schwenzer 2022, eq. 1]{status=verified}
 
-Equilibrator between columns, one relation per isotope pair plus atom balances [Schwenzer 2024, eq. 4.9]:
+Equilibrator between columns, one relation per isotope pair plus atom balances [Schwenzer 2024, Eq. 4.9]:
 
 $$
 K_{QP} = \frac{[PQ]^2}{[PP]\,[QQ]} = A_{QP}\,\exp\!\left(-\frac{B_{QP}}{T}\right)
@@ -236,7 +236,7 @@ Idea: the standard literature model. Each theoretical stage has a constant liqui
 
 State variables: liquid mole fractions x_{i,n} of six isotopologues on each stage or compartment n.
 
-Stage species balance. [Schwenzer 2024] describes it in words only. This is [Kinoshita 1986, eqs. 1-4] written out row by row for constant molal hold-up, with y = K x and no side streams:
+Stage species balance. [Schwenzer 2024] describes it in words only. This is [Kinoshita 1986, Eqs. 1-4] written out row by row for constant molal hold-up, with y = K x and no side streams:
 
 $$
 N_{l,n}\,\frac{dx_{i,n}}{dt} = L_{n-1}\,x_{i,n-1} - L_n\,x_{i,n} + V_{n+1}\,y_{i,n+1} - V_n\,y_{i,n} + F_n\,z_{i,n}
@@ -244,7 +244,7 @@ $$
 
 ::source[Kinoshita 1986, eqs. 1-4]{status=verified}
 
-Vapour-liquid equilibrium with fugacity and activity coefficients [Schwenzer 2024, eq. 4.11, after Sherwood 1984]; set both coefficients to one for the ideal version:
+Vapour-liquid equilibrium with fugacity and activity coefficients [Schwenzer 2024, Eq. 4.11, after Sherwood 1984]; set both coefficients to one for the ideal version:
 
 $$
 \phi_i\, p\, y_i = \gamma_i\, x_i\, f_i^{0}
@@ -252,7 +252,7 @@ $$
 
 ::source[Schwenzer 2024, eq. 4.11]{status=verified}
 
-Reflux ratio as defined in the simulator, liquid returned at the top over feed [Schwenzer 2024, eq. 4.30]:
+Reflux ratio as defined in the simulator, liquid returned at the top over feed [Schwenzer 2024, Eq. 4.30]:
 
 $$
 RR = \frac{F_{l,0}}{F_{\mathrm{feed}}}
@@ -262,7 +262,7 @@ $$
 
 Parameters: as in the Model A table; virial and interaction parameters for the non-ideal version are in [Schwenzer 2024, Tables B.5 and B.6].
 
-What it shows that a residence time cannot: full isotopologue profiles, start-up transients, response to pulsed feeds, and the profile-dependent inventory of [Schwenzer 2022, eq. 1].
+What it shows that a residence time cannot: full isotopologue profiles, start-up transients, response to pulsed feeds, and the profile-dependent inventory of [Schwenzer 2022, Eq. 1].
 
 Main limitation: 35 to 50 stages times six species per column gives a stiff system [Kinoshita 1986]. Equal-molal-overflow can be badly wrong for H-T systems: one study reports a reboiler load error above 250 % [Kinoshita 1982, from abstract]. Compartment lumping needs validation against the full stage model.
 
@@ -411,7 +411,7 @@ Start with Model A, because it adds purity, cut and geometry-based inventory wit
 - [Sherman 1976] R. H. Sherman, J. R. Bartlit, R. A. Briesmeister, "Relative volatilities for the isotopic system deuterium-deuterium tritide-tritium", Cryogenics 16(10), 611-613 (1976). https://doi.org/10.1016/0011-2275(76)90198-3 (record only; result taken as quoted in Bartlit 1978)
 - [Souers 1979] P. C. Souers, "Cryogenic hydrogen data pertinent to magnetic fusion energy", Lawrence Livermore National Laboratory, UCRL-52628 (1979). https://doi.org/10.2172/6205719 (full text read: the three-constant form is its eq. 21 and the constants of its liquid-vapor table match Schwenzer 2024, Table B.2)
 - [Sherwood 1984] A. E. Sherwood, P. C. Souers, "Thermodynamics of Liquid Hydrogen Solutions", Nuclear Technology - Fusion 5(3), 350 (1984). https://doi.org/10.13182/FST84-A23110 (full text read)
-- [Fenske 1932] M. R. Fenske, "Fractionation of straight-run Pennsylvania gasoline", Industrial and Engineering Chemistry 24(5), 482 (1932). Equation taken from https://en.wikipedia.org/wiki/Fenske_equation ; the original paper was not opened.
+- [Fenske 1932] M. R. Fenske, "Fractionation of straight-run Pennsylvania gasoline", Industrial and Engineering Chemistry 24(5), 482 (1932). (not opened; the relation was read in Halvorsen 2001)
 - [Kinoshita 1982] M. Kinoshita, Y. Naruse, "Separation Characteristics of Cryogenic Distillation Column with a Feedback Stream for Separation of Protium Tritium Systems and Tritium", Fusion Science and Technology 2(3), 410-425 (1982). https://doi.org/10.13182/FST82-A20773 (abstract only)
 - [Kinoshita 1984] M. Kinoshita, "An Efficient Simulation Procedure Especially Developed for Hydrogen Isotope Distillation Columns", Fusion Science and Technology 6(3), 574-583 (1984). https://doi.org/10.13182/FST84-A23139 (full text read)
 - [Kinoshita 1986] M. Kinoshita, "Drastic Reduction of Computing Time in Dynamic Simulation for Hydrogen Isotope Distillation Columns", Fusion Science and Technology 9(3), 492-498 (1986). https://doi.org/10.13182/FST86-A24736 (full text read)
@@ -428,4 +428,5 @@ Start with Model A, because it adds purity, cut and geometry-based inventory wit
 - [Sherman 1984] R. H. Sherman, J. R. Bartlit, D. K. Veirs, "Experimental results from hydrogen/deuterium distillations at the Tritium Systems Test Assembly", Fusion Technology 6(3) (1984). https://www.osti.gov/biblio/6485034 (abstract only)
 - [Scott 1995] W. R. Scott, R. H. Sherman, S. P. Cole, J. B. Riggs, K. Okuno, "Demonstration of regulatory process controls on the TSTA cryogenic distillation system", Fusion Technology 28(3P1) (1995). https://www.osti.gov/biblio/196716 (abstract only)
 - [Mosley 1991] W. C. Mosley, "Pd/k for RTF and 232-H TCAP units", Westinghouse Savannah River Company, WSRC-TR-90-554 (1991). https://www.osti.gov/biblio/10133984 (abstract only)
+- [Halvorsen 2001] I. J. Halvorsen, "Minimum Energy Requirements in Complex Distillation Arrangements", Dr. ing. thesis 2001:43, Norwegian University of Science and Technology (2001). https://hdl.handle.net/11250/244482 (full text read from https://skoge.folk.ntnu.no/publications/thesis/2001_halvorsen/ThesisHalvorsen2001-www.pdf)
 - [Cristescu 2007] I. R. Cristescu et al., "Tritium inventories and tritium safety design principles for the fuel cycle of ITER", Nuclear Fusion 47, S458 (2007). https://doi.org/10.1088/0029-5515/47/7/S08 (full text read)

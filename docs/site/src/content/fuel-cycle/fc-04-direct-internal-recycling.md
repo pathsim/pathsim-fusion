@@ -51,13 +51,13 @@ $$
 
 ::source[own construction, built on Schwenzer 2024 section 5.2.3]{status=own}
 
-DIR ratio as defined in words in [Day 2022, Sec. 3.1] (transcription):
+DIR ratio as defined in words in [Day 2022, Sec. 3.1]. [Li 2024, Eq. 1] prints it as DIR_f = ṅ_permeate / (0.99 ṅ_feed), where 0.99 ṅ_feed is the hydrogen flow of its 1 % He feed; written here for a general exhaust and as a fraction:
 
 $$
 R_{\mathrm{DIR}} = \frac{F_{Q_2,\mathrm{recycled}}}{F_{Q_2,\mathrm{exhaust}}}
 $$
 
-::source[own construction, built on Day 2022 section 3.1]{status=own}
+::source[Li 2024, eq. 1]{status=verified}
 
 Dissolved tritium concentration in the foil, bounded by the downstream partial pressure because permeation is surface limited and the profile is flat [Schwenzer 2022, Sec. II.B]:
 
@@ -67,13 +67,13 @@ $$
 
 ::source[Schwenzer 2022, p. 668]{status=verified}
 
-Dissolved foil inventory (own algebra from the line above):
+Dissolved foil inventory: foil volume times the mean of the two surface concentrations, the relation [Schwenzer 2022, p. 668] prints for a linear profile across a palladium membrane, here with the foil volume A_foil d_foil and multiplied by M_T for a mass. For the surface-limited foil pump the profile is flat, so both surface concentrations equal c_T:
 
 $$
-I_{\mathrm{foil}} = c_T\; A_{\mathrm{foil}}\; d_{\mathrm{foil}}\; M_T
+I_{\mathrm{foil}} = A_{\mathrm{foil}}\, d_{\mathrm{foil}} \left( c_{\mathrm{lum}} + c_{\mathrm{perm}} \right) 0.5\; M_T
 $$
 
-::source[own construction, built on Schwenzer 2022 section II.B]{status=own}
+::source[Schwenzer 2022, p. 668]{status=verified}
 
 Effective inner-loop processing time with DIR, from a tritium balance over DIR loop, fuel clean-up and isotope separation [Meschini 2023, Eq. 41]:
 
@@ -128,9 +128,9 @@ def foil_concentration(k_sieverts, p_t2):
     return k_sieverts * np.sqrt(p_t2)
 
 
-def foil_inventory(c_t, area, thickness, molar_mass=M_T):
-    """Tritium dissolved in the foil [kg]."""
-    return c_t * area * thickness * molar_mass
+def foil_inventory(c_lum, c_perm, area, thickness, molar_mass=M_T):
+    """Tritium dissolved in the foil, mean of the surface concentrations [kg]."""
+    return area * thickness * (c_lum + c_perm) * 0.5 * molar_mass
 
 
 def effective_processing_time(m_total, flows, times):
@@ -141,7 +141,7 @@ def effective_processing_time(m_total, flows, times):
 area, thickness = 54 * 2.83, 1e-4
 for metal, k in (("V", 13.78), ("Nb", 19.39)):
     c_t = foil_concentration(k, p_t2=53.0)
-    print(f"{metal}: {foil_inventory(c_t, area, thickness) * 1e3:.1f} g")  # 4.6 g, 6.5 g
+    print(f"{metal}: {foil_inventory(c_t, c_t, area, thickness) * 1e3:.1f} g")  # 4.6 g, 6.5 g
 ```
 
 With the foil data of the table, the dissolved inventory of all 54 pumps comes out at 4.6 g for vanadium and 6.5 g for niobium; [Schwenzer 2022, Sec. II.B] gives 4.6 g and 6.4 g.
@@ -306,7 +306,7 @@ At the EU-DEMO design point the cap does not bind: 200 m² at the measured flux 
 
 ### Model C: Surface-limited superpermeation balance (own construction)
 
-For a physics-based flux, treat the foil as one well-mixed concentration node. Atomic hydrogen is absorbed from the plasma side; dissolved hydrogen leaves by recombination on both surfaces. The published descriptions give the ingredients: flux independent of diffusivity and thickness, near-uniform concentration across the foil, recombination on both sides with different rates [Li 2024, Sec. 1; Peters 2017, Sec. 2]. The equations are own construction in the standard recombination-limited form; the underlying surface model is attributed in Li 2024 to Pick and Sonnenberg (1985) and Livshits et al. (1990), which were not checked for these equations.
+For a physics-based flux, treat the foil as one well-mixed concentration node. Atomic hydrogen is absorbed from the plasma side; dissolved hydrogen leaves by recombination on both surfaces. The published descriptions give the ingredients: flux independent of diffusivity and thickness, near-uniform concentration across the foil, recombination on both sides with different rates [Li 2024, Sec. 1; Peters 2017, Sec. 2]. The dynamic balance is own construction in the standard recombination-limited form; its steady permeation fraction is printed in [Peters 2020, Sec. 4.1]. The underlying surface model is attributed in Li 2024 to Pick and Sonnenberg (1985) and Livshits et al. (1990), which were not checked for these equations.
 
 State variable: mean dissolved concentration c in the foil (per isotope).
 
@@ -318,13 +318,13 @@ $$
 
 ::source[own construction]{status=own}
 
-Steady-state fraction of absorbed atoms that permeates, for negligible downstream re-absorption (own algebra):
+Steady-state fraction of absorbed atoms that permeates in the surface-limited limit, for negligible downstream re-absorption [Peters 2020, Eq. 4.20]:
 
 $$
 \chi = \frac{K_{r,d}}{K_{r,u} + K_{r,d}}
 $$
 
-::source[own construction]{status=own}
+::source[Peters 2020, eq. 4.20]{status=verified}
 
 Arrhenius solubility used for the hold-up [Peters 2017, Eq. 2]:
 

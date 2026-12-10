@@ -39,7 +39,7 @@ Idea: each permeator stage is one well-mixed retentate gas volume that loses hyd
 
 State variables: retentate atomic hold-ups N_H, N_D, N_T and inert hold-up N_inert per stage (mol); optionally permeate-side hold-ups.
 
-Permeation flux of atomic isotope i (i = H, D, T) [Schwenzer 2024, eq. 4.20]:
+Permeation flux of atomic isotope i (i = H, D, T) [Schwenzer 2024, Eq. 4.20]:
 
 $$
 j_i = \frac{Pe_i}{s}\left( z_{i,\mathrm{ret}}\sqrt{p_{Q_2,\mathrm{ret}}} - z_{i,\mathrm{perm}}\sqrt{p_{Q_2,\mathrm{perm}}} \right)
@@ -63,13 +63,13 @@ $$
 
 ::source[own construction, built on Schwenzer 2024 eq. 4.2 and eq. 4.20]{status=own}
 
-Retentate pressure from the hold-up by the ideal gas law, as in the gas-volume model of [Schwenzer 2024, section 4.3.7], which states the law in words; the form with atomic hold-ups is own construction:
+Retentate pressure from the hold-up by the ideal gas law, as in the gas-volume model of [Schwenzer 2024, section 4.3.7], which states the law in words. The ideal-gas mixture relation p = R T Σ c_i is [Lienhard 2024, Eq. 11.13]; here c_i = N / V_ret, with the atomic hydrogen hold-ups converted to moles of Q2 molecules (one half):
 
 $$
 p_{\mathrm{ret}} = \frac{\left(N_{\mathrm{inert}} + \tfrac{1}{2}\sum_i N_i\right) R T}{V_{\mathrm{ret}}}
 $$
 
-::source[own construction, built on Schwenzer 2024 section 4.3.7]{status=own}
+::source[Lienhard 2024, eq. 11.13]{status=verified}
 
 Tritium dissolved in the foil, linear profile between the two surfaces [Schwenzer 2022]:
 
@@ -223,21 +223,21 @@ Idea: represent the three (ITER) or four (EU-DEMO) process steps as tanks in ser
 
 State variables: tritium inventory I_k of each step k.
 
-Stage balance (own construction, same form as the L0 residence-time model of [Meschini 2023]):
+Stage balance: the residence-time balance of [Meschini 2023, Eq. A.1] for step k, with a single inflow from step k-1 and no non-radioactive loss (ε_k = 0):
 
 $$
 \frac{dI_k}{dt} = \dot m_{k-1\rightarrow k} - \frac{I_k}{\tau_k} - \lambda I_k
 $$
 
-::source[own construction]{status=own}
+::source[Meschini 2023, eq. A.1]{status=verified}
 
-Split of the stage outflow between product and the next clean-up step (own construction):
+Split of the stage outflow between product and the next clean-up step: the two-way split that [Meschini 2023, Table A.12] prints for the TES outflow, fractions η and 1 - η of I/τ, here with η = 1/DF_k sent onward:
 
 $$
 \dot m_{k\rightarrow k+1} = \frac{1}{DF_k}\,\frac{I_k}{\tau_k}, \qquad \dot m_{k\rightarrow \mathrm{product}} = \left(1 - \frac{1}{DF_k}\right)\frac{I_k}{\tau_k}
 $$
 
-::source[own construction]{status=own}
+::source[Meschini 2023, Table A.12]{status=verified}
 
 Overall decontamination factor of steps in series (definition, own statement):
 
@@ -353,6 +353,7 @@ Start with Model A for the front-end permeator, because it is the only step with
 
 ## References
 
+- [Lienhard 2024] J. H. Lienhard IV, J. H. Lienhard V, "A Heat Transfer Textbook", 6th ed., v6.00, 2024. https://ahtt.mit.edu/wp-content/uploads/2024/04/AHTTv600.pdf
 - [Meschini 2023] S. Meschini, S. E. Ferry, R. Delaporte-Mathurin, D. G. Whyte, "Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants", Nuclear Fusion 63, 126005 (2023). https://doi.org/10.1088/1741-4326/acf3fc
 - [Schwenzer 2022] J. C. Schwenzer, C. Day, T. Giegerich, A. Santucci, "Operational Tritium Inventories in the EU-DEMO Fuel Cycle", Fusion Science and Technology 78(8), 664-675 (2022). https://doi.org/10.1080/15361055.2022.2101834 (full text read)
 - [Schwenzer 2024] J. C. Schwenzer, "A Process Simulator for the Prediction and Optimization of the Operation of the Fuel Cycle of a Fusion Power Plant", Dissertation, Karlsruhe Institute of Technology (2024). https://doi.org/10.5445/IR/1000175224 (full text read)

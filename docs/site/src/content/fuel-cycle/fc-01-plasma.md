@@ -230,29 +230,29 @@ $$
 
 ::source[own construction, built on Schwenzer 2024 section 5.2.2]{status=own}
 
-Fusion source/sink term set by the imposed fusion power profile, with ν = -1 for D and T atoms and +1 for He (standard stoichiometry, own construction):
+Fusion source/sink term set by the imposed fusion power profile, with ν = -1 for D and T atoms and +1 for He (stoichiometry of the D-T reaction). The rate follows from the core fusion power density of [Whyte 2023, Eq. 20], P_f = (n_Q²/4) R_DT k_B E_DT, which with n_Q = 2n_D = 2n_T is the reaction rate density times E_DT; here it is inverted and integrated over the plasma, as a molar rate:
 
 $$
 R_{\mathrm{fus}}(t) = \frac{P_{\mathrm{fus}}(t)}{E_{DT}\, N_A}
 $$
 
-::source[own construction]{status=own}
+::source[Whyte 2023, eq. 20]{status=verified}
 
-Outlet neutral pressure from average particle density and divertor gas temperature (ideal gas, as stated in [Schwenzer 2024, Sec. 5.2.2]):
+Outlet neutral pressure from average particle density and divertor gas temperature (ideal gas, as stated in [Schwenzer 2024, Sec. 5.2.2]); this is the ideal-gas mixture relation p = R T Σ c_i of [Lienhard 2024, Eq. 11.13] with the molar concentrations c_i = N_i / V_torus:
 
 $$
 p_{\mathrm{div}} = \frac{R\, T_{\mathrm{div}}}{V_{\mathrm{torus}}} \sum_i N_i
 $$
 
-::source[own construction, built on Schwenzer 2024 section 5.2.2]{status=own}
+::source[Lienhard 2024, eq. 11.13]{status=verified}
 
-Pumped flow, coupling to FC-3 (own construction from the definition of pumping speed):
+Pumped flow, coupling to FC-3: neutral density times effective pumping speed, the form of [Meschini 2023, Eq. 14], with the molar density of species i taken as N_i / V_torus (by the ideal gas law above this equals x_i S_eff p_div / (R T_div)):
 
 $$
-F_{i,\mathrm{pump}} = \frac{N_i}{\sum_j N_j}\; \frac{S_{\mathrm{eff}}\; p_{\mathrm{div}}}{R\, T_{\mathrm{div}}}
+F_{i,\mathrm{pump}} = \frac{N_i}{V_{\mathrm{torus}}}\; S_{\mathrm{eff}}
 $$
 
-::source[own construction]{status=own}
+::source[Meschini 2023, eq. 14]{status=verified}
 
 The thesis also re-equilibrates the hydrogen isotopologues leaving the volume at the divertor temperature, so the exhaust is a near-statistical T2/DT/D2 mixture [Schwenzer 2024, Sec. 5.2.2].
 
@@ -301,8 +301,7 @@ def divertor_pressure(contents, t_div, volume):
 
 def pumped_flows(contents, s_eff, t_div, volume):
     """Pumped molar flow of each species [mol/s]."""
-    p = divertor_pressure(contents, t_div, volume)
-    return contents / np.sum(contents) * s_eff * p / (R_GAS * t_div)
+    return contents / volume * s_eff
 
 
 def torus_rhs(contents, sources, nu, r_fus, s_eff, t_div, volume):
@@ -374,33 +373,33 @@ print(f"{pressure[-1]:.2f} Pa")  # 3.02 Pa after ten residence times
 
 ### Model C: Two-reservoir core plus divertor particle balance (own construction)
 
-The literature read for this page has no ready 0-D dynamic core model aimed at fuel cycle codes. The simplest physically based one is a core reservoir with particle confinement times feeding the Model B gas volume. The equations below are own construction from standard particle balances. The helium confinement-time ratio is an established burn-condition parameter [Reiter 1990; Whyte 2023].
+The simplest physically based core model is a reservoir with particle confinement times feeding the Model B gas volume. The core balances below are the plasma species balance of [Morandi 2026, Eq. 2d], a 0-D model coupled to a fuel cycle code; the coupling to the Model B gas volume is own construction. The helium confinement-time ratio is an established burn-condition parameter [Reiter 1990; Whyte 2023].
 
 State variables: core contents N_D, N_T, N_He; divertor/vessel gas contents as in Model B.
 
-Core fuel balance for tritium (own construction):
+Core fuel balance for tritium, [Morandi 2026, Eq. 2d] for X = T multiplied by the plasma volume (N = n V_p, R_fus = V_p R_DT). The injected rate that reaches the core is Ṅ_inj,T = η_f F_T,in with the fuelling efficiency η_f [Meschini 2023, Eq. 1], and recycling enters through the effective confinement time τ_p,T = τ_p / (1 - R) [Abdou 2021, Eq. 3.7]:
 
 $$
-\frac{dN_{T,c}}{dt} = \eta_f\, F_{T,\mathrm{in}} + R\,\frac{N_{T,c}}{\tau_p} - \frac{N_{T,c}}{\tau_p} - R_{\mathrm{fus}}
+\frac{dN_{T,c}}{dt} = \dot N_{\mathrm{inj},T} - R_{\mathrm{fus}} - \frac{N_{T,c}}{\tau_{p,T}}
 $$
 
-::source[own construction]{status=own}
+::source[Morandi 2026, eq. 2d]{status=verified}
 
-Core helium balance with the global (recycling-inclusive) helium confinement time (own construction; τ*_He is defined as n_α / ṅ_α with the core helium density in [Whyte 2023, Eq. 29]):
+Core helium balance, [Morandi 2026, Eq. 2d] for X = He with no injection, multiplied by V_p; the confinement time is the global (recycling-inclusive) helium confinement time τ*_He, defined as n_α / ṅ_α with the core helium density in [Whyte 2023, Eq. 29]:
 
 $$
 \frac{dN_{He,c}}{dt} = R_{\mathrm{fus}} - \frac{N_{He,c}}{\tau^{*}_{He}}
 $$
 
-::source[own construction, built on Whyte 2023 eq. 29]{status=own}
+::source[Morandi 2026, eq. 2d]{status=verified}
 
-Volumetric DT burn rate for equal temperatures (textbook reactivity form, own construction):
+Volumetric DT burn rate for equal temperatures, the alpha-particle source term of the particle balance in [Reiter 1990, Eq. 5.1a], N_D N_T ⟨σv⟩ / V, written with densities n = N / V_p:
 
 $$
 R_{\mathrm{fus}} = n_D\, n_T\, \langle \sigma v \rangle\, V_p
 $$
 
-::source[own construction]{status=own}
+::source[Reiter 1990, eq. 5.1a]{status=verified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -434,9 +433,9 @@ def burn_rate(n_d, n_t, sigma_v, v_p):
     return n_d * n_t * sigma_v * v_p
 
 
-def core_tritium_rhs(n_tc, f_t_in, eta_f, recycling, tau_p, r_fus):
-    """dN_T,c/dt with recycling [atoms/s]."""
-    return eta_f * f_t_in + recycling * n_tc / tau_p - n_tc / tau_p - r_fus
+def core_tritium_rhs(n_tc, n_inj, tau_pt, r_fus):
+    """dN_T,c/dt, with n_inj = eta_f F_T,in and tau_pt = tau_p / (1 - R) [atoms/s]."""
+    return n_inj - r_fus - n_tc / tau_pt
 
 
 def core_helium_rhs(n_he_c, r_fus, tau_he):
@@ -446,7 +445,7 @@ def core_helium_rhs(n_he_c, r_fus, tau_he):
 
 print(f"<sigma v>(10 keV) = {reactivity_dt(10.0):.3e} m3/s")
 # with R = 0.95 the fuel balance is that of an effective time tau_p / (1 - R) = 20 tau_p
-print(f"{core_tritium_rhs(1.0, 0.0, 0.0, 0.95, 1.0, 0.0):.2f}")
+print(f"{core_tritium_rhs(1.0, 0.0, 1.0 / (1 - 0.95), 0.0):.2f}")
 ```
 
 The reactivity at 10 keV is 1.136e-22 m³/s. With a recycling coefficient of 0.95, the content decays at 0.05 per confinement time, the effective time $\tau_p / (1 - R)$ of [Abdou 2021, Eq. 3.7].
@@ -530,3 +529,5 @@ print(f"{p_fus[-1] / 1e6:.0f} MW, f_dil = {f_dil[-1]:.3f}")  # 687 MW, f_dil = 0
 - [Widdowson 2024] A. Widdowson et al., "Overview of fuel retention and recovery in JET DT operation", 26th International Conference on Plasma Surface Interactions in Controlled Fusion Devices, Marseille (2024), UKAEA-CCFE-CP(25)21. https://scientific-publications.ukaea.uk/papers/overview-of-fuel-retention-and-recovery-in-jet-dt-operation/ (abstract only)
 - [Synakowski 1993] E. J. Synakowski et al., "Particle and energy transport studies on TFTR and implications for helium ash in future fusion devices", 14th IAEA Conference on Plasma Physics and Controlled Nuclear Fusion Research, Würzburg (1992), report PPPL-2887 (1993). https://www.osti.gov/biblio/6583541 (abstract only)
 - [Bosch 1992] H.-S. Bosch, G. M. Hale, "Improved formulas for fusion cross-sections and thermal reactivities", Nuclear Fusion 32 (1992) 611-631. https://doi.org/10.1088/0029-5515/32/4/I07 (not opened; coefficients as used in the package block)
+- [Morandi 2026] A. Morandi, R. Testoni, M. Zucchetti, S. Meschini, "Modeling fuel cycle dynamics beyond 50:50 deuterium-tritium operation", Fusion Engineering and Design 231 (2026) 115982. https://doi.org/10.1016/j.fusengdes.2026.115982 (full text read)
+- [Lienhard 2024] J. H. Lienhard IV, J. H. Lienhard V, "A Heat Transfer Textbook", 6th ed., v6.00, 2024. https://ahtt.mit.edu/wp-content/uploads/2024/04/AHTTv600.pdf
