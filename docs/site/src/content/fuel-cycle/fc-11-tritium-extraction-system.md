@@ -358,14 +358,14 @@ The FLiBe solution was verified against a numerical model in TRANSFORM to within
 
 #### As a PathSim block
 
-The closed forms above are steady. A fuel cycle model also needs the tritium held in the tubes, so the block splits the tubes along their length into $N$ well-mixed cells. Each cell receives the liquid of the cell upstream and loses tritium through its wall at the local flux:
+The closed forms above are steady. A fuel cycle model also needs the tritium held in the tubes, so the block splits the tubes along their length into $N$ well-mixed cells. Each cell is the stirred-tank balance of [Hattab 2026, eq. 23], divided by the cell volume: it receives the liquid of the cell upstream, its outflow leaves at the cell concentration, and it loses tritium through its wall at the local flux. For a tube cell of length $L/N$ the flow over the cell volume is $N v / L$ and the wall area over the volume is $4/d$:
 
 $$
 \frac{dc_k}{dt} = \frac{N v}{L} \left( c_{k-1} - c_k \right) - \frac{4}{d} \, J(c_k) , \qquad k = 1 \ldots N
 \label{pav-cells}
 $$
 
-::source[own construction, built on Humrickhouse 2015 eq. 8]{status=own}
+::source[Hattab 2026, eq. 23; flux from Humrickhouse 2015, eq. 8]{status=verified}
 
 :::where
 - $c_k$: tritium concentration in cell $k$, the state of the block [mol/m³]
@@ -633,7 +633,7 @@ $$
 \label{glc-holdup}
 $$
 
-::source[own construction]{status=own}
+::source[own construction, built on Meschini 2023 eq. 20]{status=own}
 
 :::where
 - $A$: cross-section of the column [m²]
@@ -945,14 +945,14 @@ No recombination coefficient for a free surface of PbLi or FLiBe was found, and 
 
 #### As a PathSim block
 
-`LiquidVacuumContactor` is in review ([pull request 190](https://github.com/pathsim/pathsim-fusion/pull/190)). Like the permeator it splits the film into $N$ well-mixed cells, each losing tritium through its free surface:
+`LiquidVacuumContactor` is in review ([pull request 190](https://github.com/pathsim/pathsim-fusion/pull/190)). Like the permeator it splits the film into $N$ well-mixed cells, each the stirred-tank balance of [Hattab 2026, eq. 23] divided by the cell volume and losing tritium through its free surface; for a film of thickness $r$ the free surface over the volume is $1/r$:
 
 $$
 \frac{dc_k}{dt} = \frac{N v}{H} \left( c_{k-1} - c_k \right) - \frac{1}{r} \, J(c_k) , \qquad J = K_t \, (c - c_s) = K_r \, c_s^2
 \label{lvc-cells}
 $$
 
-::source[own construction, built on Alberghi 2022 eqs. 15, 18]{status=own}
+::source[Hattab 2026, eq. 23; flux from Alberghi 2022, eqs. 15, 18]{status=verified}
 
 ```python title="LiquidVacuumContactor, simplified"
 class LiquidVacuumContactor(DynamicalSystem):
@@ -1040,6 +1040,7 @@ Start with the permeator against vacuum. It is closed-form, covers both PbLi and
 - [Rader 2018] J.D. Rader, M.S. Greenwood, P.W. Humrickhouse. Verification of Modelica-based models with analytical solutions for tritium diffusion. Nuclear Technology 203, 58-65 (2018). https://doi.org/10.1080/00295450.2018.1431505 (full text read as accepted manuscript, https://www.osti.gov/servlets/purl/1454407; equation numbers may differ from the journal version)
 - [Alberghi 2022] C. Alberghi, L. Candido, M. Utili, M. Zucchetti. Development of new analytical tools for tritium transport modelling. Fusion Engineering and Design 177, 113083 (2022). https://doi.org/10.1016/j.fusengdes.2022.113083 (full text read as postprint, https://iris.polito.it/handle/11583/2957914; equation numbers may differ from the journal version)
 - [Delaporte-Mathurin 2026] R. Delaporte-Mathurin, R. MacDonald, J. Dark, M. Rother, T. Zulfiqar, K.B. Woller. Physics-informed tritium fuel cycle modelling workflow for fusion reactors. arXiv:2603.25751 (2026). https://arxiv.org/abs/2603.25751
+- [Hattab 2026] F. Hattab, Y. Igitkhanov, V. Narcisi, A. Santucci, F. Giannetti, G.V. Centomani, P.A. Staniec, R. Kembleton, T. Giegerich. Analysis and modelling of Inner Fuel Cycle performance using exhaust bypass and Direct Internal Recycling. Fusion Engineering and Design 225, 115668 (2026). https://doi.org/10.1016/j.fusengdes.2026.115668 (eq. 23 read)
 - [Malara 1995] C. Malara. Tritium extraction from Pb-17Li by bubble columns. Fusion Technology 28 (3P1), 693-699 (1995). https://doi.org/10.13182/FST95-A30485 (read from a scan)
 - [Diaz-Alvarez 2021] E. Diaz-Alvarez. Experimental study on deuterium extraction from liquid Pb-Li with the vacuum sieve tray technique for the European DEMO fusion reactor. Doctoral thesis, KIT (2021). https://publikationen.bibliothek.kit.edu/1000142627
 - [Meschini 2023] S. Meschini, S.E. Ferry, R. Delaporte-Mathurin, D.G. Whyte. Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants. Nuclear Fusion 63, 126005 (2023). https://doi.org/10.1088/1741-4326/acf3fc

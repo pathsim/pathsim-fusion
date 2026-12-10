@@ -342,17 +342,17 @@ No FC-13 block covers this model. A single-wall tube bank into a sink at zero pa
 
 ### Model C: Double-wall tube with swept annulus
 
-**Idea.** Two walls in series with a swept gap between them. The gap is a third well-mixed node whose tritium is carried to detritiation. No ready 0-D model was found; this is **own construction** from the wall-flux relations above.
+**Idea.** Two walls in series with a swept gap between them. The gap is a third well-mixed node whose tritium is carried to detritiation. No ready 0-D model was found; the gap is written as a stirred-tank node [Hattab 2026, eq. 23] fed and drained by the wall-flux relations above.
 
 **State variable.** Tritium partial pressure p_gap in the annulus (gas amount n_gap).
 
-**Equations (own construction).** Inner-wall flux J_1 from model B with back-pressure neglected. Outer wall from the diffusion-limited form of [Franza 2013, eq. 3.23]:
+**Equations.** The gap balance is [Hattab 2026, eq. 23] for the gap inventory: the inner-wall flux J_1 from model B (back-pressure neglected) as the source, the outer wall in the diffusion-limited form of [Franza 2013, eq. 3.23] as a sink, and the sweep outflow at the tritium mole fraction p_gap / p_tot of an ideal gas [Lienhard 2024, eq. 11.15]. The outflow is taken equal to the sweep inflow, which holds while tritium is dilute in the sweep gas:
 
 $$
 \frac{dn_{gap}}{dt} = A_1 J_1(C_B) - \frac{P_2 A_2}{PRF_2 \, \Delta x_2} \sqrt{p_{gap}} - \dot n_{sweep} \, \frac{p_{gap}}{p_{tot}}
 $$
 
-::source[own construction, built on Franza 2013 eq. 3.23]{status=own}
+::source[Hattab 2026, eq. 23; outer wall from Franza 2013, eq. 3.23; mole fraction from Lienhard 2024, eq. 11.15]{status=verified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -367,7 +367,7 @@ $$
 
 ```python title="Swept gap balance as functions"
 def gap_rhs(into_gap, p_gap, perm_2, area_2, prf_2, dx_2, sweep, p_tot):
-    """Gap balance (own construction): in through wall 1, out through wall 2 and the sweep."""
+    """Gap balance: in through wall 1, out through wall 2 and the sweep [mol/s]."""
     outer = perm_2 * area_2 / (prf_2 * dx_2) * np.sqrt(p_gap)
     return into_gap - outer - sweep * p_gap / p_tot
 
@@ -461,6 +461,8 @@ Of the 25 % that leaves the PbLi, the sweep carries 94 % and 6 % crosses the out
 - [Franza 2013] F. Franza. Tritium transport analysis in HCPB DEMO blanket with the FUS-TPC code. KIT Scientific Reports 7642 (2013). https://publikationen.bibliothek.kit.edu/1000034375
 - [Forsberg 2017] C. Forsberg, S. Lam, D. Carpenter, D. Whyte, R. Scarlat, C. Contescu, L. Wei, J. Stempien, et al. Tritium control and capture in salt-cooled fission and fusion reactors: status, challenges, and path forward. Nuclear Technology 197, 119-139 (2017). https://doi.org/10.13182/NT16-101 (read at https://www.osti.gov/pages/servlets/purl/1394392)
 - [Meschini 2023] S. Meschini, S.E. Ferry, R. Delaporte-Mathurin, D.G. Whyte. Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants. Nuclear Fusion 63, 126005 (2023). https://doi.org/10.1088/1741-4326/acf3fc
+- [Hattab 2026] F. Hattab, Y. Igitkhanov, V. Narcisi, A. Santucci, F. Giannetti, G.V. Centomani, P.A. Staniec, R. Kembleton, T. Giegerich. Analysis and modelling of Inner Fuel Cycle performance using exhaust bypass and Direct Internal Recycling. Fusion Engineering and Design 225, 115668 (2026). https://doi.org/10.1016/j.fusengdes.2026.115668 (eq. 23 read)
+- [Lienhard 2024] J.H. Lienhard IV, J.H. Lienhard V. A Heat Transfer Textbook, 6th ed., v6.00 (2024). https://ahtt.mit.edu/wp-content/uploads/2024/04/AHTTv600.pdf (open textbook; eq. 11.15 read)
 - [Narcisi 2024] V. Narcisi, A. Santucci. Analysis of the integral zeolite molecular sieve process for helium CPS application. Fusion Engineering and Design 202, 114321 (2024). Read at https://iris.enea.it/bitstream/20.500.12079/82808/1/Analysis%20of%20the%20integral%20zeolite%20molecular%20sieve%20process%20for%20helium%20CPS%20application.pdf
 - [Ali-Khan 1978] I. Ali-Khan, K.J. Dietz, F.G. Waelbroeck, P. Wienhold. The rate of hydrogen release out of clean metallic surfaces. Journal of Nuclear Materials 76-77, 337-343 (1978). https://doi.org/10.1016/0022-3115(78)90167-8 (record only; cited via Alberghi 2022)
 - [Urgorri 2017] F.R. Urgorri, C. Moreno, E. Carella, D. Rapisarda, I. Fernandez-Berceruelo, I. Palermo, A. Ibarra. Tritium transport modeling at system level for the EUROfusion dual coolant lithium-lead breeding blanket. Nuclear Fusion 57, 116045 (2017). https://doi.org/10.1088/1741-4326/aa7f9d (models the heat exchanger as a steel membrane between PbLi and water; publisher page)

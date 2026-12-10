@@ -37,21 +37,21 @@ In the EU-DEMO KALPUREX process these are liquid ring pumps with mercury as the 
 
 ## L1 model options
 
-No dedicated 0-D model of a tritium roughing pump was found in the literature opened. What exists is the constant-speed stage model inside the KIT fuel cycle simulator and an ideal-gas inventory estimate. Models B and C are own constructions from standard relations.
+No dedicated 0-D model of a tritium roughing pump was found in the literature opened. What exists is the constant-speed stage model inside the KIT fuel cycle simulator and an ideal-gas inventory estimate. Model B closes a published pressure-throughput relation with an own compression-ratio assumption; Model C is an own model built from published balance equations.
 
 ### Model A: Cascade of constant-speed stages with interstage volumes (Schwenzer vacuum network)
 
-Each pump stage moves gas at a fixed volumetric speed taken at its inlet pressure. Stages are separated by gas volumes (ring line, transfer line) whose pressures are the states. Sequential ring pump stages that sit together are merged into one unit with the speed of the first stage [Schwenzer 2024, Sec. 5.2.3]. The thesis describes this in words; the balance below is a transcription.
+Each pump stage moves gas at a fixed volumetric speed taken at its inlet pressure. Stages are separated by gas volumes (ring line, transfer line) whose pressures are the states. Sequential ring pump stages that sit together are merged into one unit with the speed of the first stage [Schwenzer 2024, Sec. 5.2.3]. The thesis describes this in words; the balance below is the pumped-volume balance of [Teichmann 2024].
 
 State variables: pressure (or species content) in each interstage volume; all volumes isothermal at 300 K.
 
-Interstage volume balance (transcription of [Schwenzer 2024, Sec. 5.2.3]):
+Interstage volume balance: the balance of a pumped isothermal volume of [Teichmann 2024, eq. 8], written for one stage of speed S_k, with the gas load Q_k delivered by the stage upstream plus the molar bypass flow:
 
 $$
-\frac{V_k}{R\,T}\, \frac{dp_k}{dt} = \frac{S_{k-1}\; p_{k-1}}{R\,T} - \frac{S_k\; p_k}{R\,T} + F_{k,\mathrm{bypass}}
+V_k\, \frac{dp_k}{dt} = -S_k\, p_k + Q_k , \qquad Q_k = S_{k-1}\, p_{k-1} + R\, T\, F_{k,\mathrm{bypass}}
 $$
 
-::source[own construction, built on Schwenzer 2024 section 5.2.3]{status=own}
+::source[Teichmann 2024, eq. 8]{status=verified}
 
 Stage speed from the number of parallel pumps [Schwenzer 2024, Sec. 5.2.3]:
 
@@ -203,19 +203,19 @@ print(f"{p_ring[-1]:.0f} Pa, {inventory[-1] * 3.016:.0f} g")
 
 ### Model B: Liquid ring stage with ultimate pressure (own construction)
 
-A positive displacement stage loses speed as its inlet approaches the ultimate pressure it can reach against a given outlet pressure. The simplest closure uses a fixed stage compression ratio. This is own construction from the standard behaviour of displacement pumps; no textbook source for the formula was confirmed. The measured anchor points are from the mercury ring pump tests at KIT.
+A positive displacement stage loses speed as its inlet approaches the ultimate pressure it can reach against a given outlet pressure. The simplest closure uses a fixed stage compression ratio. The pressure-throughput relation with an ultimate pressure is published [Chiggiato 2020, eq. 1]; tying the ultimate pressure to the outlet pressure by a fixed compression ratio is own construction. The measured anchor points are from the mercury ring pump tests at KIT.
 
 State variables: as Model A.
 
-Stage speed with roll-off toward the ultimate pressure (own construction):
+Inlet pressure of a stage of speed S_0 that carries the throughput Q, with p_ult the ultimate pressure, reached at zero gas load [Chiggiato 2020, eq. 1]. The net speed Q / p_in = S_0 (1 - p_ult / p_in) therefore falls to zero at the ultimate pressure:
 
 $$
-S(p_{\mathrm{in}}, p_{\mathrm{out}}) = S_0 \left( 1 - \frac{p_{\mathrm{out}}}{K_0\; p_{\mathrm{in}}} \right)
+p_{\mathrm{in}} = \frac{Q}{S_0} + p_{\mathrm{ult}}
 $$
 
-::source[own construction]{status=own}
+::source[Chiggiato 2020, eq. 1]{status=verified}
 
-Ultimate inlet pressure of the stage at zero throughput (own algebra from the line above):
+Ultimate inlet pressure from a fixed zero-flow compression ratio K_0 against the outlet pressure (own construction):
 
 $$
 p_{\mathrm{ult}} = \frac{p_{\mathrm{out}}}{K_0}
@@ -275,25 +275,25 @@ No block in the package yet.
 
 ### Model C: Batch cryogenic roughing stage (ITER type, own construction)
 
-ITER roughs with a cryogenic viscous compressor: gas released by the torus cryopumps is pre-cooled at 80 K and condensed with 4.5 K supercritical helium, then regenerated to a few hundred pascal where piston pumps take over [Giegerich 2016, Sec. 2.3.3]. For a system model this is an accumulator with a regeneration schedule, the same structure as FC-3 Model B. The equations are own construction.
+ITER roughs with a cryogenic viscous compressor: gas released by the torus cryopumps is pre-cooled at 80 K and condensed with 4.5 K supercritical helium, then regenerated to a few hundred pascal where piston pumps take over [Giegerich 2016, Sec. 2.3.3]. For a system model this is an accumulator with a regeneration schedule, the same structure as FC-3 Model B. The model is own construction; its two equations are special cases of the stirred-tank balance of [Hattab 2026, eqs. 23, 24].
 
 State variables: condensed inventory I_i per species; mode (collecting or regenerating).
 
-Accumulation while collecting (own construction):
+Accumulation while collecting, the balance of [Hattab 2026, eq. 23] with the inflow only, since nothing leaves the compressor:
 
 $$
 \frac{dI_i}{dt} = F_{i,\mathrm{in}}
 $$
 
-::source[own construction]{status=own}
+::source[Hattab 2026, eq. 23]{status=verified}
 
-Release during regeneration into the mechanical pumps (own construction):
+Release during regeneration into the mechanical pumps, the same balance with no inflow and the outflow set by a residence time [Hattab 2026, eq. 24]:
 
 $$
 \frac{dI_i}{dt} = -\frac{I_i}{\tau_{\mathrm{rel}}}
 $$
 
-::source[own construction]{status=own}
+::source[Hattab 2026, eq. 24]{status=verified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -356,7 +356,9 @@ No block in the package yet for this component. The FC-3 block `BatchCryopump` h
 - [Giegerich 2014] T. Giegerich, C. Day, "The KALPUREX-process - A new vacuum pumping process for exhaust gases in fusion power plants", Fusion Engineering and Design 89 (2014) 1476. https://doi.org/10.1016/j.fusengdes.2014.03.082 (full text read)
 - [Day 2022] C. Day et al., "The pre-concept design of the DEMO tritium, matter injection and vacuum systems", Fusion Engineering and Design 179 (2022) 113139. https://doi.org/10.1016/j.fusengdes.2022.113139
 - [Meschini 2023] S. Meschini, S. E. Ferry, R. Delaporte-Mathurin, D. G. Whyte, "Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants", Nuclear Fusion 63 (2023) 126005. https://doi.org/10.1088/1741-4326/acf3fc
-- [Teichmann 2024] T. Teichmann, X. Luo, T. Giegerich, C. Day, "Study of the Effective Torus Exhaust High Vacuum Pumping System Performance in the Inner Tritium Plant Loop of EU-DEMO", Fusion Science and Technology 80 (2024) 399-410. https://doi.org/10.1080/15361055.2023.2229679 (context for the backing-pump interface)
+- [Teichmann 2024] T. Teichmann, X. Luo, T. Giegerich, C. Day, "Study of the Effective Torus Exhaust High Vacuum Pumping System Performance in the Inner Tritium Plant Loop of EU-DEMO", Fusion Science and Technology 80 (2024) 399-410. https://doi.org/10.1080/15361055.2023.2229679 (context for the backing-pump interface; eq. 8 read)
+- [Chiggiato 2020] P. Chiggiato, "Outgassing properties of vacuum materials for particle accelerators", Proceedings of the 2017 CERN-Accelerator-School course on Vacuum for Particle Accelerators, Glumslöv, Sweden, arXiv:2006.07124 (2020). https://arxiv.org/abs/2006.07124 (eq. 1 read)
+- [Hattab 2026] F. Hattab, Y. Igitkhanov, V. Narcisi, A. Santucci, F. Giannetti, G. V. Centomani, P. A. Staniec, R. Kembleton, T. Giegerich, "Analysis and modelling of Inner Fuel Cycle performance using exhaust bypass and Direct Internal Recycling", Fusion Engineering and Design 225 (2026) 115668. https://doi.org/10.1016/j.fusengdes.2026.115668 (eqs. 23, 24 read)
 - [Giegerich 2017] T. Giegerich, C. Day, M. Jäger, "Mercury ring pump proof-of-principle testing in the THESEUS facility", Fusion Engineering and Design 124 (2017) 809-813. https://doi.org/10.1016/j.fusengdes.2017.03.119 (read as EUROfusion preprint WPTFV-CP(16) 15425, https://scipub.euro-fusion.org/wp-content/uploads/eurofusion/WPTFVCP16_15425_submitted.pdf; page numbers may differ from the journal version)
 - [Baylor 2011] L. R. Baylor, S. J. Meitner, C. N. Barbier, S. K. Combs, R. C. Duckworth, T. D. Edgemon, D. A. Rasmussen, M. P. Hechler, R. Kersevan, M. Dremel, R. J. H. Pearce, J. Boissin, "Cryogenic Viscous Compressor Development and Modeling for the ITER Vacuum System", 24th IEEE/NPSS Symposium on Fusion Engineering, Chicago (2011). https://www.ornl.gov/publication/cryogenic-viscous-compressor-development-and-modeling-iter-vacuum-system (abstract only)
 - [US ITER 2016] US ITER, "ITER pump design benefits from testing at ORNL Spallation Neutron Source cryogenic facility", news article (4 August 2016). https://usiter.ornl.gov/news/iter-pump-design-benefits-from-testing-at-ornl-spallation-neutron-source-cryogenic-facility/ (web page, not a paper)

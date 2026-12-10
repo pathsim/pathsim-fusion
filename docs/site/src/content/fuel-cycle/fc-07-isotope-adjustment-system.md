@@ -220,21 +220,21 @@ $$
 
 ::source[Shaw 2017, p. 6 of the preprint, unnumbered]{status=verified}
 
-Column inventory of the semi-continuous process from a global material balance; [Schwenzer 2022, p. 668] gives the steps and numbers in words, the formula is own construction:
+Column inventory of the semi-continuous process from a global material balance [Schwenzer 2022, p. 668]: the tritium flow times its residence time, the relation $\dot m_i = I_i / \tau_i$ of [Meschini 2023, p. 12] solved for the inventory. Schwenzer feeds and extracts 8 % of the column inventory per 2380 s cycle and obtains a residence time of 29 750 s, that is $\tau_{\mathrm{col}} = t_{\mathrm{cycle}} / f_{\mathrm{exch}}$:
 
 $$
-I_{\mathrm{col}} = F\,x_{T}\,\frac{t_{\mathrm{cycle}}}{f_{\mathrm{exch}}}
+I_{\mathrm{col}} = F\,x_{T}\,\tau_{\mathrm{col}}
 $$
 
-::source[own construction, built on Schwenzer 2022 p. 668]{status=own}
+::source[Meschini 2023, p. 12, below eq. 40]{status=verified}
 
-Dynamic form with heavy and light product split (own construction, L0 form with a physically derived residence time):
+Dynamic form, the residence-time balance of [Meschini 2023, eq. 20] for the columns alone, with the feed as the only inflow, no loss fraction and decay neglected:
 
 $$
-\frac{dI_{\mathrm{col}}}{dt} = F\,x_{T,\mathrm{feed}} - \frac{f_{\mathrm{exch}}}{t_{\mathrm{cycle}}}\,I_{\mathrm{col}}
+\frac{dI_{\mathrm{col}}}{dt} = F\,x_{T,\mathrm{feed}} - \frac{I_{\mathrm{col}}}{\tau_{\mathrm{col}}}
 $$
 
-::source[own construction]{status=own}
+::source[Meschini 2023, eq. 20]{status=verified}
 
 Sorbent equilibrium that drives the swing, integral van 't Hoff form [Schwenzer 2024, eq. 4.18]; see the caveat on the pressure reference below:
 
@@ -257,7 +257,7 @@ $$
 | F | flow through the IRPR columns | 11.1 Pa m^3/s | [Schwenzer 2022] |
 | t_cycle | cycle time | 2380 s (30-60 min for comparable systems) | [Schwenzer 2022] |
 | f_exch | column inventory exchanged per cycle | 8 % | [Schwenzer 2022] |
-| - | resulting residence time | 29 750 s | [Schwenzer 2022] |
+| τ_col | resulting residence time, t_cycle / f_exch | 29 750 s | [Schwenzer 2022] |
 | x_T feed | tritium mole fraction of the feed | 0.495 | [Schwenzer 2022] |
 | I_col | column tritium inventory | 433.7 g | [Schwenzer 2022] |
 | I_tanks | feed, heavy, light buffer tanks | 74.1, 43.7, 5.1 g in 0.15, 0.075, 0.015 m^3 | [Schwenzer 2022, Table III] |
@@ -366,6 +366,7 @@ Start with Model A, because the delivered D:T ratio is the commanded output of t
 
 - [Gómez-Pérez 2026] C. A. Gómez-Pérez, M. van Berkel, L. Özkan, "Dynamic analysis and control design for the gas distribution and storage system of the tritium fuel cycle in EU-DEMO", arXiv:2607.10866 (2026). https://arxiv.org/abs/2607.10866 (preprint, full text read)
 - [Schwenzer 2022] J. C. Schwenzer, C. Day, T. Giegerich, A. Santucci, "Operational Tritium Inventories in the EU-DEMO Fuel Cycle", Fusion Science and Technology 78(8), 664-675 (2022). https://doi.org/10.1080/15361055.2022.2101834 (full text read)
+- [Meschini 2023] S. Meschini, S. E. Ferry, R. Delaporte-Mathurin, D. G. Whyte, "Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants", Nuclear Fusion 63, 126005 (2023). https://doi.org/10.1088/1741-4326/acf3fc (full text read)
 - [Schwenzer 2024] J. C. Schwenzer, "A Process Simulator for the Prediction and Optimization of the Operation of the Fuel Cycle of a Fusion Power Plant", Dissertation, Karlsruhe Institute of Technology (2024). https://doi.org/10.5445/IR/1000175224 (full text read)
 - [Day 2022] C. Day et al., "The pre-concept design of the DEMO tritium, matter injection and vacuum systems", Fusion Engineering and Design 179, 113139 (2022). https://doi.org/10.1016/j.fusengdes.2022.113139 (full text read)
 - [Shaw 2017] R. C. R. Shaw, B. Butler, "Applicability of a Cryogenic Distillation System for D-T Isotope Rebalancing and Protium Removal in a DEMO Power Plant", EUROfusion preprint WPTFV-PR(17) 18065 (2017), submitted to Fusion Engineering and Design. https://scipub.euro-fusion.org/wp-content/uploads/eurofusion/WPTFVPR17_18065_submitted.pdf (full text of the preprint read; the intermediate equation for x_B is printed there with a missing plus sign, the flow formula above is the line that follows it)

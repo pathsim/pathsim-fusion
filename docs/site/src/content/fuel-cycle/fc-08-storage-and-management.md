@@ -71,29 +71,29 @@ $$
 
 ::source[Schwenzer 2024, eq. 4.18]{status=verified}
 
-Exchange rate between gas and solid, the first-order law used for hydride columns in [Schwenzer 2024, eq. 4.22], applied here to the whole bed:
+Exchange rate between gas and solid, the first-order law used for hydride columns in [Schwenzer 2024, eq. 4.22], applied here to the whole bed as a single volume element (V_bed in place of dV):
 
 $$
 \Phi = k\,V_{\mathrm{bed}}\left(p - p^{*}(T)\right)
 $$
 
-::source[own construction, built on Schwenzer 2024 eq. 4.22]{status=own}
+::source[Schwenzer 2024, eq. 4.22]{status=verified}
 
-Solid hold-up of tritium (own construction; absorption positive, decay removes tritium):
+Solid hold-up of tritium, the storage balance of [Meschini 2023, eq. A.11] (inflows minus delivery minus decay) with the net uptake from the gas, two atoms per absorbed T2 molecule, in place of inflows minus delivery; absorption is positive:
 
 $$
 \frac{dn_{s,T}}{dt} = 2\,\Phi_{T_2} - \lambda\,n_{s,T}
 $$
 
-::source[own construction]{status=own}
+::source[Meschini 2023, eq. A.11]{status=verified}
 
-Gas hold-up in the bed free volume, ideal gas as in the gas-volume model of [Schwenzer 2024, section 4.3.7] (balance is own construction):
+Gas hold-up in the bed free volume: the isothermal ideal-gas vessel balance of [Gómez-Pérez 2026, eq. 3], multiplied by V_g / (R T), with the uptake into the solid as one more outflow. Like the source it takes the temperature as constant over a time step; [Schwenzer 2024, section 4.3.7] uses the same ideal-gas volume model:
 
 $$
 \frac{V_g}{R T}\,\frac{dp}{dt} = F_{\mathrm{in}} - F_{\mathrm{out}} - \Phi
 $$
 
-::source[own construction, built on Schwenzer 2024 section 4.3.7]{status=own}
+::source[Gómez-Pérez 2026, eq. 3]{status=verified}
 
 Lumped energy balance (own construction; Delta H is the heat released per mole of gas absorbed):
 
@@ -234,13 +234,13 @@ $$
 
 ::source[Gómez-Pérez 2026, eq. 15]{status=verified}
 
-Inventory bookkeeping (own construction, L0 form without an outflow time constant):
+Inventory bookkeeping, the storage balance of [Meschini 2023, eq. A.11] with its inflows lumped into $\dot m_{\mathrm{in}}$ and the fuelling demand $\dot N_{T,\mathrm{burn}}/\mathrm{TBE}$ replaced by the delivered flow; there is no outflow time constant:
 
 $$
 \frac{dI}{dt} = \dot m_{\mathrm{in}} - \dot m_{\mathrm{del}} - \lambda I
 $$
 
-::source[own construction]{status=own}
+::source[Meschini 2023, eq. A.11]{status=verified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

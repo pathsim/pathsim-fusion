@@ -72,13 +72,13 @@ $$
 
 ::source[Delaporte-Mathurin 2025, eq. 3 (arXiv preprint)]{status=verified}
 
-For a plant blanket a flow-through term must be added. This extension is **own construction** (standard well-mixed tank), not from the paper:
+For a plant blanket a flow-through term must be added. The BABY paper has none; the balance with it is the stirred-tank balance of [Hattab 2026, eq. 23], written for the inventory V c: the bred tritium as a source, the inflow at c_in, the outflow at the tank concentration c, and the release paths and decay as sinks:
 
 $$
 V \frac{dc}{dt} = \mathrm{TBR}\,\dot N_\mathrm{burn} + \dot V \left( c_\mathrm{in} - c \right) - \sum_i A_i k_i c - \lambda V c
 $$
 
-::source[own construction]{status=own}
+::source[Hattab 2026, eq. 23]{status=verified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -146,17 +146,17 @@ Per square metre of interface, the wall takes 3.9 % of the release with the BABY
 
 ### Model B: Well-mixed breeder with series-resistance wall flux (Sieverts or Henry)
 
-**Idea.** Keep one breeder node, but compute the wall loss from a physical resistance chain: liquid boundary layer, solubility jump at the interface, diffusion through the wall. The chain has published closed forms for both PbLi (Sieverts) and FLiBe (Henry). Combining them with a tank balance is **own construction**; each flux law is cited.
+**Idea.** Keep one breeder node, but compute the wall loss from a physical resistance chain: liquid boundary layer, solubility jump at the interface, diffusion through the wall. The chain has published closed forms for both PbLi (Sieverts) and FLiBe (Henry). The tank balance is the stirred-tank balance of [Hattab 2026, eq. 23]; each flux law is cited.
 
 **State variable.** Bulk breeder concentration C_B.
 
-**Balance (own construction):**
+**Balance**, [Hattab 2026, eq. 23] for the inventory V C_B, with the wall flux and decay as sinks:
 
 $$
 V \frac{dC_B}{dt} = \mathrm{TBR}\,\dot N_\mathrm{burn} + \dot V \left( C_\mathrm{in} - C_B \right) - A_w J_w(C_B) - \lambda V C_B
 $$
 
-::source[own construction]{status=own}
+::source[Hattab 2026, eq. 23]{status=verified}
 
 **Wall flux, Sieverts liquid (PbLi), tube geometry, downstream concentration near zero** [Humrickhouse 2015, eqs. 8-9]:
 
@@ -418,6 +418,7 @@ No block in the package yet.
 
 - [Abdou 2021] M. Abdou, M. Riva, A. Ying, C. Day, A. Loarte, L. Baylor, P. Humrickhouse, T. Fuerst, et al. Physics and technology considerations for the deuterium-tritium fuel cycle and conditions for tritium fuel self sufficiency. Nuclear Fusion 61, 013001 (2021). https://doi.org/10.1088/1741-4326/abbf35
 - [Meschini 2023] S. Meschini, S.E. Ferry, R. Delaporte-Mathurin, D.G. Whyte. Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants. Nuclear Fusion 63, 126005 (2023). https://doi.org/10.1088/1741-4326/acf3fc
+- [Hattab 2026] F. Hattab, Y. Igitkhanov, V. Narcisi, A. Santucci, F. Giannetti, G.V. Centomani, P.A. Staniec, R. Kembleton, T. Giegerich. Analysis and modelling of Inner Fuel Cycle performance using exhaust bypass and Direct Internal Recycling. Fusion Engineering and Design 225, 115668 (2026). https://doi.org/10.1016/j.fusengdes.2026.115668 (eq. 23 read)
 - [Delaporte-Mathurin 2025] R. Delaporte-Mathurin et al. Advancing tritium self-sufficiency in fusion power plants: insights from the BABY experiment. Nuclear Fusion 65, 026037 (2025). https://doi.org/10.1088/1741-4326/ada2ab (full text read as arXiv:2412.02721; equation numbers may differ from the journal version)
 - [Humrickhouse 2015] P.W. Humrickhouse, B.J. Merrill. Vacuum permeator analysis for extraction of tritium from DCLL blankets. Fusion Science and Technology 68, 295-302 (2015). https://doi.org/10.13182/FST14-941 (full text read as preprint INL/CON-14-32207, https://www.osti.gov/servlets/purl/1236843; equation numbers may differ from the journal version)
 - [Rader 2018] J.D. Rader, M.S. Greenwood, P.W. Humrickhouse. Verification of Modelica-based models with analytical solutions for tritium diffusion. Nuclear Technology 203, 58-65 (2018). https://doi.org/10.1080/00295450.2018.1431505 (full text read as accepted manuscript, https://www.osti.gov/servlets/purl/1454407; equation numbers may differ from the journal version)
