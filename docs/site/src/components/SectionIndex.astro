@@ -1,0 +1,165 @@
+---
+// The index of a collection of component pages, as ruled rows.
+import Base from '../layouts/Base.astro';
+import { url, PDF_COMPONENTS } from '../lib/url';
+import { collection, blocksOf, technologies } from '../lib/content';
+import BlockIcon from './BlockIcon.astro';
+
+interface Props {
+  name: string;
+  title: string;
+  lead: string;
+  groups?: { title: string; from: number; to: number; intro?: string }[];
+}
+const { name, title, lead, groups = [{ title: '', from: 0, to: 1e9 }] } = Astro.props;
+const pages = await Promise.all(
+  collection(name).map(async (p) => ({
+    page: p,
+    l0: blocksOf(p.slug, 'L0').map((b) => b.name),
+    l1: blocksOf(p.slug, 'L1').map((b) => b.name),
+    models: p.data.technologies?.length ?? (await technologies(p)).length,
+  })),
+);
+---
+<Base title={title} description={lead}>
+  <div class="wrap">
+    <header>
+      <h1>{title}</h1>
+      <p class="lead">{lead}</p>
+      <p class="download"><a class="link" href={PDF_COMPONENTS} download>Download all components as one PDF</a></p>
+      <slot />
+    </header>
+    {groups.map((g) => (
+      <section>
+        {g.title && <h2>{g.title}</h2>}
+        {g.intro && <p class="intro">{g.intro}</p>}
+        <ol class="ledger">
+          {pages.filter(({ page }) => page.data.order >= g.from && page.data.order < g.to).map(({ page, l0, l1, models }) => (
+            <li>
+              <a class="row" href={url(`${name}/${page.slug}/`)}>
+                <BlockIcon name={page.data.icon ?? l0[0] ?? l1[0] ?? ''} size={112} />
+                <span class="what">
+                  <span class="num">{page.data.id}</span>
+                  <span class="name">{page.data.title}{page.data.aka && <span class="aka"> ({page.data.aka})</span>}</span>
+                  <span class="models">{models} {models === 1 ? 'model' : 'models'}</span>
+                </span>
+                <span class="blocks">
+                  {[...l0.map((b) => [b, 'L0']), ...l1.map((b) => [b, 'L1'])].map(([b, level]) => (
+                    <span class="block"><BlockIcon name={b} size={72} /><span><code>{b}</code><span class="level">{level}</span></span></span>
+                  ))}
+                  {l0.length + l1.length === 0 && <span class="level">No block in the package yet</span>}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .intro {
+    color: var(--color-ink-2);
+    margin-top: var(--space-sm);
+  }
+  .download {
+    font-size: var(--text-sm);
+    margin-top: var(--space-md);
+  }
+  header {
+    padding-top: var(--space-2xl);
+  }
+  h1 {
+    font-size: var(--text-page);
+  }
+  .lead {
+    margin-top: var(--space-md);
+  }
+  section {
+    margin-top: var(--space-2xl);
+  }
+  h2 {
+    font-size: var(--text-section);
+  }
+  .ledger {
+    margin-top: var(--space-lg);
+  }
+  .row {
+    align-items: center;
+    display: grid;
+    gap: var(--space-xs) var(--space-lg);
+    grid-template-columns: 112px minmax(0, 1fr) minmax(0, 1.4fr);
+    padding: var(--space-md) 0;
+    text-decoration: none;
+    transition: background-color var(--dur-micro);
+  }
+  .row:hover {
+    background: var(--color-paper-2);
+  }
+  .row > :global(.block-icon:first-child) {
+    grid-column: 1;
+  }
+  .what {
+    grid-column: 2;
+  }
+  .num,
+  .models,
+  .aka,
+  .level {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+  .aka {
+    font-weight: 400;
+  }
+  .num,
+  .models {
+    display: block;
+  }
+  .name {
+    color: var(--color-ink);
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    font-weight: 600;
+    line-height: 1.2;
+    transition: color var(--dur-micro);
+  }
+  .row:hover .name {
+    color: var(--color-accent);
+  }
+  .blocks {
+    display: grid;
+    gap: var(--space-xs) var(--space-lg);
+    grid-column: 3;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+  .block {
+    align-items: center;
+    display: flex;
+    font-size: var(--text-sm);
+    gap: var(--space-sm);
+    min-width: 0;
+  }
+  .block code {
+    color: var(--color-ink-2);
+    display: block;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+  }
+  .block .level {
+    display: block;
+  }
+  @media (max-width: 800px) {
+    .row {
+      grid-template-columns: 72px 1fr;
+    }
+    .row > :global(.block-icon:first-child) {
+      width: 72px !important;
+    }
+    .blocks {
+      grid-column: 2;
+    }
+  }
+</style>

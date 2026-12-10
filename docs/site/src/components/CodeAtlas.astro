@@ -1,0 +1,260 @@
+---
+// Every code of the survey against the scale it works at. Codes at different
+// scales are not alternatives, so the table shows the scale first and lets the
+// reader filter by what a code is for and whether it can be obtained.
+import data from '../data/codes.json';
+
+interface Props {
+  print?: boolean;
+}
+const { print = false } = Astro.props;
+
+const SCALES = [
+  ['Atomistic', 'Atomistic to mesoscale: supplies diffusivities, trap energies, solubilities'],
+  ['Material', 'Material: nm to mm, transport in a solid, 1-D to 3-D'],
+  ['Component, resolved', 'Component, spatially resolved: mm to m'],
+  ['Component, lumped', 'Component, lumped: 0-D'],
+  ['System', 'System or plant: a network of components'],
+  ['Plant design point', 'Whole-plant systems code: steady design point'],
+];
+const licenceOf = (l: string | null) =>
+  !l ? 'unknown'
+  : l.startsWith('open source') ? 'open'
+  : l.startsWith('commercial') ? 'commercial'
+  : l.startsWith('Dymola') ? 'commercial'
+  : 'closed';
+const LICENCE = { open: 'Open source', commercial: 'Commercial', closed: 'Not available', unknown: 'Not stated' };
+const RELATION = (r: string) =>
+  r.startsWith('this project') ? 'this project'
+  : r.startsWith('compared with') ? 'compared with'
+  : r.startsWith('coupled') ? 'coupled to'
+  : r.startsWith('reference') ? 'reference data'
+  : 'different purpose';
+
+const codes = data.codes
+  .map((c) => {
+    const at = data.scales.map((s) => c.scale.includes(s));
+    return { ...c, at, first: at.indexOf(true), licenceKind: licenceOf(c.licence), relation: RELATION(c.relation_to_pathsim_fusion) };
+  })
+  .sort((a, b) => (a.id === 'pathsim-fusion' ? -1 : b.id === 'pathsim-fusion' ? 1 : b.first - a.first || a.name.localeCompare(b.name)));
+const domains = [...new Set(codes.flatMap((c) => c.domain))].sort();
+---
+<div class="atlas" data-atlas>
+  {!print && (
+    <div class="filters">
+      <fieldset>
+        <legend>Used for</legend>
+        <button type="button" data-filter="domain" data-value="" aria-pressed="true">All</button>
+        {domains.map((d) => (<button type="button" data-filter="domain" data-value={d} aria-pressed="false">{d}</button>))}
+      </fieldset>
+      <fieldset>
+        <legend>Availability</legend>
+        <button type="button" data-filter="licence" data-value="" aria-pressed="true">All</button>
+        {Object.entries(LICENCE).slice(0, 3).map(([k, v]) => (<button type="button" data-filter="licence" data-value={k} aria-pressed="false">{v}</button>))}
+      </fieldset>
+      <p class="count" aria-live="polite"><span data-count>{codes.length}</span> of {codes.length} codes</p>
+    </div>
+  )}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th rowspan="2">Code</th>
+          <th colspan={SCALES.length} class="scale-head">Scale it works at</th>
+          <th rowspan="2">Time</th>
+          <th rowspan="2">Availability</th>
+          <th rowspan="2">For PathSim-Fusion</th>
+        </tr>
+        <tr class="scales">
+          {SCALES.map(([short, long]) => (<th title={long}><span>{short}</span></th>))}
+        </tr>
+      </thead>
+      <tbody>
+        {codes.map((c) => (
+          <tr data-domain={c.domain.join('|')} data-licence={c.licenceKind} class:list={{ ours: c.id === 'pathsim-fusion' }}>
+            <th scope="row">
+              <details>
+                <summary>{c.name}</summary>
+                <div class="more">
+                  {c.developer && <p>{c.developer}. {c.platform}.</p>}
+                  {c.licence && <p>Licence: {c.licence}.</p>}
+                  {c.fusion_use?.text && (
+                    <p>
+                      Fusion use: {c.fusion_use.text}.
+                      {c.fusion_use.citation && (<> {c.fusion_use.url ? <a href={c.fusion_use.url}>{c.fusion_use.citation}</a> : c.fusion_use.citation}.</>)}
+                    </p>
+                  )}
+                  {c.notes && <p>{c.notes}</p>}
+                  <p class="evidence">
+                    Basis: {c.evidence}{c.search_only_fields.length > 0 && `; from search results only: ${c.search_only_fields.join(', ')}`}.
+                    {c.url_visited && (<> <a href={c.url_visited}>Source</a></>)}
+                  </p>
+                </div>
+              </details>
+            </th>
+            {c.at.map((on, i) => (<td class:list={['cell', { on }]} title={on ? SCALES[i][1] : undefined}>{on && <span class="sr-only">{SCALES[i][0]}</span>}</td>))}
+            <td>{c.time ?? ''}</td>
+            <td class:list={{ open: c.licenceKind === 'open' }}>{LICENCE[c.licenceKind]}</td>
+            <td>{c.relation}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">
+    {codes.length} codes, one row each, ordered from plant level down to the material. A filled cell means the code works
+    at that scale. Open a name for the developer, licence, a fusion use with its citation, and what the entry rests on.
+    Retrieved {data.retrieved}.
+  </p>
+</div>
+
+<script>
+  for (const atlas of document.querySelectorAll<HTMLElement>('[data-atlas]')) {
+    const state: Record<string, string> = { domain: '', licence: '' };
+    const rows = [...atlas.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+    const count = atlas.querySelector('[data-count]');
+    atlas.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-filter]');
+      if (!button) return;
+      const key = button.dataset.filter!;
+      state[key] = button.dataset.value ?? '';
+      for (const b of atlas.querySelectorAll<HTMLButtonElement>(`button[data-filter="${key}"]`)) {
+        b.setAttribute('aria-pressed', String(b === button));
+      }
+      let shown = 0;
+      for (const row of rows) {
+        const ok =
+          (!state.domain || row.dataset.domain!.split('|').includes(state.domain)) &&
+          (!state.licence || row.dataset.licence === state.licence);
+        row.hidden = !ok;
+        if (ok) shown++;
+      }
+      if (count) count.textContent = String(shown);
+    });
+  }
+</script>
+
+<style>
+  .atlas {
+    margin-block: var(--space-lg);
+  }
+  .filters {
+    align-items: end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-lg);
+    margin-bottom: var(--space-md);
+  }
+  fieldset {
+    border: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin: 0;
+    padding: 0;
+  }
+  legend {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    margin-bottom: var(--space-2xs);
+    padding: 0;
+  }
+  button {
+    background: none;
+    border: var(--rule-hair) solid var(--color-rule-2);
+    color: var(--color-ink-2);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--text-sm);
+    padding: var(--space-2xs) var(--space-sm);
+  }
+  button:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+  button[aria-pressed='true'] {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent, #fff);
+  }
+  .count {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    margin: 0 0 0 auto;
+  }
+  table {
+    font-size: var(--text-sm);
+  }
+  .scale-head {
+    border-bottom: 0;
+    text-align: center;
+  }
+  .scales th {
+    font-weight: 400;
+    height: 7.5rem;
+    padding: 0 0 var(--space-2xs);
+    vertical-align: bottom;
+    width: 1.75rem;
+  }
+  .scales th span {
+    display: inline-block;
+    transform: rotate(180deg);
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+  }
+  tbody th {
+    font-weight: 400;
+    min-width: 14rem;
+    text-align: left;
+  }
+  summary {
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+  .more {
+    color: var(--color-ink-2);
+    max-width: 34rem;
+    padding: var(--space-2xs) 0 var(--space-xs) var(--space-md);
+  }
+  .more p {
+    margin: var(--space-2xs) 0 0;
+  }
+  .evidence {
+    color: var(--color-muted);
+  }
+  td.cell {
+    padding: var(--space-xs) var(--space-3xs);
+    vertical-align: top;
+  }
+  td.cell.on::before {
+    background: var(--color-grey);
+    content: '';
+    display: block;
+    height: 1.1rem;
+    margin-inline: auto;
+    width: 1.1rem;
+  }
+  tr.ours td.cell.on::before {
+    background: var(--color-accent);
+  }
+  tr.ours summary {
+    color: var(--color-accent);
+  }
+  td.open {
+    font-weight: 600;
+  }
+  .caption {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    margin-top: var(--space-xs);
+  }
+  .sr-only {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+</style>

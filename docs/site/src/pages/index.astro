@@ -1,0 +1,360 @@
+---
+import Base from '../layouts/Base.astro';
+import { url, PATHVIEW, API_DOCS, pathviewModel } from '../lib/url';
+import { collection, allBlocks, blocksOf } from '../lib/content';
+import { renderMarkdown } from '../lib/markdown.mjs';
+import BlockIcon from '../components/BlockIcon.astro';
+
+const iconOf = (p: (typeof fuelCycle)[number]) =>
+  p.data.icon ?? blocksOf(p.slug, 'L0')[0]?.name ?? blocksOf(p.slug)[0]?.name ?? '';
+
+const fuelCycle = collection('fuel-cycle');
+const inner = fuelCycle.filter((p) => p.data.order <= 90);
+const outer = fuelCycle.filter((p) => p.data.order > 90);
+const nBlocks = Object.keys(allBlocks).length;
+
+const example = await renderMarkdown(`
+\`\`\`python title="A closed fuel cycle in four blocks"
+from pathsim import Connection, Simulation
+from pathsim.blocks import Amplifier, Constant, Scope, Splitter
+from pathsim.solvers import RKCK54
+from pathsim_fusion import BreedingBlanket, Plasma, StorageAndManagement, TritiumExtractionSystem
+
+HOUR, DAY = 3600.0, 86400.0
+
+storage = StorageAndManagement(initial_value=1.0)  # start-up inventory [kg]
+plasma = Plasma(tau=0.5 * HOUR)
+blanket = BreedingBlanket(tau=1.25 * HOUR)
+extraction = TritiumExtractionSystem(tau=24 * HOUR, efficiency=0.95)
+
+fuelling = Constant(4.5e-5)  # tritium injected into the plasma [kg/s]
+withdrawal = Amplifier(-1.0)  # the fuelling leaves the storage
+burn = Splitter([0.02, 0.98])  # 2 % of the fuel is burnt
+breeding = Amplifier(1.07)  # tritium breeding ratio
+scope = Scope(labels=["storage", "blanket", "extraction"])
+
+sim = Simulation(
+    blocks=[storage, plasma, blanket, extraction, fuelling, withdrawal, burn, breeding, scope],
+    connections=[
+        Connection(fuelling, plasma[0], withdrawal),
+        Connection(withdrawal, storage[0]),
+        Connection(plasma["outflow"], burn),
+        Connection(burn[0], breeding),
+        Connection(breeding, blanket[0]),
+        Connection(burn[1], storage[1]),
+        Connection(blanket["outflow"], extraction[0]),
+        Connection(extraction["extracted"], storage[2]),
+        Connection(extraction["residual"], blanket[1]),
+        Connection(storage["inventory"], scope[0]),
+        Connection(blanket["inventory"], scope[1]),
+        Connection(extraction["inventory"], scope[2]),
+    ],
+    Solver=RKCK54,
+    dt=1.0,
+    tolerance_lte_rel=1e-6,
+    tolerance_lte_abs=1e-10,
+    log=False,
+)
+sim.run(30 * DAY)
+
+time, (in_storage, in_blanket, in_extraction) = scope.read()
+print(f"lowest storage inventory: {in_storage.min():.3f} kg")
+\`\`\`
+`);
+---
+<Base>
+  <section class="hero band">
+    <div class="wrap">
+      <h1>PathSim-Fusion: fuel cycle and balance of plant models</h1>
+      <p class="lead">
+        PathSim-Fusion is an open-source library of blocks for the tritium fuel cycle and the balance of plant of a
+        fusion power plant. This site gives the equations behind every block, where they come from, the same
+        equations in Python, and the published models and codes the blocks are compared with.
+      </p>
+      <p class="actions">
+        <a class="btn btn-primary-on-band" href={url('fuel-cycle/')}>Fuel cycle components</a>
+        <a class="btn btn-on-band" href={url('studies/')}>Studies</a>
+      </p>
+      <p class="install"><code>pip install pathsim-fusion</code></p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <p class="notice">
+      This site is under construction. Pages are still being written and checked, and the layout is not final.
+    </p>
+  </div>
+
+  <section class="wrap section">
+    <div class="split-head">
+      <h2>Comparison with the published ARC fuel cycle</h2>
+      <a class="link-strong" href={url('studies/')}>All studies</a>
+    </div>
+    <div class="figure-row">
+      <figure>
+        <img src={url('figures/arc-meschini.svg')} alt="Tritium inventories of the breeding blanket, tritium extraction, isotope separation and storage over four days. The PathSim-Fusion line passes through every reference point." width="1056" height="278" />
+        <figcaption>
+          The ARC fuel cycle built from eleven L0 blocks (line) against the output of the original Simulink model
+          (discs), first four days. The lines look thick because the plasma is pulsed, 21 minutes on and 9 off. Reference data: Meschini et al., Nucl. Fusion 63, 126005 (2023), Fig. 8(a).
+        </figcaption>
+      </figure>
+      <ul class="ledger facts">
+        <li>The largest relative difference from the published inventories after the first hour is 6 × 10⁻⁵.</li>
+        <li>The released package has {nBlocks} blocks, with a residence time model for each of the eighteen fuel cycle components.</li>
+        <li>Four cross-code studies so far: the original ARC model, TMAP8 and the PathView paper.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="split-head">
+      <h2>Fidelity levels</h2>
+      <a class="link-strong" href={url('fuel-cycle/fc-11-tritium-extraction-system/')}>A worked example: tritium extraction</a>
+    </div>
+    <dl class="ledger levels">
+      <div>
+        <dt>L0, a residence time</dt>
+        <dd>
+          The component holds an inventory that leaves after a residence time, split by fixed fractions. Enough to
+          close a plant-wide tritium balance and ask how much tritium a plant needs to start.
+        </dd>
+      </div>
+      <div>
+        <dt>L1, lumped physics</dt>
+        <dd>
+          The role splits into technologies. A few states and closed-form relations give the performance from
+          geometry, flows and material properties, so a design change has a consequence.
+        </dd>
+      </div>
+      <div>
+        <dt>Same ports at every level</dt>
+        <dd>
+          A block is replaced by a more detailed one without rewiring the plant model, and the plant keeps running.
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="wrap section">
+    <div class="split-head">
+      <h2>Fuel cycle components</h2>
+      <a class="link-strong" href={url('balance-of-plant/')}>Balance of plant</a>
+    </div>
+    <div class="cycle">
+      {[['Inner fuel cycle', inner], ['Outer fuel cycle', outer]].map(([name, pages]) => (
+        <div>
+          <h3>{name as string}</h3>
+          <ol class="icons">
+            {(pages as typeof fuelCycle).map((p) => (
+              <li>
+                <a href={url(`fuel-cycle/${p.slug}/`)}>
+                  <BlockIcon name={iconOf(p)} size={104} />
+                  <span class="num">{p.data.id}</span>
+                  <span class="name">{p.data.title}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="split-head">
+      <h2>Example</h2>
+      <a class="link-strong" href={API_DOCS}>API reference and notebooks</a>
+    </div>
+    <div class="try">
+      <div class="prose" set:html={example.html} />
+      <div>
+        <p>
+          Blocks are ordinary <a class="link" href="https://pathsim.org">PathSim</a> blocks: connect them, run, read
+          the scope. The example closes the loop between storage, plasma, blanket and extraction and follows the
+          inventories for thirty days. The storage first drains, while the bred tritium is still on its way round, then recovers: its lowest point is the start-up inventory the plant needs.
+        </p>
+        <p>
+          The same model opens in <a class="link" href={PATHVIEW}>PathView</a>, the browser editor for PathSim
+          models: press run and it solves in the browser, with nothing to install. The fusion blocks are in its
+          block library under Fusion.
+        </p>
+        <p><a class="btn" href={pathviewModel('fuel-cycle-basic')}>Open this model in PathView</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="split-head">
+      <h2>State of the art</h2>
+      <a class="link-strong" href={url('state-of-the-art/')}>State of the art</a>
+    </div>
+    <div class="survey">
+      <p>
+        Eighty fuel cycle modelling papers are tabulated: the fifty most cited and thirty recent ones. They name
+        eighteen codes, of which three are open source. Published material data alone spread one component's
+        efficiency from 3 % to 70 %.
+      </p>
+      <p>
+        Where a published model could not be reproduced, or a number could not be checked against its source, the page
+        says so in a marked box. Every citation links to its entry, with a DOI or a direct link.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .notice {
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    padding-block: var(--space-sm);
+  }
+  .hero {
+    padding-block: var(--space-3xl) var(--space-2xl);
+  }
+  .hero h1 {
+    color: var(--color-on-band);
+    font-size: var(--text-display);
+    line-height: 1.05;
+  }
+  .hero .lead {
+    color: var(--color-on-band-2);
+    margin-top: var(--space-lg);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+    margin-top: var(--space-xl);
+  }
+  .btn-primary-on-band {
+    background: var(--color-band-action);
+    border-color: var(--color-band-action);
+    color: var(--color-on-band);
+  }
+  .btn-primary-on-band:hover {
+    background: var(--color-band-action-2);
+    border-color: var(--color-band-action-2);
+    color: var(--color-on-band);
+  }
+  .install {
+    color: var(--color-on-band-2);
+    margin-top: var(--space-lg);
+  }
+  .install code {
+    border: var(--rule-hair) solid var(--color-on-band-rule);
+    padding: var(--space-xs) var(--space-sm);
+  }
+  .section {
+    margin-top: var(--space-3xl);
+  }
+  .figure-row {
+    display: grid;
+    gap: var(--space-xl);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    margin-top: var(--space-lg);
+  }
+  figure img {
+    background: #fff;
+    height: auto;
+    width: 100%;
+  }
+  figcaption {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    margin-top: var(--space-xs);
+  }
+  .facts li {
+    color: var(--color-ink-2);
+    font-size: var(--text-sm);
+    padding: var(--space-sm) 0;
+  }
+  .levels,
+  .cycle {
+    display: grid;
+    gap: var(--space-xl);
+    margin-top: var(--space-lg);
+  }
+  .levels {
+    border-top: 0;
+    gap: 0;
+  }
+  .levels div {
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+    display: grid;
+    gap: var(--space-2xs) var(--space-lg);
+    grid-template-columns: 16rem minmax(0, 1fr);
+    padding: var(--space-md) 0;
+  }
+  .levels dt {
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+  .cycle {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  h3 {
+    font-size: var(--text-title);
+    margin-bottom: var(--space-xs);
+  }
+  .icons {
+    display: grid;
+    gap: var(--space-lg) var(--space-md);
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    list-style: none;
+    margin: var(--space-md) 0 0;
+    padding: 0;
+  }
+  .cycle a {
+    display: grid;
+    gap: var(--space-3xs);
+    justify-items: start;
+    text-decoration: none;
+  }
+  .cycle a :global(.block-icon) {
+    margin-bottom: var(--space-xs);
+  }
+  .cycle .num {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+  .cycle .name {
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .cycle a:hover .name {
+    color: var(--color-accent);
+  }
+  .try {
+    display: grid;
+    gap: var(--space-xl);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    margin-top: var(--space-md);
+  }
+  .try > div:last-child > * + * {
+    margin-top: var(--space-md);
+  }
+  .try :global(figure.code) {
+    margin-top: var(--space-xs);
+  }
+  .survey {
+    columns: 2 22rem;
+    column-gap: var(--space-xl);
+    margin-top: var(--space-lg);
+  }
+  .survey p {
+    break-inside: avoid;
+    margin-bottom: var(--space-md);
+  }
+  @media (max-width: 900px) {
+    .figure-row,
+    .levels,
+    .cycle,
+    .try,
+    .levels div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

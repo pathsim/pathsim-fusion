@@ -1,0 +1,693 @@
+@import 'tailwindcss';
+
+@import '@fontsource-variable/source-sans-3';
+@import '@fontsource-variable/source-sans-3/wght-italic.css';
+@import '@fontsource-variable/inconsolata';
+@import 'katex/dist/katex.min.css';
+@import './icon-motion.css';
+
+/* PathSim-Fusion design tokens. The rules are in docs/site/DESIGN.md.
+   The core is the PathSim branding deck: blue #0070c0, grey #808090, dark
+   #1c1c26 / #08080c, light #ffffff / #f0f0f4. Around it sit three highlight
+   colours with fixed jobs: plasma (the one mark), vermilion (caution, not yet
+   verified) and green (verified). Paper, rules and type carry the design. */
+@theme static {
+  --color-paper: #ffffff; /* pathsim_bg_light */
+  --color-paper-2: #f0f0f4; /* pathsim_hd_light: header, wells */
+  --color-paper-3: #e2e2e9;
+  --color-ink: #1c1c26; /* pathsim_bg_dark, as text */
+  --color-ink-2: #3d3d4a;
+  --color-muted: #5e5e6e; /* pathsim_grey, darkened to read as text */
+  --color-grey: #808090; /* pathsim_grey: icons, strokes, never body text */
+  --color-rule: #d5d5dc;
+  --color-rule-2: #1c1c26;
+  --color-accent: #0070c0; /* pathsim_blue: links, actions, our results */
+  --color-accent-2: #00548f;
+  --color-accent-ink: #ffffff;
+  --color-accent-wash: #e6f1f9;
+  --color-signal: #b0307a; /* plasma: the one mark on a page */
+  --color-signal-wash: #fbeaf3;
+  --color-caution: #b5341f; /* vermilion (deck #d14129), darkened for text */
+  --color-caution-mark: #d14129;
+  --color-caution-wash: #fdeeea;
+  --color-verified: #007a5a;
+  --color-verified-wash: #e3f4ee;
+  --color-focus: #0070c0;
+  --color-band: #1c1c26;
+  --color-on-band: #ffffff;
+  --color-on-band-2: #b4b4c2;
+  --color-on-band-rule: #3a3a48;
+  --color-band-action: #0070c0; /* the primary button on the dark band, both modes */
+  --color-band-action-2: #2a8ad4;
+  --color-header: #f0f0f4;
+
+  /* data series, in this order (blue, vermilion, green and plasma follow the
+     Okabe-Ito colour-blind-safe set, which PathSim blue already sits in) */
+  --color-series-1: #0070c0;
+  --color-series-2: #d14129;
+  --color-series-3: #007a5a;
+  --color-series-4: #b0307a;
+  --color-series-5: #56b4e9;
+  --color-series-6: #808090;
+
+  /* One face everywhere, so the site looks the same on every machine: Source
+     Sans 3, an open humanist sans in the family of Gill Sans MT (the face of
+     the PathSim logos and the slide decks) whose figures cannot be misread;
+     a zero is never taken for a capital O. */
+  --font-display: 'Source Sans 3 Variable', 'Gill Sans MT', 'Gill Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Source Sans 3 Variable', 'Gill Sans MT', 'Gill Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Inconsolata Variable', Consolas, ui-monospace, monospace;
+
+  --text-display: clamp(2.5rem, 4vw + 1rem, 4.5rem);
+  --text-page: clamp(2.125rem, 2.5vw + 1rem, 3.25rem);
+  --text-section: clamp(1.625rem, 1vw + 1.25rem, 2.125rem);
+  --text-title: 1.375rem;
+  --text-lead: clamp(1.1875rem, 0.4vw + 1.05rem, 1.4375rem);
+  --text-md: 1.0625rem;
+  --text-sm: 0.9375rem;
+}
+
+/* The spacing scale. Every gap, margin and padding is one of these steps. */
+:root {
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  /* Two widths only. --page: the outer edge of every page and of the nav;
+     on a page without a contents list everything, text included, runs to it.
+     --measure: the column of a document page, which with its contents list
+     makes --page. Within a page, text, figures, tables and code share one
+     right edge. */
+  --measure: 57rem;
+  --toc: 15rem;
+  --page: calc(var(--measure) + var(--space-2xl) + var(--toc));
+  --container: calc(var(--page) + 2 * var(--gutter));
+  --gutter: clamp(20px, 4vw, 64px);
+  --rule-hair: 1px;
+  --rule-bar: 2px;
+  --nav-height: 64px;
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-paper: #1c1c26; /* pathsim_bg_dark */
+  --color-paper-2: #13131a;
+  --color-paper-3: #2c2c3a;
+  --color-ink: #f0f0f4;
+  --color-ink-2: #d2d2dc;
+  --color-muted: #a6a6b6;
+  --color-rule: #3a3a48;
+  --color-rule-2: #f0f0f4;
+  --color-accent: #56b4e9;
+  --color-accent-2: #8ccbf2;
+  --color-accent-ink: #08080c;
+  --color-accent-wash: #16293a;
+  --color-signal: #e884c0;
+  --color-signal-wash: #3a1c2e;
+  --color-caution: #f0714f;
+  --color-caution-mark: #f0714f;
+  --color-caution-wash: #3a1f18;
+  --color-verified: #3ecf9d;
+  --color-verified-wash: #12332a;
+  --color-focus: #56b4e9;
+  --color-band: #08080c;
+  --color-header: #08080c; /* pathsim_hd_dark */
+  --color-series-1: #56b4e9;
+  --color-series-2: #f0714f;
+  --color-series-3: #3ecf9d;
+  --color-series-4: #e884c0;
+  --color-series-5: #0070c0;
+  --color-series-6: #a6a6b6;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 100%;
+    scroll-padding-top: calc(var(--nav-height) + var(--space-lg));
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-size: var(--text-md);
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  a {
+    color: inherit;
+  }
+  b,
+  strong {
+    font-weight: 600;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-mono);
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+}
+
+/* ---- Layout -------------------------------------------------------------- */
+
+.wrap {
+  margin-inline: auto;
+  max-width: var(--container);
+  padding-inline: var(--gutter);
+  width: 100%;
+}
+
+.lead {
+  color: var(--color-ink-2);
+  font-size: var(--text-lead);
+  line-height: 1.45;
+}
+
+.link,
+.prose a:not(.heading-link, .equation-number, .copy) {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.link:hover,
+.prose a:not(.heading-link, .equation-number):hover {
+  color: var(--color-accent-2);
+  text-decoration-thickness: 2px;
+}
+.link-strong {
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+}
+.link-strong:hover {
+  color: var(--color-accent-2);
+}
+
+.btn {
+  border: var(--rule-bar) solid var(--color-accent);
+  color: var(--color-accent);
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2;
+  padding: var(--space-sm) var(--space-lg);
+  text-decoration: none;
+  transition: background-color var(--dur-micro), color var(--dur-micro);
+}
+.btn:hover {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.btn-primary {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.btn-primary:hover {
+  background: var(--color-accent-2);
+  border-color: var(--color-accent-2);
+}
+.btn-on-band {
+  border-color: var(--color-on-band);
+  color: var(--color-on-band);
+}
+.btn-on-band:hover {
+  background: var(--color-on-band);
+  color: var(--color-band);
+}
+
+/* A section head on the left, its line or link on the right, a firm rule under. */
+.split-head {
+  align-items: baseline;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+  justify-content: space-between;
+  padding-bottom: var(--space-sm);
+}
+.split-head h2 {
+  font-size: var(--text-section);
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A list set as ruled rows. */
+.ledger {
+  border-top: var(--rule-hair) solid var(--color-rule);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ledger > li,
+.ledger > a {
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  display: block;
+}
+
+.band {
+  background: var(--color-band);
+  color: var(--color-on-band);
+}
+.band h2,
+.band h3 {
+  color: var(--color-on-band);
+}
+
+/* ---- Prose: the rendered Markdown of a content page ---------------------- */
+
+.prose {
+  min-width: 0;
+}
+.prose > * + * {
+  margin-top: var(--space-md);
+}
+.prose h2 {
+  border-top: var(--rule-hair) solid var(--color-rule);
+  font-size: var(--text-section);
+  margin-top: var(--space-2xl);
+  padding-top: var(--space-lg);
+}
+.prose h3 {
+  font-size: var(--text-title);
+  margin-top: var(--space-xl);
+}
+.prose h4 {
+  font-size: var(--text-md);
+  margin-top: var(--space-lg);
+}
+.prose .heading-link {
+  color: inherit;
+  text-decoration: none;
+}
+.prose .heading-link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li + li {
+  margin-top: var(--space-2xs);
+}
+.prose strong {
+  font-weight: 600;
+}
+.prose :not(pre) > code {
+  background: var(--color-paper-2);
+  font-size: 0.95em;
+  padding: 0.08em 0.32em;
+}
+.prose hr {
+  border: 0;
+  border-top: var(--rule-hair) solid var(--color-rule);
+  margin-block: var(--space-xl);
+}
+
+/* citations */
+.prose a.cite {
+  text-decoration-style: dotted;
+  white-space: nowrap;
+}
+
+/* tables: ruled rows, no fills */
+.table-wrap {
+  overflow-x: auto;
+}
+.prose table,
+.table {
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  width: 100%;
+}
+.prose th,
+.table th {
+  border-bottom: var(--rule-hair) solid var(--color-ink-2);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  padding: var(--space-xs) var(--space-md) var(--space-xs) 0;
+  text-align: left;
+  vertical-align: bottom;
+}
+.prose td,
+.table td {
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  padding: var(--space-xs) var(--space-md) var(--space-xs) 0;
+  vertical-align: top;
+}
+.prose tbody th[scope='row'] {
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  font-family: inherit;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+.prose td.num {
+  white-space: nowrap;
+}
+
+/* equations: body on the left, number on the right */
+.equation {
+  align-items: center;
+  display: grid;
+  gap: var(--space-md);
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-block: var(--space-lg);
+  padding-left: var(--space-lg);
+  scroll-margin-top: calc(var(--nav-height) + var(--space-lg));
+}
+.equation-body {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: var(--space-3xs);
+}
+.equation .katex-display {
+  margin: 0;
+  text-align: left;
+}
+.equation .katex-display > .katex {
+  text-align: left;
+}
+.equation-number {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+.equation:target {
+  background: var(--color-signal-wash);
+}
+.katex {
+  font-size: 1.16em;
+}
+.equation .katex {
+  font-size: 1.22em;
+}
+
+/* the symbols of an equation */
+.where {
+  border-left: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  margin-left: var(--space-lg);
+  padding-left: var(--space-md);
+}
+.where::before {
+  color: var(--color-muted);
+  content: 'where';
+  display: block;
+  margin-bottom: var(--space-2xs);
+}
+.where ul {
+  column-gap: var(--space-xl);
+  columns: 2 320px;
+  list-style: none;
+  padding: 0;
+}
+.where li {
+  break-inside: avoid;
+  margin: 0 0 var(--space-2xs);
+}
+
+/* note boxes: a tinted well under a rule, no side stripe */
+.callout {
+  background: var(--color-accent-wash);
+  border-top: var(--rule-bar) solid var(--color-accent);
+  margin-block: var(--space-lg);
+  padding: var(--space-md) var(--space-lg);
+}
+.callout > * + * {
+  margin-top: var(--space-xs);
+}
+.callout-title {
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+.callout-caution,
+.callout-discrepancy,
+.callout-unverified {
+  background: var(--color-caution-wash);
+  border-top-color: var(--color-caution-mark);
+}
+.callout-caution .callout-title,
+.callout-discrepancy .callout-title,
+.callout-unverified .callout-title {
+  color: var(--color-caution);
+}
+
+/* where an equation comes from: a line under it, and a flag when the source
+   has not been checked against the published paper */
+.provenance {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  margin: calc(-1 * var(--space-sm)) 0 var(--space-lg) var(--space-lg);
+}
+.provenance-flag {
+  font-family: var(--font-display);
+  font-weight: 600;
+  margin-right: var(--space-xs);
+}
+.provenance-verified .provenance-flag {
+  color: var(--color-verified);
+}
+.provenance-unverified,
+.provenance-own {
+  width: fit-content;
+  background: var(--color-caution-wash);
+  color: var(--color-ink-2);
+  padding: var(--space-2xs) var(--space-xs);
+}
+.provenance-unverified .provenance-flag,
+.provenance-own .provenance-flag {
+  color: var(--color-caution);
+}
+
+/* block icons: line drawings in the text colour that draw themselves on
+   hover or focus of the row, card or figure that holds them */
+.block-icon {
+  color: var(--color-grey);
+  display: block;
+  flex: none;
+  height: auto;
+  width: 72px;
+}
+.block-icon svg {
+  display: block;
+  height: auto;
+  overflow: visible;
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .block-icon svg :is(path, rect, ellipse, line, polyline, polygon, circle) {
+    transition: color var(--dur-short) var(--ease-out);
+  }
+  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon,
+  .block-icon:hover {
+    color: var(--color-accent);
+  }
+  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon svg:not([data-motion]) > :not([fill='currentColor']),
+  .block-icon:hover svg:not([data-motion]) > :not([fill='currentColor']) {
+    animation: icon-draw var(--dur-long) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+    stroke-dasharray: 1;
+  }
+  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon svg:not([data-motion]) > [fill='currentColor'],
+  .block-icon:hover svg:not([data-motion]) > [fill='currentColor'] {
+    animation: icon-pop var(--dur-long) var(--ease-out) both;
+    animation-delay: calc(200ms + var(--i, 0) * 30ms);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+@keyframes icon-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes icon-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* code */
+figure.code {
+  margin-block: var(--space-lg);
+}
+figure.code figcaption {
+  align-items: baseline;
+  color: var(--color-muted);
+  display: flex;
+  font-size: var(--text-sm);
+  justify-content: space-between;
+  padding-bottom: var(--space-2xs);
+}
+figure.code .copy {
+  color: var(--color-accent);
+  cursor: pointer;
+  font-family: var(--font-display);
+}
+figure.code .copy:hover {
+  text-decoration: underline;
+}
+figure.code pre {
+  background: var(--color-paper-2) !important;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  margin: 0;
+  overflow-x: auto;
+  padding: var(--space-md);
+}
+.shiki,
+.shiki span {
+  color: var(--shiki-light);
+}
+:root[data-theme='dark'] .shiki,
+:root[data-theme='dark'] .shiki span {
+  color: var(--shiki-dark);
+}
+
+/* the ports and parameters of a block, beside its drawing */
+.block-panel {
+  align-items: start;
+  border-block: var(--rule-hair) solid var(--color-rule);
+  display: grid;
+  gap: var(--space-md) var(--space-lg);
+  grid-template-columns: 144px minmax(0, 1fr);
+  margin-block: var(--space-lg);
+  padding-block: var(--space-lg);
+}
+.block-panel-body > * + * {
+  margin-top: var(--space-xs);
+}
+.block-panel-head {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+}
+.block-panel-head > code {
+  background: none !important;
+  color: var(--color-ink);
+  font-size: 1.125rem !important;
+  font-weight: 600;
+  padding: 0 !important;
+}
+.block-panel-head > span {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.block-panel-head > a {
+  font-size: var(--text-sm);
+  margin-left: auto;
+}
+.block-panel summary {
+  color: var(--color-accent);
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+}
+.block-panel details > * + * {
+  margin-top: var(--space-md);
+}
+@media (max-width: 640px) {
+  .block-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .block-panel > .block-icon {
+    width: 112px !important;
+  }
+}
+
+/* bibliography */
+.prose ul.bibliography {
+  border-top: var(--rule-hair) solid var(--color-rule);
+  font-size: var(--text-sm);
+  list-style: none;
+  padding: 0;
+}
+.bibliography > li {
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  margin: 0;
+  overflow-wrap: anywhere;
+  padding: var(--space-sm) 0;
+}
+.bibliography > li:target {
+  background: var(--color-signal-wash);
+}
+.ref-label {
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+.ref-link {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+/* Tables restack into labelled rows on phones. */
+@media (max-width: 640px) {
+  .equation {
+    padding-left: 0;
+  }
+  .where {
+    margin-left: 0;
+  }
+}
+
+.prose img {
+  background: #fff;
+  height: auto;
+  max-width: 100%;
+}

@@ -1,0 +1,3189 @@
+{
+  "retrieved": "2026-12-09",
+  "evidence_legend": {
+    "visited": "page opened on 2026-12-09",
+    "repo": "GitHub or PyPI metadata API, a raw repository file, or the local checkout, read on 2026-12-09",
+    "local paper": "PDF in docs/dev/papers read through its text cache",
+    "crossref": "citation metadata from the Crossref API; the paper itself was not opened",
+    "survey 2026-11-30": "taken from code-availability.md, not reopened",
+    "search only": "from a search result snippet; the page could not be opened or was not opened",
+    "not verified": "from general knowledge of the product; no source was opened in this pass"
+  },
+  "scales": [
+    "atomistic to mesoscale (below the scale of this catalogue; supplies diffusivities, trap energies, solubilities)",
+    "material (nm–mm, 1-D/2-D/3-D transport in a solid)",
+    "component, spatially resolved (mm–m)",
+    "component, lumped (0-D)",
+    "system or plant (network of components)",
+    "whole-plant systems code (steady design point)"
+  ],
+  "codes": [
+    {
+      "id": "pathsim-fusion",
+      "name": "PathSim-Fusion (with PathSim and PathView)",
+      "developer": "PathSim contributors (MIT PSFC and others)",
+      "domain": [
+        "fuel cycle",
+        "balance of plant"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "Python (PathSim blocks); PathView browser editor",
+      "licence": "open source, MIT",
+      "fusion_use": {
+        "text": "ARC-class residence-time fuel cycle, bubble column extraction and a FESTIM-coupled block in PathSim and PathView",
+        "citation": "R. Delaporte-Mathurin et al., Physics-informed tritium fuel cycle modelling workflow for fusion reactors, arXiv:2603.25751 (2026)",
+        "doi": "10.48550/arxiv.2603.25751",
+        "url": "https://doi.org/10.48550/arxiv.2603.25751",
+        "citation_evidence": "code-availability.md (survey of 2026-11-30, not reopened)"
+      },
+      "url_visited": "https://github.com/pathsim/pathsim-fusion",
+      "evidence": "repo (GitHub API and local checkout of upstream/master, 2026-12-09)",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "this project",
+      "notes": "PyPI release 0.2.1; upstream master is about 200 commits ahead. 63 public blocks: L0 residence-time blocks for FC-1 to FC-18, L1 blocks for most fuel cycle components, three balance-of-plant blocks (PulsedPowerSource, ShaftGenerator, TurbineGovernor)."
+    },
+    {
+      "id": "meschini-2023",
+      "name": "Meschini 2023 fuel cycle model (fuel-cycle)",
+      "developer": "MIT PSFC",
+      "domain": [
+        "fuel cycle"
+      ],
+      "scale": [
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "MATLAB / Simulink",
+      "licence": "open source, MIT (repository); CC BY 4.0 (Zenodo archive); needs a MATLAB and Simulink licence",
+      "fusion_use": {
+        "text": "Tritium inventories, start-up inventory and required TBR for ARC- and STEP-class plants",
+        "citation": "S. Meschini et al., Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants, Nuclear Fusion 63 (2023) 126005",
+        "doi": "10.1088/1741-4326/acf3fc",
+        "url": "https://doi.org/10.1088/1741-4326/acf3fc",
+        "citation_evidence": "local paper"
+      },
+      "url_visited": "https://github.com/SamueleMeschini/fuel-cycle",
+      "evidence": "repo (GitHub API: MIT, last push 2024-08-14)",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "The survey of 2026-11-30 gives the last commit as 2023-11-20; the API reports a push on 2024-08-14."
+    },
+    {
+      "id": "pathview-paper",
+      "name": "PathView paper repository",
+      "developer": "MIT PSFC, UKAEA",
+      "domain": [
+        "fuel cycle"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "Python (PathSim, PathView .pvm graphs, FESTIM)",
+      "licence": "open source, MIT",
+      "fusion_use": {
+        "text": "ARC residence-time model reproducing Meschini 2023; bubble column; FESTIM-coupled block",
+        "citation": "R. Delaporte-Mathurin et al., Physics-informed tritium fuel cycle modelling workflow for fusion reactors, arXiv:2603.25751 (2026)",
+        "doi": "10.48550/arxiv.2603.25751",
+        "url": "https://doi.org/10.48550/arxiv.2603.25751",
+        "citation_evidence": "code-availability.md (survey of 2026-11-30, not reopened)"
+      },
+      "url_visited": "https://github.com/rossmacdonald98/PathView_Paper",
+      "evidence": "code-availability.md (survey of 2026-11-30, not reopened)",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "reference data",
+      "notes": null
+    },
+    {
+      "id": "multispecies-fuelcycle",
+      "name": "multispecies_fuelcycle",
+      "developer": "A. Morandi and co-authors",
+      "domain": [
+        "fuel cycle"
+      ],
+      "scale": [
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "Python",
+      "licence": "open source, MIT",
+      "fusion_use": {
+        "text": "0-D multispecies plasma (D, T, He-3, He-4) coupled to a residence-time fuel cycle",
+        "citation": "A. Morandi et al., Modeling fuel cycle dynamics beyond 50:50 deuterium–tritium operation, Fusion Engineering and Design (2026) 115982",
+        "doi": "10.1016/j.fusengdes.2026.115982",
+        "url": "https://doi.org/10.1016/j.fusengdes.2026.115982",
+        "citation_evidence": "local paper"
+      },
+      "url_visited": "https://github.com/AlessMor/multispecies_fuelcycle",
+      "evidence": "code-availability.md (survey of 2026-11-30, not reopened)",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": null
+    },
+    {
+      "id": "tmap8-fuel-cycle",
+      "name": "TMAP8 fuel cycle model (scalar kernels in MOOSE)",
+      "developer": "Idaho National Laboratory",
+      "domain": [
+        "fuel cycle"
+      ],
+      "scale": [
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "C++ (MOOSE), text input files",
+      "licence": "open source, LGPL-2.1",
+      "fusion_use": {
+        "text": "Re-creates the Abdou 2021 fuel cycle model; a Meschini 2023 benchmark is in the same repository",
+        "citation": "P.-C. A. Simon et al., MOOSE-based Tritium Migration Analysis Program, Version 8 (TMAP8) for advanced open-source tritium transport and fuel cycle modeling, Fusion Engineering and Design 214 (2025) 114874",
+        "doi": "10.1016/j.fusengdes.2025.114874",
+        "url": "https://doi.org/10.1016/j.fusengdes.2025.114874",
+        "citation_evidence": "repo (README citation block)"
+      },
+      "url_visited": "https://github.com/idaholab/TMAP8",
+      "evidence": "repo (GitHub API, README, doc/content/examples, Makefile, 2026-12-09)",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "doc/content/examples holds fuel_cycle_Abdou and fuel_cycle_Meschini. The documentation site returned HTTP 403 in the earlier survey and was not retried."
+    },
+    {
+      "id": "salamander",
+      "name": "SALAMANDER",
+      "developer": "Idaho National Laboratory",
+      "domain": [
+        "fuel cycle",
+        "material transport",
+        "thermal hydraulics"
+      ],
+      "scale": [
+        "component, spatially resolved (mm–m)",
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "C++ (MOOSE)",
+      "licence": "open source, LGPL-2.1",
+      "fusion_use": null,
+      "url_visited": "https://api.github.com/repos/idaholab/salamander",
+      "evidence": "repo (GitHub API: LGPL-2.1, pushed 2026-12-04)",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "Repository description: system-level, engineering-scale fusion application; includes TMAP8. No fusion-use paper was looked up."
+    },
+    {
+      "id": "bluemira-fuel-cycle",
+      "name": "bluemira fuel_cycle",
+      "developer": "UKAEA and KIT (Fusion Power Plant Framework)",
+      "domain": [
+        "fuel cycle"
+      ],
+      "scale": [
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "Python",
+      "licence": "open source, LGPL-2.1",
+      "fusion_use": {
+        "text": "EU-DEMO start-up inventory and doubling time over randomised operating timelines",
+        "citation": "M. Coleman et al., DEMO tritium fuel cycle: performance, parameter explorations, and design space constraints, Fusion Engineering and Design (2019)",
+        "doi": "10.1016/j.fusengdes.2019.01.150",
+        "url": "https://doi.org/10.1016/j.fusengdes.2019.01.150",
+        "citation_evidence": "local paper"
+      },
+      "url_visited": "https://bluemira.readthedocs.io/en/latest/fuel_cycle/fuel_cycle.html",
+      "evidence": "visited 2026-12-09",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "The documentation states the model tracks tritium only and that its sinks have no basis in chemistry or in the physics of tritium transport."
+    },
+    {
+      "id": "ucla-abdou",
+      "name": "UCLA dynamic fuel cycle model (Abdou, Kuan)",
+      "developer": "UCLA",
+      "domain": [
+        "fuel cycle"
+      ],
+      "scale": [
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": null,
+      "licence": "in-house or not available",
+      "fusion_use": {
+        "text": "Conditions for tritium self-sufficiency, start-up inventory, doubling time",
+        "citation": "M. Abdou et al., Physics and technology considerations for the deuterium–tritium fuel cycle and conditions for tritium fuel self sufficiency, Nuclear Fusion 61 (2021) 013001",
+        "doi": "10.1088/1741-4326/abbf35",
+        "url": "https://doi.org/10.1088/1741-4326/abbf35",
+        "citation_evidence": "local paper"
+      },
+      "url_visited": null,
+      "evidence": "code-availability.md (survey of 2026-11-30, not reopened)",
+      "search_only_fields": [
+        "licence"
+      ],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "Platform not stated. Reproduced in TMAP8 (gold CSV files)."
+    },
+    {
+      "id": "kit-simulator",
+      "name": "KIT fuel cycle simulator",
+      "developer": "Karlsruhe Institute of Technology",
+      "domain": [
+        "fuel cycle"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "Aspen Custom Modeler V12",
+      "licence": "in-house or not available (model files not published; commercial platform)",
+      "fusion_use": {
+        "text": "Closed-loop dynamic simulation of the EU-DEMO three-loop fuel cycle with species balances",
+        "citation": "J. C. Schwenzer, A Process Simulator for the Prediction and Optimization of the Operation of the Fuel Cycle of a Fusion Power Plant, dissertation, Karlsruhe Institute of Technology (2024)",
+        "doi": "10.5445/IR/1000175224",
+        "url": "https://doi.org/10.5445/IR/1000175224",
+        "citation_evidence": "local paper"
+      },
+      "url_visited": "https://publikationen.bibliothek.kit.edu/1000175224",
+      "evidence": "local paper (thesis PDF); landing page from the survey of 2026-11-30",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": null
+    },
+    {
+      "id": "ffcsim",
+      "name": "FFCSim (Fusion Fuel Cycle Simulator)",
+      "developer": "Kyoto Fusioneering, Canadian Nuclear Laboratories (Fusion Fuel Cycles Inc.), with KIT authors",
+      "domain": [
+        "fuel cycle"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "component, spatially resolved (mm–m)",
+        "system or plant (network of components)"
+      ],
+      "time": "both",
+      "platform": "Python with GEKKO (equation-oriented)",
+      "licence": "in-house or not available",
+      "fusion_use": {
+        "text": "Unit-operation and process-chain simulation for the UNITY-2 fuel cycle facility",
+        "citation": "T. Teichmann et al., The Fusion Fuel Cycle Simulator — towards integrated dynamic process simulation of fusion fuel cycles, Fusion Engineering and Design 217 (2025) 115145",
+        "doi": "10.1016/j.fusengdes.2025.115145",
+        "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+        "citation_evidence": "local paper"
+      },
+      "url_visited": "https://kyotofusioneering.com/en/?p=3444",
+      "evidence": "local paper; company page from the survey of 2026-11-30",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "Technology models listed in the paper (Table 2) are 1-D: diffuser, cryogenic distillation, LPCE, scrubber column. No repository or licence statement found."
+    },
+    {
+      "id": "minerva",
+      "name": "MINERVA",
+      "developer": "Sapienza University of Rome, KIT, ENEA",
+      "domain": [
+        "fuel cycle"
+      ],
+      "scale": [
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "Julia (ModelingToolkit, DifferentialEquations.jl)",
+      "licence": "on request",
+      "fusion_use": {
+        "text": "EU-DEMO inner fuel cycle with exhaust bypass and direct internal recycling, all species tracked",
+        "citation": "F. Hattab et al., Analysis and modelling of Inner Fuel Cycle performance using exhaust bypass and Direct Internal Recycling, Fusion Engineering and Design (2026) 115668",
+        "doi": "10.1016/j.fusengdes.2026.115668",
+        "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+        "citation_evidence": "local paper"
+      },
+      "url_visited": "https://publikationen.bibliothek.kit.edu/1000190963/175728997",
+      "evidence": "local paper; URL from the survey of 2026-11-30",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": null
+    },
+    {
+      "id": "gomez-perez-2026",
+      "name": "Gómez-Pérez 2026 control model",
+      "developer": null,
+      "domain": [
+        "fuel cycle"
+      ],
+      "scale": [
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "MATLAB / Simulink R2024a",
+      "licence": "in-house or not available",
+      "fusion_use": {
+        "text": "Dynamic analysis and control design of the EU-DEMO gas distribution and storage system",
+        "citation": "C. A. Gómez-Pérez et al., Dynamic analysis and control design for the gas distribution and storage system of the tritium fuel cycle in EU-DEMO, arXiv:2607.10866 (2026)",
+        "doi": "10.48550/arxiv.2607.10866",
+        "url": "https://doi.org/10.48550/arxiv.2607.10866",
+        "citation_evidence": "local paper"
+      },
+      "url_visited": "https://arxiv.org/abs/2607.10866",
+      "evidence": "code-availability.md (survey of 2026-11-30, not reopened)",
+      "search_only_fields": [
+        "developer"
+      ],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": null
+    },
+    {
+      "id": "trimo",
+      "name": "TRIMO",
+      "developer": "EU ITER participating team (KIT Tritium Laboratory)",
+      "domain": [
+        "fuel cycle"
+      ],
+      "scale": [
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": null,
+      "licence": "in-house or not available",
+      "fusion_use": {
+        "text": "Dynamic tritium inventory per ITER sub-system",
+        "citation": "I. R. Cristescu et al., Tritium inventory assessment for ITER using TRIMO, Fusion Engineering and Design 81 (2006) 763-769",
+        "doi": "10.1016/j.fusengdes.2005.06.367",
+        "url": "https://doi.org/10.1016/j.fusengdes.2005.06.367",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://doi.org/10.1016/j.fusengdes.2005.06.367",
+      "evidence": "crossref (title and DOI only; paper not opened)",
+      "search_only_fields": [
+        "licence",
+        "developer"
+      ],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": null
+    },
+    {
+      "id": "cftsim",
+      "name": "CFTSIM, FLOSHEET, DYNSIM",
+      "developer": "Ontario Hydro and Canadian Fusion Fuels Technology Project",
+      "domain": [
+        "fuel cycle"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "both",
+      "platform": null,
+      "licence": "in-house or not available",
+      "fusion_use": {
+        "text": "Dynamic model of the ITER fuel cycle with isotope separation",
+        "citation": "A. Busigin, P. Gierszewski, CFTSIM-ITER dynamic fuel cycle model, Fusion Engineering and Design 39-40 (1998) 909-914",
+        "doi": "10.1016/s0920-3796(98)00222-1",
+        "url": "https://doi.org/10.1016/s0920-3796(98)00222-1",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://doi.org/10.1016/s0920-3796(98)00222-1",
+      "evidence": "crossref (title and DOI only; paper not opened)",
+      "search_only_fields": [
+        "licence"
+      ],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": null
+    },
+    {
+      "id": "kasada-stella",
+      "name": "STELLA system dynamics model (Kasada 2015)",
+      "developer": "Kyoto University",
+      "domain": [
+        "fuel cycle"
+      ],
+      "scale": [
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "STELLA (commercial system dynamics tool)",
+      "licence": "in-house or not available (commercial platform)",
+      "fusion_use": {
+        "text": "Stock and flow of tritium in a fusion power plant",
+        "citation": "R. Kasada et al., A system dynamics model for stock and flow of tritium in fusion power plant, Fusion Engineering and Design 98-99 (2015) 1804-1807",
+        "doi": "10.1016/j.fusengdes.2015.03.047",
+        "url": "https://doi.org/10.1016/j.fusengdes.2015.03.047",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://doi.org/10.1016/j.fusengdes.2015.03.047",
+      "evidence": "crossref (title and DOI only); platform from the existing synthesis",
+      "search_only_fields": [
+        "platform"
+      ],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": null
+    },
+    {
+      "id": "fc-fns",
+      "name": "FC-FNS",
+      "developer": "Kurchatov Institute",
+      "domain": [
+        "fuel cycle"
+      ],
+      "scale": [
+        "system or plant (network of components)"
+      ],
+      "time": "steady",
+      "platform": "Microsoft Excel",
+      "licence": "in-house or not available",
+      "fusion_use": null,
+      "url_visited": "https://data.mendeley.com/datasets/4vxfjvgz2m",
+      "evidence": "code-availability.md (survey of 2026-11-30, not reopened)",
+      "search_only_fields": [
+        "platform"
+      ],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "Platform is search only in the earlier survey."
+    },
+    {
+      "id": "codfish",
+      "name": "CODFISH",
+      "developer": "Savannah River National Laboratory",
+      "domain": [
+        "fuel cycle"
+      ],
+      "scale": [
+        "component, spatially resolved (mm–m)"
+      ],
+      "time": null,
+      "platform": null,
+      "licence": "in-house or not available",
+      "fusion_use": null,
+      "url_visited": "https://www.osti.gov/biblio/3012645",
+      "evidence": "code-availability.md (survey of 2026-11-30, not reopened)",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "Cryogenic distillation for protium removal."
+    },
+    {
+      "id": "aspen-plus",
+      "name": "Aspen Plus",
+      "developer": "AspenTech",
+      "domain": [
+        "general process platform",
+        "fuel cycle"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "steady",
+      "platform": "proprietary flowsheet simulator",
+      "licence": "commercial",
+      "fusion_use": {
+        "text": "Hydrogen isotope inventory of the CFETR isotope separation system",
+        "citation": "X. Wang et al., Hydrogen isotope inventory evaluation of hydrogen isotopes separation system of CFETR using Aspen Plus simulator, Fusion Engineering and Design (2022) 113078",
+        "doi": "10.1016/j.fusengdes.2022.113078",
+        "url": "https://doi.org/10.1016/j.fusengdes.2022.113078",
+        "citation_evidence": "code-availability.md (survey of 2026-11-30, not reopened)"
+      },
+      "url_visited": "https://www.aspentech.com/en/products/engineering/aspen-custom-modeler",
+      "evidence": "visited 2026-12-09 (Aspen Custom Modeler page, which names Aspen Plus); Aspen Plus page itself not opened",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "Wilson 2019 (doi 10.1080/15361055.2019.1629249) sized the ITER exhaust-processing permeators with Aspen Dynamics (search only)."
+    },
+    {
+      "id": "aspen-custom-modeler",
+      "name": "Aspen Custom Modeler",
+      "developer": "AspenTech",
+      "domain": [
+        "general process platform",
+        "fuel cycle"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "component, spatially resolved (mm–m)",
+        "system or plant (network of components)"
+      ],
+      "time": "both",
+      "platform": "proprietary equation-oriented modelling language",
+      "licence": "commercial",
+      "fusion_use": {
+        "text": "Platform of the KIT fuel cycle simulator; EU-DEMO permeator model",
+        "citation": "Y. Hörstensmeyer et al., Permeator Simulations for the EU-DEMO Fuel Cycle, Fusion Science and Technology 76 (2020) 232-237",
+        "doi": "10.1080/15361055.2019.1705690",
+        "url": "https://doi.org/10.1080/15361055.2019.1705690",
+        "citation_evidence": "local paper"
+      },
+      "url_visited": "https://www.aspentech.com/en/products/engineering/aspen-custom-modeler",
+      "evidence": "visited 2026-12-09",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "Product page: custom models integrate in Aspen Plus and Aspen HYSYS flowsheets; property database of 37,000 components. It does not state solvers or licence terms."
+    },
+    {
+      "id": "aspen-hysys",
+      "name": "Aspen HYSYS",
+      "developer": "AspenTech",
+      "domain": [
+        "general process platform",
+        "fuel cycle"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "both",
+      "platform": "proprietary flowsheet simulator",
+      "licence": "commercial",
+      "fusion_use": {
+        "text": "ITER tokamak exhaust processing system model for process monitoring, verified at steady state",
+        "citation": "E. Iraola, J. M. Nougués, L. Batet, J. A. Feliu, L. Sedano, Modeling the Tokamak Exhaust Processing System in a Commercial Simulator for Process Monitoring Purposes, Fusion Science and Technology 80 (2024) 374-390",
+        "doi": "10.1080/15361055.2023.2260238",
+        "url": "https://www.ans.org/pubs/journals/fst/article-55412/",
+        "citation_evidence": "visited"
+      },
+      "url_visited": "https://www.ans.org/pubs/journals/fst/article-55412/",
+      "evidence": "visited 2026-12-09 (paper record); vendor page not opened",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "Also J. M. Nougués et al., Advanced Tools for ITER Tritium Plant System Modeling and Design, Fusion Science and Technology 76 (2020) 649-652, doi 10.1080/15361055.2020.1741278 (HYSYS routines for permeation, cold traps, absorption, cryogenic distillation: search only)."
+    },
+    {
+      "id": "ecosimpro-tritium",
+      "name": "EcosimPro with TRITIUM_LIBS",
+      "developer": "Empresarios Agrupados Internacional with CIEMAT",
+      "domain": [
+        "general process platform",
+        "fuel cycle"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "both",
+      "platform": "EcosimPro (object-oriented EL language)",
+      "licence": "commercial",
+      "fusion_use": {
+        "text": "System-level tritium transport in the EUROfusion dual coolant lithium-lead blanket",
+        "citation": "F. R. Urgorri et al., Tritium transport modeling at system level for the EUROfusion dual coolant lithium-lead breeding blanket, Nuclear Fusion 57 (2017) 116045",
+        "doi": "10.1088/1741-4326/aa7f9d",
+        "url": "https://doi.org/10.1088/1741-4326/aa7f9d",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://fusion-technology-transfer.europa.eu/wp-content/uploads/2024/01/FUTTA_TD_Tritium-Transport-Libraries.pdf",
+      "evidence": "visited 2026-12-09 (EUROfusion technology-transfer leaflet); ecosimpro.com fails on a TLS certificate error",
+      "search_only_fields": [
+        "licence"
+      ],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "Leaflet: two areas, Test Blanket Systems and Tritium Plant; transient and steady studies; schematic diagrams; libraries can be delivered with source. Licence terms and version are search only."
+    },
+    {
+      "id": "simulink",
+      "name": "MATLAB / Simulink with Simscape",
+      "developer": "MathWorks",
+      "domain": [
+        "general process platform",
+        "fuel cycle"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "MATLAB / Simulink",
+      "licence": "commercial",
+      "fusion_use": {
+        "text": "Platform of the Meschini 2023 fuel cycle model",
+        "citation": "S. Meschini et al., Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants, Nuclear Fusion 63 (2023) 126005",
+        "doi": "10.1088/1741-4326/acf3fc",
+        "url": "https://doi.org/10.1088/1741-4326/acf3fc",
+        "citation_evidence": "local paper"
+      },
+      "url_visited": "https://www.mathworks.com/products/simulink.html",
+      "evidence": "visited 2026-12-09",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "Also A. Ying et al. 2018 (doi 10.1016/j.fusengdes.2018.04.093), Simulink with COMSOL for a test blanket system. No fusion balance-of-plant study in Simscape was found by search."
+    },
+    {
+      "id": "modelica-tools",
+      "name": "Modelica tools: Dymola, OpenModelica",
+      "developer": "Dassault Systèmes (Dymola); Open Source Modelica Consortium (OpenModelica)",
+      "domain": [
+        "general process platform",
+        "balance of plant",
+        "thermal hydraulics"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "Modelica",
+      "licence": "Dymola: commercial. OpenModelica: open source (OSMC public licence; terms not opened)",
+      "fusion_use": {
+        "text": "Dynamic power conversion system with thermal storage for a pulsed tokamak, used in design optimisation",
+        "citation": "O. Ward, E. Fraga, F. Galvanin et al., A dynamic model of a power conversion system with indirect thermal energy storage for a pulsed fusion tokamak for use in design optimisation, Fusion Engineering and Design 219 (2025) 115289",
+        "doi": "10.1016/j.fusengdes.2025.115289",
+        "url": "https://doi.org/10.1016/j.fusengdes.2025.115289",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://openmodelica.org/",
+      "evidence": "visited 2026-12-09 (openmodelica.org: version 1.27.1; 3ds.com Dymola page)",
+      "search_only_fields": [
+        "fusion_use.text"
+      ],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "That Ward 2025 is written in Modelica is from a search snippet of the UCL repository record."
+    },
+    {
+      "id": "thermopower",
+      "name": "ThermoPower",
+      "developer": "Politecnico di Milano (F. Casella)",
+      "domain": [
+        "balance of plant",
+        "thermal hydraulics"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "Modelica",
+      "licence": "open source, Modelica License 2 (per the earlier survey; the GitHub API reports no detected licence)",
+      "fusion_use": {
+        "text": "Basis of the GETTHEM cooling-loop models of the EU DEMO blanket",
+        "citation": "A. Froio, F. Casella, F. Cismondi et al., Dynamic thermal-hydraulic modelling of the EU DEMO WCLL breeding blanket cooling loops, Fusion Engineering and Design 124 (2017) 887-891",
+        "doi": "10.1016/j.fusengdes.2017.01.062",
+        "url": "https://doi.org/10.1016/j.fusengdes.2017.01.062",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://github.com/casella/ThermoPower",
+      "evidence": "repo (GitHub API: pushed 2026-11-17)",
+      "search_only_fields": [
+        "fusion_use.text"
+      ],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "That GETTHEM builds on ThermoPower components is from the earlier survey (search only). Library paper: F. Casella, A. Leva, Mathematical and Computer Modelling of Dynamical Systems 12 (2006) 19-33, doi 10.1080/13873950500071082."
+    },
+    {
+      "id": "transform",
+      "name": "TRANSFORM",
+      "developer": "Oak Ridge National Laboratory (now maintained under WyrdLab)",
+      "domain": [
+        "balance of plant",
+        "thermal hydraulics",
+        "material transport"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "Modelica (README names Dymola as the requirement)",
+      "licence": "open source, Apache-2.0",
+      "fusion_use": {
+        "text": "Verification of Modelica trace-substance models against analytical tritium diffusion solutions",
+        "citation": "J. D. Rader, M. S. Greenwood, P. W. Humrickhouse, Verification of Modelica-Based Models with Analytical Solutions for Tritium Diffusion, Nuclear Technology 203 (2018) 58-65",
+        "doi": "10.1080/00295450.2018.1431505",
+        "url": "https://doi.org/10.1080/00295450.2018.1431505",
+        "citation_evidence": "crossref; manuscript PDF is in docs/dev/papers, not reread"
+      },
+      "url_visited": "https://github.com/WyrdLab/TRANSFORM-Library",
+      "evidence": "visited 2026-12-09",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "Tritium examples under TRANSFORM/Fluid/Examples/TritiumExamples (earlier survey)."
+    },
+    {
+      "id": "thermosyspro",
+      "name": "ThermoSysPro",
+      "developer": "EDF",
+      "domain": [
+        "balance of plant"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "both",
+      "platform": "Modelica",
+      "licence": "open source, Modelica License 2",
+      "fusion_use": null,
+      "url_visited": "https://github.com/EDF-Lab/ThermoSysPro",
+      "evidence": "code-availability.md (survey of 2026-11-30, not reopened)",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "No fusion use was searched for."
+    },
+    {
+      "id": "clara",
+      "name": "ClaRa",
+      "developer": "XRG Simulation, TLK-Thermo and partners",
+      "domain": [
+        "balance of plant"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "Modelica (full support in Dymola only)",
+      "licence": "open source, BSD-3-Clause",
+      "fusion_use": null,
+      "url_visited": "https://github.com/xrg-simulation/ClaRa-official",
+      "evidence": "code-availability.md (survey of 2026-11-30, not reopened)",
+      "search_only_fields": [
+        "developer"
+      ],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "No fusion use was searched for."
+    },
+    {
+      "id": "apros",
+      "name": "Apros",
+      "developer": "Fortum and VTT",
+      "domain": [
+        "balance of plant",
+        "thermal hydraulics",
+        "general process platform"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "proprietary",
+      "licence": "commercial (no licence terms on the product pages)",
+      "fusion_use": {
+        "text": "Integral plant model and pulse-dwell transients of the EU-DEMO helium-cooled pebble bed balance of plant with molten salt energy storage",
+        "citation": "M. Szogradi, S. Norrman, Model Development and Transient Analysis of the HCPB BB BOP DEMO Configuration Using the Apros System Code, Energies 14 (2021) 7214",
+        "doi": "10.3390/en14217214",
+        "url": "https://doi.org/10.3390/en14217214",
+        "citation_evidence": "local paper"
+      },
+      "url_visited": "https://www.apros.fi/",
+      "evidence": "visited 2026-12-09",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "Product page: dynamic simulation of process and piping, instrumentation and control, and electrical systems; releases 6.15 and 6.16. The Energies paper states three-equation (homogeneous) and six-equation one-dimensional thermal hydraulics. Also Szógrádi, Norrman, Bubelis, Fusion Engineering and Design 160 (2020) 111970, doi 10.1016/j.fusengdes.2020.111970."
+    },
+    {
+      "id": "gproms",
+      "name": "gPROMS",
+      "developer": "Siemens Process Systems Engineering",
+      "domain": [
+        "general process platform"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "component, spatially resolved (mm–m)",
+        "system or plant (network of components)"
+      ],
+      "time": "both",
+      "platform": "proprietary equation-oriented platform",
+      "licence": "commercial",
+      "fusion_use": null,
+      "url_visited": null,
+      "evidence": "search only",
+      "search_only_fields": [
+        "developer",
+        "platform",
+        "licence"
+      ],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "One search found no published fusion fuel cycle or balance-of-plant model in gPROMS. A UKAEA tender for tritium process modelling software for STEP names no tool. Developer name not verified."
+    },
+    {
+      "id": "ebsilon",
+      "name": "EBSILON Professional",
+      "developer": "Iqony (formerly STEAG Energy Services)",
+      "domain": [
+        "balance of plant"
+      ],
+      "scale": [
+        "system or plant (network of components)"
+      ],
+      "time": "steady",
+      "platform": "proprietary heat-balance tool",
+      "licence": "commercial",
+      "fusion_use": {
+        "text": "Steady-state balance of the EU-DEMO helium-cooled balance of plant with energy storage (transients done in Apros)",
+        "citation": "E. Bubelis, W. Hering, S. Perez-Martin, Industry supported improved design of DEMO BoP for HCPB BB concept with energy storage system, Fusion Engineering and Design 146 (2019) 2334-2337",
+        "doi": "10.1016/j.fusengdes.2019.03.183",
+        "url": "https://doi.org/10.1016/j.fusengdes.2019.03.183",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://doi.org/10.1016/j.fusengdes.2019.03.183",
+      "evidence": "search only (tool use from KIT repository snippets); citation from Crossref",
+      "search_only_fields": [
+        "developer",
+        "fusion_use.text",
+        "licence"
+      ],
+      "relation_to_pathsim_fusion": "reference data",
+      "notes": null
+    },
+    {
+      "id": "gatecycle",
+      "name": "GateCycle",
+      "developer": "GE",
+      "domain": [
+        "balance of plant"
+      ],
+      "scale": [
+        "system or plant (network of components)"
+      ],
+      "time": "steady",
+      "platform": "proprietary heat-balance tool",
+      "licence": "commercial (current sales status not verified)",
+      "fusion_use": {
+        "text": "Power conversion options for an ARC-like reactor: supercritical steam Rankine, supercritical CO2 and helium cycles",
+        "citation": "F. Colliva, C. Ciurluini, A. Iaboni et al., Analysis of Power Conversion System Options for ARC-like Tokamak Fusion Reactor Balance of Plant, Sustainability 16 (2024) 7480",
+        "doi": "10.3390/su16177480",
+        "url": "https://doi.org/10.3390/su16177480",
+        "citation_evidence": "local paper"
+      },
+      "url_visited": "https://doi.org/10.3390/su16177480",
+      "evidence": "local paper",
+      "search_only_fields": [
+        "licence"
+      ],
+      "relation_to_pathsim_fusion": "reference data",
+      "notes": "Also L. Malinowski, M. Lewandowska, F. Giannetti, Analysis of the secondary circuit of the DEMO fusion power plant using GateCycle, Fusion Engineering and Design 124 (2017) 1237-1240, doi 10.1016/j.fusengdes.2017.03.026."
+    },
+    {
+      "id": "thermoflex",
+      "name": "Thermoflex",
+      "developer": "Thermoflow",
+      "domain": [
+        "balance of plant"
+      ],
+      "scale": [
+        "system or plant (network of components)"
+      ],
+      "time": "steady",
+      "platform": "proprietary heat-balance tool",
+      "licence": "commercial",
+      "fusion_use": null,
+      "url_visited": null,
+      "evidence": "search only",
+      "search_only_fields": [
+        "developer",
+        "licence",
+        "platform"
+      ],
+      "relation_to_pathsim_fusion": "reference data",
+      "notes": "One search found no fusion study naming Thermoflex. Developer and licence not verified."
+    },
+    {
+      "id": "cycle-tempo",
+      "name": "Cycle-Tempo",
+      "developer": "TU Delft / Asimptote",
+      "domain": [
+        "balance of plant"
+      ],
+      "scale": [
+        "system or plant (network of components)"
+      ],
+      "time": "steady",
+      "platform": "proprietary heat-balance tool",
+      "licence": "commercial",
+      "fusion_use": null,
+      "url_visited": null,
+      "evidence": "search only",
+      "search_only_fields": [
+        "developer",
+        "licence",
+        "platform"
+      ],
+      "relation_to_pathsim_fusion": "reference data",
+      "notes": "One search found no fusion study naming Cycle-Tempo. Developer and licence not verified."
+    },
+    {
+      "id": "open-cycle-tools",
+      "name": "Open steady-state cycle tools: TESPy, IDAES, PySAM",
+      "developer": "oemof community; IDAES (US DOE); NLR (formerly NREL)",
+      "domain": [
+        "balance of plant"
+      ],
+      "scale": [
+        "system or plant (network of components)"
+      ],
+      "time": "steady",
+      "platform": "Python",
+      "licence": "open source (MIT; BSD-style; BSD-3-Clause)",
+      "fusion_use": null,
+      "url_visited": "https://github.com/IDAES/idaes-pse",
+      "evidence": "code-availability.md (survey of 2026-11-30, not reopened)",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "reference data",
+      "notes": "Usable as steady heat-balance references. IDAES also has dynamic models; not checked. No fusion use was searched for."
+    },
+    {
+      "id": "relap5-3d",
+      "name": "RELAP5-3D",
+      "developer": "Idaho National Laboratory",
+      "domain": [
+        "thermal hydraulics",
+        "balance of plant"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "Fortran",
+      "licence": "restricted: licence from INL, export-controlled (search only)",
+      "fusion_use": {
+        "text": "Transient analysis of a dual coolant lead lithium blanket concept",
+        "citation": "N. Meehan, G. I. Maldonado, N. R. Brown, Demonstration of RELAP5-3D for transient analysis of a dual coolant lead lithium fusion blanket concept, Fusion Engineering and Design 180 (2022) 113192",
+        "doi": "10.1016/j.fusengdes.2022.113192",
+        "url": "https://doi.org/10.1016/j.fusengdes.2022.113192",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://inl.gov/relap53d/relap5-3d-faq",
+      "evidence": "search only (INL pages returned HTTP 403 or timed out on 2026-12-09)",
+      "search_only_fields": [
+        "licence",
+        "platform"
+      ],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "Search snippets: fluids include lithium, lithium-lead and helium as a noncondensable gas; molten salts added in later versions; ASME NQA-1; version 4.5.2 of October 2023; access through INL. Widely used for EU-DEMO cooling systems (for example Ciurluini et al. 2021, doi 10.1016/j.fusengdes.2020.112206; tool not confirmed from the title)."
+    },
+    {
+      "id": "relap5-mod33-tritium",
+      "name": "Modified RELAP5/MOD3.3 with tritium transport",
+      "developer": "Sapienza University of Rome and partners (per search); Wang 2024 group",
+      "domain": [
+        "thermal hydraulics",
+        "material transport"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "Fortran",
+      "licence": "in-house or not available",
+      "fusion_use": {
+        "text": "Tritium permeation model added to a thermal-hydraulic system code, for the COOL blanket",
+        "citation": "W. Wang et al., Development and verification of tritium transport code based on RELAP5/MOD3.3 with generic model towards COOL blanket, Fusion Engineering and Design (2024) 114138",
+        "doi": "10.1016/j.fusengdes.2023.114138",
+        "url": "https://doi.org/10.1016/j.fusengdes.2023.114138",
+        "citation_evidence": "code-availability.md (survey of 2026-11-30, not reopened)"
+      },
+      "url_visited": null,
+      "evidence": "code-availability.md (survey of 2026-11-30, not reopened)",
+      "search_only_fields": [
+        "developer"
+      ],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": null
+    },
+    {
+      "id": "trace",
+      "name": "TRACE",
+      "developer": "US Nuclear Regulatory Commission",
+      "domain": [
+        "thermal hydraulics"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": null,
+      "licence": "restricted (distribution terms not checked)",
+      "fusion_use": null,
+      "url_visited": "https://iris.unipa.it/retrieve/6c4393eb-2b83-465b-9dab-23b933d85fc1/RI-134.pdf",
+      "evidence": "search only",
+      "search_only_fields": [
+        "developer",
+        "licence",
+        "notes"
+      ],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "Search snippets: University of Palermo used TRACE v5.0 patch 6 for the EU-DEMO HCPB and WCLL primary heat transfer systems, benchmarked against RELAP5-3D. No citation was confirmed, so none is given."
+    },
+    {
+      "id": "melcor-fusion",
+      "name": "MELCOR for fusion, MELCOR-TMAP",
+      "developer": "Sandia National Laboratories (MELCOR); Idaho National Laboratory (fusion version)",
+      "domain": [
+        "thermal hydraulics",
+        "material transport"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "Fortran",
+      "licence": "restricted: owned by INL and Sandia; no distribution terms found",
+      "fusion_use": {
+        "text": "Safety code treating several fusion coolants at once, applied to an accident in a multiple-fluid reactor concept",
+        "citation": "B. J. Merrill, P. W. Humrickhouse, S.-J. Yoon, Modifications to the MELCOR-TMAP code to simultaneously treat multiple fusion coolants, Fusion Engineering and Design 146 (2019) 289-292",
+        "doi": "10.1016/j.fusengdes.2018.12.048",
+        "url": "https://doi.org/10.1016/j.fusengdes.2018.12.048",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://www.osti.gov/biblio/2479713",
+      "evidence": "visited 2026-12-09 (OSTI record of Riet and Eklund, PBNC 2024, doi 10.13182/PBNC24-45018)",
+      "search_only_fields": [
+        "platform"
+      ],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "OSTI abstract: MELCOR is developed by Sandia for the US NRC; INL maintains a fusion version with TMAP incorporated. Search only: built on MELCOR 1.8.6. Also Merrill, Humrickhouse, Shimada, Fusion Engineering and Design 109-111 (2016) 970-974, doi 10.1016/j.fusengdes.2016.01.041."
+    },
+    {
+      "id": "cathare",
+      "name": "CATHARE",
+      "developer": "CEA, EDF, Framatome, IRSN",
+      "domain": [
+        "thermal hydraulics"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": null,
+      "licence": "restricted (terms not checked)",
+      "fusion_use": null,
+      "url_visited": null,
+      "evidence": "search only",
+      "search_only_fields": [
+        "developer",
+        "licence",
+        "notes"
+      ],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "Search snippets: a CEA project (THESAURUS) adapted CATHARE to supercritical helium for fusion magnets; a University of Palermo thesis benchmarks RELAP5-3D against CATHARE for EU-DEMO HCPB transients. No citation was confirmed."
+    },
+    {
+      "id": "sam-anl",
+      "name": "SAM (System Analysis Module)",
+      "developer": "Argonne National Laboratory",
+      "domain": [
+        "thermal hydraulics"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "C++ (MOOSE)",
+      "licence": null,
+      "fusion_use": {
+        "text": "Molten salt fusion breeder blanket system",
+        "citation": "T. Franklin, R. McGuire, A. Lutz et al., Design and Analysis of a Novel Molten Salt Fusion Breeder Blanket System Using SAM, NURETH-20 (2023) 4574-4587",
+        "doi": "10.13182/nureth20-40852",
+        "url": "https://doi.org/10.13182/nureth20-40852",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://doi.org/10.13182/nureth20-40852",
+      "evidence": "crossref (title and DOI only)",
+      "search_only_fields": [
+        "developer",
+        "platform"
+      ],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "That 'SAM' in this title is Argonne's System Analysis Module is inferred, not confirmed. Not the NREL System Advisor Model, which has the same acronym. Developer and platform not verified."
+    },
+    {
+      "id": "getthem",
+      "name": "GETTHEM",
+      "developer": "Politecnico di Torino",
+      "domain": [
+        "thermal hydraulics",
+        "material transport"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "Modelica",
+      "licence": "in-house or not available (no public repository found)",
+      "fusion_use": {
+        "text": "PbLi loop flow with tritium transport and permeation",
+        "citation": "R. Bonifetto, N. Abrate, A. Froio et al., Modelling the PbLi flow including tritium transport and permeation with GETTHEM, Nuclear Materials and Energy 37 (2023) 101500",
+        "doi": "10.1016/j.nme.2023.101500",
+        "url": "https://doi.org/10.1016/j.nme.2023.101500",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://doi.org/10.1016/j.nme.2023.101500",
+      "evidence": "crossref (titles and DOIs); availability from the survey of 2026-11-30",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "Thermal-hydraulic use: A. Froio et al., IEEE Transactions on Plasma Science 46 (2018) 1436-1445, doi 10.1109/tps.2018.2791678."
+    },
+    {
+      "id": "process",
+      "name": "PROCESS",
+      "developer": "UKAEA",
+      "domain": [
+        "plant systems"
+      ],
+      "scale": [
+        "whole-plant systems code (steady design point)"
+      ],
+      "time": "steady",
+      "platform": "Python",
+      "licence": "open source, MIT",
+      "fusion_use": {
+        "text": "Self-consistent design point of a fusion power plant: physics, engineering, costs",
+        "citation": "M. Kovari et al., “PROCESS”: A systems code for fusion power plants—Part 1: Physics, Fusion Engineering and Design 89 (2014) 3054-3069",
+        "doi": "10.1016/j.fusengdes.2014.09.018",
+        "url": "https://doi.org/10.1016/j.fusengdes.2014.09.018",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://github.com/ukaea/PROCESS",
+      "evidence": "repo (GitHub API: MIT, pushed 2026-12-09)",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "different purpose; source of design-point inputs",
+      "notes": "Part 2 (engineering): Fusion Engineering and Design 104 (2016) 9-20, doi 10.1016/j.fusengdes.2016.01.007. Pulsed power requirements: Morris and Kovari, doi 10.1016/j.fusengdes.2017.04.033."
+    },
+    {
+      "id": "bluemira",
+      "name": "BLUEMIRA (formerly BLUEPRINT and MIRA)",
+      "developer": "UKAEA and KIT",
+      "domain": [
+        "plant systems"
+      ],
+      "scale": [
+        "whole-plant systems code (steady design point)",
+        "component, spatially resolved (mm–m)"
+      ],
+      "time": "steady",
+      "platform": "Python",
+      "licence": "open source, LGPL-2.1",
+      "fusion_use": {
+        "text": "Reactor design framework from systems code to 3-D geometry",
+        "citation": "M. Coleman, S. McIntosh, BLUEPRINT: A novel approach to fusion reactor design, Fusion Engineering and Design 139 (2019) 26-38",
+        "doi": "10.1016/j.fusengdes.2018.12.036",
+        "url": "https://doi.org/10.1016/j.fusengdes.2018.12.036",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://github.com/Fusion-Power-Plant-Framework/bluemira",
+      "evidence": "repo (GitHub API: LGPL-2.1, pushed 2026-12-07)",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "different purpose; source of design-point inputs",
+      "notes": "Its fuel_cycle module is listed separately as a dynamic fuel cycle model."
+    },
+    {
+      "id": "mira",
+      "name": "MIRA",
+      "developer": "Karlsruhe Institute of Technology",
+      "domain": [
+        "plant systems"
+      ],
+      "scale": [
+        "whole-plant systems code (steady design point)",
+        "component, spatially resolved (mm–m)"
+      ],
+      "time": "steady",
+      "platform": null,
+      "licence": "in-house or not available",
+      "fusion_use": {
+        "text": "Multi-physics design of a fusion power plant",
+        "citation": "F. Franza, L. V. Boccaccini, E. Fable et al., MIRA: a multi-physics approach to designing a fusion power plant, Nuclear Fusion 62 (2022) 076042",
+        "doi": "10.1088/1741-4326/ac6433",
+        "url": "https://doi.org/10.1088/1741-4326/ac6433",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://doi.org/10.1088/1741-4326/ac6433",
+      "evidence": "crossref (title and DOI only)",
+      "search_only_fields": [
+        "licence"
+      ],
+      "relation_to_pathsim_fusion": "different purpose",
+      "notes": null
+    },
+    {
+      "id": "sycomore",
+      "name": "SYCOMORE",
+      "developer": "CEA",
+      "domain": [
+        "plant systems"
+      ],
+      "scale": [
+        "whole-plant systems code (steady design point)"
+      ],
+      "time": "steady",
+      "platform": null,
+      "licence": "in-house or not available",
+      "fusion_use": {
+        "text": "DEMO design with a modular system code",
+        "citation": "C. Reux et al., DEMO reactor design using the new modular system code SYCOMORE, Nuclear Fusion 55 (2015) 073011",
+        "doi": "10.1088/0029-5515/55/7/073011",
+        "url": "https://doi.org/10.1088/0029-5515/55/7/073011",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://doi.org/10.1088/0029-5515/55/7/073011",
+      "evidence": "crossref (title and DOI only)",
+      "search_only_fields": [
+        "licence",
+        "developer"
+      ],
+      "relation_to_pathsim_fusion": "different purpose",
+      "notes": null
+    },
+    {
+      "id": "fuse",
+      "name": "FUSE (FUsion Synthesis Engine)",
+      "developer": "General Atomics",
+      "domain": [
+        "plant systems"
+      ],
+      "scale": [
+        "whole-plant systems code (steady design point)",
+        "component, spatially resolved (mm–m)"
+      ],
+      "time": "both",
+      "platform": "Julia",
+      "licence": "open source, Apache-2.0",
+      "fusion_use": {
+        "text": "Integrated design of fusion pilot plants",
+        "citation": "O. Meneghini et al., FUSE (Fusion Synthesis Engine): A Next Generation Framework for Integrated Design of Fusion Pilot Plants, arXiv:2409.05894 (2024)",
+        "doi": null,
+        "url": "https://arxiv.org/abs/2409.05894",
+        "citation_evidence": "arXiv API"
+      },
+      "url_visited": "https://github.com/ProjectTorreyPines/FUSE.jl",
+      "evidence": "repo (GitHub API: Apache-2.0, pushed 2026-12-09)",
+      "search_only_fields": [
+        "time"
+      ],
+      "relation_to_pathsim_fusion": "different purpose",
+      "notes": "Time treatment and whether it includes a balance-of-plant model were not checked."
+    },
+    {
+      "id": "cfspopcon",
+      "name": "cfspopcon",
+      "developer": "Commonwealth Fusion Systems",
+      "domain": [
+        "plant systems"
+      ],
+      "scale": [
+        "whole-plant systems code (steady design point)"
+      ],
+      "time": "steady",
+      "platform": "Python",
+      "licence": "open source, MIT",
+      "fusion_use": null,
+      "url_visited": "https://github.com/cfs-energy/cfspopcon",
+      "evidence": "repo (GitHub API: MIT, pushed 2026-12-05)",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "different purpose",
+      "notes": "Plasma operating contours (POPCON); plasma design point only."
+    },
+    {
+      "id": "faroes",
+      "name": "FAROES",
+      "developer": "Princeton University / PPPL",
+      "domain": [
+        "plant systems"
+      ],
+      "scale": [
+        "whole-plant systems code (steady design point)"
+      ],
+      "time": "steady",
+      "platform": "Python",
+      "licence": "open source, MIT",
+      "fusion_use": null,
+      "url_visited": "https://github.com/PrincetonUniversity/FAROES",
+      "evidence": "repo (GitHub API: MIT, last push 2022-11-13)",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "different purpose",
+      "notes": "Dormant. No 'PyTok' systems code was found."
+    },
+    {
+      "id": "tmap8",
+      "name": "TMAP8 (component scale)",
+      "developer": "Idaho National Laboratory",
+      "domain": [
+        "material transport"
+      ],
+      "scale": [
+        "material (nm–mm, 1-D/2-D/3-D transport in a solid)",
+        "component, spatially resolved (mm–m)"
+      ],
+      "time": "both",
+      "platform": "C++ (MOOSE)",
+      "licence": "open source, LGPL-2.1",
+      "fusion_use": {
+        "text": "Verification, validation and benchmarking from component level to fuel cycle scale",
+        "citation": "P.-C. A. Simon et al., Advanced tritium transport modeling and verification, validation, and benchmarking from component level to fuel cycle scale using TMAP8, Fusion Engineering and Design 234 (2026) 116089",
+        "doi": "10.1016/j.fusengdes.2026.116089",
+        "url": "https://doi.org/10.1016/j.fusengdes.2026.116089",
+        "citation_evidence": "repo (README citation block, which prints the year as 2027)"
+      },
+      "url_visited": "https://github.com/idaholab/TMAP8",
+      "evidence": "repo (GitHub API and README, 2026-12-09)",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "coupled to or used as reference",
+      "notes": null
+    },
+    {
+      "id": "tmap7",
+      "name": "TMAP7 (and TMAP4)",
+      "developer": "Idaho National Laboratory",
+      "domain": [
+        "material transport"
+      ],
+      "scale": [
+        "material (nm–mm, 1-D/2-D/3-D transport in a solid)",
+        "component, lumped (0-D)"
+      ],
+      "time": "dynamic",
+      "platform": "Fortran 77",
+      "licence": "restricted (DOE CODE: closed source; RSICC package CCC-858)",
+      "fusion_use": null,
+      "url_visited": "https://www.osti.gov/doecode/biblio/120625",
+      "evidence": "code-availability.md (survey of 2026-11-30, not reopened)",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "reference data",
+      "notes": "1-D diffusion with up to three traps, linked to 0-D enclosures. The user manual citation was not looked up."
+    },
+    {
+      "id": "festim",
+      "name": "FESTIM",
+      "developer": "FESTIM developers (CEA, MIT PSFC and others)",
+      "domain": [
+        "material transport"
+      ],
+      "scale": [
+        "material (nm–mm, 1-D/2-D/3-D transport in a solid)",
+        "component, spatially resolved (mm–m)"
+      ],
+      "time": "both",
+      "platform": "Python (FEniCSx)",
+      "licence": "open source, Apache-2.0",
+      "fusion_use": {
+        "text": "Finite element hydrogen transport with trapping and heat transfer",
+        "citation": "R. Delaporte-Mathurin, J. Dark, G. Ferrero et al., FESTIM: An open-source code for hydrogen transport simulations, International Journal of Hydrogen Energy 63 (2024) 786-802",
+        "doi": "10.1016/j.ijhydene.2024.03.184",
+        "url": "https://doi.org/10.1016/j.ijhydene.2024.03.184",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://github.com/festim-dev/FESTIM",
+      "evidence": "repo (GitHub API: Apache-2.0, pushed 2026-12-07)",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "coupled to",
+      "notes": "The L2 tier of the public scope issue names FESTIM as the external code."
+    },
+    {
+      "id": "mhims",
+      "name": "MHIMS",
+      "developer": "CEA",
+      "domain": [
+        "material transport"
+      ],
+      "scale": [
+        "material (nm–mm, 1-D/2-D/3-D transport in a solid)"
+      ],
+      "time": "dynamic",
+      "platform": null,
+      "licence": "in-house or not available",
+      "fusion_use": {
+        "text": "Trapping and detrapping of hydrogen isotopes in tungsten",
+        "citation": "E. A. Hodille et al., Macroscopic rate equation modeling of trapping/detrapping of hydrogen isotopes in tungsten materials, Journal of Nuclear Materials 467 (2015) 424-431",
+        "doi": "10.1016/j.jnucmat.2015.06.041",
+        "url": "https://doi.org/10.1016/j.jnucmat.2015.06.041",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://doi.org/10.1016/j.jnucmat.2015.06.041",
+      "evidence": "crossref (title and DOI only)",
+      "search_only_fields": [
+        "developer",
+        "licence",
+        "name"
+      ],
+      "relation_to_pathsim_fusion": "reference data",
+      "notes": "The title does not name the code; the attribution to MHIMS and to CEA is from prior knowledge, not confirmed in this pass."
+    },
+    {
+      "id": "tessim",
+      "name": "TESSIM-X",
+      "developer": "Max Planck Institute for Plasma Physics",
+      "domain": [
+        "material transport"
+      ],
+      "scale": [
+        "material (nm–mm, 1-D/2-D/3-D transport in a solid)"
+      ],
+      "time": "dynamic",
+      "platform": null,
+      "licence": "in-house or not available",
+      "fusion_use": {
+        "text": "Hydrogen recycling in tungsten under ELM-like heat loads",
+        "citation": "K. Schmid, Diffusion-trapping modelling of hydrogen recycling in tungsten under ELM-like heat loads, Physica Scripta T167 (2016) 014025",
+        "doi": "10.1088/0031-8949/t167/1/014025",
+        "url": "https://doi.org/10.1088/0031-8949/t167/1/014025",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://doi.org/10.1088/0031-8949/t167/1/014025",
+      "evidence": "crossref (title and DOI only)",
+      "search_only_fields": [
+        "developer",
+        "licence",
+        "name"
+      ],
+      "relation_to_pathsim_fusion": "reference data",
+      "notes": "The title does not name the code; the attribution to TESSIM-X is from prior knowledge, not confirmed in this pass."
+    },
+    {
+      "id": "mhit",
+      "name": "mHIT",
+      "developer": "Politecnico di Torino and ENEA (affiliations not checked)",
+      "domain": [
+        "material transport"
+      ],
+      "scale": [
+        "material (nm–mm, 1-D/2-D/3-D transport in a solid)",
+        "component, spatially resolved (mm–m)"
+      ],
+      "time": "dynamic",
+      "platform": "COMSOL-based (search only)",
+      "licence": "in-house or not available",
+      "fusion_use": {
+        "text": "Verification and validation against TMAP",
+        "citation": "L. Candido, C. Alberghi, Verification and validation of mHIT code over TMAP for hydrogen isotopes transport studies in fusion-relevant environments, Fusion Engineering and Design 172 (2021) 112740",
+        "doi": "10.1016/j.fusengdes.2021.112740",
+        "url": "https://doi.org/10.1016/j.fusengdes.2021.112740",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://doi.org/10.1016/j.fusengdes.2021.112740",
+      "evidence": "crossref (title and DOI only)",
+      "search_only_fields": [
+        "developer",
+        "platform",
+        "licence"
+      ],
+      "relation_to_pathsim_fusion": "reference data",
+      "notes": null
+    },
+    {
+      "id": "hiipc",
+      "name": "HIIPC",
+      "developer": "Dalian University of Technology",
+      "domain": [
+        "material transport"
+      ],
+      "scale": [
+        "material (nm–mm, 1-D/2-D/3-D transport in a solid)"
+      ],
+      "time": "dynamic",
+      "platform": null,
+      "licence": "in-house or not available",
+      "fusion_use": {
+        "text": "Hydrogen isotope inventory in mixed materials and deposited layers",
+        "citation": "C. Sang, X. Bonnin, M. Warrier et al., Modelling of hydrogen isotope inventory in mixed materials including porous deposited layers in fusion devices, Nuclear Fusion 52 (2012) 043003",
+        "doi": "10.1088/0029-5515/52/4/043003",
+        "url": "https://doi.org/10.1088/0029-5515/52/4/043003",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://doi.org/10.1088/0029-5515/52/4/043003",
+      "evidence": "crossref (title and DOI only)",
+      "search_only_fields": [
+        "developer",
+        "licence",
+        "name"
+      ],
+      "relation_to_pathsim_fusion": "reference data",
+      "notes": "The title does not name the code; the attribution to HIIPC and the developer are from prior knowledge, not confirmed in this pass."
+    },
+    {
+      "id": "achlys",
+      "name": "achlys",
+      "developer": "UKAEA",
+      "domain": [
+        "material transport"
+      ],
+      "scale": [
+        "material (nm–mm, 1-D/2-D/3-D transport in a solid)",
+        "component, spatially resolved (mm–m)"
+      ],
+      "time": "dynamic",
+      "platform": "C++ (MOOSE)",
+      "licence": "open source, LGPL-2.1 (archived, last push 2023-02-21)",
+      "fusion_use": null,
+      "url_visited": "https://github.com/aurora-multiphysics/achlys",
+      "evidence": "code-availability.md (survey of 2026-11-30, not reopened)",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "reference data",
+      "notes": "Superseded by TMAP8."
+    },
+    {
+      "id": "fus-tpc",
+      "name": "FUS-TPC",
+      "developer": "ENEA and KIT",
+      "domain": [
+        "material transport",
+        "fuel cycle"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "both",
+      "platform": "MATLAB (search only)",
+      "licence": "in-house or not available",
+      "fusion_use": {
+        "text": "Tritium permeation and inventory in the HCPB DEMO blanket and its coolant loops",
+        "citation": "F. Franza, L. V. Boccaccini, A. Ciampichetti et al., Tritium transport analysis in HCPB DEMO blanket with the FUS-TPC code, Fusion Engineering and Design 88 (2013) 2444-2447",
+        "doi": "10.1016/j.fusengdes.2013.05.045",
+        "url": "https://doi.org/10.1016/j.fusengdes.2013.05.045",
+        "citation_evidence": "crossref"
+      },
+      "url_visited": "https://doi.org/10.1016/j.fusengdes.2013.05.045",
+      "evidence": "crossref (title and DOI only)",
+      "search_only_fields": [
+        "platform",
+        "developer"
+      ],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "Original code paper: Franza et al. 2012, doi 10.1016/j.fusengdes.2012.01.002."
+    },
+    {
+      "id": "saetta",
+      "name": "SAETTA",
+      "developer": "Sapienza University of Rome, ENEA",
+      "domain": [
+        "material transport"
+      ],
+      "scale": [
+        "component, spatially resolved (mm–m)",
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": "Python",
+      "licence": "in-house or not available",
+      "fusion_use": null,
+      "url_visited": null,
+      "evidence": "code-availability.md (survey of 2026-11-30, not reopened)",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "compared with",
+      "notes": "1-D hydrogen isotope transport in loops. No citation was looked up."
+    },
+    {
+      "id": "trioma",
+      "name": "TRIOMA",
+      "developer": "G. Ferrero and co-authors",
+      "domain": [
+        "material transport",
+        "fuel cycle"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "component, spatially resolved (mm–m)"
+      ],
+      "time": "steady",
+      "platform": "Python",
+      "licence": "open source, MIT",
+      "fusion_use": null,
+      "url_visited": "https://github.com/gabriele-ferrero/TRIOMA",
+      "evidence": "code-availability.md (survey of 2026-11-30, not reopened)",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "reference data",
+      "notes": "0-D and 1-D outer fuel cycle components (permeator, contactor, heat exchanger)."
+    },
+    {
+      "id": "trident",
+      "name": "TRIDENT",
+      "developer": "MIT",
+      "domain": [
+        "material transport",
+        "fuel cycle"
+      ],
+      "scale": [
+        "component, lumped (0-D)",
+        "system or plant (network of components)"
+      ],
+      "time": "dynamic",
+      "platform": null,
+      "licence": "in-house or not available",
+      "fusion_use": null,
+      "url_visited": null,
+      "evidence": "code-availability.md (survey of 2026-11-30, not reopened)",
+      "search_only_fields": [
+        "developer"
+      ],
+      "relation_to_pathsim_fusion": "reference data",
+      "notes": "Tritium transport and corrosion in fluoride-salt-cooled reactors; relevant to FLiBe blankets. Search only in the earlier survey."
+    },
+    {
+      "id": "atomistic",
+      "name": "Atomistic and mesoscale methods (density functional theory, molecular dynamics, kinetic Monte Carlo, rate theory)",
+      "developer": "many groups",
+      "domain": [
+        "material transport"
+      ],
+      "scale": [
+        "atomistic to mesoscale (below the scale of this catalogue; supplies diffusivities, trap energies, solubilities)"
+      ],
+      "time": "n/a",
+      "platform": null,
+      "licence": null,
+      "fusion_use": null,
+      "url_visited": null,
+      "evidence": "not surveyed",
+      "search_only_fields": [],
+      "relation_to_pathsim_fusion": "different purpose; source of material parameters",
+      "notes": "Summary row only. These methods produce the property values (diffusivity, solubility, trap energies) that the material and system codes take as inputs. No specific code or citation was checked."
+    }
+  ],
+  "matrix": {
+    "codes": [
+      {
+        "id": "pathsim_fusion",
+        "label": "PathSim-Fusion",
+        "note": "With PathSim (solver) and PathView (editor). State of upstream master on 2026-12-09."
+      },
+      {
+        "id": "acm_kit",
+        "label": "Aspen Custom Modeler (KIT simulator)",
+        "note": "Platform capabilities plus what the KIT thesis reports. The KIT model files are not published."
+      },
+      {
+        "id": "ecosimpro",
+        "label": "EcosimPro + TRITIUM_LIBS",
+        "note": "ecosimpro.com could not be opened (TLS error); cells rest on the EUROfusion leaflet and search snippets."
+      },
+      {
+        "id": "simulink",
+        "label": "Simulink (Meschini 2023)",
+        "note": "Platform capabilities, including Simscape and paid toolboxes, plus what the published model does."
+      },
+      {
+        "id": "modelica",
+        "label": "Modelica (Dymola / OpenModelica, TRANSFORM, ThermoPower, GETTHEM)",
+        "note": "A language, tools and libraries; cells say which part provides the capability."
+      },
+      {
+        "id": "tmap8",
+        "label": "TMAP8 fuel cycle (MOOSE)",
+        "note": "The 0-D fuel cycle capability inside TMAP8, with what MOOSE adds."
+      },
+      {
+        "id": "bluemira_fc",
+        "label": "bluemira fuel_cycle",
+        "note": "The fuel_cycle module only, not the bluemira design framework."
+      },
+      {
+        "id": "ffcsim",
+        "label": "FFCSim",
+        "note": "From the 2025 paper only; the code is not released."
+      },
+      {
+        "id": "minerva",
+        "label": "MINERVA",
+        "note": "From the 2026 paper only; available on request."
+      },
+      {
+        "id": "apros",
+        "label": "Apros",
+        "note": "Balance of plant and thermal hydraulics; no tritium model was found."
+      },
+      {
+        "id": "relap5_3d",
+        "label": "RELAP5-3D",
+        "note": "INL pages could not be opened; most cells are search only or not verified."
+      },
+      {
+        "id": "melcor_tmap",
+        "label": "MELCOR-TMAP",
+        "note": "Safety code; cells rest on paper titles, one OSTI abstract and search snippets."
+      }
+    ],
+    "capabilities": [
+      {
+        "id": "dynamic",
+        "label": "Dynamic (time-domain) simulation",
+        "cells": {
+          "pathsim_fusion": {
+            "value": "yes",
+            "basis": "Every block is a time-domain PathSim block.",
+            "url": "https://github.com/pathsim/pathsim-fusion",
+            "evidence": "repo"
+          },
+          "acm_kit": {
+            "value": "yes",
+            "basis": "Thesis: dynamic process simulation of the whole EU-DEMO fuel cycle with dynamic mass and species balances.",
+            "url": "https://publikationen.bibliothek.kit.edu/1000175224",
+            "evidence": "local paper"
+          },
+          "ecosimpro": {
+            "value": "yes",
+            "basis": "Leaflet: transient and steady state studies; dynamic calculation of the tritium inventory.",
+            "url": "https://fusion-technology-transfer.europa.eu/wp-content/uploads/2024/01/FUTTA_TD_Tritium-Transport-Libraries.pdf",
+            "evidence": "visited"
+          },
+          "simulink": {
+            "value": "yes",
+            "basis": "Block diagram simulation; the Meschini model is time dependent.",
+            "url": "https://doi.org/10.1088/1741-4326/acf3fc",
+            "evidence": "local paper"
+          },
+          "modelica": {
+            "value": "yes",
+            "basis": "Dymola: solves differential algebraic equations; the libraries are dynamic.",
+            "url": "https://www.3ds.com/products/catia/dymola",
+            "evidence": "visited"
+          },
+          "tmap8": {
+            "value": "yes",
+            "basis": "Fuel cycle examples integrate ODEs for 11 systems in time.",
+            "url": "https://github.com/idaholab/TMAP8",
+            "evidence": "repo"
+          },
+          "bluemira_fc": {
+            "value": "yes",
+            "basis": "Simplified dynamic model, time-stepped over the reactor lifetime.",
+            "url": "https://bluemira.readthedocs.io/en/latest/fuel_cycle/fuel_cycle.html",
+            "evidence": "visited"
+          },
+          "ffcsim": {
+            "value": "yes",
+            "basis": "Paper: dynamic and steady-state simulation; dynamic balance equations per hold-up.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+            "evidence": "local paper"
+          },
+          "minerva": {
+            "value": "yes",
+            "basis": "Paper: dynamic inner fuel cycle model.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+            "evidence": "local paper"
+          },
+          "apros": {
+            "value": "yes",
+            "basis": "Product page: modelling and dynamic simulation of power plants.",
+            "url": "https://www.apros.fi/",
+            "evidence": "visited"
+          },
+          "relap5_3d": {
+            "value": "yes",
+            "basis": "Transient system code (paper title: transient analysis).",
+            "url": "https://doi.org/10.1016/j.fusengdes.2022.113192",
+            "evidence": "crossref"
+          },
+          "melcor_tmap": {
+            "value": "yes",
+            "basis": "Accident transients (Merrill 2019).",
+            "url": "https://doi.org/10.1016/j.fusengdes.2018.12.048",
+            "evidence": "crossref"
+          }
+        }
+      },
+      {
+        "id": "stiff_dae",
+        "label": "Stiff / implicit and DAE solvers",
+        "cells": {
+          "pathsim_fusion": {
+            "value": "yes",
+            "basis": "PathSim README: implicit BDF and ESDIRK solvers; core has DAE blocks, used by BubbleColumnStaged.",
+            "url": "https://github.com/pathsim/pathsim",
+            "evidence": "repo"
+          },
+          "acm_kit": {
+            "value": "yes",
+            "basis": "Equation-oriented platform; the thesis describes variable integration step scaling. Solver list not opened (vendor help needs a login).",
+            "url": "https://publikationen.bibliothek.kit.edu/1000175224",
+            "evidence": "local paper"
+          },
+          "ecosimpro": {
+            "value": "yes",
+            "basis": "Described as solving differential-algebraic equations with discrete events.",
+            "url": "https://ecosimpro.com/exporting-models-using-fmi-standard",
+            "evidence": "search only"
+          },
+          "simulink": {
+            "value": "yes",
+            "basis": "Stiff variable-step solvers are a standard feature; the product page opened does not list them.",
+            "url": "https://www.mathworks.com/products/simulink.html",
+            "evidence": "not verified"
+          },
+          "modelica": {
+            "value": "yes",
+            "basis": "Dymola page: performance for differential algebraic equations through symbolic manipulation.",
+            "url": "https://www.3ds.com/products/catia/dymola",
+            "evidence": "visited"
+          },
+          "tmap8": {
+            "value": "yes",
+            "basis": "MOOSE implicit time integration; not checked for the scalar-kernel fuel cycle examples specifically.",
+            "url": "https://github.com/idaholab/TMAP8",
+            "evidence": "not verified"
+          },
+          "bluemira_fc": {
+            "value": "no",
+            "basis": "Fixed time step with simple sink equations; described as a reduced model.",
+            "url": "https://bluemira.readthedocs.io/en/latest/fuel_cycle/fuel_cycle.html",
+            "evidence": "visited"
+          },
+          "ffcsim": {
+            "value": "yes",
+            "basis": "Equation-oriented: all equations solved together with GEKKO.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+            "evidence": "local paper"
+          },
+          "minerva": {
+            "value": "yes",
+            "basis": "Acausal ModelingToolkit model solved with DifferentialEquations.jl.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+            "evidence": "local paper"
+          },
+          "apros": {
+            "value": "unknown",
+            "basis": "Numerical method not stated on the pages opened.",
+            "url": "https://www.apros.fi/",
+            "evidence": "visited"
+          },
+          "relap5_3d": {
+            "value": "yes",
+            "basis": "Semi-implicit and nearly-implicit schemes are standard in RELAP5; manuals not opened.",
+            "url": "https://inl.gov/relap53d/relap5-3d-faq",
+            "evidence": "not verified"
+          },
+          "melcor_tmap": {
+            "value": "unknown",
+            "basis": "Not stated in the sources opened.",
+            "url": "https://www.osti.gov/biblio/2479713",
+            "evidence": "visited"
+          }
+        }
+      },
+      {
+        "id": "events",
+        "label": "Event handling (pulses, switching)",
+        "cells": {
+          "pathsim_fusion": {
+            "value": "yes",
+            "basis": "PathSim zero-crossing and scheduled events; used by BatchCryopump, RegenerativeSorptionBed, PulsedPowerSource.",
+            "url": "https://github.com/pathsim/pathsim-fusion",
+            "evidence": "repo"
+          },
+          "acm_kit": {
+            "value": "partial",
+            "basis": "The thesis covers burn and dwell phases and on-off pressure controllers; the platform's event mechanism was not checked.",
+            "url": "https://publikationen.bibliothek.kit.edu/1000175224",
+            "evidence": "local paper"
+          },
+          "ecosimpro": {
+            "value": "yes",
+            "basis": "Leaflet: continuous and discrete systems; scenarios of pulsed tritium generation.",
+            "url": "https://fusion-technology-transfer.europa.eu/wp-content/uploads/2024/01/FUTTA_TD_Tritium-Transport-Libraries.pdf",
+            "evidence": "visited"
+          },
+          "simulink": {
+            "value": "yes",
+            "basis": "The Meschini model drives the plasma with a pulse generator block.",
+            "url": "https://doi.org/10.1088/1741-4326/acf3fc",
+            "evidence": "local paper"
+          },
+          "modelica": {
+            "value": "yes",
+            "basis": "Hybrid modelling is part of the Modelica language; not stated on the pages opened.",
+            "url": "https://www.3ds.com/products/catia/dymola",
+            "evidence": "not verified"
+          },
+          "tmap8": {
+            "value": "unknown",
+            "basis": "Not checked.",
+            "url": "https://github.com/idaholab/TMAP8",
+            "evidence": "not verified"
+          },
+          "bluemira_fc": {
+            "value": "partial",
+            "basis": "Randomised timelines of pulses, ramps and outages are generated before the run.",
+            "url": "https://bluemira.readthedocs.io/en/latest/fuel_cycle/fuel_cycle.html",
+            "evidence": "visited"
+          },
+          "ffcsim": {
+            "value": "unknown",
+            "basis": "Not stated in the paper.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+            "evidence": "local paper"
+          },
+          "minerva": {
+            "value": "unknown",
+            "basis": "Not found in the paper text.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+            "evidence": "local paper"
+          },
+          "apros": {
+            "value": "yes",
+            "basis": "Pulse to dwell transitions of EU-DEMO simulated (Szogradi 2021).",
+            "url": "https://doi.org/10.3390/en14217214",
+            "evidence": "local paper"
+          },
+          "relap5_3d": {
+            "value": "yes",
+            "basis": "Trips are standard RELAP5 input; manuals not opened.",
+            "url": "https://inl.gov/relap53d/relap5-3d-faq",
+            "evidence": "not verified"
+          },
+          "melcor_tmap": {
+            "value": "unknown",
+            "basis": "Not stated in the sources opened.",
+            "url": "https://www.osti.gov/biblio/2479713",
+            "evidence": "visited"
+          }
+        }
+      },
+      {
+        "id": "multispecies",
+        "label": "Multi-species (H/D/T) streams",
+        "cells": {
+          "pathsim_fusion": {
+            "value": "partial",
+            "basis": "Several L1 blocks have one port per species (H, D, T, He, Z); the L0 blocks track tritium only. Stream conventions and a species registry are open items on the scope issue.",
+            "url": "https://github.com/pathsim/pathsim-fusion/issues/25",
+            "evidence": "repo"
+          },
+          "acm_kit": {
+            "value": "yes",
+            "basis": "Thesis: species balances in every balance area, including protium.",
+            "url": "https://publikationen.bibliothek.kit.edu/1000175224",
+            "evidence": "local paper"
+          },
+          "ecosimpro": {
+            "value": "yes",
+            "basis": "Leaflet: libraries for systems and processes involving hydrogen isotopes.",
+            "url": "https://fusion-technology-transfer.europa.eu/wp-content/uploads/2024/01/FUTTA_TD_Tritium-Transport-Libraries.pdf",
+            "evidence": "visited"
+          },
+          "simulink": {
+            "value": "partial",
+            "basis": "Signals can carry any species, but there is no hydrogen isotope library and the Meschini model tracks tritium only.",
+            "url": "https://doi.org/10.1088/1741-4326/acf3fc",
+            "evidence": "local paper"
+          },
+          "modelica": {
+            "value": "partial",
+            "basis": "TRANSFORM carries trace substances (tritium examples); no isotope library was found.",
+            "url": "https://github.com/WyrdLab/TRANSFORM-Library",
+            "evidence": "survey 2026-11-30"
+          },
+          "tmap8": {
+            "value": "partial",
+            "basis": "TMAP8 is multispecies at component scale; the two fuel cycle examples track tritium inventories.",
+            "url": "https://github.com/idaholab/TMAP8",
+            "evidence": "repo"
+          },
+          "bluemira_fc": {
+            "value": "no",
+            "basis": "Documentation: tritium only; deuterium and other gases are not modelled.",
+            "url": "https://bluemira.readthedocs.io/en/latest/fuel_cycle/fuel_cycle.html",
+            "evidence": "visited"
+          },
+          "ffcsim": {
+            "value": "yes",
+            "basis": "Species balance equation per component i.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+            "evidence": "local paper"
+          },
+          "minerva": {
+            "value": "yes",
+            "basis": "Paper: full species tracking.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+            "evidence": "local paper"
+          },
+          "apros": {
+            "value": "unknown",
+            "basis": "No hydrogen isotope model found in the sources opened.",
+            "url": "https://www.apros.fi/",
+            "evidence": "visited"
+          },
+          "relap5_3d": {
+            "value": "unknown",
+            "basis": "Not in the released code as far as found; a modified RELAP5/MOD3.3 adds tritium transport (Wang 2024).",
+            "url": "https://doi.org/10.1016/j.fusengdes.2023.114138",
+            "evidence": "survey 2026-11-30"
+          },
+          "melcor_tmap": {
+            "value": "unknown",
+            "basis": "TMAP models are integrated; which species are carried was not checked.",
+            "url": "https://www.osti.gov/biblio/2479713",
+            "evidence": "search only"
+          }
+        }
+      },
+      {
+        "id": "isotope_columns",
+        "label": "Isotope separation columns",
+        "cells": {
+          "pathsim_fusion": {
+            "value": "partial",
+            "basis": "CryogenicDistillationColumn (equilibrium stages, constant relative volatility, constant molal hold-up), a Fenske shortcut and staged water detritiation columns. No energy balance or rigorous vapour-liquid equilibrium.",
+            "url": "https://github.com/pathsim/pathsim-fusion",
+            "evidence": "repo"
+          },
+          "acm_kit": {
+            "value": "yes",
+            "basis": "Thesis section 4.3.6: cryogenic distillation columns.",
+            "url": "https://publikationen.bibliothek.kit.edu/1000175224",
+            "evidence": "local paper"
+          },
+          "ecosimpro": {
+            "value": "unknown",
+            "basis": "A Tritium Plant library exists; its unit models were not listed in the sources opened.",
+            "url": "https://fusion-technology-transfer.europa.eu/wp-content/uploads/2024/01/FUTTA_TD_Tritium-Transport-Libraries.pdf",
+            "evidence": "visited"
+          },
+          "simulink": {
+            "value": "no",
+            "basis": "None in the published model; no library found.",
+            "url": "https://github.com/SamueleMeschini/fuel-cycle",
+            "evidence": "repo"
+          },
+          "modelica": {
+            "value": "unknown",
+            "basis": "None found in TRANSFORM or ThermoPower; not searched further.",
+            "url": "https://github.com/WyrdLab/TRANSFORM-Library",
+            "evidence": "not verified"
+          },
+          "tmap8": {
+            "value": "no",
+            "basis": "No column model among the examples (divertor monoblock, fuel cycle, canister, pore scale).",
+            "url": "https://github.com/idaholab/TMAP8",
+            "evidence": "repo"
+          },
+          "bluemira_fc": {
+            "value": "no",
+            "basis": "No chemical balance equations.",
+            "url": "https://bluemira.readthedocs.io/en/latest/fuel_cycle/fuel_cycle.html",
+            "evidence": "visited"
+          },
+          "ffcsim": {
+            "value": "yes",
+            "basis": "Table 2: 1-D equilibrium cryogenic distillation, rate-based LPCE, scrubber column.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+            "evidence": "local paper"
+          },
+          "minerva": {
+            "value": "unknown",
+            "basis": "Residence-time basis; no column model found in the paper text.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+            "evidence": "local paper"
+          },
+          "apros": {
+            "value": "no",
+            "basis": "Outside the scope of the code as described.",
+            "url": "https://www.apros.fi/",
+            "evidence": "not verified"
+          },
+          "relap5_3d": {
+            "value": "no",
+            "basis": "Outside the scope of a thermal-hydraulic system code.",
+            "url": "https://inl.gov/relap53d/relap5-3d-faq",
+            "evidence": "not verified"
+          },
+          "melcor_tmap": {
+            "value": "no",
+            "basis": "Outside the scope of the code as described.",
+            "url": "https://www.osti.gov/biblio/2479713",
+            "evidence": "not verified"
+          }
+        }
+      },
+      {
+        "id": "permeation_trapping",
+        "label": "Permeation and trapping physics",
+        "cells": {
+          "pathsim_fusion": {
+            "value": "yes",
+            "basis": "Lumped or N-cell blocks: permeator against vacuum, Pd-Ag permeator, steam generator and double-wall permeation, metal foil pump, wall trapping per trap type. Not spatially resolved diffusion.",
+            "url": "https://github.com/pathsim/pathsim-fusion",
+            "evidence": "repo"
+          },
+          "acm_kit": {
+            "value": "partial",
+            "basis": "Permeator model in Aspen Custom Modeler (Hörstensmeyer 2020). Trapping not found in the thesis text.",
+            "url": "https://doi.org/10.1080/15361055.2019.1705690",
+            "evidence": "local paper"
+          },
+          "ecosimpro": {
+            "value": "partial",
+            "basis": "Permeation and surface phenomena are covered; an F4E article says trapping in irradiation defects is not (undated).",
+            "url": "https://fusionforenergy.europa.eu/news/how-will-tritium-move-inside-iter-and-demo",
+            "evidence": "search only"
+          },
+          "simulink": {
+            "value": "partial",
+            "basis": "User-built: Meschini uses residence times; Ying 2018 couples Simulink to COMSOL for permeation.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2018.04.093",
+            "evidence": "survey 2026-11-30"
+          },
+          "modelica": {
+            "value": "partial",
+            "basis": "Tritium diffusion and permeation in TRANSFORM and GETTHEM (Rader 2018, Bonifetto 2023). Trapping not found.",
+            "url": "https://doi.org/10.1016/j.nme.2023.101500",
+            "evidence": "crossref"
+          },
+          "tmap8": {
+            "value": "yes",
+            "basis": "Diffusion, trapping and surface reactions at component scale in the same application.",
+            "url": "https://github.com/idaholab/TMAP8",
+            "evidence": "repo"
+          },
+          "bluemira_fc": {
+            "value": "no",
+            "basis": "Documentation: sinks have no basis in chemistry or in the physics of tritium transport.",
+            "url": "https://bluemira.readthedocs.io/en/latest/fuel_cycle/fuel_cycle.html",
+            "evidence": "visited"
+          },
+          "ffcsim": {
+            "value": "partial",
+            "basis": "Table 2: 1-D rate-based diffuser with Sieverts' law. Trapping not mentioned.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+            "evidence": "local paper"
+          },
+          "minerva": {
+            "value": "partial",
+            "basis": "Wall outgassing as a rate parameter; no permeation or trapping model found.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+            "evidence": "local paper"
+          },
+          "apros": {
+            "value": "unknown",
+            "basis": "None found.",
+            "url": "https://www.apros.fi/",
+            "evidence": "visited"
+          },
+          "relap5_3d": {
+            "value": "unknown",
+            "basis": "Not in the released code as far as found; added in a modified RELAP5/MOD3.3 (Wang 2024).",
+            "url": "https://doi.org/10.1016/j.fusengdes.2023.114138",
+            "evidence": "survey 2026-11-30"
+          },
+          "melcor_tmap": {
+            "value": "yes",
+            "basis": "TMAP transport models are integrated; applied to tritium inventory and permeation.",
+            "url": "https://www.osti.gov/biblio/2479713",
+            "evidence": "search only"
+          }
+        }
+      },
+      {
+        "id": "spatial_coupling",
+        "label": "Coupling to spatial codes (FESTIM, FMU co-simulation)",
+        "cells": {
+          "pathsim_fusion": {
+            "value": "partial",
+            "basis": "No coupling block ships in pathsim-fusion. PathSim has FMU co-simulation (pathsim-fmi) and a 1-D boundary value block; a FESTIM-coupled block is shown in the PathView paper repository. An L2 tier on FESTIM is planned on the scope issue.",
+            "url": "https://github.com/pathsim/pathsim-fusion/issues/25",
+            "evidence": "repo"
+          },
+          "acm_kit": {
+            "value": "unknown",
+            "basis": "Not found.",
+            "url": "https://www.aspentech.com/en/products/engineering/aspen-custom-modeler",
+            "evidence": "visited"
+          },
+          "ecosimpro": {
+            "value": "partial",
+            "basis": "FMI 2.0 co-simulation export (5.6) and import (5.10).",
+            "url": "https://ecosimpro.com/exporting-models-using-fmi-standard",
+            "evidence": "search only"
+          },
+          "simulink": {
+            "value": "yes",
+            "basis": "Product page: integrate third-party models using FMUs. COMSOL coupling in Ying 2018.",
+            "url": "https://www.mathworks.com/products/simulink.html",
+            "evidence": "visited"
+          },
+          "modelica": {
+            "value": "yes",
+            "basis": "Dymola: full support of the FMI standard.",
+            "url": "https://www.3ds.com/products/catia/dymola",
+            "evidence": "visited"
+          },
+          "tmap8": {
+            "value": "yes",
+            "basis": "Component-scale models live in the same framework; Yang 2026 feeds component surrogates into the fuel cycle model.",
+            "url": "https://doi.org/10.1088/1741-4326/ae9965",
+            "evidence": "survey 2026-11-30"
+          },
+          "bluemira_fc": {
+            "value": "no",
+            "basis": "Takes first-wall retention results as data files, not a live coupling.",
+            "url": "https://github.com/Fusion-Power-Plant-Framework/bluemira",
+            "evidence": "survey 2026-11-30"
+          },
+          "ffcsim": {
+            "value": "unknown",
+            "basis": "Not stated in the paper.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+            "evidence": "local paper"
+          },
+          "minerva": {
+            "value": "no",
+            "basis": "Uses plasma profiles from ASTRA and PROCESS as inputs, not a live coupling.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+            "evidence": "local paper"
+          },
+          "apros": {
+            "value": "unknown",
+            "basis": "Not stated on the pages opened.",
+            "url": "https://www.apros.fi/",
+            "evidence": "visited"
+          },
+          "relap5_3d": {
+            "value": "unknown",
+            "basis": "Not verified.",
+            "url": "https://inl.gov/relap53d/relap5-3d-faq",
+            "evidence": "not verified"
+          },
+          "melcor_tmap": {
+            "value": "unknown",
+            "basis": "Not verified.",
+            "url": "https://www.osti.gov/biblio/2479713",
+            "evidence": "not verified"
+          }
+        }
+      },
+      {
+        "id": "th_networks",
+        "label": "Thermal-hydraulic networks (pressure–flow)",
+        "cells": {
+          "pathsim_fusion": {
+            "value": "planned",
+            "basis": "None today. FluidPipe, Pump, Valve and FlowNetwork (BoP-2, 3, 8, 22) are unticked on the scope issue.",
+            "url": "https://github.com/pathsim/pathsim-fusion/issues/25",
+            "evidence": "repo"
+          },
+          "acm_kit": {
+            "value": "unknown",
+            "basis": "Not checked for the platform; the KIT simulator is a fuel cycle model.",
+            "url": "https://www.aspentech.com/en/products/engineering/aspen-custom-modeler",
+            "evidence": "visited"
+          },
+          "ecosimpro": {
+            "value": "partial",
+            "basis": "Leaflet mentions other toolkits for power, water and processes; none was opened.",
+            "url": "https://fusion-technology-transfer.europa.eu/wp-content/uploads/2024/01/FUTTA_TD_Tritium-Transport-Libraries.pdf",
+            "evidence": "visited"
+          },
+          "simulink": {
+            "value": "yes",
+            "basis": "Simscape Fluids: pumps, valves, pipelines and heat exchangers.",
+            "url": "https://www.mathworks.com/products/simscape-fluids.html",
+            "evidence": "visited"
+          },
+          "modelica": {
+            "value": "yes",
+            "basis": "ThermoPower, TRANSFORM and GETTHEM are thermal-hydraulic network libraries.",
+            "url": "https://github.com/WyrdLab/TRANSFORM-Library",
+            "evidence": "visited"
+          },
+          "tmap8": {
+            "value": "partial",
+            "basis": "TMAP8 builds with the MOOSE thermal_hydraulics module enabled; no fuel cycle example uses it.",
+            "url": "https://github.com/idaholab/TMAP8",
+            "evidence": "repo"
+          },
+          "bluemira_fc": {
+            "value": "no",
+            "basis": "Not in this module.",
+            "url": "https://bluemira.readthedocs.io/en/latest/fuel_cycle/fuel_cycle.html",
+            "evidence": "visited"
+          },
+          "ffcsim": {
+            "value": "partial",
+            "basis": "Streams carry flow rate, pressure and temperature with an energy balance; no pressure–flow network is described.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+            "evidence": "local paper"
+          },
+          "minerva": {
+            "value": "no",
+            "basis": "Particle flows only.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+            "evidence": "local paper"
+          },
+          "apros": {
+            "value": "yes",
+            "basis": "Three-equation (homogeneous) and six-equation one-dimensional thermal hydraulics, as stated in Szogradi 2021.",
+            "url": "https://doi.org/10.3390/en14217214",
+            "evidence": "local paper"
+          },
+          "relap5_3d": {
+            "value": "yes",
+            "basis": "Its core purpose; ASME NQA-1 quality level.",
+            "url": "https://inl.gov/relap53d/relap5-3d-faq",
+            "evidence": "search only"
+          },
+          "melcor_tmap": {
+            "value": "yes",
+            "basis": "Control-volume thermal hydraulics with several coolants in different loops.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2018.12.048",
+            "evidence": "crossref"
+          }
+        }
+      },
+      {
+        "id": "fluid_properties",
+        "label": "Water/steam and molten-salt properties",
+        "cells": {
+          "pathsim_fusion": {
+            "value": "planned",
+            "basis": "None today. Water and steam (BoP-18) and molten salt properties (BoP-19) are unticked on the scope issue.",
+            "url": "https://github.com/pathsim/pathsim-fusion/issues/25",
+            "evidence": "repo"
+          },
+          "acm_kit": {
+            "value": "yes",
+            "basis": "Product page: database of 37,000 components and 127 property packages. Coverage of FLiBe or PbLi not checked.",
+            "url": "https://www.aspentech.com/en/products/engineering/aspen-custom-modeler",
+            "evidence": "visited"
+          },
+          "ecosimpro": {
+            "value": "unknown",
+            "basis": "Not stated in the sources opened.",
+            "url": "https://fusion-technology-transfer.europa.eu/wp-content/uploads/2024/01/FUTTA_TD_Tritium-Transport-Libraries.pdf",
+            "evidence": "visited"
+          },
+          "simulink": {
+            "value": "partial",
+            "basis": "Simscape Fluids shows a steam Rankine cycle example; property data are not described on the page.",
+            "url": "https://www.mathworks.com/products/simscape-fluids.html",
+            "evidence": "visited"
+          },
+          "modelica": {
+            "value": "yes",
+            "basis": "Modelica media for water and steam; TRANSFORM links CoolProp and ships molten salt reactor examples.",
+            "url": "https://github.com/WyrdLab/TRANSFORM-Library",
+            "evidence": "visited"
+          },
+          "tmap8": {
+            "value": "partial",
+            "basis": "Builds with the MOOSE fluid_properties module; which fluids it covers was not checked.",
+            "url": "https://github.com/idaholab/TMAP8",
+            "evidence": "repo"
+          },
+          "bluemira_fc": {
+            "value": "no",
+            "basis": "Not in this module.",
+            "url": "https://bluemira.readthedocs.io/en/latest/fuel_cycle/fuel_cycle.html",
+            "evidence": "visited"
+          },
+          "ffcsim": {
+            "value": "no",
+            "basis": "ThermoPhysical class holds literature fits for fuel cycle species; no power-cycle fluids are described.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+            "evidence": "local paper"
+          },
+          "minerva": {
+            "value": "no",
+            "basis": "Not in scope.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+            "evidence": "local paper"
+          },
+          "apros": {
+            "value": "yes",
+            "basis": "Water and steam, helium and a molten salt loop in the EU-DEMO model.",
+            "url": "https://doi.org/10.3390/en14217214",
+            "evidence": "local paper"
+          },
+          "relap5_3d": {
+            "value": "yes",
+            "basis": "Fluids include water, helium, lithium, lithium-lead and molten salts.",
+            "url": "https://inl.gov/relap53d/relap5-3d-faq",
+            "evidence": "search only"
+          },
+          "melcor_tmap": {
+            "value": "yes",
+            "basis": "Water plus several fusion coolants at once.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2018.12.048",
+            "evidence": "crossref"
+          }
+        }
+      },
+      {
+        "id": "power_cycle",
+        "label": "Turbine and power-cycle components",
+        "cells": {
+          "pathsim_fusion": {
+            "value": "partial",
+            "basis": "TurbineGovernor (TGOV1), ShaftGenerator and PulsedPowerSource are public. Turbine stage, condenser, feedwater heaters and pumps (BoP-9 to BoP-14) are unticked on the scope issue.",
+            "url": "https://github.com/pathsim/pathsim-fusion/issues/25",
+            "evidence": "repo"
+          },
+          "acm_kit": {
+            "value": "partial",
+            "basis": "Custom models can be placed in Aspen Plus and HYSYS flowsheets, which carry such units; none in the KIT simulator.",
+            "url": "https://www.aspentech.com/en/products/engineering/aspen-custom-modeler",
+            "evidence": "visited"
+          },
+          "ecosimpro": {
+            "value": "partial",
+            "basis": "Leaflet mentions power toolkits; none was opened.",
+            "url": "https://fusion-technology-transfer.europa.eu/wp-content/uploads/2024/01/FUTTA_TD_Tritium-Transport-Libraries.pdf",
+            "evidence": "visited"
+          },
+          "simulink": {
+            "value": "partial",
+            "basis": "Simscape Fluids shows a Rankine cycle with steam turbine as an example.",
+            "url": "https://www.mathworks.com/products/simscape-fluids.html",
+            "evidence": "visited"
+          },
+          "modelica": {
+            "value": "yes",
+            "basis": "ThermoPower, ThermoSysPro, ClaRa and TRANSFORM include Rankine and Brayton cycle examples.",
+            "url": "https://github.com/casella/ThermoPower",
+            "evidence": "survey 2026-11-30"
+          },
+          "tmap8": {
+            "value": "no",
+            "basis": "None found.",
+            "url": "https://github.com/idaholab/TMAP8",
+            "evidence": "repo"
+          },
+          "bluemira_fc": {
+            "value": "no",
+            "basis": "Not in this module.",
+            "url": "https://bluemira.readthedocs.io/en/latest/fuel_cycle/fuel_cycle.html",
+            "evidence": "visited"
+          },
+          "ffcsim": {
+            "value": "no",
+            "basis": "Fuel cycle only.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+            "evidence": "local paper"
+          },
+          "minerva": {
+            "value": "no",
+            "basis": "Fuel cycle only.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+            "evidence": "local paper"
+          },
+          "apros": {
+            "value": "yes",
+            "basis": "Full power conversion system of EU-DEMO modelled, with steam generators and turbine plant.",
+            "url": "https://doi.org/10.3390/en14217214",
+            "evidence": "local paper"
+          },
+          "relap5_3d": {
+            "value": "partial",
+            "basis": "A turbine component exists in RELAP5; manuals not opened.",
+            "url": "https://inl.gov/relap53d/relap5-3d-faq",
+            "evidence": "not verified"
+          },
+          "melcor_tmap": {
+            "value": "unknown",
+            "basis": "Not verified.",
+            "url": "https://www.osti.gov/biblio/2479713",
+            "evidence": "not verified"
+          }
+        }
+      },
+      {
+        "id": "control",
+        "label": "Control blocks",
+        "cells": {
+          "pathsim_fusion": {
+            "value": "yes",
+            "basis": "PathSim core: PID, anti-windup PID, lead-lag, rate limiter, relay, Kalman filter. Toolbox: turbine governor, on-off pressure control in FuelBufferVessel.",
+            "url": "https://github.com/pathsim/pathsim",
+            "evidence": "repo"
+          },
+          "acm_kit": {
+            "value": "partial",
+            "basis": "The thesis implements on-off controllers; a controller library was not checked.",
+            "url": "https://publikationen.bibliothek.kit.edu/1000175224",
+            "evidence": "local paper"
+          },
+          "ecosimpro": {
+            "value": "unknown",
+            "basis": "Not stated in the sources opened.",
+            "url": "https://fusion-technology-transfer.europa.eu/wp-content/uploads/2024/01/FUTTA_TD_Tritium-Transport-Libraries.pdf",
+            "evidence": "visited"
+          },
+          "simulink": {
+            "value": "yes",
+            "basis": "The reference tool for control design; used for linearisation and controller design in Gómez-Pérez 2026.",
+            "url": "https://arxiv.org/abs/2607.10866",
+            "evidence": "local paper"
+          },
+          "modelica": {
+            "value": "yes",
+            "basis": "Modelica Standard Library control blocks; not stated on the pages opened.",
+            "url": "https://www.3ds.com/products/catia/dymola",
+            "evidence": "not verified"
+          },
+          "tmap8": {
+            "value": "unknown",
+            "basis": "Not checked.",
+            "url": "https://github.com/idaholab/TMAP8",
+            "evidence": "not verified"
+          },
+          "bluemira_fc": {
+            "value": "no",
+            "basis": "None.",
+            "url": "https://bluemira.readthedocs.io/en/latest/fuel_cycle/fuel_cycle.html",
+            "evidence": "visited"
+          },
+          "ffcsim": {
+            "value": "unknown",
+            "basis": "Not stated in the paper.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+            "evidence": "local paper"
+          },
+          "minerva": {
+            "value": "yes",
+            "basis": "Paper: control logic, active control of the D–T ratio through storage.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+            "evidence": "local paper"
+          },
+          "apros": {
+            "value": "yes",
+            "basis": "Product page: instrumentation and control, automation testing.",
+            "url": "https://www.apros.fi/",
+            "evidence": "visited"
+          },
+          "relap5_3d": {
+            "value": "yes",
+            "basis": "Control variables are standard RELAP5 input; manuals not opened.",
+            "url": "https://inl.gov/relap53d/relap5-3d-faq",
+            "evidence": "not verified"
+          },
+          "melcor_tmap": {
+            "value": "unknown",
+            "basis": "Not verified.",
+            "url": "https://www.osti.gov/biblio/2479713",
+            "evidence": "not verified"
+          }
+        }
+      },
+      {
+        "id": "optimisation",
+        "label": "Optimisation and parameter estimation",
+        "cells": {
+          "pathsim_fusion": {
+            "value": "no",
+            "basis": "No built-in tool in PathSim or the toolbox (PathSim's optim module holds solvers for algebraic loops). A user can wrap a simulation in SciPy. Not on the scope issue.",
+            "url": "https://github.com/pathsim/pathsim",
+            "evidence": "repo"
+          },
+          "acm_kit": {
+            "value": "yes",
+            "basis": "Estimation and optimisation runs are documented in the examples guide (2004 edition).",
+            "url": "https://www.scribd.com/document/38111375/ACM-Examples-Guide",
+            "evidence": "search only"
+          },
+          "ecosimpro": {
+            "value": "unknown",
+            "basis": "Search found no statement.",
+            "url": "https://ecosimpro.com/exporting-models-using-fmi-standard",
+            "evidence": "search only"
+          },
+          "simulink": {
+            "value": "yes",
+            "basis": "Simulink Design Optimization (paid toolbox): parameter estimation and response optimisation.",
+            "url": "https://www.mathworks.com/products/sl-design-optimization.html",
+            "evidence": "visited"
+          },
+          "modelica": {
+            "value": "yes",
+            "basis": "Dymola page names design optimisation and calibration; Ward 2025 uses a Modelica model inside an optimisation loop.",
+            "url": "https://www.3ds.com/products/catia/dymola",
+            "evidence": "visited"
+          },
+          "tmap8": {
+            "value": "partial",
+            "basis": "MOOSE has an optimization module; TMAP8's Makefile does not enable it.",
+            "url": "https://github.com/idaholab/TMAP8",
+            "evidence": "repo"
+          },
+          "bluemira_fc": {
+            "value": "partial",
+            "basis": "Internal searches only (load-factor curve, start-up inventory).",
+            "url": "https://bluemira.readthedocs.io/en/latest/fuel_cycle/fuel_cycle.html",
+            "evidence": "visited"
+          },
+          "ffcsim": {
+            "value": "partial",
+            "basis": "Built on the GEKKO optimisation suite, which offers dynamic optimisation; the paper uses it to solve the equation system.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+            "evidence": "local paper"
+          },
+          "minerva": {
+            "value": "partial",
+            "basis": "The paper names access to optimisation libraries as an advantage of Julia; no optimisation is shown.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+            "evidence": "local paper"
+          },
+          "apros": {
+            "value": "unknown",
+            "basis": "Not stated on the pages opened.",
+            "url": "https://www.apros.fi/",
+            "evidence": "visited"
+          },
+          "relap5_3d": {
+            "value": "unknown",
+            "basis": "Not verified.",
+            "url": "https://inl.gov/relap53d/relap5-3d-faq",
+            "evidence": "not verified"
+          },
+          "melcor_tmap": {
+            "value": "unknown",
+            "basis": "Not verified.",
+            "url": "https://www.osti.gov/biblio/2479713",
+            "evidence": "not verified"
+          }
+        }
+      },
+      {
+        "id": "uncertainty",
+        "label": "Uncertainty and sensitivity tools",
+        "cells": {
+          "pathsim_fusion": {
+            "value": "no",
+            "basis": "No built-in tool; parameter sweeps are plain Python loops. Not on the scope issue.",
+            "url": "https://github.com/pathsim/pathsim-fusion",
+            "evidence": "repo"
+          },
+          "acm_kit": {
+            "value": "unknown",
+            "basis": "The thesis reports sensitivity studies (chapter 6); a built-in tool was not checked.",
+            "url": "https://publikationen.bibliothek.kit.edu/1000175224",
+            "evidence": "local paper"
+          },
+          "ecosimpro": {
+            "value": "unknown",
+            "basis": "Search found no statement.",
+            "url": "https://ecosimpro.com/exporting-models-using-fmi-standard",
+            "evidence": "search only"
+          },
+          "simulink": {
+            "value": "yes",
+            "basis": "Simulink Design Optimization: Sensitivity Analyzer and Monte Carlo simulation.",
+            "url": "https://www.mathworks.com/products/sl-design-optimization.html",
+            "evidence": "visited"
+          },
+          "modelica": {
+            "value": "partial",
+            "basis": "Tools exist around the language (GETTHEM uncertainty propagation in Bonifetto 2023 per the existing synthesis); not stated on the pages opened.",
+            "url": "https://doi.org/10.1016/j.nme.2023.101500",
+            "evidence": "not verified"
+          },
+          "tmap8": {
+            "value": "yes",
+            "basis": "TMAP8 builds with the MOOSE stochastic_tools module enabled.",
+            "url": "https://github.com/idaholab/TMAP8",
+            "evidence": "repo"
+          },
+          "bluemira_fc": {
+            "value": "yes",
+            "basis": "Monte Carlo over 200 randomised operating timelines.",
+            "url": "https://bluemira.readthedocs.io/en/latest/fuel_cycle/fuel_cycle.html",
+            "evidence": "visited"
+          },
+          "ffcsim": {
+            "value": "unknown",
+            "basis": "Not stated in the paper.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+            "evidence": "local paper"
+          },
+          "minerva": {
+            "value": "partial",
+            "basis": "One-at-a-time sensitivity analysis reported; no built-in tool described.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+            "evidence": "local paper"
+          },
+          "apros": {
+            "value": "unknown",
+            "basis": "Not stated on the pages opened.",
+            "url": "https://www.apros.fi/",
+            "evidence": "visited"
+          },
+          "relap5_3d": {
+            "value": "unknown",
+            "basis": "Usually done with external tools; not verified.",
+            "url": "https://inl.gov/relap53d/relap5-3d-faq",
+            "evidence": "not verified"
+          },
+          "melcor_tmap": {
+            "value": "unknown",
+            "basis": "Not verified.",
+            "url": "https://www.osti.gov/biblio/2479713",
+            "evidence": "not verified"
+          }
+        }
+      },
+      {
+        "id": "gui",
+        "label": "Graphical model editor",
+        "cells": {
+          "pathsim_fusion": {
+            "value": "yes",
+            "basis": "PathView node editor; every block has an icon and typed ports.",
+            "url": "https://github.com/pathsim/pathview",
+            "evidence": "repo"
+          },
+          "acm_kit": {
+            "value": "yes",
+            "basis": "Thesis: built with the flowsheet functionality of Aspen Custom Modeler.",
+            "url": "https://publikationen.bibliothek.kit.edu/1000175224",
+            "evidence": "local paper"
+          },
+          "ecosimpro": {
+            "value": "yes",
+            "basis": "Leaflet: simulation schematic diagrams.",
+            "url": "https://fusion-technology-transfer.europa.eu/wp-content/uploads/2024/01/FUTTA_TD_Tritium-Transport-Libraries.pdf",
+            "evidence": "visited"
+          },
+          "simulink": {
+            "value": "yes",
+            "basis": "Block diagram environment.",
+            "url": "https://www.mathworks.com/products/simulink.html",
+            "evidence": "visited"
+          },
+          "modelica": {
+            "value": "yes",
+            "basis": "Dymola graphical editor; OpenModelica graphical user interface.",
+            "url": "https://openmodelica.org/",
+            "evidence": "visited"
+          },
+          "tmap8": {
+            "value": "no",
+            "basis": "Text input files.",
+            "url": "https://github.com/idaholab/TMAP8",
+            "evidence": "repo"
+          },
+          "bluemira_fc": {
+            "value": "no",
+            "basis": "Python scripts.",
+            "url": "https://github.com/Fusion-Power-Plant-Framework/bluemira",
+            "evidence": "repo"
+          },
+          "ffcsim": {
+            "value": "unknown",
+            "basis": "No graphical editor is mentioned in the paper.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+            "evidence": "local paper"
+          },
+          "minerva": {
+            "value": "unknown",
+            "basis": "No graphical editor is mentioned in the paper.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+            "evidence": "local paper"
+          },
+          "apros": {
+            "value": "yes",
+            "basis": "Described as user friendly with operator-training use; the graphical editor itself is not described on the page opened.",
+            "url": "https://www.apros.fi/",
+            "evidence": "not verified"
+          },
+          "relap5_3d": {
+            "value": "partial",
+            "basis": "Text input decks; third-party graphical front ends exist. Not verified.",
+            "url": "https://inl.gov/relap53d/relap5-3d-faq",
+            "evidence": "not verified"
+          },
+          "melcor_tmap": {
+            "value": "unknown",
+            "basis": "Not verified.",
+            "url": "https://www.osti.gov/biblio/2479713",
+            "evidence": "not verified"
+          }
+        }
+      },
+      {
+        "id": "browser",
+        "label": "Runs in the browser",
+        "cells": {
+          "pathsim_fusion": {
+            "value": "yes",
+            "basis": "PathView runs entirely in the browser through Pyodide, no server; the toolbox is registered in PathView.",
+            "url": "https://github.com/pathsim/pathview",
+            "evidence": "repo"
+          },
+          "acm_kit": {
+            "value": "partial",
+            "basis": "Product page: cloud deployment of aspenONE Engineering accessed through a web browser (hosted, licensed).",
+            "url": "https://www.aspentech.com/en/products/engineering/aspen-custom-modeler",
+            "evidence": "visited"
+          },
+          "ecosimpro": {
+            "value": "unknown",
+            "basis": "Not stated.",
+            "url": "https://fusion-technology-transfer.europa.eu/wp-content/uploads/2024/01/FUTTA_TD_Tritium-Transport-Libraries.pdf",
+            "evidence": "visited"
+          },
+          "simulink": {
+            "value": "partial",
+            "basis": "Product page: use Simulink through your web browser (Simulink Online, licensed).",
+            "url": "https://www.mathworks.com/products/simulink.html",
+            "evidence": "visited"
+          },
+          "modelica": {
+            "value": "no",
+            "basis": "Desktop tools; the OpenModelica page mentions a Jupyter notebook mode only.",
+            "url": "https://openmodelica.org/",
+            "evidence": "visited"
+          },
+          "tmap8": {
+            "value": "no",
+            "basis": "Compiled MOOSE application.",
+            "url": "https://github.com/idaholab/TMAP8",
+            "evidence": "repo"
+          },
+          "bluemira_fc": {
+            "value": "no",
+            "basis": "Local Python install from source or conda.",
+            "url": "https://github.com/Fusion-Power-Plant-Framework/bluemira",
+            "evidence": "survey 2026-11-30"
+          },
+          "ffcsim": {
+            "value": "unknown",
+            "basis": "Not stated.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+            "evidence": "local paper"
+          },
+          "minerva": {
+            "value": "unknown",
+            "basis": "Not stated.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+            "evidence": "local paper"
+          },
+          "apros": {
+            "value": "unknown",
+            "basis": "Not stated on the pages opened.",
+            "url": "https://www.apros.fi/",
+            "evidence": "visited"
+          },
+          "relap5_3d": {
+            "value": "no",
+            "basis": "Export-controlled executable.",
+            "url": "https://inl.gov/relap53d/relap5-3d-faq",
+            "evidence": "search only"
+          },
+          "melcor_tmap": {
+            "value": "no",
+            "basis": "Restricted executable.",
+            "url": "https://www.osti.gov/biblio/2479713",
+            "evidence": "not verified"
+          }
+        }
+      },
+      {
+        "id": "python",
+        "label": "Scripting in Python",
+        "cells": {
+          "pathsim_fusion": {
+            "value": "yes",
+            "basis": "Native Python; PathView exports a model to a Python script.",
+            "url": "https://github.com/pathsim/pathview",
+            "evidence": "repo"
+          },
+          "acm_kit": {
+            "value": "partial",
+            "basis": "Product page states an Excel link; Python is not mentioned.",
+            "url": "https://www.aspentech.com/en/products/engineering/aspen-custom-modeler",
+            "evidence": "visited"
+          },
+          "ecosimpro": {
+            "value": "unknown",
+            "basis": "Not stated in the sources opened.",
+            "url": "https://fusion-technology-transfer.europa.eu/wp-content/uploads/2024/01/FUTTA_TD_Tritium-Transport-Libraries.pdf",
+            "evidence": "visited"
+          },
+          "simulink": {
+            "value": "partial",
+            "basis": "MATLAB scripting; a Python interface exists but is not mentioned on the page opened.",
+            "url": "https://www.mathworks.com/products/simulink.html",
+            "evidence": "not verified"
+          },
+          "modelica": {
+            "value": "partial",
+            "basis": "Dymola lists Python scripting; OpenModelica has OMPython. Models are written in Modelica.",
+            "url": "https://www.3ds.com/products/catia/dymola",
+            "evidence": "visited"
+          },
+          "tmap8": {
+            "value": "partial",
+            "basis": "Models are MOOSE input files; Python is used for post-processing scripts in the repository.",
+            "url": "https://github.com/idaholab/TMAP8",
+            "evidence": "repo"
+          },
+          "bluemira_fc": {
+            "value": "yes",
+            "basis": "Python package.",
+            "url": "https://github.com/Fusion-Power-Plant-Framework/bluemira",
+            "evidence": "repo"
+          },
+          "ffcsim": {
+            "value": "yes",
+            "basis": "Written in Python on GEKKO, NumPy and pandas.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+            "evidence": "local paper"
+          },
+          "minerva": {
+            "value": "no",
+            "basis": "Julia.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+            "evidence": "local paper"
+          },
+          "apros": {
+            "value": "unknown",
+            "basis": "Not stated on the pages opened.",
+            "url": "https://www.apros.fi/",
+            "evidence": "visited"
+          },
+          "relap5_3d": {
+            "value": "no",
+            "basis": "Fortran code with text input.",
+            "url": "https://inl.gov/relap53d/relap5-3d-faq",
+            "evidence": "not verified"
+          },
+          "melcor_tmap": {
+            "value": "no",
+            "basis": "Fortran code with text input.",
+            "url": "https://www.osti.gov/biblio/2479713",
+            "evidence": "not verified"
+          }
+        }
+      },
+      {
+        "id": "open_source",
+        "label": "Open source and licence cost",
+        "cells": {
+          "pathsim_fusion": {
+            "value": "yes",
+            "basis": "MIT, free; PathSim and PathView are MIT as well.",
+            "url": "https://github.com/pathsim/pathsim-fusion",
+            "evidence": "repo"
+          },
+          "acm_kit": {
+            "value": "no",
+            "basis": "Commercial; price not published. KIT model files not published.",
+            "url": "https://www.aspentech.com/en/products/engineering/aspen-custom-modeler",
+            "evidence": "visited"
+          },
+          "ecosimpro": {
+            "value": "no",
+            "basis": "Commercial; libraries can be delivered with source code to licensees.",
+            "url": "https://fusion-technology-transfer.europa.eu/wp-content/uploads/2024/01/FUTTA_TD_Tritium-Transport-Libraries.pdf",
+            "evidence": "visited"
+          },
+          "simulink": {
+            "value": "no",
+            "basis": "Commercial, with paid toolboxes. The Meschini model itself is MIT but needs MATLAB and Simulink.",
+            "url": "https://github.com/SamueleMeschini/fuel-cycle",
+            "evidence": "repo"
+          },
+          "modelica": {
+            "value": "partial",
+            "basis": "OpenModelica, ThermoPower and TRANSFORM (Apache-2.0) are open; Dymola is commercial and TRANSFORM's README requires it; GETTHEM is not public.",
+            "url": "https://github.com/WyrdLab/TRANSFORM-Library",
+            "evidence": "visited"
+          },
+          "tmap8": {
+            "value": "yes",
+            "basis": "LGPL-2.1, free.",
+            "url": "https://github.com/idaholab/TMAP8",
+            "evidence": "repo"
+          },
+          "bluemira_fc": {
+            "value": "yes",
+            "basis": "LGPL-2.1, free.",
+            "url": "https://github.com/Fusion-Power-Plant-Framework/bluemira",
+            "evidence": "repo"
+          },
+          "ffcsim": {
+            "value": "no",
+            "basis": "Not released; the paper states the data are confidential.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+            "evidence": "local paper"
+          },
+          "minerva": {
+            "value": "no",
+            "basis": "Not released; data on request. Built on open-source Julia packages.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+            "evidence": "local paper"
+          },
+          "apros": {
+            "value": "no",
+            "basis": "Commercial product of Fortum and VTT; no terms published.",
+            "url": "https://www.apros.fi/",
+            "evidence": "visited"
+          },
+          "relap5_3d": {
+            "value": "no",
+            "basis": "Licence from INL, export-controlled.",
+            "url": "https://inl.gov/relap53d/relap5-3d-faq",
+            "evidence": "search only"
+          },
+          "melcor_tmap": {
+            "value": "no",
+            "basis": "Maintained by INL and Sandia; no public distribution found.",
+            "url": "https://www.osti.gov/biblio/2479713",
+            "evidence": "visited"
+          }
+        }
+      },
+      {
+        "id": "fidelity_swap",
+        "label": "Fidelity swapping of a component",
+        "cells": {
+          "pathsim_fusion": {
+            "value": "partial",
+            "basis": "L1 blocks keep the L0 ports, so a block can be replaced without rewiring. The formal block contract (fidelity tier metadata) is unticked on the scope issue.",
+            "url": "https://github.com/pathsim/pathsim-fusion/issues/25",
+            "evidence": "repo"
+          },
+          "acm_kit": {
+            "value": "unknown",
+            "basis": "Not checked.",
+            "url": "https://publikationen.bibliothek.kit.edu/1000175224",
+            "evidence": "local paper"
+          },
+          "ecosimpro": {
+            "value": "partial",
+            "basis": "Object-oriented, reusable components; a swap mechanism was not verified.",
+            "url": "https://fusion-technology-transfer.europa.eu/wp-content/uploads/2024/01/FUTTA_TD_Tritium-Transport-Libraries.pdf",
+            "evidence": "visited"
+          },
+          "simulink": {
+            "value": "yes",
+            "basis": "Variant subsystems are a standard feature; not stated on the page opened.",
+            "url": "https://www.mathworks.com/products/simulink.html",
+            "evidence": "not verified"
+          },
+          "modelica": {
+            "value": "yes",
+            "basis": "Replaceable components are part of the language; TRANSFORM stands for reconfigurable models.",
+            "url": "https://github.com/WyrdLab/TRANSFORM-Library",
+            "evidence": "visited"
+          },
+          "tmap8": {
+            "value": "partial",
+            "basis": "Component surrogates replace detailed models in the fuel cycle (Yang 2026).",
+            "url": "https://doi.org/10.1088/1741-4326/ae9965",
+            "evidence": "survey 2026-11-30"
+          },
+          "bluemira_fc": {
+            "value": "no",
+            "basis": "One fixed model.",
+            "url": "https://bluemira.readthedocs.io/en/latest/fuel_cycle/fuel_cycle.html",
+            "evidence": "visited"
+          },
+          "ffcsim": {
+            "value": "unknown",
+            "basis": "Described as modular and extensible; tiers are not described.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+            "evidence": "local paper"
+          },
+          "minerva": {
+            "value": "partial",
+            "basis": "Acausal blocks for flexible architecture assessment; tiers are not described.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+            "evidence": "local paper"
+          },
+          "apros": {
+            "value": "partial",
+            "basis": "Homogeneous and six-equation models are chosen per node (Szogradi 2021).",
+            "url": "https://doi.org/10.3390/en14217214",
+            "evidence": "local paper"
+          },
+          "relap5_3d": {
+            "value": "unknown",
+            "basis": "Not verified.",
+            "url": "https://inl.gov/relap53d/relap5-3d-faq",
+            "evidence": "not verified"
+          },
+          "melcor_tmap": {
+            "value": "unknown",
+            "basis": "Not verified.",
+            "url": "https://www.osti.gov/biblio/2479713",
+            "evidence": "not verified"
+          }
+        }
+      },
+      {
+        "id": "reproducible_cases",
+        "label": "Published fusion reference cases reproducible by anyone",
+        "cells": {
+          "pathsim_fusion": {
+            "value": "partial",
+            "basis": "Notebooks reproduce the ARC baseline of arXiv:2603.25751, Abdou 2021 and an ARC comparison with TMAP8. No balance-of-plant reference case; the verification items on the scope issue are unticked.",
+            "url": "https://github.com/pathsim/pathsim-fusion/issues/25",
+            "evidence": "repo"
+          },
+          "acm_kit": {
+            "value": "no",
+            "basis": "Published figures and tables only.",
+            "url": "https://publikationen.bibliothek.kit.edu/1000175224",
+            "evidence": "survey 2026-11-30"
+          },
+          "ecosimpro": {
+            "value": "no",
+            "basis": "Published figures only.",
+            "url": "https://fusion-technology-transfer.europa.eu/wp-content/uploads/2024/01/FUTTA_TD_Tritium-Transport-Libraries.pdf",
+            "evidence": "survey 2026-11-30"
+          },
+          "simulink": {
+            "value": "partial",
+            "basis": "Meschini 2023 model and 174 result files are public (MIT, Zenodo), but running it needs a commercial licence.",
+            "url": "https://github.com/SamueleMeschini/fuel-cycle",
+            "evidence": "survey 2026-11-30"
+          },
+          "modelica": {
+            "value": "partial",
+            "basis": "TRANSFORM tritium examples are public; GETTHEM and the fusion balance-of-plant models are not.",
+            "url": "https://github.com/WyrdLab/TRANSFORM-Library",
+            "evidence": "survey 2026-11-30"
+          },
+          "tmap8": {
+            "value": "yes",
+            "basis": "Abdou 2021 and Meschini 2023 cases with inputs and gold result files in the repository.",
+            "url": "https://github.com/idaholab/TMAP8",
+            "evidence": "repo"
+          },
+          "bluemira_fc": {
+            "value": "yes",
+            "basis": "EU-DEMO example script for Coleman 2019 in the repository.",
+            "url": "https://github.com/Fusion-Power-Plant-Framework/bluemira",
+            "evidence": "survey 2026-11-30"
+          },
+          "ffcsim": {
+            "value": "no",
+            "basis": "Published verification figures only.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+            "evidence": "local paper"
+          },
+          "minerva": {
+            "value": "no",
+            "basis": "Published figures only.",
+            "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+            "evidence": "local paper"
+          },
+          "apros": {
+            "value": "no",
+            "basis": "Papers are open access (Energies) but no model files were found.",
+            "url": "https://doi.org/10.3390/en14217214",
+            "evidence": "local paper"
+          },
+          "relap5_3d": {
+            "value": "no",
+            "basis": "Input decks not found; code is restricted.",
+            "url": "https://inl.gov/relap53d/relap5-3d-faq",
+            "evidence": "not verified"
+          },
+          "melcor_tmap": {
+            "value": "no",
+            "basis": "Code is restricted.",
+            "url": "https://www.osti.gov/biblio/2479713",
+            "evidence": "not verified"
+          }
+        }
+      }
+    ]
+  }
+}

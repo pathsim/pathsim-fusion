@@ -1,0 +1,872 @@
+{
+  "version": "1.0.0",
+  "metadata": {
+    "created": "2026-12-09T00:00:00.000Z",
+    "modified": "2026-12-09T00:00:00.000Z",
+    "name": "plant-power-balance-l0",
+    "description": "A pulsed ARC plant from gains, sums and lags: heat from the reactor, through an optional lossless thermal store to the power cycle, less the pumping power. The three cases of the notebook run side by side: direct coupling and a store of 600 s and 3000 s. Powers in W."
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "d0b0763b-1d18-5760-8e2b-9d3703bd3ddf",
+        "type": "PulsedPowerSource",
+        "name": "Reactor",
+        "position": {
+          "x": 200,
+          "y": 440
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "d0b0763b-1d18-5760-8e2b-9d3703bd3ddf-output-0",
+            "nodeId": "d0b0763b-1d18-5760-8e2b-9d3703bd3ddf",
+            "name": "P",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "d0b0763b-1d18-5760-8e2b-9d3703bd3ddf-output-1",
+            "nodeId": "d0b0763b-1d18-5760-8e2b-9d3703bd3ddf",
+            "name": "burn",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "P_pulse": "Q_design",
+          "t_start": "500.0"
+        }
+      },
+      {
+        "id": "19d4ce11-fc30-5716-ac82-d2df19e40092",
+        "type": "Constant",
+        "name": "Pumps",
+        "position": {
+          "x": 640,
+          "y": 480
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "19d4ce11-fc30-5716-ac82-d2df19e40092-output-0",
+            "nodeId": "19d4ce11-fc30-5716-ac82-d2df19e40092",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "value": "W_pump"
+        }
+      },
+      {
+        "id": "f15192e6-7159-5612-b63c-282a08b45048",
+        "type": "Integrator",
+        "name": "Heat energy",
+        "position": {
+          "x": 420,
+          "y": 600
+        },
+        "inputs": [
+          {
+            "id": "f15192e6-7159-5612-b63c-282a08b45048-input-0",
+            "nodeId": "f15192e6-7159-5612-b63c-282a08b45048",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "f15192e6-7159-5612-b63c-282a08b45048-output-0",
+            "nodeId": "f15192e6-7159-5612-b63c-282a08b45048",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {}
+      },
+      {
+        "id": "db995f8b-f1c5-50e6-8ef2-d7c0faed216e",
+        "type": "Amplifier",
+        "name": "Direct coupling",
+        "position": {
+          "x": 420,
+          "y": 280
+        },
+        "inputs": [
+          {
+            "id": "db995f8b-f1c5-50e6-8ef2-d7c0faed216e-input-0",
+            "nodeId": "db995f8b-f1c5-50e6-8ef2-d7c0faed216e",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "db995f8b-f1c5-50e6-8ef2-d7c0faed216e-output-0",
+            "nodeId": "db995f8b-f1c5-50e6-8ef2-d7c0faed216e",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "gain": "1.0"
+        }
+      },
+      {
+        "id": "4c40f650-35fa-5bd3-8cd5-0837b266485f",
+        "type": "Amplifier",
+        "name": "Cycle direct",
+        "position": {
+          "x": 640,
+          "y": 280
+        },
+        "inputs": [
+          {
+            "id": "4c40f650-35fa-5bd3-8cd5-0837b266485f-input-0",
+            "nodeId": "4c40f650-35fa-5bd3-8cd5-0837b266485f",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "4c40f650-35fa-5bd3-8cd5-0837b266485f-output-0",
+            "nodeId": "4c40f650-35fa-5bd3-8cd5-0837b266485f",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "gain": "eta_cycle * eta_gen"
+        }
+      },
+      {
+        "id": "b2e4e5cc-fb45-5dd2-8643-0c6b575b51dd",
+        "type": "Adder",
+        "name": "Net direct",
+        "position": {
+          "x": 860,
+          "y": 340
+        },
+        "inputs": [
+          {
+            "id": "b2e4e5cc-fb45-5dd2-8643-0c6b575b51dd-input-0",
+            "nodeId": "b2e4e5cc-fb45-5dd2-8643-0c6b575b51dd",
+            "name": "+",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "b2e4e5cc-fb45-5dd2-8643-0c6b575b51dd-input-1",
+            "nodeId": "b2e4e5cc-fb45-5dd2-8643-0c6b575b51dd",
+            "name": "-",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "b2e4e5cc-fb45-5dd2-8643-0c6b575b51dd-output-0",
+            "nodeId": "b2e4e5cc-fb45-5dd2-8643-0c6b575b51dd",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "operations": "\"+-\""
+        }
+      },
+      {
+        "id": "3b8a6225-8c5a-567c-b1c3-b682140ba7c3",
+        "type": "Integrator",
+        "name": "Net energy direct",
+        "position": {
+          "x": 1080,
+          "y": 340
+        },
+        "inputs": [
+          {
+            "id": "3b8a6225-8c5a-567c-b1c3-b682140ba7c3-input-0",
+            "nodeId": "3b8a6225-8c5a-567c-b1c3-b682140ba7c3",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "3b8a6225-8c5a-567c-b1c3-b682140ba7c3-output-0",
+            "nodeId": "3b8a6225-8c5a-567c-b1c3-b682140ba7c3",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {}
+      },
+      {
+        "id": "5cc30714-7259-5d06-b5c8-f1b9e158a390",
+        "type": "StateSpace",
+        "name": "Store 600 s",
+        "position": {
+          "x": 420,
+          "y": 400
+        },
+        "inputs": [
+          {
+            "id": "5cc30714-7259-5d06-b5c8-f1b9e158a390-input-0",
+            "nodeId": "5cc30714-7259-5d06-b5c8-f1b9e158a390",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "5cc30714-7259-5d06-b5c8-f1b9e158a390-output-0",
+            "nodeId": "5cc30714-7259-5d06-b5c8-f1b9e158a390",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "A": "[[-1.0 / 600.0]]",
+          "B": "[[1.0 / 600.0]]",
+          "C": "[[1.0]]",
+          "D": "[[0.0]]",
+          "initial_value": "[Q_design]"
+        }
+      },
+      {
+        "id": "a66be504-9195-5234-932e-4add22f67c97",
+        "type": "Amplifier",
+        "name": "Cycle 600",
+        "position": {
+          "x": 640,
+          "y": 400
+        },
+        "inputs": [
+          {
+            "id": "a66be504-9195-5234-932e-4add22f67c97-input-0",
+            "nodeId": "a66be504-9195-5234-932e-4add22f67c97",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "a66be504-9195-5234-932e-4add22f67c97-output-0",
+            "nodeId": "a66be504-9195-5234-932e-4add22f67c97",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "gain": "eta_cycle * eta_gen"
+        }
+      },
+      {
+        "id": "b5f26612-19f8-59a5-9d24-ed6697366ece",
+        "type": "Adder",
+        "name": "Net 600",
+        "position": {
+          "x": 860,
+          "y": 440
+        },
+        "inputs": [
+          {
+            "id": "b5f26612-19f8-59a5-9d24-ed6697366ece-input-0",
+            "nodeId": "b5f26612-19f8-59a5-9d24-ed6697366ece",
+            "name": "+",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "b5f26612-19f8-59a5-9d24-ed6697366ece-input-1",
+            "nodeId": "b5f26612-19f8-59a5-9d24-ed6697366ece",
+            "name": "-",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "b5f26612-19f8-59a5-9d24-ed6697366ece-output-0",
+            "nodeId": "b5f26612-19f8-59a5-9d24-ed6697366ece",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "operations": "\"+-\""
+        }
+      },
+      {
+        "id": "aa7925ce-233c-5652-a40f-d58e198aef82",
+        "type": "Integrator",
+        "name": "Net energy 600",
+        "position": {
+          "x": 1080,
+          "y": 440
+        },
+        "inputs": [
+          {
+            "id": "aa7925ce-233c-5652-a40f-d58e198aef82-input-0",
+            "nodeId": "aa7925ce-233c-5652-a40f-d58e198aef82",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "aa7925ce-233c-5652-a40f-d58e198aef82-output-0",
+            "nodeId": "aa7925ce-233c-5652-a40f-d58e198aef82",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {}
+      },
+      {
+        "id": "5b746002-e49c-59fa-aaf8-f5df53aad9a1",
+        "type": "StateSpace",
+        "name": "Store 3000 s",
+        "position": {
+          "x": 420,
+          "y": 480
+        },
+        "inputs": [
+          {
+            "id": "5b746002-e49c-59fa-aaf8-f5df53aad9a1-input-0",
+            "nodeId": "5b746002-e49c-59fa-aaf8-f5df53aad9a1",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "5b746002-e49c-59fa-aaf8-f5df53aad9a1-output-0",
+            "nodeId": "5b746002-e49c-59fa-aaf8-f5df53aad9a1",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "A": "[[-1.0 / 3000.0]]",
+          "B": "[[1.0 / 3000.0]]",
+          "C": "[[1.0]]",
+          "D": "[[0.0]]",
+          "initial_value": "[Q_design]"
+        }
+      },
+      {
+        "id": "febb5c17-f575-501c-aee8-5ce8b26fb5f8",
+        "type": "Amplifier",
+        "name": "Cycle 3000",
+        "position": {
+          "x": 640,
+          "y": 600
+        },
+        "inputs": [
+          {
+            "id": "febb5c17-f575-501c-aee8-5ce8b26fb5f8-input-0",
+            "nodeId": "febb5c17-f575-501c-aee8-5ce8b26fb5f8",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "febb5c17-f575-501c-aee8-5ce8b26fb5f8-output-0",
+            "nodeId": "febb5c17-f575-501c-aee8-5ce8b26fb5f8",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "gain": "eta_cycle * eta_gen"
+        }
+      },
+      {
+        "id": "f3b4246b-b102-5dff-8c95-7b71218f8e7c",
+        "type": "Adder",
+        "name": "Net 3000",
+        "position": {
+          "x": 860,
+          "y": 540
+        },
+        "inputs": [
+          {
+            "id": "f3b4246b-b102-5dff-8c95-7b71218f8e7c-input-0",
+            "nodeId": "f3b4246b-b102-5dff-8c95-7b71218f8e7c",
+            "name": "+",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "f3b4246b-b102-5dff-8c95-7b71218f8e7c-input-1",
+            "nodeId": "f3b4246b-b102-5dff-8c95-7b71218f8e7c",
+            "name": "-",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "f3b4246b-b102-5dff-8c95-7b71218f8e7c-output-0",
+            "nodeId": "f3b4246b-b102-5dff-8c95-7b71218f8e7c",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "operations": "\"+-\""
+        }
+      },
+      {
+        "id": "41a54576-04ab-56ee-b82e-a166513b10b9",
+        "type": "Integrator",
+        "name": "Net energy 3000",
+        "position": {
+          "x": 1080,
+          "y": 540
+        },
+        "inputs": [
+          {
+            "id": "41a54576-04ab-56ee-b82e-a166513b10b9-input-0",
+            "nodeId": "41a54576-04ab-56ee-b82e-a166513b10b9",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "41a54576-04ab-56ee-b82e-a166513b10b9-output-0",
+            "nodeId": "41a54576-04ab-56ee-b82e-a166513b10b9",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {}
+      },
+      {
+        "id": "fed23419-88f0-581e-a782-d96181312b3e",
+        "type": "Scope",
+        "name": "Heat",
+        "position": {
+          "x": 1300,
+          "y": 320
+        },
+        "inputs": [
+          {
+            "id": "fed23419-88f0-581e-a782-d96181312b3e-input-0",
+            "nodeId": "fed23419-88f0-581e-a782-d96181312b3e",
+            "name": "heat",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "fed23419-88f0-581e-a782-d96181312b3e-input-1",
+            "nodeId": "fed23419-88f0-581e-a782-d96181312b3e",
+            "name": "to cycle, direct coupling",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "fed23419-88f0-581e-a782-d96181312b3e-input-2",
+            "nodeId": "fed23419-88f0-581e-a782-d96181312b3e",
+            "name": "to cycle, store, tau = 600 s",
+            "direction": "input",
+            "index": 2,
+            "color": "#969696"
+          },
+          {
+            "id": "fed23419-88f0-581e-a782-d96181312b3e-input-3",
+            "nodeId": "fed23419-88f0-581e-a782-d96181312b3e",
+            "name": "to cycle, store, tau = 3000 s",
+            "direction": "input",
+            "index": 3,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [],
+        "params": {
+          "labels": "[\"heat\", \"to cycle, direct coupling\", \"to cycle, store, tau = 600 s\", \"to cycle, store, tau = 3000 s\"]"
+        }
+      },
+      {
+        "id": "dd9879e0-dfe1-56c2-9071-38f23dabddc3",
+        "type": "Scope",
+        "name": "Net electric",
+        "position": {
+          "x": 1300,
+          "y": 440
+        },
+        "inputs": [
+          {
+            "id": "dd9879e0-dfe1-56c2-9071-38f23dabddc3-input-0",
+            "nodeId": "dd9879e0-dfe1-56c2-9071-38f23dabddc3",
+            "name": "direct coupling",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "dd9879e0-dfe1-56c2-9071-38f23dabddc3-input-1",
+            "nodeId": "dd9879e0-dfe1-56c2-9071-38f23dabddc3",
+            "name": "store, tau = 600 s",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "dd9879e0-dfe1-56c2-9071-38f23dabddc3-input-2",
+            "nodeId": "dd9879e0-dfe1-56c2-9071-38f23dabddc3",
+            "name": "store, tau = 3000 s",
+            "direction": "input",
+            "index": 2,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [],
+        "params": {
+          "labels": "[\"direct coupling\", \"store, tau = 600 s\", \"store, tau = 3000 s\"]"
+        }
+      },
+      {
+        "id": "378eff3f-1571-52fd-bed2-3c04777fa3ab",
+        "type": "Scope",
+        "name": "Energy",
+        "position": {
+          "x": 1300,
+          "y": 560
+        },
+        "inputs": [
+          {
+            "id": "378eff3f-1571-52fd-bed2-3c04777fa3ab-input-0",
+            "nodeId": "378eff3f-1571-52fd-bed2-3c04777fa3ab",
+            "name": "heat",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "378eff3f-1571-52fd-bed2-3c04777fa3ab-input-1",
+            "nodeId": "378eff3f-1571-52fd-bed2-3c04777fa3ab",
+            "name": "net electric, direct coupling",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "378eff3f-1571-52fd-bed2-3c04777fa3ab-input-2",
+            "nodeId": "378eff3f-1571-52fd-bed2-3c04777fa3ab",
+            "name": "net electric, store, tau = 600 s",
+            "direction": "input",
+            "index": 2,
+            "color": "#969696"
+          },
+          {
+            "id": "378eff3f-1571-52fd-bed2-3c04777fa3ab-input-3",
+            "nodeId": "378eff3f-1571-52fd-bed2-3c04777fa3ab",
+            "name": "net electric, store, tau = 3000 s",
+            "direction": "input",
+            "index": 3,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [],
+        "params": {
+          "labels": "[\"heat\", \"net electric, direct coupling\", \"net electric, store, tau = 600 s\", \"net electric, store, tau = 3000 s\"]"
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "47da95c6-3039-51bf-a96e-2d23647d6715",
+        "sourceNodeId": "d0b0763b-1d18-5760-8e2b-9d3703bd3ddf",
+        "sourcePortIndex": 0,
+        "targetNodeId": "f15192e6-7159-5612-b63c-282a08b45048",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "41eb626f-2e58-5693-94f6-4c26840fa1fe",
+        "sourceNodeId": "d0b0763b-1d18-5760-8e2b-9d3703bd3ddf",
+        "sourcePortIndex": 0,
+        "targetNodeId": "fed23419-88f0-581e-a782-d96181312b3e",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "6d74d848-f91a-54d7-8c56-2988f1397607",
+        "sourceNodeId": "d0b0763b-1d18-5760-8e2b-9d3703bd3ddf",
+        "sourcePortIndex": 0,
+        "targetNodeId": "db995f8b-f1c5-50e6-8ef2-d7c0faed216e",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "2921020a-160f-5fa6-af9d-61afcb87e21a",
+        "sourceNodeId": "db995f8b-f1c5-50e6-8ef2-d7c0faed216e",
+        "sourcePortIndex": 0,
+        "targetNodeId": "4c40f650-35fa-5bd3-8cd5-0837b266485f",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "629b5378-262d-52c0-99cb-2f9fa92aaffd",
+        "sourceNodeId": "db995f8b-f1c5-50e6-8ef2-d7c0faed216e",
+        "sourcePortIndex": 0,
+        "targetNodeId": "fed23419-88f0-581e-a782-d96181312b3e",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "fb144298-f8af-54b4-9faa-f476624a7113",
+        "sourceNodeId": "4c40f650-35fa-5bd3-8cd5-0837b266485f",
+        "sourcePortIndex": 0,
+        "targetNodeId": "b2e4e5cc-fb45-5dd2-8643-0c6b575b51dd",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "aa3765fb-a2c1-5605-9307-fea2ba4f6c0e",
+        "sourceNodeId": "19d4ce11-fc30-5716-ac82-d2df19e40092",
+        "sourcePortIndex": 0,
+        "targetNodeId": "b2e4e5cc-fb45-5dd2-8643-0c6b575b51dd",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "298e2d56-ce81-5da3-9b84-2843d7817d0d",
+        "sourceNodeId": "b2e4e5cc-fb45-5dd2-8643-0c6b575b51dd",
+        "sourcePortIndex": 0,
+        "targetNodeId": "3b8a6225-8c5a-567c-b1c3-b682140ba7c3",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "923d8cdf-6248-5147-8f29-a1f259b11f4f",
+        "sourceNodeId": "b2e4e5cc-fb45-5dd2-8643-0c6b575b51dd",
+        "sourcePortIndex": 0,
+        "targetNodeId": "dd9879e0-dfe1-56c2-9071-38f23dabddc3",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "0ccdadee-9649-556a-829e-bdac8cd9d5cf",
+        "sourceNodeId": "3b8a6225-8c5a-567c-b1c3-b682140ba7c3",
+        "sourcePortIndex": 0,
+        "targetNodeId": "378eff3f-1571-52fd-bed2-3c04777fa3ab",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "dda4d977-d597-530e-a450-7305ce12b5a5",
+        "sourceNodeId": "d0b0763b-1d18-5760-8e2b-9d3703bd3ddf",
+        "sourcePortIndex": 0,
+        "targetNodeId": "5cc30714-7259-5d06-b5c8-f1b9e158a390",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "fd9aa0f3-5203-54d8-86c6-7ba027578503",
+        "sourceNodeId": "5cc30714-7259-5d06-b5c8-f1b9e158a390",
+        "sourcePortIndex": 0,
+        "targetNodeId": "a66be504-9195-5234-932e-4add22f67c97",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "9af68a60-1c64-5e2f-a170-fab9843fb87b",
+        "sourceNodeId": "5cc30714-7259-5d06-b5c8-f1b9e158a390",
+        "sourcePortIndex": 0,
+        "targetNodeId": "fed23419-88f0-581e-a782-d96181312b3e",
+        "targetPortIndex": 2
+      },
+      {
+        "id": "b202f205-20e2-548c-b93f-fa1d495748a0",
+        "sourceNodeId": "a66be504-9195-5234-932e-4add22f67c97",
+        "sourcePortIndex": 0,
+        "targetNodeId": "b5f26612-19f8-59a5-9d24-ed6697366ece",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "0f54d275-a5d4-5d54-861e-97414efc8160",
+        "sourceNodeId": "19d4ce11-fc30-5716-ac82-d2df19e40092",
+        "sourcePortIndex": 0,
+        "targetNodeId": "b5f26612-19f8-59a5-9d24-ed6697366ece",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "3b90ced9-2ae6-5e0f-93f0-82ac09f16c76",
+        "sourceNodeId": "b5f26612-19f8-59a5-9d24-ed6697366ece",
+        "sourcePortIndex": 0,
+        "targetNodeId": "aa7925ce-233c-5652-a40f-d58e198aef82",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "f4803468-11c0-57e6-9106-39bdeeeac46d",
+        "sourceNodeId": "b5f26612-19f8-59a5-9d24-ed6697366ece",
+        "sourcePortIndex": 0,
+        "targetNodeId": "dd9879e0-dfe1-56c2-9071-38f23dabddc3",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "e7a520c5-d19e-5518-b44d-596860e695b7",
+        "sourceNodeId": "aa7925ce-233c-5652-a40f-d58e198aef82",
+        "sourcePortIndex": 0,
+        "targetNodeId": "378eff3f-1571-52fd-bed2-3c04777fa3ab",
+        "targetPortIndex": 2
+      },
+      {
+        "id": "28cd854a-4d3b-5dbf-9fda-2d9bff3961e9",
+        "sourceNodeId": "d0b0763b-1d18-5760-8e2b-9d3703bd3ddf",
+        "sourcePortIndex": 0,
+        "targetNodeId": "5b746002-e49c-59fa-aaf8-f5df53aad9a1",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "be11bf95-ee8f-59c3-9b33-f4537bd65c76",
+        "sourceNodeId": "5b746002-e49c-59fa-aaf8-f5df53aad9a1",
+        "sourcePortIndex": 0,
+        "targetNodeId": "febb5c17-f575-501c-aee8-5ce8b26fb5f8",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "d4f4cd40-61f4-51ff-8349-3093079671cb",
+        "sourceNodeId": "5b746002-e49c-59fa-aaf8-f5df53aad9a1",
+        "sourcePortIndex": 0,
+        "targetNodeId": "fed23419-88f0-581e-a782-d96181312b3e",
+        "targetPortIndex": 3
+      },
+      {
+        "id": "6cefeb63-5875-51c6-a1d9-b3fe0b667dd5",
+        "sourceNodeId": "febb5c17-f575-501c-aee8-5ce8b26fb5f8",
+        "sourcePortIndex": 0,
+        "targetNodeId": "f3b4246b-b102-5dff-8c95-7b71218f8e7c",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "bfc56a54-50c7-56ff-a63b-9d88de293b0f",
+        "sourceNodeId": "19d4ce11-fc30-5716-ac82-d2df19e40092",
+        "sourcePortIndex": 0,
+        "targetNodeId": "f3b4246b-b102-5dff-8c95-7b71218f8e7c",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "9cf6274a-9ed0-5600-ab5a-7d5197306b5b",
+        "sourceNodeId": "f3b4246b-b102-5dff-8c95-7b71218f8e7c",
+        "sourcePortIndex": 0,
+        "targetNodeId": "41a54576-04ab-56ee-b82e-a166513b10b9",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "6e91b346-5fe8-5824-b32e-c7ea6e508484",
+        "sourceNodeId": "f3b4246b-b102-5dff-8c95-7b71218f8e7c",
+        "sourcePortIndex": 0,
+        "targetNodeId": "dd9879e0-dfe1-56c2-9071-38f23dabddc3",
+        "targetPortIndex": 2
+      },
+      {
+        "id": "20770098-ee79-55b9-8806-27f2d9a69f1f",
+        "sourceNodeId": "41a54576-04ab-56ee-b82e-a166513b10b9",
+        "sourcePortIndex": 0,
+        "targetNodeId": "378eff3f-1571-52fd-bed2-3c04777fa3ab",
+        "targetPortIndex": 3
+      },
+      {
+        "id": "8411b045-152a-5b3f-ab4f-c428ff30f22f",
+        "sourceNodeId": "f15192e6-7159-5612-b63c-282a08b45048",
+        "sourcePortIndex": 0,
+        "targetNodeId": "378eff3f-1571-52fd-bed2-3c04777fa3ab",
+        "targetPortIndex": 0
+      }
+    ],
+    "annotations": [
+      {
+        "id": "a5412b26-02e1-5dce-bd3b-41f1c56b36b4",
+        "position": {
+          "x": 200,
+          "y": 40
+        },
+        "content": "# Plant power balance at L0\n\nA pulsed ARC plant from gains, sums and lags: heat from the reactor, through an optional lossless thermal store to the power cycle, less the pumping power. The three cases of the notebook run side by side: direct coupling and a store of 600 s and 3000 s. Powers in W. The parameters are in the code editor (E).",
+        "width": 640,
+        "height": 120
+      }
+    ]
+  },
+  "events": [],
+  "codeContext": {
+    "code": "# ARC Rankine cycle (Colliva et al. 2024, Table 7)\nQ_design = 645e6  # heat into the cycle [W]\neta_cycle = 311.8 / 645.0  # turbine power over heat [-]\neta_gen = 0.985  # generator efficiency [-]\nW_pump = 10.1e6  # pumping power [W]\n\n# five cycles of ramp-down, dwell, ramp-up and burn after a 500 s steady phase\nperiod = 100.0 + 120.0 + 100.0 + 1800.0\nduration = 500.0 + 5 * period"
+  },
+  "simulationSettings": {
+    "duration": "duration",
+    "dt": "10.0",
+    "solver": "RKCK54",
+    "adaptive": true,
+    "atol": "1e-8",
+    "rtol": "1e-4",
+    "ftol": "1e-10",
+    "dt_min": "1e-16",
+    "dt_max": null,
+    "ghostTraces": 0,
+    "plotResults": true
+  },
+  "requiredToolboxes": [
+    {
+      "id": "pathsim-fusion",
+      "displayName": "pathsim-fusion",
+      "source": {
+        "type": "pypi",
+        "pkg": "pathsim-fusion"
+      },
+      "importPath": "pathsim_fusion"
+    }
+  ]
+}

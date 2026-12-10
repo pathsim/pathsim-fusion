@@ -1,0 +1,1520 @@
+[
+ {
+  "group": "top",
+  "rank": 1,
+  "authors": "Mohamed Abdou et al.",
+  "year": 2020,
+  "title": "Physics and technology considerations for the deuterium–tritium fuel cycle and conditions for tritium fuel self sufficiency",
+  "venue": "Nuclear Fusion",
+  "url": "https://doi.org/10.1088/1741-4326/abbf35",
+  "cites": 267,
+  "plant": "DEMO and power plants (generic)",
+  "components": "plasma/burn, fuelling, inner fuel cycle exhaust processing, storage/reserve; 'all parts' of the cycle",
+  "modelType": "dynamic system model; type not stated in abstract (later papers call this family residence time)",
+  "tool": "unnamed fuel cycle dynamics model",
+  "contribution": "Burn fraction, fuelling efficiency, processing time, availability and reserve time control start-up inventory and required TBR.",
+  "tags": [
+   "Plasma and fuelling",
+   "Exhaust processing",
+   "Storage"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 2,
+  "authors": "Mohamed E. Sawan et al.",
+  "year": 2005,
+  "title": "Physics and technology conditions for attaining tritium self-sufficiency for the DT fuel cycle",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2005.07.035",
+  "cites": 175,
+  "plant": "generic D-T reactors beyond ITER",
+  "components": "not stated in abstract",
+  "modelType": "not stated in abstract",
+  "tool": "not stated in abstract",
+  "contribution": "Defines the plasma and technology parameter window in which required TBR can be met.",
+  "tags": []
+ },
+ {
+  "group": "top",
+  "rank": 3,
+  "authors": "Mohamed Abdou et al.",
+  "year": 1986,
+  "title": "Deuterium-Tritium Fuel Self-Sufficiency in Fusion Reactors",
+  "venue": "Fusion Technology",
+  "url": "https://doi.org/10.13182/fst86-a24715",
+  "cites": 169,
+  "plant": "generic fusion reactors",
+  "components": "plasma/burn, plasma exhaust processing, tritium processing reliability, losses",
+  "modelType": "modelling of required TBR; type not stated in abstract",
+  "tool": "not stated in abstract",
+  "contribution": "Required TBR falls with burnup above 5%, repair times under a day and very low process losses.",
+  "tags": [
+   "Plasma and fuelling",
+   "Exhaust processing"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 4,
+  "authors": "Christian Day et al.",
+  "year": 2013,
+  "title": "The Direct Internal Recycling concept to simplify the fuel cycle of a fusion power plant",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2013.05.026",
+  "cites": 119,
+  "plant": "fusion power plant (DEMO class)",
+  "components": "vacuum pumping/DIR, fuelling, fuel clean-up",
+  "modelType": "other: spreadsheet fuel cycle flow and inventory model",
+  "tool": "simple spreadsheet",
+  "contribution": "Proposes DIR; a shortcut from exhaust pumping to fuelling cuts fuel cycle inventory.",
+  "tags": [
+   "Plasma and fuelling",
+   "Vacuum pumping and recycling",
+   "Exhaust processing"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 5,
+  "authors": "Samuele Meschini et al.",
+  "year": 2023,
+  "title": "Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants",
+  "venue": "Nuclear Fusion",
+  "url": "https://doi.org/10.1088/1741-4326/acf3fc",
+  "cites": 69,
+  "plant": "ARC-class and STEP-class tokamaks",
+  "components": "plasma/burn (TBE), breeding blanket (FLiBe, liquid Li), fuel cycle flows and inventories (subsystems not listed in abstract)",
+  "modelType": "time-dependent system-level model; type not stated in abstract (later papers call it residence time)",
+  "tool": "Matlab Simulink",
+  "contribution": "Required TBR below 1.2 looks achievable if tritium burn efficiency reaches 0.5 to 1%.",
+  "tags": [
+   "Plasma and fuelling",
+   "Exhaust processing",
+   "Breeding blanket"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 6,
+  "authors": "Hirofumi Nakamura et al.",
+  "year": 2006,
+  "title": "Case study on tritium inventory in the fusion DEMO plant at JAERI",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2005.10.009",
+  "cites": 61,
+  "plant": "JAERI DEMO (J05)",
+  "components": "plasma facing first wall, breeding region, coolant",
+  "modelType": "permeation and inventory case study; type not stated in abstract",
+  "tool": "not stated in abstract",
+  "contribution": "Permeation to coolant must drop by a factor of 100 to meet guidelines.",
+  "tags": [
+   "Plasma and fuelling",
+   "Breeding blanket",
+   "Coolant and heat exchanger",
+   "Plasma-facing components"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 7,
+  "authors": "F. Franza et al.",
+  "year": 2013,
+  "title": "Tritium transport analysis in HCPB DEMO blanket with the FUS-TPC code",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2013.05.045",
+  "cites": 61,
+  "plant": "EU DEMO, HCPB blanket",
+  "components": "breeding blanket, purge gas loop, coolant loops, release to environment",
+  "modelType": "system-level permeation code; type not stated in abstract",
+  "tool": "FUS-TPC",
+  "contribution": "Gives tritium losses and inventories in purge gas and coolant loops of an HCPB DEMO.",
+  "tags": [
+   "Breeding blanket",
+   "Tritium extraction",
+   "Coolant and heat exchanger",
+   "Detritiation and release"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 8,
+  "authors": "Wilfrid Farabolini et al.",
+  "year": 2006,
+  "title": "Tritium control modelling for a helium cooled lithium–lead blanket of a fusion power reactor",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2005.07.018",
+  "cites": 52,
+  "plant": "HCLL power reactor (EU)",
+  "components": "breeding blanket, PbLi loop, extraction unit, He coolant, coolant purification, steam generator, leaks",
+  "modelType": "other: 2-D finite element permeation model plus engineering balance of sub-systems",
+  "tool": "FEM model (unnamed)",
+  "contribution": "Finds a workable compromise between barriers, extraction efficiency and coolant leak rates.",
+  "tags": [
+   "Breeding blanket",
+   "Tritium extraction",
+   "Coolant and heat exchanger"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 9,
+  "authors": "Ioana-R. Cristescu et al.",
+  "year": 2007,
+  "title": "Tritium inventories and tritium safety design principles for the fuel cycle of ITER",
+  "venue": "Nuclear Fusion",
+  "url": "https://doi.org/10.1088/0029-5515/47/7/s08",
+  "cites": 52,
+  "plant": "ITER",
+  "components": "all fuel cycle sub-systems (hold-up), detritiation and confinement",
+  "modelType": "dynamic hold-up model per sub-system; type not stated in abstract",
+  "tool": "TRIMO",
+  "contribution": "Presents TRIMO for dynamic inventory tracking and the multiple-barrier confinement design.",
+  "tags": [
+   "Detritiation and release"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 10,
+  "authors": "William Kuan et al.",
+  "year": 1999,
+  "title": "A New Approach for Assessing the Required Tritium Breeding Ratio and Startup Inventory in Future Fusion Reactors",
+  "venue": "Fusion Technology",
+  "url": "https://doi.org/10.13182/fst99-a84",
+  "cites": 48,
+  "plant": "generic tokamak reactors",
+  "components": "plasma facing components, fuel cycle migration paths, waste",
+  "modelType": "other: analytical tritium balance fed by inventories from detailed codes",
+  "tool": "analytical scheme",
+  "contribution": "Solves required TBR analytically from short-term and long-term inventories per migration path.",
+  "tags": [
+   "Plasma and fuelling",
+   "Plasma-facing components"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 11,
+  "authors": "R.P. Doerner et al.",
+  "year": 2018,
+  "title": "Implications of PMI and wall material choice on fusion reactor tritium self-sufficiency",
+  "venue": "Nuclear Materials and Energy",
+  "url": "https://doi.org/10.1016/j.nme.2018.12.006",
+  "cites": 48,
+  "plant": "hypothetical reactor with ITER parameters",
+  "components": "plasma facing components (co-deposition), liquid divertor",
+  "modelType": "steady-state mass balance (particle balance with loss probability)",
+  "tool": "not stated in abstract",
+  "contribution": "Low-Z hydride-forming walls threaten self-sufficiency through co-deposition; high-Z walls do not.",
+  "tags": [
+   "Plasma and fuelling",
+   "Plasma-facing components"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 12,
+  "authors": "M. Coleman et al.",
+  "year": 2019,
+  "title": "DEMO tritium fuel cycle: performance, parameter explorations, and design space constraints",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2019.01.150",
+  "cites": 48,
+  "plant": "EU-DEMO",
+  "components": "fuel cycle with DIR loop (sub-systems not listed in abstract)",
+  "modelType": "simplified dynamic model; type not stated in abstract",
+  "tool": "not stated in abstract",
+  "contribution": "Recommends TBR of at least 1.05, load factor at least 0.2 and DIR fraction at least 0.6.",
+  "tags": [
+   "Vacuum pumping and recycling"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 13,
+  "authors": "Damdae Park et al.",
+  "year": 2021,
+  "title": "Dynamic optimization of cryogenic distillation operation for hydrogen isotope separation in fusion power plant",
+  "venue": "International Journal of Hydrogen Energy",
+  "url": "https://doi.org/10.1016/j.ijhydene.2021.04.199",
+  "cites": 48,
+  "plant": "fusion power plant ISS (pulsed)",
+  "components": "isotope separation (cryogenic distillation)",
+  "modelType": "equilibrium-stage or process-engineering model (rigorous dynamic packed column) with dynamic optimisation",
+  "tool": "not stated in abstract",
+  "contribution": "Optimal control policy minimises tritium inventory under fluctuating pulsed feeds.",
+  "tags": [
+   "Isotope separation"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 14,
+  "authors": "Belit Garcinuño et al.",
+  "year": 2016,
+  "title": "Design of a permeator against vacuum for tritium extraction from eutectic lithium-lead in a DCLL DEMO",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2016.06.036",
+  "cites": 45,
+  "plant": "EU DEMO, DCLL blanket",
+  "components": "tritium extraction (permeator against vacuum)",
+  "modelType": "component design study; type not stated in abstract",
+  "tool": "not stated in abstract",
+  "contribution": "Multi-channel rectangular permeator reaches an estimated 80% extraction efficiency.",
+  "tags": [
+   "Vacuum pumping and recycling",
+   "Tritium extraction",
+   "Coolant and heat exchanger"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 15,
+  "authors": "Rodrigo Arredondo et al.",
+  "year": 2021,
+  "title": "Preliminary estimates of tritium permeation and retention in the first wall of DEMO due to ion bombardment",
+  "venue": "Nuclear Materials and Energy",
+  "url": "https://doi.org/10.1016/j.nme.2021.101039",
+  "cites": 45,
+  "plant": "EU DEMO first wall (WCLL, HCPB)",
+  "components": "plasma facing components, permeation to coolant",
+  "modelType": "1-D transport (diffusion/trapping), component level, not coupled to a system model",
+  "tool": "TESSIM-X, TMAP7",
+  "contribution": "Benchmarks TESSIM-X against TMAP7 and estimates first wall permeation and retention.",
+  "tags": [
+   "Plasma and fuelling",
+   "Coolant and heat exchanger",
+   "Plasma-facing components"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 16,
+  "authors": "Paul W. Humrickhouse et al.",
+  "year": 2015,
+  "title": "Vacuum Permeator Analysis for Extraction of Tritium from DCLL Blankets",
+  "venue": "Fusion Science & Technology",
+  "url": "https://doi.org/10.13182/fst14-941",
+  "cites": 44,
+  "plant": "DCLL blanket (US)",
+  "components": "tritium extraction (vacuum permeator)",
+  "modelType": "other: analytical mass-transfer solution in two dimensionless numbers",
+  "tool": "analytical",
+  "contribution": "PbLi solubility dominates uncertainty; a steel permeator needs about 20 times more volume than niobium designs.",
+  "tags": [
+   "Vacuum pumping and recycling",
+   "Tritium extraction",
+   "Coolant and heat exchanger"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 17,
+  "authors": "Yoshiyuki Asaoka et al.",
+  "year": 1996,
+  "title": "Requirements of Tritium Breeding Ratio for Early Fusion Power Reactors",
+  "venue": "Fusion Technology",
+  "url": "https://doi.org/10.13182/fst96-a11963044",
+  "cites": 41,
+  "plant": "early fusion power reactors",
+  "components": "storage, fuel processing sub-systems",
+  "modelType": "time-dependent inventory calculation; type not stated in abstract",
+  "tool": "not stated in abstract",
+  "contribution": "Reference case needs TBR 1.10 and 27.6 kg initial inventory; fast processing alone is insufficient.",
+  "tags": [
+   "Storage"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 18,
+  "authors": "Hongli Chen et al.",
+  "year": 2016,
+  "title": "Tritium fuel cycle modeling and tritium breeding analysis for CFETR",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2016.02.100",
+  "cites": 40,
+  "plant": "CFETR",
+  "components": "fuelling, plasma, further sub-systems (not listed), release",
+  "modelType": "residence time (updated mean residence time method)",
+  "tool": "model based on ITER tritium model",
+  "contribution": "Calculates minimum start-up inventory and minimum required TBR for CFETR.",
+  "tags": [
+   "Plasma and fuelling",
+   "Detritiation and release"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 19,
+  "authors": "E. Carella et al.",
+  "year": 2017,
+  "title": "Tritium modelling in HCPB breeder blanket at a system level",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2017.01.051",
+  "cites": 39,
+  "plant": "EU DEMO 2014, HCPB blanket",
+  "components": "breeding blanket, tritium extraction system, coolant purification system",
+  "modelType": "lumped physics-based ODE (release, diffusion, permeation, recombination)",
+  "tool": "EcosimPro",
+  "contribution": "Permeation to coolant is about 0.2 g/d in the reference case.",
+  "tags": [
+   "Breeding blanket",
+   "Tritium extraction",
+   "Coolant and heat exchanger"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 20,
+  "authors": "Belit Garcinuño et al.",
+  "year": 2018,
+  "title": "The tritium extraction and removal system for the DCLL-DEMO fusion reactor",
+  "venue": "Nuclear Fusion",
+  "url": "https://doi.org/10.1088/1741-4326/aacb89",
+  "cites": 39,
+  "plant": "EU DEMO 2015, DCLL blanket",
+  "components": "tritium extraction (PAV), PbLi loop, vacuum pumps",
+  "modelType": "equilibrium-stage or process-engineering model (conceptual design and sizing)",
+  "tool": "not stated in abstract",
+  "contribution": "Conceptual TERS design with P&ID; permeator sized for 80% efficiency.",
+  "tags": [
+   "Vacuum pumping and recycling",
+   "Tritium extraction"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 21,
+  "authors": "David Demange et al.",
+  "year": 2014,
+  "title": "Tritium management and anti-permeation strategies for three different breeding blanket options foreseen for the European Power Plant Physics and Technology Demonstration reactor study",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2014.04.028",
+  "cites": 36,
+  "plant": "EU DEMO (HCPB, HCLL, WCLL)",
+  "components": "breeding blanket, steam generator, tritium systems, permeation barriers",
+  "modelType": "system-level permeation code; type not stated in abstract",
+  "tool": "FUS-TPC",
+  "contribution": "Maps workable operating scenarios and barrier needs to keep steam generator losses near 2 mg/d.",
+  "tags": [
+   "Breeding blanket",
+   "Coolant and heat exchanger"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 22,
+  "authors": "Yasunori Iwai et al.",
+  "year": 1996,
+  "title": "Design Study of Feasible Water Detritiation Systems for Fusion Reactor of ITER Scale",
+  "venue": "Journal of Nuclear Science and Technology",
+  "url": "https://doi.org/10.1080/18811248.1996.9732041",
+  "cites": 35,
+  "plant": "ITER-scale reactor",
+  "components": "detritiation (water distillation, VPCE, CECE)",
+  "modelType": "equilibrium-stage or process-engineering model (column design)",
+  "tool": "not stated in abstract",
+  "contribution": "WD plus CECE gives lower inventory; WD plus VPCE is better proven.",
+  "tags": [
+   "Isotope separation",
+   "Detritiation and release"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 23,
+  "authors": "Anthony Busigin et al.",
+  "year": 1990,
+  "title": "ITER hydrogen isotope separation system conceptual design description",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/0920-3796(90",
+  "cites": 33,
+  "plant": "ITER (aqueous salt and solid breeder blankets)",
+  "components": "isotope separation (cryogenic and water distillation), blanket detritiation feeds",
+  "modelType": "equilibrium-stage or process-engineering model (integrated ISS design)",
+  "tool": "not stated in abstract",
+  "contribution": "Design measures cut ISS tritium inventory from over 600 g to about 180 g.",
+  "tags": [
+   "Isotope separation",
+   "Breeding blanket",
+   "Detritiation and release"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 24,
+  "authors": "Alessia Santucci et al.",
+  "year": 2020,
+  "title": "The issue of Tritium in DEMO coolant and mitigation strategies",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2020.111759",
+  "cites": 33,
+  "plant": "EU DEMO (HCPB, WCLL)",
+  "components": "permeation to coolant, coolant purification, permeation barriers",
+  "modelType": "system-level permeation analysis; type not stated in abstract",
+  "tool": "not stated in abstract",
+  "contribution": "HCPB can rely on a coolant purification bypass; WCLL also needs coatings.",
+  "tags": [
+   "Coolant and heat exchanger"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 25,
+  "authors": "F. Franza et al.",
+  "year": 2012,
+  "title": "A model for tritium transport in fusion reactor components: The FUS-TPC code",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2012.01.002",
+  "cites": 32,
+  "plant": "EU DEMO, HCLL blanket",
+  "components": "breeding blanket (PbLi), heat transfer surfaces, release to environment",
+  "modelType": "system-level permeation code; type not stated in abstract",
+  "tool": "FUS-TPC",
+  "contribution": "Introduces FUS-TPC, adapted from a sodium fast reactor tritium permeation code.",
+  "tags": [
+   "Breeding blanket",
+   "Detritiation and release"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 26,
+  "authors": "William Kuan et al.",
+  "year": 1995,
+  "title": "Time-dependent tritium inventories and flow rates in fuel cycle components of a tokamak fusion reactor",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/0920-3796(95",
+  "cites": 30,
+  "plant": "ITER-like tokamak",
+  "components": "vacuum pumping, fuel clean-up, isotope separation",
+  "modelType": "modular dynamic simulation; type not stated in abstract",
+  "tool": "unnamed modular code",
+  "contribution": "Shows dynamic inventories and flows in pumping, clean-up and ISS and options to cut them.",
+  "tags": [
+   "Vacuum pumping and recycling",
+   "Exhaust processing",
+   "Isotope separation"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 27,
+  "authors": "Pierre-Clément A. Simon et al.",
+  "year": 2025,
+  "title": "MOOSE-based Tritium Migration Analysis Program, Version 8 (TMAP8) for advanced open-source tritium transport and fuel cycle modeling",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2025.114874",
+  "cites": 30,
+  "plant": "generic (code paper)",
+  "components": "multispecies transport in components; integrated fuel cycle",
+  "modelType": "1-D and multi-D transport plus system-level fuel cycle model in one code",
+  "tool": "TMAP8 (MOOSE), open source",
+  "contribution": "Presents TMAP8 with verification, validation and fuel cycle modelling examples.",
+  "tags": []
+ },
+ {
+  "group": "top",
+  "rank": 28,
+  "authors": "D.W.S. Clark et al.",
+  "year": 2025,
+  "title": "Breeder blanket and tritium fuel cycle feasibility of the Infinity Two fusion pilot plant",
+  "venue": "Journal of Plasma Physics",
+  "url": "https://doi.org/10.1017/s002237782500039x",
+  "cites": 30,
+  "plant": "Infinity Two stellarator pilot plant",
+  "components": "breeding blanket (HCPB), fuel cycle inventories",
+  "modelType": "fuel cycle analysis; type not stated in abstract",
+  "tool": "not stated in abstract",
+  "contribution": "Operational inventory about 675 g and required TBR below 1.05.",
+  "tags": [
+   "Breeding blanket"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 29,
+  "authors": "W.F. Vogelsang",
+  "year": 1972,
+  "title": "Breeding Ratio, Inventory, and Doubling time in a D-T Fusion Reactor",
+  "venue": "Nuclear Technology",
+  "url": "https://doi.org/10.13182/nt72-a16045",
+  "cites": 29,
+  "plant": "5000 MWth D-T reactor",
+  "components": "breeding blanket, tritium removal system",
+  "modelType": "residence time (first-order removal with decay)",
+  "tool": "simple analytic model",
+  "contribution": "Blanket residence time should be under 1 day; breeding ratios of 1.02 to 1.1 suffice.",
+  "tags": [
+   "Breeding blanket"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 30,
+  "authors": "Gandolfo Alessandro Spagnuolo et al.",
+  "year": 2021,
+  "title": "Integration issues on tritium management of the European DEMO Breeding Blanket and ancillary systems",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2021.112573",
+  "cites": 29,
+  "plant": "EU DEMO (WCLL, HCPB)",
+  "components": "breeding blanket, extraction and removal, permeation barriers, fuelling system",
+  "modelType": "holistic tritium balance; type not stated in abstract",
+  "tool": "not stated in abstract",
+  "contribution": "Links blanket inventories and extraction limits to doubling time and initial inventory.",
+  "tags": [
+   "Plasma and fuelling",
+   "Breeding blanket",
+   "Tritium extraction",
+   "Coolant and heat exchanger"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 31,
+  "authors": "F.R. Urgorri et al.",
+  "year": 2017,
+  "title": "Tritium transport modeling at system level for the EUROfusion dual coolant lithium-lead breeding blanket",
+  "venue": "Nuclear Fusion",
+  "url": "https://doi.org/10.1088/1741-4326/aa7f9d",
+  "cites": 28,
+  "plant": "EU DEMO, DCLL blanket",
+  "components": "breeding blanket (PbLi channels, structures, flow channel inserts), He coolant, extraction, ancillary systems",
+  "modelType": "lumped physics-based ODE (diffusion, dissociation, recombination, solubilisation)",
+  "tool": "not stated in abstract",
+  "contribution": "Pulsed operation gives oscillating inventories; mean system inventory is 417 mg.",
+  "tags": [
+   "Breeding blanket",
+   "Tritium extraction",
+   "Coolant and heat exchanger"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 32,
+  "authors": "Anthony Busigin et al.",
+  "year": 1988,
+  "title": "FLOSHEET - A Computer Program for Simulating Hydrogen Isotope Separation Systems",
+  "venue": "Fusion Technology",
+  "url": "https://doi.org/10.13182/fst88-a25187",
+  "cites": 27,
+  "plant": "Darlington TRF and fusion tritium systems",
+  "components": "isotope separation, fuel processing flowsheets",
+  "modelType": "equilibrium-stage or process-engineering model (general flowsheet simulator)",
+  "tool": "FLOSHEET",
+  "contribution": "Describes a general-purpose simulator for hydrogen isotope and fusion fuel processing.",
+  "tags": [
+   "Isotope separation"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 33,
+  "authors": "Dennis G. Whyte et al.",
+  "year": 2023,
+  "title": "Tritium burn efficiency in deuterium–tritium magnetic fusion",
+  "venue": "Nuclear Fusion",
+  "url": "https://doi.org/10.1088/1741-4326/acf3fb",
+  "cites": 27,
+  "plant": "generic magnetic fusion (divertor)",
+  "components": "plasma/burn, vacuum pumping (He and fuel pumping speeds)",
+  "modelType": "other: first-principles analytic particle balance",
+  "tool": "analytic",
+  "contribution": "Burn efficiency is set by divertor He fraction and pumping speeds and trades off against gain.",
+  "tags": [
+   "Plasma and fuelling",
+   "Vacuum pumping and recycling"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 34,
+  "authors": "Anthony Busigin et al.",
+  "year": 1998,
+  "title": "CFTSIM-ITER dynamic fuel cycle model",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/s0920-3796(98",
+  "cites": 26,
+  "plant": "ITER",
+  "components": "fuelling, plasma and first wall, pumping, fuel clean-up, isotope separation, storage",
+  "modelType": "dynamic system model with detailed ISS; type not stated in abstract",
+  "tool": "CFTSIM",
+  "contribution": "Overview of CFTSIM 1.0, a dynamic ITER fuel cycle model with graphical interface.",
+  "tags": [
+   "Plasma and fuelling",
+   "Vacuum pumping and recycling",
+   "Exhaust processing",
+   "Isotope separation",
+   "Storage",
+   "Plasma-facing components"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 35,
+  "authors": "Alice Ying et al.",
+  "year": 2018,
+  "title": "Breeding blanket system design implications on tritium transport and permeation with high tritium ion implantation: A MATLAB/Simulink, COMSOL integrated dynamic tritium transport model for HCCR TBS",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2018.04.093",
+  "cites": 26,
+  "plant": "ITER HCCR test blanket system",
+  "components": "breeding blanket, He coolant, tritium extraction system, first wall implantation",
+  "modelType": "multi-D transport component models coupled to a dynamic system model",
+  "tool": "COMSOL in MATLAB/Simulink",
+  "contribution": "Detailed component models and dynamics matter for coolant tritium build-up predictions.",
+  "tags": [
+   "Breeding blanket",
+   "Tritium extraction",
+   "Coolant and heat exchanger",
+   "Plasma-facing components"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 36,
+  "authors": "Jiyoung Jung et al.",
+  "year": 1983,
+  "title": "Assessments of Tritium Breeding Requirements and Breeding Potential for the STARFIRE/Demo Design",
+  "venue": "Nuclear Technology - Fusion",
+  "url": "https://doi.org/10.13182/fst83-a22891",
+  "cites": 25,
+  "plant": "STARFIRE/DEMO",
+  "components": "breeding blanket; inventory and doubling requirement",
+  "modelType": "not stated in abstract",
+  "tool": "not stated in abstract",
+  "contribution": "Derives breeding requirement from inventory, doubling time and calculation uncertainty.",
+  "tags": [
+   "Breeding blanket"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 37,
+  "authors": "Anthony Busigin et al.",
+  "year": 1995,
+  "title": "Steady State and Dynamic Simulation of the ITER Hydrogen Isotope Separation System",
+  "venue": "Fusion Technology",
+  "url": "https://doi.org/10.13182/fst95-a30459",
+  "cites": 24,
+  "plant": "ITER",
+  "components": "isotope separation (cryogenic distillation) with closed-loop control",
+  "modelType": "equilibrium-stage or process-engineering model (steady and dynamic)",
+  "tool": "FLOSHEET, DYNSIM",
+  "contribution": "ISS will rarely be at steady state; dynamic simulation supports control design.",
+  "tags": [
+   "Isotope separation"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 38,
+  "authors": "Yasunori Iwai et al.",
+  "year": 2000,
+  "title": "A design study of water detritation and hydrogen isotope separation systems for ITER",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/s0920-3796(00",
+  "cites": 24,
+  "plant": "ITER",
+  "components": "detritiation (CECE), isotope separation",
+  "modelType": "equilibrium-stage or process-engineering model (design study)",
+  "tool": "not stated in abstract",
+  "contribution": "CECE cuts column height; proposes a new ISS cascade.",
+  "tags": [
+   "Isotope separation",
+   "Detritiation and release"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 39,
+  "authors": "Yasunori Iwai et al.",
+  "year": 2002,
+  "title": "Numerical Estimation Method of the Hydrogen Isotope Inventory in the Hydrogen Isotope Separation System for Fusion Reactor",
+  "venue": "Journal of Nuclear Science and Technology",
+  "url": "https://doi.org/10.1080/18811248.2002.9715247",
+  "cites": 24,
+  "plant": "ITER",
+  "components": "isotope separation (cryogenic distillation columns)",
+  "modelType": "equilibrium-stage or process-engineering model (steady-state inventory estimate)",
+  "tool": "not stated in abstract",
+  "contribution": "Method validated on ITER-scale columns at TSTA; gas hold-up is significant.",
+  "tags": [
+   "Isotope separation"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 40,
+  "authors": "Ioana-R. Cristescu et al.",
+  "year": 2005,
+  "title": "ITER Dynamic Tritium Inventory Modeling Code",
+  "venue": "Fusion Science & Technology",
+  "url": "https://doi.org/10.13182/fst05-a939",
+  "cites": 24,
+  "plant": "ITER",
+  "components": "isotope separation, water detritiation, vacuum pumping, neutral beam injectors, other sub-systems",
+  "modelType": "dynamic hold-up model per sub-system; type not stated in abstract",
+  "tool": "TRIMO",
+  "contribution": "Introduces TRIMO, replacing the earlier ITER dynamic fuel cycle model.",
+  "tags": [
+   "Vacuum pumping and recycling",
+   "Isotope separation",
+   "Detritiation and release"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 41,
+  "authors": "Lee Morgan et al.",
+  "year": 2013,
+  "title": "Tritium breeding control within liquid metal blankets",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2012.11.011",
+  "cites": 24,
+  "plant": "simplified DEMO with LiPb blanket",
+  "components": "breeding blanket, excess tritium inventory",
+  "modelType": "other: radiation transport and burn-up coupled to a PID controller",
+  "tool": "FATI",
+  "contribution": "A linear PID controller on Li-6 enrichment can manage tritium production.",
+  "tags": [
+   "Breeding blanket"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 42,
+  "authors": "Hugh A. Boniface et al.",
+  "year": 2017,
+  "title": "Water Detritiation System for ITER—Evaluation of Design Parameters",
+  "venue": "Fusion Science & Technology",
+  "url": "https://doi.org/10.1080/15361055.2017.1290970",
+  "cites": 24,
+  "plant": "ITER",
+  "components": "detritiation (CECE exchange column, electrolyser)",
+  "modelType": "equilibrium-stage or process-engineering model (exchange column)",
+  "tool": "CNL CECE process simulation",
+  "contribution": "Benchmarked column model identifies conditions that improve WDS performance.",
+  "tags": [
+   "Detritiation and release"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 43,
+  "authors": "C. Neugebauer et al.",
+  "year": 2020,
+  "title": "Technology Development for Isotope Rebalancing and Protium Removal in the EU-DEMO Fuel Cycle",
+  "venue": "Fusion Science & Technology",
+  "url": "https://doi.org/10.1080/15361055.2019.1704139",
+  "cites": 24,
+  "plant": "EU-DEMO",
+  "components": "isotope separation (temperature swing absorption for rebalancing and protium removal)",
+  "modelType": "lumped physics-based ODE (column performance model); detail not stated in abstract",
+  "tool": "not stated in abstract",
+  "contribution": "Simulated Pd and V columns reach 92.5% tritium purity; optimum of 22 cycles.",
+  "tags": [
+   "Isotope separation"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 44,
+  "authors": "Sergey S. Ananyev et al.",
+  "year": 2016,
+  "title": "Concept of DT fuel cycle for a fusion neutron source DEMO-FNS",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2016.03.053",
+  "cites": 23,
+  "plant": "DEMO-FNS fusion neutron source",
+  "components": "neutral beam injection, tokamak systems, tritium plant",
+  "modelType": "flow and inventory calculation; type not stated in abstract",
+  "tool": "TC-FNS",
+  "contribution": "Fuel cycle needs 0.45 kg or 0.9 kg tritium depending on NBI fuel mix.",
+  "tags": []
+ },
+ {
+  "group": "top",
+  "rank": 45,
+  "authors": "F.R. Urgorri et al.",
+  "year": 2017,
+  "title": "Preliminary System Modeling for the EUROfusion Water Cooled Lithium Lead Blanket",
+  "venue": "Fusion Science & Technology",
+  "url": "https://doi.org/10.1080/15361055.2016.1273712",
+  "cites": 23,
+  "plant": "EU DEMO, WCLL blanket",
+  "components": "breeding blanket (PbLi, structures), water coolant, extraction",
+  "modelType": "lumped physics-based ODE (diffusion, dissociation, recombination)",
+  "tool": "EcosimPro",
+  "contribution": "Tracks inventories, permeation to water and extracted tritium under pulsed operation.",
+  "tags": [
+   "Breeding blanket",
+   "Tritium extraction",
+   "Coolant and heat exchanger"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 46,
+  "authors": "James Dark et al.",
+  "year": 2021,
+  "title": "Influence of hydrogen trapping on WCLL breeding blanket performances",
+  "venue": "Nuclear Fusion",
+  "url": "https://doi.org/10.1088/1741-4326/ac28b0",
+  "cites": 23,
+  "plant": "EU DEMO, WCLL blanket",
+  "components": "breeding blanket (W, EUROFER, LiPb), permeation to coolant",
+  "modelType": "other: 2-D finite element transport with trapping, component level",
+  "tool": "FESTIM",
+  "contribution": "Trapping raises inventory by 15%; LiPb solubility uncertainty changes results strongly.",
+  "tags": [
+   "Breeding blanket",
+   "Coolant and heat exchanger"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 47,
+  "authors": "Jonas Caspar Schwenzer et al.",
+  "year": 2022,
+  "title": "Operational Tritium Inventories in the EU-DEMO Fuel Cycle",
+  "venue": "Fusion Science & Technology",
+  "url": "https://doi.org/10.1080/15361055.2022.2101834",
+  "cites": 23,
+  "plant": "EU-DEMO",
+  "components": "major fuel cycle systems incl. DIR loop and tritium plant",
+  "modelType": "inventory assessment from pre-concept design; type not stated in abstract",
+  "tool": "not stated in abstract",
+  "contribution": "EU-DEMO fuel cycle should run with under 2 kg total tritium inventory.",
+  "tags": [
+   "Vacuum pumping and recycling"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 48,
+  "authors": "Ciro Alberghi et al.",
+  "year": 2022,
+  "title": "Development of new analytical tools for tritium transport modelling",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2022.113083",
+  "cites": 23,
+  "plant": "ITER TBS and EU DEMO (PbLi)",
+  "components": "tritium extraction (PAV, gas-liquid contactor, liquid-vacuum contactor), permeation sensors",
+  "modelType": "other: analytical permeation-regime models",
+  "tool": "analytical",
+  "contribution": "Gives analytical tools for permeation regimes across membranes from gas or liquid.",
+  "tags": [
+   "Vacuum pumping and recycling",
+   "Tritium extraction",
+   "Coolant and heat exchanger"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 49,
+  "authors": "Min Ho Chang et al.",
+  "year": 2014,
+  "title": "Alternative analysis for fuel storage and delivery in the ITER Tritium Plant",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2013.12.057",
+  "cites": 22,
+  "plant": "ITER",
+  "components": "storage and delivery (hydride beds, tanks), fuelling, isotope separation",
+  "modelType": "other: scenario-based supply analysis; type not stated in abstract",
+  "tool": "not stated in abstract",
+  "contribution": "Inductive operation needs 27 beds and one tank, or 12 beds and four tanks, for tritium.",
+  "tags": [
+   "Plasma and fuelling",
+   "Isotope separation",
+   "Storage"
+  ]
+ },
+ {
+  "group": "top",
+  "rank": 50,
+  "authors": "Michael Lord et al.",
+  "year": 2024,
+  "title": "Fusing together an outline design for sustained fuelling and tritium self-sufficiency",
+  "venue": "Philosophical Transactions of the Royal Society A Mathematical Physical and Engineering Sciences",
+  "url": "https://doi.org/10.1098/rsta.2023.0410",
+  "cites": 22,
+  "plant": "STEP",
+  "components": "fuelling, exhaust, breeding blanket (He-cooled liquid Li), tritium extraction",
+  "modelType": "process modelling overview; type not stated in abstract",
+  "tool": "not stated in abstract",
+  "contribution": "Outlines the STEP fuel cycle and blanket architecture and remaining risks.",
+  "tags": [
+   "Plasma and fuelling",
+   "Exhaust processing",
+   "Breeding blanket",
+   "Tritium extraction"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 1,
+  "authors": "Samuele Meschini et al.",
+  "year": 2025,
+  "title": "Impact of trapping on tritium self-sufficiency and tritium inventories in fusion power plant fuel cycles",
+  "venue": "Nuclear Fusion",
+  "url": "https://doi.org/10.1088/1741-4326/adacfa",
+  "cites": 21,
+  "plant": "ARC-class plant",
+  "components": "plasma facing first wall, vacuum vessel, breeding blanket, component replacement",
+  "modelType": "lumped physics-based ODE trapping model inside a dynamic system-level model",
+  "tool": "not stated in abstract",
+  "contribution": "Trapping raises doubling time by 50%, start-up inventory by 30% and required TBR by 2 to 5%.",
+  "tags": [
+   "Plasma and fuelling",
+   "Vacuum pumping and recycling",
+   "Breeding blanket",
+   "Plasma-facing components"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 2,
+  "authors": "Xiande Wang et al.",
+  "year": 2022,
+  "title": "Hydrogen isotope inventory evaluation of hydrogen isotopes separation system of CFETR using Aspen Plus simulator",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2022.113078",
+  "cites": 18,
+  "plant": "CFETR",
+  "components": "isotope separation (inner and outer fuel cycle distillation columns)",
+  "modelType": "equilibrium-stage or process-engineering model",
+  "tool": "Aspen Plus",
+  "contribution": "Column profiles give ISS inventory for start-up inventory estimates. (partial abstract)",
+  "tags": [
+   "Isotope separation"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 3,
+  "authors": "Collin R. Malone et al.",
+  "year": 2024,
+  "title": "Approach to Startup Inventory for Viable Commercial Fusion Power Plant",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2024.114563",
+  "cites": 14,
+  "plant": "500 MWth power plant",
+  "components": "processing components, DIR, reserve inventory",
+  "modelType": "start-up inventory calculation; type not stated in abstract",
+  "tool": "not stated in abstract",
+  "contribution": "Baseline start-up inventory is about 327 g; operating reserve case about 642 g.",
+  "tags": [
+   "Vacuum pumping and recycling",
+   "Storage"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 4,
+  "authors": "Matthew D. Eklund et al.",
+  "year": 2023,
+  "title": "MELCOR-TMAP: The integration of MELCOR for fusion and TMAP4 for fusion reactor systems safety analysis and tritium inventory tracking",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2023.113743",
+  "cites": 12,
+  "plant": "generic fusion reactor systems",
+  "components": "system-level tritium migration, composite walls",
+  "modelType": "other: thermal-hydraulic safety code coupled to 1-D TMAP4 transport",
+  "tool": "MELCOR-TMAP (INL)",
+  "contribution": "Reviews code history, capabilities and a corrected wall nodalisation.",
+  "tags": [
+   "Plasma-facing components"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 5,
+  "authors": "Holly B. Flynn et al.",
+  "year": 2022,
+  "title": "Investigating the application of Kalman Filters for real-time accountancy in fusion fuel cycles",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2022.113037",
+  "cites": 11,
+  "plant": "simple fuel cycle concept",
+  "components": "generic fuel cycle components with sensors",
+  "modelType": "lumped ODE inventories (Euler) with Kalman filter state estimation",
+  "tool": "Python",
+  "contribution": "Kalman filtering improves real-time inventory estimates from noisy sensors.",
+  "tags": []
+ },
+ {
+  "group": "recent",
+  "rank": 6,
+  "authors": "Emrah Yıldırım et al.",
+  "year": 2026,
+  "title": "Tritium production and processing systems for ST-E1",
+  "venue": "Nuclear Fusion",
+  "url": "https://doi.org/10.1088/1741-4326/ae773a",
+  "cites": 11,
+  "plant": "ST-E1 (Tokamak Energy)",
+  "components": "breeding blanket (He-cooled liquid Li), extraction, purification, isotope separation, storage",
+  "modelType": "inventory model with residence and hold-up; type not stated in abstract",
+  "tool": "not stated in abstract",
+  "contribution": "Extraction sensitivity and fuelling efficiency drive inventory more than TBR.",
+  "tags": [
+   "Isotope separation",
+   "Storage",
+   "Breeding blanket",
+   "Tritium extraction"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 7,
+  "authors": "Holly B. Flynn et al.",
+  "year": 2022,
+  "title": "Fusion Fuel Cycle Inventory Reduction Studies Using a Processing-Time–Based Discrete-Time Interval Model",
+  "venue": "Fusion Science & Technology",
+  "url": "https://doi.org/10.1080/15361055.2022.2115833",
+  "cites": 10,
+  "plant": "fusion pilot plant",
+  "components": "DIR, metal foil pumps, continuous pumping, isotope separation",
+  "modelType": "residence time (processing-time-based differential equations)",
+  "tool": "not stated in abstract",
+  "contribution": "Any DIR insertion cuts in-process inventory; changes near the torus help most.",
+  "tags": [
+   "Vacuum pumping and recycling",
+   "Isotope separation"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 8,
+  "authors": "Tim Teichmann et al.",
+  "year": 2025,
+  "title": "The Fusion Fuel Cycle Simulator — towards integrated dynamic process simulation of fusion fuel cycles",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2025.115145",
+  "cites": 8,
+  "plant": "generic (tool paper)",
+  "components": "unit operations up to full fuel cycle",
+  "modelType": "equilibrium-stage or process-engineering model (dynamic, physics-based, closed loop)",
+  "tool": "FFC Sim (Kyoto Fusioneering, CNL)",
+  "contribution": "Introduces the tool, its modelling basis and verification cases.",
+  "tags": []
+ },
+ {
+  "group": "recent",
+  "rank": 9,
+  "authors": "L.Z. TANG et al.",
+  "year": 2026,
+  "title": "Facility power balance, thermodynamic cycle, and fuel cycle analysis for the Helios fusion power plant",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2026.115896",
+  "cites": 8,
+  "plant": "Helios stellarator plant",
+  "components": "breeding (PbLi), extraction, processing, storage",
+  "modelType": "residence time",
+  "tool": "not stated in abstract",
+  "contribution": "Start-up inventory of 1.69 to 3.6 kg; required TBR below 1.11 for 2-year doubling.",
+  "tags": [
+   "Storage",
+   "Breeding blanket",
+   "Tritium extraction"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 10,
+  "authors": "K. Schmid",
+  "year": 2025,
+  "title": "Re-evaluation of the impact of wall retention on Tritium-self-sufficiency in fusion reactors",
+  "venue": "Nuclear Fusion",
+  "url": "https://doi.org/10.1088/1741-4326/ada458",
+  "cites": 6,
+  "plant": "generic reactor",
+  "components": "plasma facing first wall inside full tritium cycle",
+  "modelType": "residence time, augmented with time-dependent diffusion/trapping wall loss data",
+  "tool": "not stated in abstract",
+  "contribution": "Wall retention does not limit self-sufficiency except at marginal TBR.",
+  "tags": [
+   "Plasma and fuelling",
+   "Plasma-facing components"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 11,
+  "authors": "Sergey S. Ananyev et al.",
+  "year": 2023,
+  "title": "Calculation of Consistent Plasma Parameters for DEMO-FNS Using Ionic Transport Equations and Simulation of the Tritium Fuel Cycle",
+  "venue": "Applied Sciences",
+  "url": "https://doi.org/10.3390/app13148552",
+  "cites": 5,
+  "plant": "DEMO-FNS",
+  "components": "plasma core and divertor, pumping, gas puffing, pellets, fuel processing",
+  "modelType": "other: plasma transport codes coupled indirectly to a fuel cycle flow code",
+  "tool": "ASTRA, SOLPS4.3, FC-FNS",
+  "contribution": "Up to 500 g of tritium needed for start-up and steady operation.",
+  "tags": [
+   "Plasma and fuelling",
+   "Vacuum pumping and recycling",
+   "Plasma-facing components"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 12,
+  "authors": "Tim Teichmann et al.",
+  "year": 2023,
+  "title": "Study of the Effective Torus Exhaust High Vacuum Pumping System Performance in the Inner Tritium Plant Loop of EU-DEMO",
+  "venue": "Fusion Science & Technology",
+  "url": "https://doi.org/10.1080/15361055.2023.2229679",
+  "cites": 5,
+  "plant": "EU-DEMO",
+  "components": "vacuum pumping (metal foil pump, mercury diffusion pump)",
+  "modelType": "other: simplified hybrid model of the pumping train",
+  "tool": "not stated in abstract",
+  "contribution": "Estimates effective species-dependent pumping speed in burn and dwell.",
+  "tags": [
+   "Vacuum pumping and recycling"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 13,
+  "authors": "J. F. Parisi et al.",
+  "year": 2024,
+  "title": "Tritium-Lean Fusion Power Plants with Asymmetric Deuterium-Tritium Transport and Pumping",
+  "venue": "arXiv",
+  "url": "https://doi.org/10.48550/arxiv.2410.05238",
+  "cites": 5,
+  "plant": "ARC-class plant",
+  "components": "plasma/burn, divertor pumping, fuelling",
+  "modelType": "other: diffusive particle transport model linking core, separatrix and divertor",
+  "tool": "not stated in abstract",
+  "contribution": "Asymmetric D-T transport and pumping raise burn efficiency from 0.026 to 0.29.",
+  "tags": [
+   "Plasma and fuelling",
+   "Vacuum pumping and recycling",
+   "Plasma-facing components"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 14,
+  "authors": "Federico Hattab et al.",
+  "year": 2026,
+  "title": "Analysis and modelling of Inner Fuel Cycle performance using exhaust bypass and Direct Internal Recycling",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2026.115668",
+  "cites": 5,
+  "plant": "EU DEMO 2018, Gauss Fusion GIGA",
+  "components": "DIR, exhaust bypass for gas puffing, impurity and protium control",
+  "modelType": "dynamic fuel cycle model; type not stated in abstract",
+  "tool": "MINERVA (Julia)",
+  "contribution": "Bypass plus DIR keeps protium below 1%; protium build-up needs dedicated removal.",
+  "tags": [
+   "Vacuum pumping and recycling",
+   "Exhaust processing"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 15,
+  "authors": "R. Bonifetto et al.",
+  "year": 2023,
+  "title": "Modelling the PbLi flow including tritium transport and permeation with GETTHEM",
+  "venue": "Nuclear Materials and Energy",
+  "url": "https://doi.org/10.1016/j.nme.2023.101500",
+  "cites": 4,
+  "plant": "EU DEMO",
+  "components": "tritium extraction (PAV), PbLi loop",
+  "modelType": "lumped physics-based ODE (Modelica) with uncertainty propagation",
+  "tool": "GETTHEM",
+  "contribution": "PbLi solubility dominates output variance of extraction efficiency.",
+  "tags": [
+   "Tritium extraction"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 16,
+  "authors": "Wenjia Wang et al.",
+  "year": 2024,
+  "title": "Development and verification of tritium transport code based on RELAP5/MOD3.3 with generic model towards COOL blanket",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2023.114138",
+  "cites": 4,
+  "plant": "CFETR, COOL blanket",
+  "components": "breeding blanket, heat exchanger, PbLi loop, extraction",
+  "modelType": "1-D transport (permeation) coupled to a thermal-hydraulic system code",
+  "tool": "modified RELAP5/MOD3.3",
+  "contribution": "Verified by code-to-code benchmark; applied to heat exchanger and PbLi loop.",
+  "tags": [
+   "Breeding blanket",
+   "Tritium extraction",
+   "Coolant and heat exchanger"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 17,
+  "authors": "Shijie Cui et al.",
+  "year": 2022,
+  "title": "A new direct external recycling concept for the tritium fuel cycle of CFETR",
+  "venue": "International Journal of Hydrogen Energy",
+  "url": "https://doi.org/10.1016/j.ijhydene.2022.05.084",
+  "cites": 3,
+  "plant": "CFETR",
+  "components": "outer fuel cycle, isotope separation bypass",
+  "modelType": "not available (first sentence of abstract only)",
+  "tool": "not stated in abstract",
+  "contribution": "Proposes a direct external recycling concept. (partial abstract)",
+  "tags": [
+   "Isotope separation"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 18,
+  "authors": "Lin Yang et al.",
+  "year": 2026,
+  "title": "Multiscale assessment of tritium behavior in preliminary fusion pilot plant design using surrogate models in TMAP8",
+  "venue": "Nuclear Fusion",
+  "url": "https://doi.org/10.1088/1741-4326/ae9965",
+  "cites": 3,
+  "plant": "Tokamak Energy pilot plant",
+  "components": "plasma facing components (diffusion, trapping, bake-out) inside a fuel cycle model",
+  "modelType": "surrogate / ML of component transport inside a system model",
+  "tool": "TMAP8",
+  "contribution": "Shows surrogates make component physics affordable in fuel cycle runs.",
+  "tags": [
+   "Plasma and fuelling",
+   "Plasma-facing components"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 19,
+  "authors": "Alex D Somers et al.",
+  "year": 2025,
+  "title": "An optimization approach for cryogenic distillation-based protium removal systems in magnetic fusion energy fuel cycles",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2025.115534",
+  "cites": 2,
+  "plant": "500 MW fusion device",
+  "components": "isotope separation (cryogenic distillation for rebalancing and protium removal), DIR",
+  "modelType": "equilibrium-stage or process-engineering model with optimisation",
+  "tool": "CODFISH (SRNL)",
+  "contribution": "Optimised column lets 60% of exhaust be directly recycled with under 30 g inventory.",
+  "tags": [
+   "Vacuum pumping and recycling",
+   "Isotope separation"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 20,
+  "authors": "Rémi Delaporte-Mathurin et al.",
+  "year": 2026,
+  "title": "Physics-informed tritium fuel cycle modelling workflow for fusion reactors",
+  "venue": "arXiv",
+  "url": "https://doi.org/10.48550/arxiv.2603.25751",
+  "cites": 2,
+  "plant": "ARC-class plant",
+  "components": "full fuel cycle; bubble column extraction; FESTIM components",
+  "modelType": "residence time; lumped physics-based ODE; multi-D transport coupled to system model",
+  "tool": "PathSim/PathView, FESTIM (open source)",
+  "contribution": "Combines three fidelity levels in one open-source dynamic framework.",
+  "tags": [
+   "Tritium extraction"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 21,
+  "authors": "Samuele Meschini et al.",
+  "year": 2026,
+  "title": "On the Relationship Between Plasma and Tritium Fuel Cycle Through Matter Injection and Particle Exhaust",
+  "venue": "arXiv",
+  "url": "https://doi.org/10.48550/arxiv.2606.28043",
+  "cites": 2,
+  "plant": "notional plant; tokamaks and stellarators",
+  "components": "fuelling (gas puffing vs core), DIR, pumping",
+  "modelType": "extension of the Meschini 2023 system model; type not stated in abstract",
+  "tool": "not stated in abstract",
+  "contribution": "Puffing exceeds core fuelling tenfold, which raises inventory unless puffing is tritium-lean.",
+  "tags": [
+   "Plasma and fuelling",
+   "Vacuum pumping and recycling"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 22,
+  "authors": "Pierre-Clément A. Simon et al.",
+  "year": 2026,
+  "title": "Advanced tritium transport modeling and verification, validation, and benchmarking from component level to fuel cycle scale using TMAP8",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2026.116089",
+  "cites": 2,
+  "plant": "generic (code paper)",
+  "components": "pore scale to component to fuel cycle",
+  "modelType": "1-D and multi-D transport plus system-level ODE model",
+  "tool": "TMAP8, open source",
+  "contribution": "Expands verification and validation and benchmarks a published fuel cycle model.",
+  "tags": []
+ },
+ {
+  "group": "recent",
+  "rank": 23,
+  "authors": "Adriaan A. Riet",
+  "year": 2024,
+  "title": "Systems Level Fuel Cycle Modeling in TMAP8 – A Demonstration",
+  "venue": "Pacific Basin Nuclear Conference (PBNC)",
+  "url": "https://doi.org/10.13182/pbnc24-45017",
+  "cites": 1,
+  "plant": "hypothetical power plant",
+  "components": "system-level fuel cycle",
+  "modelType": "zero-dimensional ODE system model (reproduces a literature model)",
+  "tool": "TMAP8",
+  "contribution": "Shows TMAP8 can solve system-level fuel cycle ODEs.",
+  "tags": []
+ },
+ {
+  "group": "recent",
+  "rank": 24,
+  "authors": "Holly B. Flynn et al.",
+  "year": 2025,
+  "title": "Comparison of Fuel Cycles for Lead-Lithium and Pure Lithium Liquid Metal Walls in a Magnetized Target Fusion Power Plant",
+  "venue": "Fusion Science & Technology",
+  "url": "https://doi.org/10.1080/15361055.2025.2526266",
+  "cites": 1,
+  "plant": "General Fusion MTF plant",
+  "components": "liquid metal blanket/wall, tritium extraction, isotope separation",
+  "modelType": "not stated in abstract",
+  "tool": "not stated in abstract",
+  "contribution": "With PbLi over 80% of inventory sits in the ISS; with Li it sits in the blanket.",
+  "tags": [
+   "Isotope separation",
+   "Breeding blanket",
+   "Tritium extraction",
+   "Plasma-facing components"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 25,
+  "authors": "Emma A. Barrow et al.",
+  "year": 2026,
+  "title": "Bayesian Optimisation for Minimising Tritium Losses Within the Hydrogen Isotope Separation System of the Fusion Fuel Cycle",
+  "venue": "Processes",
+  "url": "https://doi.org/10.3390/pr14091373",
+  "cites": 1,
+  "plant": "generic fusion fuel cycle",
+  "components": "isotope separation (cryogenic distillation, equilibrators)",
+  "modelType": "surrogate / ML (Gaussian process on Aspen Plus runs)",
+  "tool": "Aspen Plus",
+  "contribution": "Emission losses exceed decay losses from hold-up across the cases studied.",
+  "tags": [
+   "Isotope separation"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 26,
+  "authors": "P. Arron Rowell et al.",
+  "year": 2026,
+  "title": "Fuel Cycle Design Considerations for the Xcimer Athena Fusion Pilot Plant",
+  "venue": "Fusion Science & Technology",
+  "url": "https://doi.org/10.1080/15361055.2026.2707641",
+  "cites": 1,
+  "plant": "Xcimer Athena (inertial fusion)",
+  "components": "exhaust recovery, FLiBe extraction, isotope separation (TCAP), detritiation, target fabrication and injection",
+  "modelType": "steady-state mass balance in a process simulator",
+  "tool": "Aspen Plus",
+  "contribution": "Gas detritiation and target fabrication hold most in-process tritium.",
+  "tags": [
+   "Exhaust processing",
+   "Isotope separation",
+   "Tritium extraction",
+   "Detritiation and release"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 27,
+  "authors": "C.A. Gómez-Pérez et al.",
+  "year": 2026,
+  "title": "Dynamic analysis and control design for the gas distribution and storage system of the tritium fuel cycle in EU-DEMO",
+  "venue": "arXiv",
+  "url": "https://doi.org/10.48550/arxiv.2607.10866",
+  "cites": 0,
+  "plant": "EU-DEMO",
+  "components": "DIR loop, gas distribution and storage, fuelling",
+  "modelType": "lumped physics-based ODE (control-oriented) with MIMO and SISO control design",
+  "tool": "not stated in abstract",
+  "contribution": "Storage control is hard because of input-output interactions; three schemes compared.",
+  "tags": [
+   "Plasma and fuelling",
+   "Vacuum pumping and recycling",
+   "Storage"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 28,
+  "authors": "Alessandro Morandi et al.",
+  "year": 2026,
+  "title": "Modeling fuel cycle dynamics beyond 50:50 deuterium–tritium operation",
+  "venue": "Fusion Engineering and Design",
+  "url": "https://doi.org/10.1016/j.fusengdes.2026.115982",
+  "cites": 0,
+  "plant": "generic power plant",
+  "components": "plasma (0-D multispecies), inner fuel cycle, outer fuel cycle, storage",
+  "modelType": "residence time coupled to lumped 0-D plasma particle balance",
+  "tool": "not stated in abstract",
+  "contribution": "Tracks D, T, He-3 and He-4 for 50:50, tritium-lean and D-He3 operation.",
+  "tags": [
+   "Plasma and fuelling",
+   "Exhaust processing",
+   "Storage"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 29,
+  "authors": "Luigi Candido et al.",
+  "year": 2026,
+  "title": "System-Level Tritium Transport Modeling for the Outer Fuel Cycle of the SCYLLA Breeding Blanket and Relevance for UNITY-2",
+  "venue": "Fusion Science & Technology",
+  "url": "https://doi.org/10.1080/15361055.2026.2720724",
+  "cites": 0,
+  "plant": "SCYLLA self-cooled PbLi blanket, UNITY-2",
+  "components": "PbLi loop, tritium removal, He removal, corrosion control, permeation",
+  "modelType": "lumped physics-based ODE with trapping and surface kinetics",
+  "tool": "EcosimPro",
+  "contribution": "System-level outer fuel cycle model supporting UNITY test facilities.",
+  "tags": [
+   "Coolant and heat exchanger"
+  ]
+ },
+ {
+  "group": "recent",
+  "rank": 30,
+  "authors": "Niek J. Lopes Cardozo et al.",
+  "year": 2026,
+  "title": "An analytical model linking tritium breeding, tritium-lean startup and fusion power deployment",
+  "venue": "Nuclear Materials and Energy",
+  "url": "https://doi.org/10.1016/j.nme.2026.102183",
+  "cites": 0,
+  "plant": "fleet of fusion plants",
+  "components": "breeding, start-up inventory, deployment",
+  "modelType": "other: analytical fleet-level tritium balance",
+  "tool": "analytical",
+  "contribution": "Generation-wise exponential deployment needs impractical overbreeding; proposes intermittent-burn start-up.",
+  "tags": [
+   "Breeding blanket"
+  ]
+ }
+]

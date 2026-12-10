@@ -1,0 +1,257 @@
+---
+// One fuel cycle or balance-of-plant component: what it is and what it does
+// at the top, the technologies with links to their sections, then the models.
+import Doc from '../layouts/Doc.astro';
+import { url, REPO } from '../lib/url';
+import { collection, render, technologies, blocksOf, type Page } from '../lib/content';
+import BlockIcon from './BlockIcon.astro';
+
+interface Props {
+  page: Page;
+  sectionTitle: string;
+}
+const { page, sectionTitle } = Astro.props;
+const { html, headings, provenance } = await render(page);
+const equations = provenance.verified + provenance.unverified + provenance.own;
+const d = page.data;
+// Written out in the frontmatter where the page has been worked through,
+// otherwise read from the page's model headings.
+const techs: { key: string; id: string; name: string; idea: string; reported?: string; blocks?: string[] }[] = d.technologies
+  ? d.technologies.map((t: any) => ({ key: t.key, id: t.anchor, name: t.name, idea: t.how, reported: t.reported, blocks: t.blocks }))
+  : await technologies(page);
+const detailed = techs.some((t) => t.reported);
+const released = blocksOf(page.slug);
+const pageIcon = d.icon ?? released.find((b) => b.level === 'L0')?.name ?? released[0]?.name ?? '';
+// One sidebar only: the section is in the top bar and the breadcrumb, the
+// neighbours are linked at the foot of the page.
+const all = collection(page.collection);
+const at = all.findIndex((p) => p.slug === page.slug);
+const link = (p?: Page) => p && { href: url(`${page.collection}/${p.slug}/`), label: `${p.data.id} ${p.data.title}` };
+// the summary is shown only where "What it is" does not open with it
+const flat = (t: string) => t.replace(/\s+/g, ' ').trim();
+const showSummary = d.summary && !flat(page.body).includes(flat(d.summary));
+---
+<Doc
+  title={`${d.id} ${d.title}`}
+  description={d.summary}
+  crumbs={[{ href: url(`${page.collection}/`), label: sectionTitle }, { label: d.id }]}
+  prev={link(all[at - 1])}
+  next={link(all[at + 1])}
+  headings={headings}
+>
+  <header class="head">
+    <div class="title icon-host">
+      <BlockIcon name={pageIcon} size={128} />
+      <div>
+        <h1>{d.title}</h1>
+        {d.aka && <p class="aka">{d.aka}</p>}
+      </div>
+    </div>
+    {showSummary && <p class="lead">{d.summary}</p>}
+
+    {(d.receives || d.sends || released.length > 0) && (
+      <dl class="facts">
+        {d.receives && (<div><dt>Receives</dt><dd>{d.receives}</dd></div>)}
+        {d.sends && (<div><dt>Sends</dt><dd>{d.sends}</dd></div>)}
+        {released.length > 0 && !detailed && (
+          <div>
+            <dt>Blocks in the package</dt>
+            <dd>
+              {released.map((b, i) => (
+                <>{i > 0 && ', '}<a class="link" href={`${REPO}/blob/master/${b.source}`}><code>{b.name}</code></a> <span class="level">{b.level}</span></>
+              ))}
+            </dd>
+          </div>
+        )}
+      </dl>
+    )}
+
+    {techs.length > 0 && (
+      <section class="techs" aria-labelledby="techs-title">
+        <h2 id="techs-title">Technologies and models</h2>
+        <ol class:list={['ledger', { detailed }]}>
+          {detailed && (
+            <li class="cols" aria-hidden="true">
+              <span></span><span>Technology</span><span>How it works</span><span>Reported efficiency</span><span>Block</span>
+            </li>
+          )}
+          {techs.map((t) => (
+            <li>
+              <a href={`#${t.id}`}>
+                <span class="key num">{t.key}</span>
+                <span class="name">{t.name}</span>
+                <span class="idea">{t.idea}</span>
+                {detailed && <span class="idea">{t.reported}</span>}
+                {detailed && <span class="blocks">{(t.blocks ?? []).map((b) => <span class="blk"><BlockIcon name={b} size={88} /><code>{b}</code></span>)}</span>}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    {provenance.unverified + provenance.own > 0 && (
+      <p class="provenance-summary">
+        {provenance.unverified + provenance.own} of the {equations} equations on this page are marked:{' '}
+        {provenance.unverified > 0 && <><span class="flag">{provenance.unverified} not yet verified</span> in the published source{provenance.own > 0 ? ', ' : '. '}</>}
+        {provenance.own > 0 && <><span class="flag">{provenance.own} own construction</span>.{' '}</>}
+        <a class="link" href={url('verification/')}>What this means</a>
+      </p>
+    )}
+  </header>
+
+  <div class="prose" set:html={html} />
+</Doc>
+
+<style>
+  .head {
+    margin-bottom: var(--space-xl);
+  }
+  .title {
+    align-items: center;
+    display: flex;
+    gap: var(--space-lg);
+  }
+  h1 {
+    font-size: var(--text-page);
+  }
+  .aka {
+    color: var(--color-muted);
+    margin-top: var(--space-2xs);
+  }
+  .lead {
+    margin-top: var(--space-lg);
+  }
+  @media (max-width: 560px) {
+    .title {
+      align-items: start;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .title :global(.block-icon) {
+      width: 96px !important;
+    }
+  }
+
+  /* what flows in and out: two quiet rows */
+  .facts {
+    margin-top: var(--space-lg);
+  }
+  .facts div {
+    display: grid;
+    gap: var(--space-md);
+    grid-template-columns: 6rem 1fr;
+    padding: var(--space-2xs) 0;
+  }
+  .facts dt {
+    color: var(--color-muted);
+  }
+  .facts code {
+    font-size: 0.95em;
+  }
+  .level {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  /* the technologies: a table of links to the model sections */
+  .techs {
+    margin-top: var(--space-xl);
+  }
+  .techs h2 {
+    font-size: var(--text-title);
+    margin-bottom: var(--space-xs);
+  }
+  .techs .ledger {
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+  .techs .ledger > .cols {
+    border-bottom-color: var(--color-ink-2);
+  }
+  .techs a {
+    display: grid;
+    gap: var(--space-2xs) var(--space-md);
+    grid-template-columns: 1.5rem minmax(0, 20rem) minmax(0, 1fr);
+    padding: var(--space-sm) 0;
+    text-decoration: none;
+    transition: background-color var(--dur-micro);
+  }
+  .techs a:hover {
+    background: var(--color-paper-2);
+  }
+  .techs .key {
+    color: var(--color-muted);
+  }
+  .techs .name {
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+  .techs a:hover .name {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .techs .idea {
+    color: var(--color-ink-2);
+    font-size: var(--text-sm);
+  }
+  .techs .detailed a,
+  .techs .cols {
+    display: grid;
+    gap: var(--space-2xs) var(--space-md);
+    grid-template-columns: 1.5rem 8rem minmax(0, 1.2fr) minmax(0, 1fr) 12.5rem;
+  }
+  .techs .cols {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    padding: var(--space-xs) 0;
+  }
+  .techs .blocks {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--text-sm);
+    gap: var(--space-sm);
+    overflow-wrap: anywhere;
+  }
+  .blk {
+    display: grid;
+    gap: var(--space-2xs);
+    justify-items: start;
+  }
+  .blk code {
+    color: var(--color-ink-2);
+    font-size: 0.85rem;
+  }
+  .provenance-summary {
+    color: var(--color-ink-2);
+    font-size: var(--text-sm);
+    margin-top: var(--space-md);
+  }
+  .provenance-summary .flag {
+    color: var(--color-caution);
+    font-weight: 600;
+  }
+  @media (max-width: 800px) {
+    .techs a,
+    .techs .detailed a {
+      grid-template-columns: 1.5rem 1fr;
+    }
+    .techs .cols {
+      display: none;
+    }
+    .techs .idea,
+    .techs .blocks {
+      grid-column: 2;
+    }
+    .techs .blocks {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+    .facts div {
+      gap: 0;
+      grid-template-columns: 1fr;
+      padding: var(--space-2xs) 0;
+    }
+  }
+</style>

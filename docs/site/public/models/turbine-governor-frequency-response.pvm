@@ -1,0 +1,251 @@
+{
+  "version": "1.0.0",
+  "metadata": {
+    "created": "2026-12-09T00:00:00.000Z",
+    "modified": "2026-12-09T00:00:00.000Z",
+    "name": "turbine-governor-frequency-response",
+    "description": "TurbineGovernor on a rotating mass. A load of 42 MW is added at 1 s: the shaft slows, and the droop opens the valve until the power matches the load at a lower speed. Speed in per unit."
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "5ece3376-6dc6-521d-b973-b7dc99eea5b5",
+        "type": "Constant",
+        "name": "Reference",
+        "position": {
+          "x": 200,
+          "y": 320
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "5ece3376-6dc6-521d-b973-b7dc99eea5b5-output-0",
+            "nodeId": "5ece3376-6dc6-521d-b973-b7dc99eea5b5",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "value": "P_0"
+        }
+      },
+      {
+        "id": "44dafe54-2402-5348-b7ca-76a07aff0143",
+        "type": "TurbineGovernor",
+        "name": "Governor",
+        "position": {
+          "x": 420,
+          "y": 280
+        },
+        "inputs": [
+          {
+            "id": "44dafe54-2402-5348-b7ca-76a07aff0143-input-0",
+            "nodeId": "44dafe54-2402-5348-b7ca-76a07aff0143",
+            "name": "omega",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "44dafe54-2402-5348-b7ca-76a07aff0143-input-1",
+            "nodeId": "44dafe54-2402-5348-b7ca-76a07aff0143",
+            "name": "P_ref",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "44dafe54-2402-5348-b7ca-76a07aff0143-output-0",
+            "nodeId": "44dafe54-2402-5348-b7ca-76a07aff0143",
+            "name": "P_m",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "44dafe54-2402-5348-b7ca-76a07aff0143-output-1",
+            "nodeId": "44dafe54-2402-5348-b7ca-76a07aff0143",
+            "name": "valve",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "R": "0.05",
+          "P_base": "S",
+          "P_init": "P_0"
+        }
+      },
+      {
+        "id": "c9b764b5-9f31-54b4-b48d-ab4c8683c42c",
+        "type": "Source",
+        "name": "Load",
+        "position": {
+          "x": 420,
+          "y": 360
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "c9b764b5-9f31-54b4-b48d-ab4c8683c42c-output-0",
+            "nodeId": "c9b764b5-9f31-54b4-b48d-ab4c8683c42c",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "func": "lambda t: P_0 + (42e6 if t >= 1.0 else 0.0)"
+        }
+      },
+      {
+        "id": "1fd71339-4292-581e-82f9-571ed83050b4",
+        "type": "DynamicalSystem",
+        "name": "Shaft",
+        "position": {
+          "x": 640,
+          "y": 320
+        },
+        "inputs": [
+          {
+            "id": "1fd71339-4292-581e-82f9-571ed83050b4-input-0",
+            "nodeId": "1fd71339-4292-581e-82f9-571ed83050b4",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "1fd71339-4292-581e-82f9-571ed83050b4-input-1",
+            "nodeId": "1fd71339-4292-581e-82f9-571ed83050b4",
+            "name": "in 1",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "1fd71339-4292-581e-82f9-571ed83050b4-output-0",
+            "nodeId": "1fd71339-4292-581e-82f9-571ed83050b4",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "func_dyn": "lambda x, u, t: (u[0] - u[1]) / (2 * H * S)",
+          "func_alg": "lambda x, u, t: 1.0 + x",
+          "initial_value": "0.0"
+        }
+      },
+      {
+        "id": "581d555d-f758-5e1c-94f8-358494075234",
+        "type": "Scope",
+        "name": "Frequency",
+        "position": {
+          "x": 860,
+          "y": 320
+        },
+        "inputs": [
+          {
+            "id": "581d555d-f758-5e1c-94f8-358494075234-input-0",
+            "nodeId": "581d555d-f758-5e1c-94f8-358494075234",
+            "name": "frequency",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [],
+        "params": {
+          "labels": "[\"frequency\"]"
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "8d71db85-bb6c-5d0a-8388-351e8febbcc1",
+        "sourceNodeId": "44dafe54-2402-5348-b7ca-76a07aff0143",
+        "sourcePortIndex": 0,
+        "targetNodeId": "1fd71339-4292-581e-82f9-571ed83050b4",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "731c6475-8843-50e1-bcc7-d599325b4c0e",
+        "sourceNodeId": "c9b764b5-9f31-54b4-b48d-ab4c8683c42c",
+        "sourcePortIndex": 0,
+        "targetNodeId": "1fd71339-4292-581e-82f9-571ed83050b4",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "7c0d76bf-6a34-5d1d-9170-ab3849719aff",
+        "sourceNodeId": "1fd71339-4292-581e-82f9-571ed83050b4",
+        "sourcePortIndex": 0,
+        "targetNodeId": "44dafe54-2402-5348-b7ca-76a07aff0143",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "b04d253a-e376-506f-b4d6-02940528da24",
+        "sourceNodeId": "1fd71339-4292-581e-82f9-571ed83050b4",
+        "sourcePortIndex": 0,
+        "targetNodeId": "581d555d-f758-5e1c-94f8-358494075234",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "133880c2-dfe1-5f4c-9552-8ad449e6b2cf",
+        "sourceNodeId": "5ece3376-6dc6-521d-b973-b7dc99eea5b5",
+        "sourcePortIndex": 0,
+        "targetNodeId": "44dafe54-2402-5348-b7ca-76a07aff0143",
+        "targetPortIndex": 1
+      }
+    ],
+    "annotations": [
+      {
+        "id": "77a32b8f-2ade-5c77-b46d-651dec08e014",
+        "position": {
+          "x": 200,
+          "y": 40
+        },
+        "content": "# Primary frequency response of a steam turbine governor\n\nTurbineGovernor on a rotating mass. A load of 42 MW is added at 1 s: the shaft slows, and the droop opens the valve until the power matches the load at a lower speed. Speed in per unit. The parameters are in the code editor (E).",
+        "width": 640,
+        "height": 120
+      }
+    ]
+  },
+  "events": [],
+  "codeContext": {
+    "code": "S = 1132e6  # rating [W]\nH = 4.0  # inertia constant [s]\nf_0 = 60.0  # nominal frequency [Hz]\nP_0 = 0.8 * S  # power before the step [W]"
+  },
+  "simulationSettings": {
+    "duration": "60.0",
+    "dt": "0.01",
+    "solver": "ESDIRK43",
+    "adaptive": true,
+    "atol": "1e-8",
+    "rtol": "1e-4",
+    "ftol": "1e-10",
+    "dt_min": "1e-16",
+    "dt_max": "0.1",
+    "ghostTraces": 0,
+    "plotResults": true
+  },
+  "requiredToolboxes": [
+    {
+      "id": "pathsim-fusion",
+      "displayName": "pathsim-fusion",
+      "source": {
+        "type": "pypi",
+        "pkg": "pathsim-fusion"
+      },
+      "importPath": "pathsim_fusion"
+    }
+  ]
+}

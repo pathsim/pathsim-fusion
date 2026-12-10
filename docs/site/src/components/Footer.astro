@@ -1,0 +1,37 @@
+---
+import { url, API_DOCS, PDF_COMPONENTS, PDF_STATE_OF_THE_ART } from '../lib/url';
+---
+<footer>
+  <div class="wrap">
+    <p>
+      PathSim-Fusion is an open-source toolbox for <a class="link" href="https://pathsim.org">PathSim</a>, developed at
+      the MIT Plasma Science and Fusion Center. The code is under the MIT licence. Every equation on this site names its
+      source, and is marked until it has been read in the published paper.
+    </p>
+    <p class="links">
+      <a class="link" href={url('verification/')}>Verification</a>
+      <a class="link" href={PDF_COMPONENTS} download>Component reference (PDF)</a>
+      <a class="link" href={PDF_STATE_OF_THE_ART} download>State of the art (PDF)</a>
+      <a class="link" href={API_DOCS}>API reference</a>
+    </p>
+  </div>
+</footer>
+
+<style>
+  footer {
+    border-top: var(--rule-hair) solid var(--color-rule);
+    color: var(--color-ink-2);
+    font-size: var(--text-sm);
+    margin-top: var(--space-3xl);
+    padding-block: var(--space-xl);
+  }
+  p {
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-lg);
+    margin-top: var(--space-md);
+    max-width: none;
+  }
+</style>

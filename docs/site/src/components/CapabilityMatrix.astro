@@ -1,0 +1,208 @@
+---
+// PathSim-Fusion against the system-level dynamic codes, capability by
+// capability. Every cell has a basis and a source; "unknown" is printed as
+// such instead of being guessed.
+import data from '../data/codes.json';
+
+interface Props {
+  print?: boolean;
+}
+const { print = false } = Astro.props;
+const { codes, capabilities } = data.matrix;
+const MARK: Record<string, [string, string]> = {
+  yes: ['●', 'Yes'],
+  partial: ['◐', 'Partly'],
+  planned: ['◇', 'Planned'],
+  no: ['○', 'No'],
+  unknown: ['?', 'Not known'],
+};
+// what a cell rests on: the weaker kinds are said in the note
+const WEAK = new Set(['search only', 'not verified']);
+const short = (label: string) => label.replace(/ \(.*\)$/, '').replace(' fuel cycle', '').replace(' + TRITIUM_LIBS', '');
+---
+<div class="matrix" data-matrix>
+  <ul class="legend">
+    {Object.entries(MARK).map(([k, [glyph, word]]) => (<li><span class={`mark ${k}`} aria-hidden="true">{glyph}</span> {word}</li>))}
+    <li><span class="weak-key">underlined</span> rests on a search result or general product knowledge, not on a page opened</li>
+  </ul>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Capability</th>
+          {codes.map((c, i) => (<th class:list={['code', { ours: i === 0 }]} title={`${c.label}. ${c.note}`}><span>{short(c.label)}</span></th>))}
+        </tr>
+      </thead>
+      <tbody>
+        {capabilities.map((cap) => (
+          <tr>
+            <th scope="row">{cap.label}</th>
+            {codes.map((c, i) => {
+              const cell = cap.cells[c.id as keyof typeof cap.cells] as { value: string; basis: string; url: string | null; evidence: string };
+              const [glyph, word] = MARK[cell.value];
+              return (
+                <td class:list={[{ ours: i === 0 }]}>
+                  <button
+                    type="button"
+                    class:list={['mark', cell.value, { weak: WEAK.has(cell.evidence) }]}
+                    data-code={c.label}
+                    data-cap={cap.label}
+                    data-word={word}
+                    data-basis={cell.basis}
+                    data-url={cell.url ?? ''}
+                    data-evidence={cell.evidence}
+                    aria-label={`${c.label}, ${cap.label}: ${word}. ${cell.basis}`}
+                    title={`${word}. ${cell.basis}`}
+                  >{glyph}</button>
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  {!print && (
+    <p class="detail" data-detail aria-live="polite">Select a cell to see what it rests on and its source.</p>
+  )}
+  <p class="caption">
+    {capabilities.length} capabilities, {codes.length} codes. PathSim-Fusion is judged on what is in the repository today, the
+    others on their documentation and on the papers that used them. Retrieved {data.retrieved}.
+  </p>
+</div>
+
+<script>
+  for (const matrix of document.querySelectorAll<HTMLElement>('[data-matrix]')) {
+    const detail = matrix.querySelector<HTMLElement>('[data-detail]');
+    if (!detail) continue;
+    matrix.addEventListener('click', (event) => {
+      const b = (event.target as HTMLElement).closest<HTMLButtonElement>('button.mark');
+      if (!b) return;
+      matrix.querySelector('button.mark[aria-pressed="true"]')?.removeAttribute('aria-pressed');
+      b.setAttribute('aria-pressed', 'true');
+      const d = b.dataset;
+      detail.replaceChildren();
+      const strong = document.createElement('strong');
+      strong.textContent = `${d.code}, ${d.cap!.toLowerCase()}: ${d.word}. `;
+      detail.append(strong, `${d.basis} `);
+      const basis = document.createElement('span');
+      basis.className = 'evidence';
+      basis.textContent = `Basis: ${d.evidence}. `;
+      detail.append(basis);
+      if (d.url) {
+        const a = document.createElement('a');
+        a.href = d.url;
+        a.textContent = 'Source';
+        a.target = '_blank';
+        a.rel = 'noopener';
+        detail.append(a);
+      }
+    });
+  }
+</script>
+
+<style>
+  .matrix {
+    margin-block: var(--space-lg);
+  }
+  .legend {
+    color: var(--color-ink-2);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--text-sm);
+    gap: var(--space-2xs) var(--space-lg);
+    list-style: none;
+    margin: 0 0 var(--space-sm);
+    padding: 0;
+  }
+  .legend li {
+    margin: 0;
+  }
+  table {
+    font-size: var(--text-sm);
+  }
+  th.code {
+    font-weight: 400;
+    height: 11rem;
+    padding: 0 0 var(--space-xs);
+    vertical-align: bottom;
+    width: 2.25rem;
+  }
+  th.code span {
+    display: inline-block;
+    transform: rotate(180deg);
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+  }
+  th.code.ours span {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+  tbody th {
+    font-weight: 400;
+    min-width: 15rem;
+    text-align: left;
+  }
+  td {
+    padding: 0 !important;
+    text-align: center;
+    vertical-align: middle !important;
+  }
+  tbody th {
+    vertical-align: middle !important;
+  }
+  .ours {
+    background: var(--color-accent-wash);
+  }
+  .mark {
+    font-size: 1.05rem;
+    line-height: 1;
+  }
+  button.mark {
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+    height: 2.25rem;
+    padding: 0;
+    width: 100%;
+  }
+  button.mark:hover,
+  button.mark[aria-pressed='true'] {
+    outline: var(--rule-bar, 2px) solid var(--color-accent);
+    outline-offset: -2px;
+  }
+  .mark.yes {
+    color: var(--color-accent);
+  }
+  .mark.partial {
+    color: var(--color-ink-2);
+  }
+  .mark.planned {
+    color: var(--color-signal);
+  }
+  .mark.no,
+  .mark.unknown {
+    color: var(--color-muted);
+  }
+  .mark.weak,
+  .weak-key {
+    text-decoration: underline dotted;
+    text-underline-offset: 0.25em;
+  }
+  .detail {
+    border-block: var(--rule-hair) solid var(--color-rule);
+    font-size: var(--text-sm);
+    margin-top: var(--space-sm);
+    min-height: 3.5rem;
+    padding-block: var(--space-sm);
+  }
+  .detail :global(.evidence) {
+    color: var(--color-muted);
+  }
+  .caption {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    margin-top: var(--space-xs);
+  }
+</style>

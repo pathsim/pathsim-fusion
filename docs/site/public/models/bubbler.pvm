@@ -1,0 +1,316 @@
+{
+  "version": "1.0.0",
+  "metadata": {
+    "created": "2026-12-09T00:00:00.000Z",
+    "modified": "2026-12-09T00:00:00.000Z",
+    "name": "bubbler",
+    "description": "Bubbler4 samples a constant stream with soluble and insoluble tritium over 30 days. All vials are replaced every 10 days. An integrator accumulates the tritium that leaves the bubbler. The values are illustrative."
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "fd8bf72a-4199-52f3-9f67-672c7a06dd0f",
+        "type": "Constant",
+        "name": "Soluble",
+        "position": {
+          "x": 200,
+          "y": 300
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "fd8bf72a-4199-52f3-9f67-672c7a06dd0f-output-0",
+            "nodeId": "fd8bf72a-4199-52f3-9f67-672c7a06dd0f",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "value": "u_sol"
+        }
+      },
+      {
+        "id": "39c34a3e-d775-517c-86d1-7d0a668dd643",
+        "type": "Constant",
+        "name": "Insoluble",
+        "position": {
+          "x": 200,
+          "y": 380
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "39c34a3e-d775-517c-86d1-7d0a668dd643-output-0",
+            "nodeId": "39c34a3e-d775-517c-86d1-7d0a668dd643",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "value": "u_insol"
+        }
+      },
+      {
+        "id": "6c78d725-3bcf-5285-b4f5-8744b8cbec07",
+        "type": "Bubbler4",
+        "name": "Bubbler",
+        "position": {
+          "x": 420,
+          "y": 340
+        },
+        "inputs": [
+          {
+            "id": "6c78d725-3bcf-5285-b4f5-8744b8cbec07-input-0",
+            "nodeId": "6c78d725-3bcf-5285-b4f5-8744b8cbec07",
+            "name": "sample_in_soluble",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "6c78d725-3bcf-5285-b4f5-8744b8cbec07-input-1",
+            "nodeId": "6c78d725-3bcf-5285-b4f5-8744b8cbec07",
+            "name": "sample_in_insoluble",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "6c78d725-3bcf-5285-b4f5-8744b8cbec07-output-0",
+            "nodeId": "6c78d725-3bcf-5285-b4f5-8744b8cbec07",
+            "name": "vial1",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "6c78d725-3bcf-5285-b4f5-8744b8cbec07-output-1",
+            "nodeId": "6c78d725-3bcf-5285-b4f5-8744b8cbec07",
+            "name": "vial2",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "6c78d725-3bcf-5285-b4f5-8744b8cbec07-output-2",
+            "nodeId": "6c78d725-3bcf-5285-b4f5-8744b8cbec07",
+            "name": "vial3",
+            "direction": "output",
+            "index": 2,
+            "color": "#969696"
+          },
+          {
+            "id": "6c78d725-3bcf-5285-b4f5-8744b8cbec07-output-3",
+            "nodeId": "6c78d725-3bcf-5285-b4f5-8744b8cbec07",
+            "name": "vial4",
+            "direction": "output",
+            "index": 3,
+            "color": "#969696"
+          },
+          {
+            "id": "6c78d725-3bcf-5285-b4f5-8744b8cbec07-output-4",
+            "nodeId": "6c78d725-3bcf-5285-b4f5-8744b8cbec07",
+            "name": "sample_out",
+            "direction": "output",
+            "index": 4,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "conversion_efficiency": "alpha",
+          "vial_efficiency": "eta",
+          "replacement_times": "[10.0, 20.0]"
+        }
+      },
+      {
+        "id": "aa0674f5-813c-5b04-87d0-075d8185230c",
+        "type": "Integrator",
+        "name": "Not retained",
+        "position": {
+          "x": 640,
+          "y": 340
+        },
+        "inputs": [
+          {
+            "id": "aa0674f5-813c-5b04-87d0-075d8185230c-input-0",
+            "nodeId": "aa0674f5-813c-5b04-87d0-075d8185230c",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "aa0674f5-813c-5b04-87d0-075d8185230c-output-0",
+            "nodeId": "aa0674f5-813c-5b04-87d0-075d8185230c",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {}
+      },
+      {
+        "id": "67cda733-3018-5659-a2f5-ae8f48ad075d",
+        "type": "Scope",
+        "name": "Vials",
+        "position": {
+          "x": 860,
+          "y": 340
+        },
+        "inputs": [
+          {
+            "id": "67cda733-3018-5659-a2f5-ae8f48ad075d-input-0",
+            "nodeId": "67cda733-3018-5659-a2f5-ae8f48ad075d",
+            "name": "vial 1",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "67cda733-3018-5659-a2f5-ae8f48ad075d-input-1",
+            "nodeId": "67cda733-3018-5659-a2f5-ae8f48ad075d",
+            "name": "vial 2",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "67cda733-3018-5659-a2f5-ae8f48ad075d-input-2",
+            "nodeId": "67cda733-3018-5659-a2f5-ae8f48ad075d",
+            "name": "vial 3",
+            "direction": "input",
+            "index": 2,
+            "color": "#969696"
+          },
+          {
+            "id": "67cda733-3018-5659-a2f5-ae8f48ad075d-input-3",
+            "nodeId": "67cda733-3018-5659-a2f5-ae8f48ad075d",
+            "name": "vial 4",
+            "direction": "input",
+            "index": 3,
+            "color": "#969696"
+          },
+          {
+            "id": "67cda733-3018-5659-a2f5-ae8f48ad075d-input-4",
+            "nodeId": "67cda733-3018-5659-a2f5-ae8f48ad075d",
+            "name": "not retained",
+            "direction": "input",
+            "index": 4,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [],
+        "params": {
+          "labels": "[\"vial 1\", \"vial 2\", \"vial 3\", \"vial 4\", \"not retained\"]"
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "65680077-5992-5058-a4d6-f3427a4a7653",
+        "sourceNodeId": "fd8bf72a-4199-52f3-9f67-672c7a06dd0f",
+        "sourcePortIndex": 0,
+        "targetNodeId": "6c78d725-3bcf-5285-b4f5-8744b8cbec07",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "30000094-a800-517f-9a10-7b96ba23cc23",
+        "sourceNodeId": "39c34a3e-d775-517c-86d1-7d0a668dd643",
+        "sourcePortIndex": 0,
+        "targetNodeId": "6c78d725-3bcf-5285-b4f5-8744b8cbec07",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "be653edd-f333-570e-971b-ecafcb6dd5f3",
+        "sourceNodeId": "6c78d725-3bcf-5285-b4f5-8744b8cbec07",
+        "sourcePortIndex": 0,
+        "targetNodeId": "67cda733-3018-5659-a2f5-ae8f48ad075d",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "f47a1bc7-4248-5a28-b728-bf89a09fa072",
+        "sourceNodeId": "6c78d725-3bcf-5285-b4f5-8744b8cbec07",
+        "sourcePortIndex": 1,
+        "targetNodeId": "67cda733-3018-5659-a2f5-ae8f48ad075d",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "dddd0521-f132-52be-a69a-7495f91bcd87",
+        "sourceNodeId": "6c78d725-3bcf-5285-b4f5-8744b8cbec07",
+        "sourcePortIndex": 2,
+        "targetNodeId": "67cda733-3018-5659-a2f5-ae8f48ad075d",
+        "targetPortIndex": 2
+      },
+      {
+        "id": "5f575fe5-2843-5a71-b480-f110a5411061",
+        "sourceNodeId": "6c78d725-3bcf-5285-b4f5-8744b8cbec07",
+        "sourcePortIndex": 3,
+        "targetNodeId": "67cda733-3018-5659-a2f5-ae8f48ad075d",
+        "targetPortIndex": 3
+      },
+      {
+        "id": "f45c93e9-b956-56a8-bee1-276cc9f8c812",
+        "sourceNodeId": "6c78d725-3bcf-5285-b4f5-8744b8cbec07",
+        "sourcePortIndex": 4,
+        "targetNodeId": "aa0674f5-813c-5b04-87d0-075d8185230c",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "f63fe696-3b52-5553-acb9-a949e8106ad9",
+        "sourceNodeId": "aa0674f5-813c-5b04-87d0-075d8185230c",
+        "sourcePortIndex": 0,
+        "targetNodeId": "67cda733-3018-5659-a2f5-ae8f48ad075d",
+        "targetPortIndex": 4
+      }
+    ],
+    "annotations": [
+      {
+        "id": "f693b38d-61e3-5cd2-82ac-3c570885e73b",
+        "position": {
+          "x": 200,
+          "y": 40
+        },
+        "content": "# Tritium sampling with a bubbler\n\nBubbler4 samples a constant stream with soluble and insoluble tritium over 30 days. All vials are replaced every 10 days. An integrator accumulates the tritium that leaves the bubbler. The values are illustrative. The parameters are in the code editor (E).",
+        "width": 640,
+        "height": 120
+      }
+    ]
+  },
+  "events": [],
+  "codeContext": {
+    "code": "u_sol = 1.0  # soluble tritium flow of the sampled stream\nu_insol = 0.5  # insoluble tritium flow of the sampled stream\n\nalpha = 0.95  # conversion efficiency [-]\neta = 0.9  # vial efficiency [-]"
+  },
+  "simulationSettings": {
+    "duration": "30",
+    "dt": "0.05",
+    "solver": "SSPRK22",
+    "adaptive": false,
+    "atol": "1e-8",
+    "rtol": "1e-4",
+    "ftol": "1e-10",
+    "dt_min": "1e-16",
+    "dt_max": null,
+    "ghostTraces": 0,
+    "plotResults": true
+  },
+  "requiredToolboxes": [
+    {
+      "id": "pathsim-fusion",
+      "displayName": "pathsim-fusion",
+      "source": {
+        "type": "pypi",
+        "pkg": "pathsim-fusion"
+      },
+      "importPath": "pathsim_fusion"
+    }
+  ]
+}
