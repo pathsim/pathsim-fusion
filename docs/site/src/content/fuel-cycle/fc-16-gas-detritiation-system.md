@@ -51,13 +51,15 @@ $$
 
 ::source[Longhurst 1989, eq. 1]{status=verified}
 
-Stream composition after the two steps (own construction from the definitions of CF and of the dryer decontamination factor):
+Stream composition after the two steps. HT leaving the catalyst follows from the definition of CF in [Longhurst 1989] (the ratio of the unoxidised tritium concentration entering the bed to that leaving it), rearranged:
 
 $$
 c_{HT,out} = \frac{c_{HT,in}}{\mathrm{CF}}
 $$
 
-::source[own construction]{status=own}
+::source[Longhurst 1989, definition of CF with eq. 1, rearranged]{status=verified}
+
+HTO leaving the dryer (own construction from the definitions of CF and of the dryer decontamination factor):
 
 $$
 c_{HTO,out} = \frac{c_{HTO,in} + c_{HT,in}\,(1 - 1/\mathrm{CF})}{\mathrm{DF}_{dry}}

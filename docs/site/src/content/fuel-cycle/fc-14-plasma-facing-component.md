@@ -194,9 +194,9 @@ $$
 
 ::source[Brice 1984, section 4, p. 240]{status=verified}
 
-Here alpha is the effective ratio of implant depth to wall thickness, and gamma the square root of the ratio of inner to outer surface recombination coefficients, (k_r1 / k_r2)^(1/2) without a thermal gradient [Brice 1984, eqs. 20c and 21b]. DD is diffusion-limited throughout. RD is recombination-limited at the front and diffusion-limited at the back. RR is recombination-limited at both surfaces [Dolan 1994]. The general form for release kinetics of order r is given in the abstract of [Doyle 1985].
+Here alpha is the effective ratio of implant depth to wall thickness, and gamma the square root of the ratio of inner to outer surface recombination coefficients, (k_r1 / k_r2)^(1/2) without a thermal gradient [Brice 1984, eqs. 20c and 21b]. DD is diffusion-limited throughout. RD is recombination-limited at the front and diffusion-limited at the back. RR is recombination-limited at both surfaces [Dolan 1994]. The general form for release kinetics of order r is given in [Doyle 1985].
 
-Per-regime flux formulas were not found in [Brice 1984], which prints a general approximate solution for the permeating fraction (eqs. 22-23). The flux balance is [Brice 1984, eq. 8] in the site's symbols. The expressions after it are **own construction** from the steady balance for a slab of thickness L with front and back recombination coefficients k_f, k_b:
+Per-regime flux formulas were not found in [Brice 1984], which prints a general approximate solution for the permeating fraction (eqs. 22-23). The flux balance is [Brice 1984, eq. 8] in the site's symbols. The two surface fluxes after it are **own construction** from the steady balance for a slab of thickness L with front and back recombination coefficients k_f, k_b:
 
 $$
 \phi = J_{rec} + J_{perm}
@@ -216,23 +216,15 @@ $$
 
 ::source[own construction, built on Brice 1984 eqs. 6 and 13]{status=own}
 
-$$
-\mathrm{DD:} \quad J_{perm} \approx \phi \, \frac{R}{L}
-$$
-
-::source[own construction, built on Brice 1984 eqs. 19-21]{status=own}
+The permeated flux in all three regimes is given by the approximate solution of [Doyle 1985, eqs. 31 and 35], written here for quadratic release (r = 2); it is valid for 0.1 < gamma^2 < 1/alpha:
 
 $$
-\mathrm{RD:} \quad J_{perm} \approx \frac{D}{L} \sqrt{\frac{\phi}{k_f}}
+J_{perm} = \phi \, v^2 = \phi \, \alpha \, \frac{1 + W}{W + \alpha \left( \gamma^2 + 1 \right)}
 $$
 
-::source[own construction, built on Brice 1984 eqs. 19-21]{status=own}
+::source[Doyle 1985, eq. 35]{status=verified}
 
-$$
-\mathrm{RR:} \quad J_{perm} \approx \phi \, \frac{k_b}{k_f + k_b}
-$$
-
-::source[own construction, built on Brice 1984 eqs. 19-21]{status=own}
+Its limits (own reading of that equation, isothermal wall so that alpha = R/L): phi R/L in DD (W >> 1), phi alpha / W = (D/L) (phi/k_f)^(1/2) in RD, and phi / (1 + gamma^2) = phi k_b / (k_f + k_b) in RR.
 
 A published engineering form of the RD case, with a two-layer wall, coolant back-pressure and a barrier factor, is the FUS-TPC first-wall term [Franza 2013, eqs. 3.21-3.22]:
 
@@ -248,19 +240,21 @@ $$
 
 ::source[Franza 2013, eq. 3.22]{status=verified}
 
-Recycled fraction and mobile inventory (**own construction**, linear profile in the DD and RD regimes):
+Recycled fraction: the recycled and permeated fractions, u^2 = J_rec / phi and v^2 = J_perm / phi, sum to one [Brice 1984, eqs. 18 and 19a], here rearranged:
 
 $$
-R_{cyc} = 1 - \frac{J_{perm}}{\phi}
+R_{cyc} = u^2 = 1 - \frac{J_{perm}}{\phi}
 $$
 
-::source[own construction]{status=own}
+::source[Brice 1984, eq. 19a, rearranged]{status=verified}
+
+Mobile inventory: without a temperature gradient the profile drops linearly from c_R to nearly zero and the average mobile concentration of [Doyle 1985, Eq. 34] reduces to half the peak (stated in the text below that equation). The mobile inventory is this average times the wall volume, I_mobile = c_bar L A:
 
 $$
-I_{mobile} \approx \tfrac{1}{2} \, c_R \, L \, A
+\bar{c} = \tfrac{1}{2} \, c_R
 $$
 
-::source[own construction]{status=own}
+::source[Doyle 1985, eq. 34, isothermal limit]{status=verified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -274,7 +268,7 @@ $$
 
 **What it shows that a residence time cannot.** Whether permeation scales with flux (DD, RR) or with its square root (RD). How armour thickness, temperature and surface state move the wall between regimes. It gives the recycled fraction instead of assuming it.
 
-**Main limitation.** Steady state, single effective material, no traps, no temperature gradient. Recombination coefficients are uncertain by orders of magnitude [Dolan 1994]. The regime formulas above are limits of Brice 1984, eqs. 19 to 21, and are not printed there.
+**Main limitation.** Steady state, single effective material, no traps, no temperature gradient. Recombination coefficients are uncertain by orders of magnitude [Dolan 1994]. The per-regime limits quoted above are read from [Doyle 1985, Eq. 35] and are not printed as such.
 
 #### The same relations in Python
 
@@ -287,24 +281,22 @@ def regime(w, alpha, gamma):
     """DD, RD or RR from W and the boundaries of Brice 1984, section 4."""
     return "DD" if w > 1 else ("RD" if w > gamma**2 * alpha else "RR")
 
-def permeated_flux(phi, w, alpha, gamma, d, length, k_f, k_b):
-    """J_perm in the limit of each regime (own construction)."""
-    limits = {"DD": phi * alpha, "RD": d / length * np.sqrt(phi / k_f),
-              "RR": phi * k_b / (k_f + k_b)}  # alpha = R / L
-    return limits[regime(w, alpha, gamma)]
+def permeated_flux(phi, w, alpha, gamma):
+    """J_perm = phi alpha (1 + W) / (W + alpha (gamma^2 + 1)) (Doyle 1985, eq. 35, r = 2)."""
+    return phi * alpha * (1 + w) / (w + alpha * (gamma**2 + 1))
 
 # 3 keV D in steel: R = 11 nm, phi = 4.9e19 /m2/s; illustrative D, k_r and L
 phi, depth, d, k_r, wall = 4.9e19, 11e-9, 1e-10, 1e-27, 0.5e-3
 w = transport_parameter(phi, k_r, depth, d)
-j_perm = permeated_flux(phi, w, depth / wall, 1.0, d, wall, k_r, k_r)
+j_perm = permeated_flux(phi, w, depth / wall, 1.0)  # alpha = R / L
 print(f"W = {w:.3f}, {regime(w, depth / wall, 1.0)}, J_perm/phi = {j_perm / phi:.2e}")
 ```
 
-With the implantation of the validation case, an illustrative D = 1e-10 m²/s, k_r = 1e-27 m⁴/s and a 0.5 mm wall with equal surfaces, W = 0.024 and the wall is in the RD regime. It passes 9.0e-4 of the implanted flux to the back, so the recycled fraction is 0.999.
+With the implantation of the validation case, an illustrative D = 1e-10 m²/s, k_r = 1e-27 m⁴/s and a 0.5 mm wall with equal surfaces, W = 0.024 and the wall is in the RD regime. It passes 9.2e-4 of the implanted flux to the back (the RD limit alone gives 9.0e-4), so the recycled fraction is 0.999.
 
 #### As a PathSim block
 
-`PlasmaFacingImplantation` has no states: it is algebraic, so recycling, permeation and inventory follow the inflow at once. It does not switch between the three regime limits above. It evaluates the general expression it attributes to [Doyle 1985, eq. 31], $v^2 = \alpha (1 + W) / (W + \alpha (\gamma^2 + 1))$, which tends to $\alpha$ (DD), $\alpha / W$ (RD) and $1 / (1 + \gamma^2)$ (RR), the same limits as the page. It adds a temperature drop across the wall, which changes $\alpha$ and $\gamma$, and Baskes recombination coefficients $k(T)$. Its mobile inventory is the mean of the Doyle and Brice concentration profile, not $\tfrac{1}{2} c_R L A$. The inflow is tritium; the hydrogen flux is that divided by the tritium fraction and the area.
+`PlasmaFacingImplantation` has no states: it is algebraic, so recycling, permeation and inventory follow the inflow at once. Like the page, it does not switch between regime limits. It evaluates [Doyle 1985, eq. 31], $v^2 = \alpha (1 + W) / (W + \alpha (\gamma^2 + 1))$, the permeated fraction of Eq. 35 above. It adds a temperature drop across the wall, which changes $\alpha$ and $\gamma$, and Baskes recombination coefficients $k(T)$. Its mobile inventory is the mean of the Doyle and Brice concentration profile, which equals $\tfrac{1}{2} c_R L A$ only without a temperature gradient. The inflow is tritium; the hydrogen flux is that divided by the tritium fraction and the area.
 
 ```python title="Run the block"
 from pathsim_fusion import PlasmaFacingImplantation
@@ -319,7 +311,7 @@ pfc = PlasmaFacingImplantation(
 print(f"{pfc.permeated_fraction(0.5 * phi / N_A):.2e}")  # same phi as above
 ```
 
-With the same parameters the block passes 9.2e-4 of the implanted tritium to the coolant, 2 % above the RD limit because the general form keeps W in the numerator.
+With the same parameters the block passes 9.2e-4 of the implanted tritium to the coolant, as Eq. 35 does.
 
 ::block{name=PlasmaFacingImplantation}
 
@@ -445,7 +437,7 @@ The block reaches the same 1.0e-3 mol mobile and 1.3e-3 mol trapped.
 
 ## Unverified leads
 
-- The DD, RD and RR flux formulas above are own derivation, not transcriptions: Brice 1984 gives the general solution (eqs. 22-23), and its inventory and recycle-time expressions were not extracted. Doyle 1985 (p. 30) prints the RD/RR boundary as alpha (1 + gamma^r) instead of the gamma^2 alpha of Brice 1984; its general transport parameter was read from the text layer only.
+- The DD, RD and RR flux limits above are read from [Doyle 1985, Eq. 35], not transcriptions: Brice 1984 gives the general solution (eqs. 22-23), and its inventory and recycle-time expressions were not extracted. Doyle 1985 (p. 30) prints the RD/RR boundary as alpha (1 + gamma^r) instead of the gamma^2 alpha of Brice 1984; its general transport parameter was read from the text layer only.
 - Equation 7 of Delaporte-Mathurin 2026 is printed with prefactor c_0/L, without D. Only its normalised time dependence is used on this page.
 - The Daynes time-lag L^2 / (6 D) as an estimate of the breakthrough delay tau_0: standard, but not confirmed against a source in this session.
 - Arredondo 2021 gives tritium permeation flux densities and retained amounts for the WCLL and HCPB first wall of DEMO, computed with TESSIM-X; its numbers are not used on this page yet.

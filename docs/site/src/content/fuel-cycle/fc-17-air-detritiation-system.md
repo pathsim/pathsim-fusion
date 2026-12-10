@@ -174,13 +174,13 @@ $$
 
 ::source[Simon 2025, eq. 77]{status=verified}
 
-Sorption equilibrium at the air/paint interface, as printed [Simon 2025, eq. 79; also TMAP8 val-2c]:
+Sorption equilibrium at the air/paint interface: Henry's law, with the paint concentration equal to the solubility K_S times the partial pressure of the species in the air, $p_i = c_{i,enclosure} R T$ for an ideal gas. [Simon 2025, Eq. 10] prints Henry's law this way round (P = C/S, rearranged here). The val-2c section of the same paper [Simon 2025, Eq. 79] and the [TMAP8 val-2c] page print $c_{i,enclosure} = K_S c_{i,paint} R T$, with the two concentrations swapped. The val-2c input file and the InterfaceSorption kernel it calls impose $c_{i,paint} = K_S (c_{i,enclosure} R T)$, which is also what the solubility units (1/m3/Pa) imply, so Eq. 79 is read as a typesetting slip:
 
 $$
-c_{i,enclosure} = K_S\,c_{i,paint}\,R\,T
+c_{i,paint} = K_S\,p_i
 $$
 
-::source[Simon 2025, eq. 79]{status=verified}
+::source[Simon 2025, eq. 10, rearranged]{status=verified}
 
 Lumped wall node replacing the diffusion equation (own construction; linear driving force with the slab estimate k = 3D/l^2; `c_i^{eq}` is the paint concentration in equilibrium with the air from the sorption law above; this term is also added, with opposite sign and scaled by A l / V, to the air balance):
 
@@ -243,7 +243,7 @@ With the calibrated rate constant only 4e-6 of the T2 converts to HTO per hour a
 
 #### As a PathSim block
 
-`AirDetritiationRoom` holds HT and HTO in the air and in one lumped paint node each, and differs from the equations above in four ways. T2 is folded into HT, so there is no T2 or H2O species and the conversion is $K_2$ with $c_{T_2} = 0$. The paint node uses the linear driving force above, with the paint concentration in equilibrium taken as $K_i c_i$ and $K_i = S R T$; the sorption law above, as printed, puts $K_S R T$ on the paint side, and which convention TMAP8 uses has not been checked. The clean-up flow is an input, drawn out of the room as in Model A's block note. Leak and decay are losses.
+`AirDetritiationRoom` holds HT and HTO in the air and in one lumped paint node each, and differs from the equations above in four ways. T2 is folded into HT, so there is no T2 or H2O species and the conversion is $K_2$ with $c_{T_2} = 0$. The paint node uses the linear driving force above, with the paint concentration in equilibrium taken as $K_i c_i$ and $K_i = S R T$, as in the sorption law above and in the TMAP8 val-2c input file. The clean-up flow is an input, drawn out of the room as in Model A's block note. Leak and decay are losses.
 
 ```python title="Run the block"
 from pathsim import Connection, Simulation
@@ -307,7 +307,7 @@ Recommendation: start with Model B in its lumped form, because the surface tail 
 - The TMAP8 page cites "Simon 2025" for the updated and calibrated case and TMAP4/TMAP7 verification reports (EGG-FSP-10347, 1992; INEEL/EXT-04-01657, 2008). [Simon 2025] is now read and prints the equations above in its section 4.3. Both reports were opened: their val-2c sections print only the two reaction formulae and no rate equations. The parameter values in the table were not rechecked against [Simon 2025].
 - Paint sorption data: Ono, Tanaka, Yamawaki, "Sorption and desorption of tritiated water on paints" (OSTI record 5129933), and an HTO diffusivity in epoxy paint of 1.0e-16 m2/s quoted in a 2013 Fusion Science and Technology conference paper. Both seen as search summaries only.
 - Munakata et al. 2010 (CATS release of about 17 GBq with an object in the vessel) and Haange et al., Fusion Technology 1995, on ITER atmosphere detritiation design. Seen as search summaries only.
-- The sorption law is copied as printed in [Simon 2025, eq. 79] and on the TMAP8 page. Its unit convention was not checked against the input files.
+- [Simon 2025, eq. 79] and the TMAP8 val-2c page print the sorption law with paint and enclosure concentrations swapped; the input file (test/tests/val-2c/val-2c_base.i, InterfaceSorption with the paint concentration as variable and the enclosure concentration as neighbour) puts the solubility on the gas side, as the page now does.
 - HT oxidation in room air is often described as slow and partly radiolytic. No rate other than the K^0 above was verified.
 
 ## References
@@ -322,4 +322,4 @@ Recommendation: start with Model B in its lumped form, because the surface tail 
 - [Kobayashi 2002] Kobayashi K., Hayashi T., Iwai Y., Asanuma N., Nishi M., "Tritium Behavior Study for Detritiation of Atmosphere in a Room", Fusion Science and Technology 41(3), 673-677, 2002. https://doi.org/10.13182/FST02-A22672 (full text read)
 - [Patel 1999] Patel B., Campling D.C., Macheta P., Sandland K., Schofield P.A., "Health Physics Aspects of Tritium Operation at JET", preprint JET-P(99)05, submitted to Fusion Engineering and Design, 1999. https://scipub.euro-fusion.org/wp-content/uploads/2014/11/JETP99005.pdf (full text read as preprint)
 - [Simon 2025] Simon P.-C.A., Icenhour C.T., Singh G., Lindsay A.D., Bhave C.V., Yang L., Riet A.A., Che Y., Humrickhouse P., Shimada M., Calderoni P., "MOOSE-based Tritium Migration Analysis Program, Version 8 (TMAP8) for advanced open-source tritium transport and fuel cycle modeling", Fusion Engineering and Design 214, 114874, 2025. https://doi.org/10.1016/j.fusengdes.2025.114874 ; open copy https://www.osti.gov/servlets/purl/2567520 (full text read)
-- [TMAP8 val-2c] TMAP8 documentation, "val-2c: Test Cell Release Experiment", Idaho National Laboratory. https://mooseframework.inl.gov/TMAP8/verification_and_validation/val-2c.html ; source read at https://github.com/idaholab/TMAP8/blob/main/doc/content/verification_and_validation/val-2c.md (full page source read)
+- [TMAP8 val-2c] TMAP8 documentation, "val-2c: Test Cell Release Experiment", Idaho National Laboratory. https://mooseframework.inl.gov/TMAP8/verification_and_validation/val-2c.html ; source read at https://github.com/idaholab/TMAP8/blob/main/doc/content/verification_and_validation/val-2c.md (full page source read); input file https://github.com/idaholab/TMAP8/blob/main/test/tests/val-2c/val-2c_base.i and kernel https://github.com/idaholab/TMAP8/blob/main/src/interfacekernels/InterfaceSorption.C read

@@ -203,21 +203,21 @@ Idea: split the column into a handful of stages, each with a liquid holdup, so t
 
 State variables: `x_n` liquid tritium fraction on stage n (n = 1..N), plus `x_el`.
 
-Stage balance with gas in equilibrium with the stage liquid (own construction from the standard equilibrium-stage model; stages numbered upward):
+Stage balance with gas in equilibrium with the stage liquid: the dynamic equilibrium-stage model of [Kinoshita 1986, Eqs. 1-4], there written in matrix form for a distillation column, here written out row by row for constant molal holdup and flows, no feed or side streams, and stages numbered upward. Radioactive decay, a further loss $-\lambda_d h_n x_n$, is not in that model and is negligible on column timescales; the block includes it:
 
 $$
-h_n\,\frac{dx_n}{dt} = L\,(x_{n+1} - x_n) + G\,(y_{n-1} - y_n) - \lambda_d\,h_n\,x_n
+h_n\,\frac{dx_n}{dt} = L\,(x_{n+1} - x_n) + G\,(y_{n-1} - y_n)
 $$
 
-::source[own construction]{status=own}
+::source[Kinoshita 1986, eqs. 1-4]{status=verified}
 
-Stage equilibrium (definition of the separation factor at trace tritium):
+Stage equilibrium at trace tritium: the gas in equilibrium with liquid of tritium fraction x has fraction x / alpha, the form in which the separation factor enters [Perevezentsev 2009, Eq. 2] (written there for water vapour over liquid water; here alpha_col is the overall factor between hydrogen gas and liquid water):
 
 $$
 y_n = \frac{x_n}{\alpha_{col}}
 $$
 
-::source[own construction]{status=own}
+::source[Perevezentsev 2009, eq. 2]{status=verified}
 
 The Wolsong design model refines each section into a catalyst bed with an efficiency and a hydrophilic bed with its own number of stages, with separate gas/vapour and vapour/liquid separation factors [Ahn 2006]. The equations of that paper were not legible in the extracted text, so they are not reproduced here.
 
@@ -327,6 +327,7 @@ Recommendation: start with Model A, because one state plus an algebraic DF alrea
 - [KIT TLK web page] KIT Tritium Laboratory Karlsruhe, "TRENTA (Water detritiation and cryogenic distillation)", web page. https://www.tlk.kit.edu/english/84.php
 - [Matsumoto 2024] Matsumoto T., Sakuragawa C., Mu T., Tachibana K., Ishihara M., Tomita M., Sugimoto H., "Removal of tritiated water molecules by isotope exchange reaction between H2O vapor and tritium water", Heliyon 10(15), e33956, 2024. https://doi.org/10.1016/j.heliyon.2024.e33956 (full text read, open access; quotes the Van Hook 1968 fit as its eq. 2)
 - [Miller 2002] Miller J.M., Graham W.R.C., Celovsky S.L., Tremblay J.R.R., Everatt A.E., "Design and Operational Experience with a Pilot-Scale CECE Detritiation Process", Fusion Science and Technology 41(3), 1077-1081, 2002. https://doi.org/10.13182/FST02-A22749 (abstract only)
+- [Kinoshita 1986] M. Kinoshita, "Drastic Reduction of Computing Time in Dynamic Simulation for Hydrogen Isotope Distillation Columns", Fusion Science and Technology 9(3), 492-498 (1986). https://doi.org/10.13182/FST86-A24736 (full text read)
 - [Ovcharov 2017] Ovcharov A.V., "More Precise Values of Separation Factors in Water-Hydrogen Isotopic Exchange for Modeling of Combined Electrolysis and Catalytic Exchange Process", Fusion Science and Technology 71(3), 333-338, 2017. https://doi.org/10.1080/15361055.2016.1273693 (abstract and introduction read)
 - [Perevezentsev 2009] Perevezentsev A.N., Bell A.C., Andreev B.M., Rozenkevich M.B., Pak Yu.S., Ovcharov A.V., "Wet Scrubber Column for Air Detritiation", Fusion Science and Technology 56(4), 1455-1461, 2009. https://doi.org/10.13182/FST56-1455 ; open copy https://scientific-publications.ukaea.uk/wp-content/uploads/Published/FusionSTVOL56P1455.pdf (full text read)
 - [Petti 2001] Petti D., "Tritium Safety Issues", Tritium Town Meeting, Livermore CA, 7 March 2001 (slides). https://aries.pppl.gov/LIB/MEETINGS/0103-ARIES-TTM/Petti.pdf (full text read)
