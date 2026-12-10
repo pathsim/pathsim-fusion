@@ -82,8 +82,8 @@
      --measure: running text, and the whole column of a document page, so
      text, tables, equations and code share one right edge. A document page
      is --measure plus its contents list, which together make --page. */
-  --measure: 46rem;
-  --toc: 14rem;
+  --measure: 57rem;
+  --toc: 15rem;
   --page: calc(var(--measure) + var(--space-2xl) + var(--toc));
   --container: calc(var(--page) + 2 * var(--gutter));
   --gutter: clamp(20px, 4vw, 64px);

@@ -87,8 +87,8 @@ code block is one well with its caption above it, not a framed box.
 
 ### Widths
 
-Two widths, and no others. `--page` (64 rem) is the outer edge of every page and of the top
-bar. `--measure` (46 rem) is the width of running text everywhere and of the whole column of
+Two widths, and no others. `--page` (76 rem) is the outer edge of every page and of the top
+bar. `--measure` (57 rem) is the width of running text everywhere and of the whole column of
 a document page, so text, tables, equations, code and block panels share one right edge. A
 document page is `--measure` plus its contents list, which together make `--page`. Never
 give an element its own `max-width` in `ch` or `rem`; use one of the two.
