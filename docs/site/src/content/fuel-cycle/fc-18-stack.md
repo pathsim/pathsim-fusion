@@ -142,8 +142,8 @@ Just before the reset the block holds the same 0.86 microSv.
 
 #### Built or operated
 
-- JET, 1997: stack discharges from the tritium plant were typically 50 GBq/month of HTO and 200 GBq/month of HT during DTE1, and 550 and 20 GBq/month in the remote tile exchange that followed; site aerial discharges stayed below 3 % of the annual authorisation [Patel 1999].
-- JET torus hall ventilation added routine stack discharges of about 10 GBq/day, close to 80 % HTO, from tritium permeating out of the vessel [Patel 1999].
+- JET, 1997: stack discharges from the tritium plant were typically 50 GBq/month of HTO and 200 GBq/month of HT during DTE1, and 550 and 20 GBq/month in the remote tile exchange that followed [Patel 1999, sec. 5.1]. The site discharged 1.28 TBq of HTO and 1.31 TBq of HT over the 32 weeks of DTE1 and the injector repair, and 3.2 TBq of HTO and 0.1 TBq of HT over the 18 weeks of tile exchange, peaking at 1350 GBq/month of HTO in February 1998; the total stayed below 3 % of the annual authorisation [Patel 1999, sec. 6].
+- JET torus hall ventilation added routine stack discharges of about 10 GBq/day, close to 80 % HTO, from tritium permeating out of the vessel [Patel 1999, sec. 5.2]; the torus hall stack gave some 55 % of the site HTO total in 1997 [Patel 1999, sec. 6].
 - ITER release figures on this page are design estimates [ITER PDD 2001, 5]; no fusion power plant has operated yet.
 
 #### Further reading
@@ -205,6 +205,14 @@ $$
 
 ::source[IAEA SRS-19, eq. III-1, with f_A = 1 and no liquid-discharge term]{status=verified}
 
+Early dose after an acute HT release, through deposition of HT into the soil, oxidation to HTO and re-emission, with Q the released activity, chi the time-integrated dispersion factor, BR the breathing rate raised by 1.5 for skin uptake and cf the HTO dose conversion factor [Bartels 1992, Eq. 2.6]:
+
+$$
+D = \frac{Q\,\chi\,v_{HT,soil}\,BR \cdot 1.5\,cf}{v_{reemission}}
+$$
+
+::source[Bartels 1992, eq. 2.6]{status=verified}
+
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
 | `Q_i` | release rate | Bq/s | [IAEA SRS-19] |
@@ -220,13 +228,15 @@ $$
 | `H_abs` | absolute humidity, default | 6e-3 L/m3 | [IAEA SRS-19, Annex III] |
 | `g` | dose rate factor for tritium in body water | 2.6e-8 Sv/a per Bq/L | [IAEA SRS-19, Annex III] |
 | acute HTO | worst-case early dose at the fence | 0.5 to 1 mSv per g HTO; up to 3 mSv/g effective dose | [Raskob 1995, abstract] |
-| acute, simple model | early dose at 1000 m, worst case | 0.04 Sv per kg T as HT; 0.6 Sv per kg T as HTO | [Bartels 1992, abstract] |
+| acute, simple model | early dose at 1000 m, worst case (Pasquill F, 0.4 m/s), building wake included | 0.036 Sv per kg T as HT; 0.57 Sv per kg T as HTO, 80 % of it from plume passage and 20 % from re-emission | [Bartels 1992, sec. VI and conclusions] |
+| `chi`, `v_HT,soil` | worst-case dispersion factor at 1000 m; HT deposition velocity into soil | 1.8e-4 s/m3 (uncertain by 2.5 up and down); 1e-4 to 1e-3 m/s | [Bartels 1992, secs. II and III] |
+| `BR`, `cf` | breathing rate; HTO dose conversion factor used | 2.7e-4 m3/s (times 1.5 for skin); 2e-11 Sv/Bq | [Bartels 1992, sec. II] |
 | acute, EU-DEMO | worst case, class F, 10 m release, 1 km | 0.12 mSv per g HTO | [Raskob 2026] |
 | accident allowance | 10 mSv at 1 km, HTO | 1500 g (elevated, average weather) down to 15 g (ground level, conservative weather) | [Petti 2001] |
 
 Worked example (own arithmetic): 1 g/yr of HTO is 1.13e7 Bq/s. With F = 1e-5 m-2, P_p = 0.25 and u_a = 2 m/s, C_A is 14 Bq/m3 at 1 km. Inhalation with skin allowance gives about 4 microSv/yr. The specific-activity model gives about 60 microSv/yr. The detailed EU-DEMO assessment gives 1.6 microSv/yr for a 150 m stack [Raskob 2026]. The IAEA screening method is designed not to underestimate by more than a factor of ten, so this spread is expected [IAEA SRS-19].
 
-What it shows that a residence time cannot: how stack height, site boundary distance and weather defaults move the allowable release. It also shows the weak leverage of chemical form in practice. The inhalation coefficients differ by 1e4, but the acute doses in [Bartels 1992] differ only by a factor of 15, and the annual doses in [Raskob 2026] by about 24 to 32 (own ratios from its Table 10). The cause is HT conversion to HTO in soil followed by re-emission.
+What it shows that a residence time cannot: how stack height, site boundary distance and weather defaults move the allowable release. It also shows the weak leverage of chemical form in practice. The inhalation coefficients differ by 1e4, but the acute doses in [Bartels 1992] differ only by a factor of 16, and the annual doses in [Raskob 2026] by about 24 to 32 (own ratios from its Table 10). The cause is HT conversion to HTO in soil followed by re-emission.
 
 Main limitation: the screening plume is for long-term average releases over flat terrain and assumes neutral stability [IAEA SRS-19]. It ignores building wake unless the wake form is used, soil conversion of HT, ingestion and organically bound tritium. Ingestion raises the HTO dose by a factor of 4 to 7 over the early dose [Raskob 2026]. Short maintenance releases need a puff model and worst-case weather [Karajgikar 2023].
 
@@ -311,7 +321,7 @@ Without the skin allowance the block gives 0.74 microSv/yr, two thirds of the 1.
 #### Built or operated
 
 - Chalk River, August 1986: a field release of HT showed no rapid conversion to HTO in the air; HTO in air came from HT oxidised in soil and re-emitted, with deposition velocities of 0.041 to 0.13 cm/s [Brown 1990, abstract only].
-- Large-scale HT releases in France (1986) and Canada (1987) were used to fit the soil re-emission in a dose model; re-emission gives about 20 % of the dose of an HTO release [Bartels 1992, abstract only].
+- Large-scale HT releases in France (1986) and Canada (1987, 3.54 TBq) were used to fit the soil re-emission velocity of a dose model. For an HT release the dose comes mainly from the re-emitted HTO; for an HTO release re-emission adds about 20 % [Bartels 1992].
 - No measurement of a plume from a fusion facility stack was found; the IAEA screening model is built to be conservative rather than fitted to one site [IAEA SRS-19].
 
 #### Further reading
@@ -336,7 +346,7 @@ Recommendation: start with Model A, because the fuel cycle model needs grams per
 
 ## References
 
-- [Bartels 1992] Bartels H.W., "A simple model to calculate doses for acute tritium releases, based on HT field experiments in Canada and France", Fusion Technology 21(2), 1992 (pages not seen). https://www.osti.gov/biblio/5102131 (abstract only)
+- [Bartels 1992] Bartels H.-W., "A simple model to calculate doses for acute tritium releases, based on HT field experiments in Canada and France", Fusion Technology 21(2P2), 544-549, 1992. https://doi.org/10.13182/FST92-A29803 ; record https://www.osti.gov/biblio/5102131 (full text read)
 - [Brown 1990] Brown R.M., Ogram G.L., Spencer F.S., "Oxidation and dispersion of HT in the environment: the August 1986 field experiment at Chalk River", Health Physics 58(2), 1990 (pages not seen). https://doi.org/10.1097/00004032-199002000-00004 ; record https://www.osti.gov/biblio/7028203 (abstract only)
 - [Coleman 2019] Coleman M., Hörstensmeyer Y., Cismondi F., "DEMO tritium fuel cycle: performance, parameter explorations, and design space constraints", Fusion Engineering and Design 141, 79-90, 2019. https://doi.org/10.1016/j.fusengdes.2019.01.150 (full text read)
 - [IAEA SRS-19] IAEA, "Generic Models for Use in Assessing the Impact of Discharges of Radioactive Substances to the Environment", Safety Reports Series No. 19, STI/PUB/1103, Vienna, 2001. https://www-pub.iaea.org/mtcd/publications/pdf/pub1103_scr.pdf (full text read)

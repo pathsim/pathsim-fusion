@@ -18,7 +18,7 @@ technologies:
     name: "Batch cryopumps with staggered regeneration (ITER type)"
     anchor: model-b-batch-cryopump-with-staggered-regeneration-iter-type
     how: "Charcoal panels at 4.5 K hold the gas until a warm-up releases it, and several pumps take turns."
-    reported: "About 80 m³/s per ITER torus pump for hydrogen (design value); speeds of a model pump measured in TIMO matched Monte Carlo."
+    reported: "77 m³/s per ITER torus pump for hydrogen (Monte Carlo design value); an ITER-size panel pumped tritium at JET at about 6.5 m³/s."
     blocks: ["BatchCryopump"]
 ---
 ## What it is
@@ -230,25 +230,25 @@ print(f"{time[np.argmax(pressure < 2e-3)]:.0f} s")  # 174 s, as the closed form
 #### Built or operated
 
 - KIT built the THESEUS facility to test DEMO-relevant primary and roughing pumps, with hydrogen and mercury operation [Giegerich 2016, Sec. 5.3.3].
-- A mercury-adapted commercial liquid ring pump ran for more than 60 h in two campaigns in THESEUS. It reached 6 hPa within some ten seconds at an average speed of 98.8 m³/h; without a heat exchanger in the mercury circuit it overheats [Giegerich 2016b].
+- A mercury-adapted commercial liquid ring pump ran for more than 60 h in two campaigns (2013 and 2015) in THESEUS. In the first pump-down with nitrogen it reached 6 hPa within some ten seconds at an average speed of 98.8 m³/h, and 0.65 hPa with a backing pump at about 15 hPa on its outlet [Giegerich 2017, Sec. 3]. Below a pressure difference of 250 hPa across the pump, the mercury flow through the heat exchanger stops and the pump overheats, so the second stage of a two-stage train needs a cooling jacket [Giegerich 2017, Sec. 4].
 - Superpermeation, the principle of the metal foil pump, was shown with several foil materials in the HERMES and HERMESplus experiments at KIT [Peters 2020].
-- Mercury was the first working fluid of diffusion pumps [Giegerich 2016b]. No integrated KALPUREX train has been operated, and the linear diffusion pump values on this page come from Monte Carlo models [Teichmann 2024].
+- Mercury was the first working fluid of diffusion pumps [Giegerich 2017, Sec. 1]. No integrated KALPUREX train has been operated, and the linear diffusion pump values on this page come from Monte Carlo models [Teichmann 2024].
 
 #### Further reading
 
 - [Giegerich 2014]: the KALPUREX process, a continuous pumping train with mercury pumps and metal foil pumps.
 - [Giegerich 2016]: the pump technology choices for DEMO, with the test facilities HERMES and THESEUS.
-- [Giegerich 2016b]: proof-of-principle tests of a mercury liquid ring pump.
+- [Giegerich 2017] T. Giegerich, C. Day, M. Jäger, "Mercury ring pump proof-of-principle testing in the THESEUS facility", Fusion Engineering and Design 124 (2017) 809-813. https://doi.org/10.1016/j.fusengdes.2017.03.119 (full text read; presented at SOFT 2016)
 - [Peters 2020]: the metal foil pump and its superpermeation experiments.
 - [Haertl 2022]: the pumping concept with direct internal recycling and the comparison with cryopumps.
 
 ### Model B: Batch cryopump with staggered regeneration (ITER type)
 
-Each cryopump accumulates everything it pumps and releases it in a short regeneration. Several pumps are phased so that the torus sees near-constant speed. No published 0-D equations were found for this; the model below is own construction from the published cycle descriptions.
+Each cryopump accumulates everything it pumps and releases it in a short regeneration. Several pumps are phased so that the torus sees near-constant speed. The CFTSIM-ITER fuel cycle code models the pumps this way: the inflow is divided uniformly among the pumps that are pumping, and the pump count and pumping time follow from the regeneration time [Busigin 1998, Sec. 3.4]. The pump count and the peak inventory below are published; the rate equations are own construction from the published cycle descriptions.
 
 State variables: accumulated inventory I_k per pump (per species), and a mode per pump from a schedule (pumping, warm-up and release, cool-down).
 
-Accumulation while pump k is pumping (own construction; pumped flow shared among the open pumps):
+Accumulation while pump k is pumping (own construction; pumped flow shared among the open pumps in proportion to their speeds). For equal speeds it is the uniform split of [Busigin 1998, Sec. 3.4], stated there in words, and the per-pump rate (0.1606 g/s)/4 that [Wykes 2005, p. 40] uses for four open ITER pumps:
 
 $$
 \frac{dI_{k,i}}{dt} = \frac{S_k}{\sum_{j \in \mathrm{open}} S_j}\; F_{i,\mathrm{exhaust}}
@@ -256,13 +256,13 @@ $$
 
 ::source[own construction]{status=own}
 
-Release to the foreline during regeneration, here as a first-order desorption over the warm-up time (own construction):
+Release to the foreline during regeneration, here as a first-order desorption over the warm-up time (own construction). [Busigin 1998, Sec. 3.4] describes the pump-out in words as set by the pump volume and a constant backing pump speed, which would give this form with τ_rel = V_pump / S_back:
 
 $$
 \frac{dI_{k,i}}{dt} = -\frac{I_{k,i}}{\tau_{\mathrm{rel}}}
 $$
 
-::source[own construction]{status=own}
+::source[own construction, built on Busigin 1998 section 3.4]{status=own}
 
 Speed seen by the torus (own construction):
 
@@ -272,31 +272,34 @@ $$
 
 ::source[own construction]{status=own}
 
-Peak and mean tritium inventory of one pump for constant flow (own algebra from the accumulation equation):
+Peak tritium inventory of one pump for constant flow. [Wykes 2005, p. 40] bounds it for ITER as {0.1606/4} · (4 Δt) ≤ 38.3 g: the tritium flow of 0.1606 g/s shared by four open pumps, times a pumping phase of four staggering intervals Δt. The general form below, with symbols in place of the ITER numbers, is our generalisation of that bound:
 
 $$
 I_{k,\max} = \frac{\dot m_T}{N_{\mathrm{open}}}\; t_{\mathrm{pump}}
 $$
 
-::source[own construction]{status=own}
+::source[own construction, built on Wykes 2005, p. 40]{status=own}
 
-Number of installed pumps from the pumping-to-regeneration time ratio, as argued in words in [Haertl 2022, Sec. 3.3.2] (own algebra):
+Number of installed pumps from the pumping-to-regeneration time ratio. [Busigin 1998, Sec. 3.4] prints n_o = n_p − n_r pumps online and a pumping time t_o = t_r n_o / n_r per pump, with n_r pumps regenerating for t_r; eliminating n_r gives the total n_p. [Haertl 2022, Sec. 3.3.2] makes the same argument in words:
 
 $$
 N_{\mathrm{installed}} = N_{\mathrm{open}} \left( 1 + \frac{t_{\mathrm{regen}}}{t_{\mathrm{pump}}} \right)
 $$
 
-::source[own construction, built on Haertl 2022 section 3.3.2]{status=own}
+::source[Busigin 1998, p. 911, rearranged]{status=verified}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
-| N | ITER torus cryopumps | 6, on six direct pumping ports | [Giegerich 2016, Sec. 2.3.3, citing Pearce 2012] |
-| S_k | ITER pump speed for hydrogen | about 80 m³/s per pump | [Giegerich 2016, citing Hauer 2007] |
-| t_regen | one ITER regeneration cycle: valve closes, warm-up to 100 K, gas release, cool-down to 4.5 K, valve opens | about 600 s | [Giegerich 2016, citing Hauer 2007] |
-| earlier ITER pattern | 8 pumps, 4 pumping and 4 regenerating, four regeneration stages of 150 s, one pump taken off-line every 150 s | as stated | [Kalinine 2004, abstract] |
-| T_panel, T_regen | sorption panel and partial regeneration temperature | 4.5 K; 80 to 100 K | [Kalinine 2004, abstract; Giegerich 2016] |
-| I_limit | tritium administrative limit, all ITER torus cryopumps open to the vessel | 120 g | [Wykes 2005, abstract] |
-| deflagration limit | hydrogen inventory per pump must stay below the amount giving 0.2 MPa on ignition | 0.2 MPa | [Wykes 2005, abstract] |
+| N | ITER torus cryopumps | 6, on six direct pumping ports (reduced from 8) | [Giegerich 2016, Sec. 2.3.3, citing Pearce 2012; Day 2013, p. 618] |
+| S_k | effective speed of one ITER torus pump with its duct bellows, Monte Carlo: H2 / D2 / T2 / He | 77 / 55 / 45 / 51 m³/s; at least 50 m³/s (D2) required | [Hauer 2007, Table 1 and Sec. 2.1] |
+| t_pump, t_regen | ITER prototype pump: pumping time limited by the hydrogen and tritium inventory limits; total regeneration time with four pumping and four regenerating | 600 s; 600 s | [Hauer 2007, Sec. 5; Kalinine 2004, p. 185] |
+| earlier ITER pattern | 8 pumps, 4 pumping and 4 regenerating, four regeneration stages of 150 s (cold helium recovery, warm-up, gas release, cool-down), one pump taken off-line every 150 s | as stated | [Kalinine 2004, p. 184; Wykes 2005, Table I] |
+| T_panel, T_regen | sorption panel and partial regeneration temperature | 4.5 K; 80 to 100 K (at least 90 K in the prototype) | [Kalinine 2004, p. 185; Hauer 2007, Sec. 5] |
+| I_limit | tritium administrative limit, all ITER torus cryopumps open to the vessel | 120 g | [Wykes 2005, Sec. I.B; Hauer 2007, Sec. 2.3] |
+| deflagration limit | hydrogen per pump must stay below the amount giving 0.2 MPa on ignition: 3 g/m³ protium, 4.5 g/m³ tritium for 50:50 DT, in 8.5 m³ of free pump volume | 38.3 g tritium per pump | [Wykes 2005, Sec. I.B] |
+| Δt | ITER staggering interval; largest value allowed by the 120 g limit / by the deflagration limit | 150 s; 298 s / 238 s | [Wykes 2005, Sec. I.B] |
+| ITER pump panels | charcoal-coated 4.5 K panels per torus pump, both sides counted | 28 panels, 11.2 m² | [Hauer 2007, Sec. 3.3; Day 2005, Sec. II] |
+| DEMO-1 primary cryopumps | residence time and tritium inventory extrapolated from ITER | 600 s, 280 g | [Day 2013, Table 1] |
 | ITER throughput | average / peak | 200 / 400 Pa m³/s | [Haertl 2022, Sec. 3.3.4] |
 | DEMO cryopump inventory | steady-state cryopump inventory for a 3 GW machine | order of 700 g | [Abdou 2021, Sec. 9.1] |
 | DEMO cycle | pumping and regeneration times | 20 to 30 min each | [Abdou 2021, Sec. 9.1] |
@@ -307,7 +310,7 @@ $$
 
 What it shows that a residence time cannot: the sawtooth inventory, the pulsed gas load on the roughing pumps and tritium plant, the inventory limit as a constraint on the pumping time, and the count of installed pumps.
 
-Main limitation: own construction. Real capacity, speed loss with loading, and temperature-staged release (which separates helium from hydrogen) are not included. Cycle times must be supplied.
+Main limitation: the accumulation and release equations are own construction. Speed loss with loading and temperature-staged release (which separates helium from hydrogen) are not included. Cycle times must be supplied.
 
 #### The same relations in Python
 
@@ -343,9 +346,11 @@ print(f"peak per pump: {peak_inventory(m_dot_t, 4, 600):.0f} g")
 print(
     f"DEMO, 8 open: {installed_pumps(8, 600, 600):.0f} to {installed_pumps(8, 1800, 600):.0f} pumps"
 )
+# Wykes 2005: 0.1606 g/s, 4 open pumps, 38.3 g per pump; pumping phase 4 dt
+print(f"largest dt: {38.3 / (0.1606 / 4) / 4:.0f} s")
 ```
 
-If the whole ITER average throughput were 50:50 DT, each pump would end its 600 s pumping phase holding 40 g of tritium. For EU-DEMO, eight open pumps with pumping-to-regeneration ratios of 1/1 to 1/3 need 16 to 32 installed pumps.
+If the whole ITER average throughput were 50:50 DT, each pump would end its 600 s pumping phase holding 40 g of tritium. For EU-DEMO, eight open pumps with pumping-to-regeneration ratios of 1/1 to 1/3 need 16 to 32 installed pumps. The deflagration limit of 38.3 g per pump at the ITER fuelling rate allows a staggering interval of up to 238 s, the value of [Wykes 2005, p. 40].
 
 #### As a PathSim block
 
@@ -388,10 +393,10 @@ print(f"{max_inventory.max() * 3.016:.0f} g")  # 40 g, the peak above
 
 #### Built or operated
 
-- A model of the ITER torus cryopump was tested in the TIMO facility at FZK (now KIT); Monte Carlo speeds compared well with the speeds measured there in molecular flow [Hauer 2007].
-- An ITER-relevant cryosorption pump set-up was tested with tritium at JET, and its results fed the ITER prototype design [Hauer 2007, citing Day 2005].
-- The ITER prototype torus cryopump was designed from these tests: eight pumps, four pumping and four regenerating, 600 s pumping and 600 s regeneration [Hauer 2007].
-- TIMO-2 at KIT measured pumping speeds on activated carbon at 6 K to 22 K for the three-stage DEMO cryopump, as a function of panel temperature, throughput and gas temperature [Scannapiego 2017].
+- A model of the ITER torus cryopump was tested in the TIMO facility at FZK (now KIT); Monte Carlo speeds compared well with the speeds measured there in molecular flow [Hauer 2007, Sec. 4].
+- A prototype cryosorption pump with one ITER-size panel (0.4 m² of charcoal coating, one of the 28 in an ITER torus pump) ran in the Active Gas Handling System at JET, first as a regular pump in the Trace Tritium Experiment and then in a dedicated campaign with tritium from a uranium bed. It pumped 4.8 g of T2 and 1.3 g of DT at about 6.5 m³/s for D2, T2 and DT, with a sticking coefficient for tritium close to one, and found no show-stoppers [Day 2005, Sec. IV.B and V].
+- The ITER prototype torus cryopump was designed from these tests: eight pumps, four pumping and four regenerating, 600 s pumping and 600 s regeneration [Hauer 2007, Sec. 5].
+- TIMO-2 at KIT measured pumping speeds on activated carbon at 6 K to 22 K for the three-stage DEMO cryopump, as a function of panel temperature, throughput and gas temperature. The speeds of D2, H2 and Ne fall quickly from 7 K to 12 K and slowly up to 22 K, so a hydrogen stage at about 20 K could be the better compromise, and hydrogen speed drops exponentially with the helium fraction of the gas [Scannapiego 2017, Sec. 3 and 4].
 
 #### Further reading
 
@@ -400,16 +405,18 @@ print(f"{max_inventory.max() * 3.016:.0f} g")  # 40 g, the peak above
 - [Haertl 2022]: the multi-stage DEMO cryopump option, its speeds and cycle times.
 - [Scannapiego 2017]: charcoal adsorption measurements for cryopump design.
 - [Kalinine 2004]: the cryogenic system behind fast regeneration of the ITER cryopumps.
-- [Wykes 2005]: the inventory limits that bound the pumping time.
+- [Wykes 2005]: the inventory limits that bound the pumping time, and the staggered regeneration pattern of the eight ITER pumps.
+- [Day 2005] C. Day, D. Brennan, P. Camp, H. S. Jensen, G. Jones, A. Mack, A. Miller, "Performance of ITER-relevant cryopump panels for tritiated gases", Fusion Science and Technology 48 (2005) 29-34. (full text read; DOI not shown on the copy held)
+- [Busigin 1998]: the CFTSIM-ITER fuel cycle code and its cryopump model.
 
 ## Unverified leads
 
 - Teichmann 2024 Eq. 1, 3, 7, 8 and 9 have been read in the paper. Eq. 4 (hybrid model) is not reproduced.
-- ITER cryopump figures (6 pumps, about 80 m³/s, about 600 s regeneration) are second-hand from Giegerich 2016, who cites Hauer 2007 and R. J. H. Pearce et al., "Gas species, their evolution and segregation through the ITER vacuum systems", Vacuum 86 (2012) 1725-1730. Hauer 2007 has since been read (see References); Pearce 2012 was not opened.
+- The reduction of the ITER torus cryopumps from 8 to 6 is stated in Giegerich 2016 (citing R. J. H. Pearce et al., "Gas species, their evolution and segregation through the ITER vacuum systems", Vacuum 86 (2012) 1725-1730) and in Day 2013, p. 618; Pearce 2012 was not opened, and the pumping speed and cycle times of the 6-pump layout were not found in the sources read.
 - C. Day et al., "R&D and design for the cryogenic and mechanical vacuum pumping systems of ITER", Vacuum 81 (2007) 738-747, is listed in Meschini 2023 as the cryopump reference; not opened.
 - A 2016 SOFT abstract describes a dynamic model of the ITER torus subsystem with 6 cold valve boxes and staggered 100 K regeneration (https://indico.ipp.cas.cz/event/4/contributions/1243); seen only as a search hit.
 - The multi-stage DEMO cryopump is described in C. Day and M. Scannapiego, "A multi-stage cryopump for fuel separation in the ..." (reference 34 of Day 2022, title truncated in the extracted text); not opened.
-- Cryosorption capacity per unit charcoal area and speed loss with loading would be needed to replace the schedule by a physical regeneration trigger; no numbers were found in the sources read.
+- A physical regeneration trigger would need the speed loss with loading. Day 2005 (Sec. IV.B) loaded one panel to 1500 Pa m³/m² per ITER cycle and to 2500 Pa m³/m² of tritium without a loss of tritium speed, and Day 2013 (p. 618) and Wykes 2005 state that the pump inventory is limited by safety rather than by sorbent capacity, so the schedule is the binding constraint.
 - T. Giegerich et al., "Preliminary configuration of the torus vacuum pumping system installed in the DEMO lower port", Fusion Eng. Des. 146 (2019) 2180, DOI 10.1016/j.fusengdes.2019.03.147, seen in a reference list only.
 
 ## References
@@ -421,12 +428,14 @@ print(f"{max_inventory.max() * 3.016:.0f} g")  # 40 g, the peak above
 - [Haertl 2022] T. Haertl, C. Day, T. Giegerich, S. Hanke, V. Hauer, Y. Kathage, J. Lilburne, W. Morris, S. Tosti, "Design and feasibility of a pumping concept based on tritium direct recycling", Fusion Engineering and Design 174 (2022) 112969. https://doi.org/10.1016/j.fusengdes.2021.112969
 - [Giegerich 2016] T. Giegerich, "Novel vacuum pumping concepts for fusion power plants", dissertation, Karlsruhe Institute of Technology, 2016. https://doi.org/10.5445/IR/1000056126
 - [Giegerich 2014] T. Giegerich, C. Day, "The KALPUREX-process - A new vacuum pumping process for exhaust gases in fusion power plants", Fusion Engineering and Design 89 (2014) 1476. https://doi.org/10.1016/j.fusengdes.2014.03.082 (full text read)
-- [Kalinine 2004] V. Kalinine, R. Haange, N. Shatil, F. Millet, L. Guillemet, M. Wykes, C. Day, A. Mack, "Cryogenic Subsystem to Provide for Nominal Operation and Fast Regeneration of the ITER Primary Cryo-sorption Vacuum Pumps", AIP Conference Proceedings 710 (2004). https://doi.org/10.1063/1.1774681 (abstract at https://www.osti.gov/biblio/20653148)
-- [Wykes 2005] M. Wykes, "Minimisation of the Hydrogenic Inventory of the ITER Neutral Beamline and Torus Cryo-Sorption Pumps", Fusion Science and Technology 48(1) (2005). https://www.osti.gov/biblio/20854097 (abstract only; pages and DOI not shown on the record)
-- [Hauer 2007] V. Hauer et al., "Design of the ITER torus prototype cryopump", Fusion Engineering and Design 82 (2007) 2113-2119. https://doi.org/10.1016/j.fusengdes.2007.07.039 (full text read: eight torus cryopumps, four pumping and four regenerating, 600 s pumping time and 600 s total regeneration time; the 6 pumps and 80 m³/s are from Giegerich 2016)
+- [Kalinine 2004] V. Kalinine, R. Haange, N. Shatil, F. Millet, L. Guillemet, M. Wykes, C. Day, A. Mack, "Cryogenic Subsystem to Provide for Nominal Operation and Fast Regeneration of the ITER Primary Cryo-sorption Vacuum Pumps", AIP Conference Proceedings 710 (2004) 184-191. https://doi.org/10.1063/1.1774681 (pp. 184-185 read; the rest of the scanned copy, on the cryogenic loops and the Vincenta analysis, was not needed)
+- [Wykes 2005] M. Wykes, "Minimisation of the Hydrogenic Inventory of the ITER Neutral Beamline and Torus Cryo-Sorption Pumps", Fusion Science and Technology 48(1) (2005) 39-42. https://doi.org/10.13182/FST05-A875 (full text read)
+- [Hauer 2007] V. Hauer et al., "Design of the ITER torus prototype cryopump", Fusion Engineering and Design 82 (2007) 2113-2119. https://doi.org/10.1016/j.fusengdes.2007.07.039 (full text read)
 - [Abdou 2021] M. Abdou et al., "Physics and technology considerations for the deuterium-tritium fuel cycle and conditions for tritium fuel self sufficiency", Nuclear Fusion 61 (2021) 013001. https://doi.org/10.1088/1741-4326/abbf35
 - [Meschini 2023] S. Meschini, S. E. Ferry, R. Delaporte-Mathurin, D. G. Whyte, "Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants", Nuclear Fusion 63 (2023) 126005. https://doi.org/10.1088/1741-4326/acf3fc
-- [Giegerich 2016b] T. Giegerich, C. Day, M. Jäger, "Mercury ring pump proof-of-principle testing in the THESEUS facility", 29th Symposium on Fusion Technology (SOFT 2016), EUROfusion preprint WPTFV-CP(16) 15425. https://scipub.euro-fusion.org/wp-content/uploads/eurofusion/WPTFVCP16_15425_submitted.pdf (full text of the preprint read)
+- [Giegerich 2017] T. Giegerich, C. Day, M. Jäger, "Mercury ring pump proof-of-principle testing in the THESEUS facility", 29th Symposium on Fusion Technology (SOFT 2016), EUROfusion preprint WPTFV-CP(16) 15425. https://scipub.euro-fusion.org/wp-content/uploads/eurofusion/WPTFVCP16_15425_submitted.pdf (full text of the preprint read)
 - [Peters 2020] B. J. Peters, "Development of a Hydrogen-Selective Vacuum Pump on the Basis of Superpermeation", dissertation, Karlsruhe Institute of Technology, 2020. https://doi.org/10.5445/IR/1000122305 (abstract and contents read)
 - [Scannapiego 2017] M. Scannapiego, C. Day, "Experimental investigation on charcoal adsorption for cryogenic pump application", IOP Conference Series: Materials Science and Engineering 278 (2017) 012160. https://doi.org/10.1088/1757-899X/278/1/012160 (abstract only)
 - [Day 2005] C. Day, D. Brennan, P. Camp, H. S. Jensen, G. Jones, A. Mack, A. Miller, "Performance of ITER-relevant cryopump panels for tritiated gases", Fusion Science and Technology 48 (2005) 29-34 (seen as reference 7 of Hauer 2007; not opened)
+- [Busigin 1998] A. Busigin, P. Gierszewski, "CFTSIM-ITER dynamic fuel cycle model", Fusion Engineering and Design 39-40 (1998) 909-914. https://doi.org/10.1016/S0920-3796(98)00222-1 (full text read)
+- [Day 2013] C. Day, T. Giegerich, "The Direct Internal Recycling concept to simplify the fuel cycle of a fusion power plant", Fusion Engineering and Design 88 (2013) 616-620. https://doi.org/10.1016/j.fusengdes.2013.05.026 (full text read)

@@ -35,7 +35,7 @@ The literature does not offer a ready 0-D model of the whole TEP. Published mode
 
 ### Model A: Lumped Pd-Ag permeator stage (rate-based, 0-D or few-node)
 
-Idea: each permeator stage is one well-mixed retentate gas volume that loses hydrogen through the membrane by Sieverts-law permeation. This is the 1-D retentate model of [Schwenzer 2024, section 4.3.1] collapsed to a single node; the lumping is own construction. Use two or three nodes in series if the single node is too pessimistic.
+Idea: each permeator stage is one well-mixed retentate gas volume that loses hydrogen through the membrane by Sieverts-law permeation. This is the finite-volume permeator model of [Hörstensmeyer 2020, Sec. III], also used in [Schwenzer 2024, section 4.3.1], with a single node instead of 100. Use two or three nodes in series if the single node is too pessimistic.
 
 State variables: retentate atomic hold-ups N_H, N_D, N_T and inert hold-up N_inert per stage (mol); optionally permeate-side hold-ups.
 
@@ -55,13 +55,13 @@ $$
 
 ::source[Schwenzer 2024, p. 55 and Table B.9]{status=verified}
 
-Lumped retentate balance per isotope (own lumping of the dynamic species balance that [Schwenzer 2024] solves per volume element):
+Lumped retentate balance per isotope: the node balance of [Hörstensmeyer 2020, Eq. 1], dI(n,i)/dt = F(n−1,i) − J(n,i) − F(n,i), for one node. Its inflow F(0,i) is the feed (Eq. 4), its outflow carries the composition of the node (Eq. 3), so F(1,i) = F_bleed z_i,ret, and J = A j_i. The paper counts molecules; the balance is the same for atoms:
 
 $$
 \frac{dN_i}{dt} = F_{\mathrm{feed}}\, z_{i,\mathrm{feed}} - F_{\mathrm{bleed}}\, z_{i,\mathrm{ret}} - A\, j_i
 $$
 
-::source[own construction, built on Schwenzer 2024 eq. 4.2 and eq. 4.20]{status=own}
+::source[Hörstensmeyer 2020, eq. 1 with one node, rearranged]{status=verified}
 
 Retentate pressure from the hold-up by the ideal gas law, as in the gas-volume model of [Schwenzer 2024, section 4.3.7], which states the law in words. The ideal-gas mixture relation p = R T Σ c_i is [Lienhard 2024, Eq. 11.13]; here c_i = N / V_ret, with the atomic hydrogen hold-ups converted to moles of Q2 molecules (one half):
 
@@ -85,13 +85,13 @@ $$
 | a_D, b_D | Pd-Ag permeability of D | 3.43e-8 mol m^-1 s^-1 Pa^-0.5, -6156 J/mol | [Schwenzer 2024, Table B.9], data of [Serra 1998] |
 | Pe_T | Pd-Ag permeability of T | Pe_H / 2.1 (extrapolated from protium by the square root of the mass ratio) | [Schwenzer 2024, Table B.9] |
 | K_s | Sieverts constant, D in Pd-25Ag at 450 C | 0.567 mol m^-3 Pa^-0.5 | [Schwenzer 2022] citing [Serra 1998] |
-| s | foil thickness | 125 um | [Schwenzer 2022, Table II; Hörstensmeyer 2020] |
+| s | foil thickness | 125 um | [Schwenzer 2022, Table II; Hörstensmeyer 2020, Table I] |
 | l, d | tube length, inner diameter | 0.5 m, 10 mm | [Schwenzer 2022, Table II; Day 2022] |
 | T | foil temperature | 723.15 K | [Schwenzer 2024, Table A.1] |
 | p_ret, p_perm | feed and permeate pressure | 2e5 Pa, 1e3 Pa | [Schwenzer 2022, Table II; Day 2022] |
-| n_tubes | tubes in stage 1, stage 2 | 31 and 4 (pre-concept design); 40 and 6 (simulator reference case) | [Schwenzer 2022; Day 2022]; [Schwenzer 2024, Table A.1] |
+| n_tubes | tubes in stage 1, stage 2 | 31 and 4 (pre-concept design); 40 and 6 (simulator reference case); 40 and 8 (permeator model) | [Schwenzer 2022; Day 2022]; [Schwenzer 2024, Table A.1]; [Hörstensmeyer 2020, Table III] |
 | F_feed | EU-DEMO feed | 89 Pa m^3/s test case; torus throughput 430 Pa m^3/s at 80 % direct recycling | [Schwenzer 2024, section 5.2.4]; [Schwenzer 2022] |
-| - | hydrogen separation per stage, overall | > 95 % per stage; well above 99 % overall | [Schwenzer 2022]; [Day 2022] |
+| - | hydrogen separation per stage, overall | > 95 % per stage; well above 99 % overall; 95.06 %, 95.18 % and 99.76 % for 0.048 mol/s of feed (20.5 % inert, 1 % H2, 41.2 % D2, 37.3 % T2) | [Schwenzer 2022]; [Day 2022]; [Hörstensmeyer 2020, Table III] |
 | - | permeator tritium inventory | 0.146 g (both stages) | [Schwenzer 2022, Table II] |
 | V | inlet manifold, converter, permeate volumes | 5 L, 10 L, 1 m^3 | [Schwenzer 2024, section 5.2.4] |
 
@@ -149,8 +149,8 @@ At 723.15 K the Table B.9 data give permeabilities of 1.96e-8 (H), 1.23e-8 (D) a
 
 `PalladiumSilverPermeator` follows the 1-D model of [Hörstensmeyer 2020] rather than the single node above. It splits the tubes into $N$ well-mixed nodes along their length; the states are the hold-ups of H, D, T, He and impurities in each node. It differs from the equations above in four ways:
 
-- the flux of each isotope is its share of the hydrogen partial pressure times $\sqrt{p_{Q_2,\mathrm{ret}}} - \sqrt{p_{\mathrm{perm}}}$, so the permeate side is treated as having the composition of the node, and there is no back-permeation;
-- gas leaves each node through an outflow conductance in proportion to its overpressure above the feed pressure (own construction in the block), in place of the bleed flow $F_{\mathrm{bleed}}$;
+- the flux of each isotope is its share of the hydrogen partial pressure times $\sqrt{p_{Q_2,\mathrm{ret}}} - \sqrt{p_{\mathrm{perm}}}$, as in [Hörstensmeyer 2020, Eqs. 7, 12 and 13], so the permeate side is treated as having the composition of the node, and there is no back-permeation;
+- gas leaves each node through an outflow conductance in proportion to its overpressure above the feed pressure (own construction in the block), in place of the bleed flow $F_{\mathrm{bleed}}$; [Hörstensmeyer 2020, Eq. 2] instead holds each node at the feed pressure, so that the outflow is the inflow minus the permeation;
 - the permeabilities are parameters per mole of molecules; the run below uses Table II of [Hörstensmeyer 2020], not Table B.9 of [Schwenzer 2024];
 - the tritium dissolved in the foil is not modelled; the inventory output is the lumen gas only.
 
@@ -252,8 +252,9 @@ $$
 |---|---|---|---|
 | DF_tot | overall detritiation factor, ITER | >= 1e8, demonstrated in CAPER | [ITER PDD 2001]; [Bornschein 2005] |
 | - | concentration range covered | about 130 g/m^3 down to about 1e-4 g/m^3 | [Bornschein 2005] |
-| DF_2 | impurity-processing step | about 1000, needs regular permeator regeneration because of coking | [Bornschein 2007] |
-| tau_2 | impurity-processing time constant | 1.6 +/- 0.15 min | [Schwenzer 2022] citing [Bornschein 2007] |
+| DF_2 | impurity-processing step | designed for above 1000, which needs regular permeator regeneration because of coking; measured 7 with a coked permeator and 150 after regeneration, at 100 ml/min feed | [Bornschein 2007, Sec. 1 and 4] |
+| DF_2, CAPER 2005 | methane decontamination factor of the impurity-processing step in continuous mode, strongly dependent on the feed flow (0 to 100 ml/min) | between about 10 and 1000 | [Bornschein 2005, Fig. 6] |
+| tau_2 | impurity-processing time constant, from a single-exponential fit of the loop activity | 1.6 +/- 0.15 min after regeneration; 20 to 25 min with a coked permeator; about 7 min with a partly cold permeator | [Bornschein 2007, Sec. 4]; [Bornschein 2005, Sec. III.B] |
 | tau_cracker | converter residence time assumed for EU-DEMO | 17.5 min, giving 6 g of tritium at 0.34 g/min | [Schwenzer 2022] |
 | eta | getter and PEG-removal recovery efficiency, EU-DEMO | 90 % each (assumed) | [Schwenzer 2024, Table A.1] |
 | - | waste-gas tritium, ITER | < 1 mCi/d | [ITER PDD 2001] |

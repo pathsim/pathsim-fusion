@@ -61,19 +61,21 @@ $$
 
 ::source[own construction]{status=own}
 
-Bed tritium and water inventories between regenerations (own construction):
+Bed tritium inventory between regenerations (own construction, built on the HTO balance of a bubbler or collector, $d(m x_{m,HTO})/dt = F_1 x_{1,HTO} - F_3 x_{3,HTO}$ [Willms 2002, Eq. 7], with the HT oxidised on the catalyst added to the inflow and radioactive decay added as a loss):
 
 $$
 \frac{dI_{bed}}{dt} = Q\,(c_{HTO,in} + c_{HT,in} - c_{HT,out} - c_{HTO,out}) - \lambda_d\,I_{bed}
 $$
 
-::source[own construction]{status=own}
+::source[own construction, built on Willms 2002 eq. 7]{status=own}
+
+Bed water inventory: the water balance of [Willms 2002, Eq. 3], $dm/dt = F_1 x_{1,w} - F_3 x_{3,w}$, with the water flow out written as the water flow in over the dehumidification factor, $F_3 x_{3,w} = F_1 x_{1,w} / \mathrm{DHF}$, rearranged:
 
 $$
 \frac{dW}{dt} = Q\,c_{H_2O,in}\,\left(1 - \frac{1}{\mathrm{DHF}}\right)
 $$
 
-::source[own construction]{status=own}
+::source[Willms 2002, eq. 3, rearranged (LANL preprint)]{status=verified}
 
 Regeneration is an event: when `W` reaches the bed capacity, `W` and `I_bed` are transferred to the water detritiation feed.
 
@@ -171,7 +173,7 @@ The beds swap every 20 h, and each regeneration sends tritium to the WDS at up t
 
 #### Built or operated
 
-- JET Exhaust Detritiation System: catalytic recombiners and molecular sieve driers at about 500 m3/h with a detritiation factor of 1000 [Patel 1999]. Three driers of about 400 kg of sieve each, one adsorbing, one regenerating, one on standby; isolation valves needed regular replacement after several years [Perevezentsev 2009]. During a 1997 neutral beam injector repair it collected some 29 TBq [Patel 1999].
+- JET Exhaust Detritiation System: catalytic recombiners and molecular sieve driers at about 500 m3/h with a detritiation factor of 1000 [Patel 1999, sec. 2]. The water from drier regeneration reached about 20 GBq/L during DTE1, and up to 1.3 TBq/L after the first regenerations of the remote tile exchange, falling to 200 GBq/L [Patel 1999, sec. 5.1]. Three driers of about 400 kg of sieve each, one adsorbing, one regenerating, one on standby; isolation valves needed regular replacement after several years [Perevezentsev 2009]. During a 1997 neutral beam injector repair it collected some 29 TBq while stack discharges stayed below 3 % of the site authorisation [Patel 1999, sec. 5.3].
 - TSTA Dedicated Cleanup System, Los Alamos: the catalyst at 673 K converted over 99.5 % of the T2 to HTO, and tests of ways to improve the 4A sieve beds were not very successful [Longhurst 1989].
 - On the oxygen side of a CECE electrolyser, the catalyst, condenser and sieve drier needed monthly valve repairs and were replaced by a small scrubber column [Shmayda 2019].
 
@@ -359,3 +361,4 @@ The stack receives 1.3e-4 of the HTO, and the 30 m3 hold-up turns over in about 
 - [Perevezentsev 2009] Perevezentsev A.N., Bell A.C., Andreev B.M., Rozenkevich M.B., Pak Yu.S., Ovcharov A.V., "Wet Scrubber Column for Air Detritiation", Fusion Science and Technology 56(4), 1455-1461, 2009. https://doi.org/10.13182/FST56-1455 ; open copy https://scientific-publications.ukaea.uk/wp-content/uploads/Published/FusionSTVOL56P1455.pdf (full text read)
 - [Schwenzer 2022] Schwenzer J.C., Day C., Giegerich T., Santucci A., "Operational Tritium Inventories in the EU-DEMO Fuel Cycle", Fusion Science and Technology 78(8), 664-675, 2022. https://doi.org/10.1080/15361055.2022.2101834 (full text read)
 - [Shmayda 2019] Shmayda W.T., Shmayda C.R., Torres J., "Tritium Extraction from Water", Fusion Science and Technology, 2019 (volume and pages not seen). https://doi.org/10.1080/15361055.2019.1658482 ; accepted manuscript https://www.osti.gov/servlets/purl/1574950 (full text read as accepted manuscript)
+- [Willms 2002] Willms R.S., Gentile C., Rule K., Than C., Williams P., "Mathematical Comparison of Three Tritium System Effluent HTO Cleanup Systems", Fusion Science and Technology 41(3P2), 974-980, 2002. https://doi.org/10.13182/FST02-A22730 ; preprint LA-UR-01-6198 https://www.osti.gov/servlets/purl/788940 (preprint read; its equation numbers may differ from the journal version)

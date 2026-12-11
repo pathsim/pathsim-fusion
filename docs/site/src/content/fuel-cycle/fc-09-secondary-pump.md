@@ -182,6 +182,7 @@ print(f"{p_ring[-1]:.0f} Pa, {inventory[-1] * 3.016:.0f} g")
 #### Built or operated
 
 - A mercury liquid ring pump had never been built before the EU-DEMO programme; the THESEUS facility at KIT was built to test mercury pumps, with a dedicated mercury laboratory next to it [Day 2022, Sec. 4.4.2].
+- The first mercury ring pump in THESEUS, compressing nitrogen against atmosphere in 2013, reached an ultimate pressure of 6 hPa at an average speed of 98.8 m³/h, and 0.65 hPa with its outlet held near 15 hPa. A 2015 campaign gave inlet pressures about ten times higher and speeds 3 to 10 times lower. The liquid-nitrogen mercury trap downstream worked only up to 7.2 m³/h (stp) [Giegerich 2017, Secs. 3.4 and 4.2].
 - KIT built a tritium-compatible mechanical pump train (MTPS) of a mercury booster pump and two mercury liquid ring pumps in series, designed with Hermetic Pumpen. It ran for about 100 h in THESEUS up to June 2021; a test in the 2021 JET D-T campaign was planned but did not happen [Day 2022, Sec. 4.4.2].
 - No tritium operation of a mercury ring pump train was found.
 
@@ -195,7 +196,6 @@ print(f"{p_ring[-1]:.0f} Pa, {inventory[-1] * 3.016:.0f} g")
 
 ## Unverified leads
 
-- The THESEUS paper is now cited as [Giegerich 2017], read as its EUROfusion preprint; its 2013 numbers match those quoted from the thesis.
 - T. Giegerich, C. Day, "Conceptuation of a continuously working vacuum pump train for fusion power plants", Fusion Engineering and Design 88 (2013) 2206-2209: seen as reference 55 of Meschini 2023; not opened.
 - T. Giegerich et al., "Advanced design of the Mechanical Tritium Pumping System for JET DTE2", Fusion Engineering and Design 109-111 (2016) 359, DOI 10.1016/j.fusengdes.2016.02.098: reference list only; a source for all-metal mechanical pump data.
 - Mercury vapour carry-over and its effect on downstream systems were not quantified in the sources read. The mass-percent figure printed next to the mercury solubility value in Giegerich 2016 (8.8e-11 mass%) does not match the 8.5 Ci/kg and "less than 1 g per ton" statements beside it; the latter two are used here.
@@ -210,4 +210,4 @@ print(f"{p_ring[-1]:.0f} Pa, {inventory[-1] * 3.016:.0f} g")
 - [Day 2022] C. Day et al., "The pre-concept design of the DEMO tritium, matter injection and vacuum systems", Fusion Engineering and Design 179 (2022) 113139. https://doi.org/10.1016/j.fusengdes.2022.113139
 - [Meschini 2023] S. Meschini, S. E. Ferry, R. Delaporte-Mathurin, D. G. Whyte, "Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants", Nuclear Fusion 63 (2023) 126005. https://doi.org/10.1088/1741-4326/acf3fc
 - [Teichmann 2024] T. Teichmann, X. Luo, T. Giegerich, C. Day, "Study of the Effective Torus Exhaust High Vacuum Pumping System Performance in the Inner Tritium Plant Loop of EU-DEMO", Fusion Science and Technology 80 (2024) 399-410. https://doi.org/10.1080/15361055.2023.2229679 (context for the backing-pump interface; eq. 8 read)
-- [Giegerich 2017] T. Giegerich, C. Day, M. Jäger, "Mercury ring pump proof-of-principle testing in the THESEUS facility", Fusion Engineering and Design 124 (2017) 809-813. https://doi.org/10.1016/j.fusengdes.2017.03.119 (read as EUROfusion preprint WPTFV-CP(16) 15425, https://scipub.euro-fusion.org/wp-content/uploads/eurofusion/WPTFVCP16_15425_submitted.pdf; page numbers may differ from the journal version)
+- [Giegerich 2017] T. Giegerich, C. Day, M. Jäger, "Mercury ring pump proof-of-principle testing in the THESEUS facility", Fusion Engineering and Design 124 (2017) 809-813. https://doi.org/10.1016/j.fusengdes.2017.03.119 (full text read)

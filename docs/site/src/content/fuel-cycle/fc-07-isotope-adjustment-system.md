@@ -196,7 +196,7 @@ The pressure cycles between 0.70 and 1.00 bar and the ratio between 0.64 and 0.8
 #### Built or operated
 
 - In the third JET D-T campaign (2023) the D:T ratio of H-mode plasmas was feedback-controlled, with tritium from gas valves, deuterium from gas valves or pellets, and the ratio measured by visible spectroscopy [Lennholm 2025, abstract only]. This is ratio control at the plasma, not in a buffer vessel.
-- Tests of a full-scale ITER storage bed led its authors to propose a buffer vessel for supplied gas, with separate supply and loading manifolds [Beloglazov 2008].
+- Tests of a full-scale ITER storage bed led its authors to propose a buffer vessel for supplied gas, with separate supply and loading manifolds, so that two beds can supply while two load [Beloglazov 2008, Sec. IV].
 - No fuel buffer vessel with composition control was found in operation. The ITER design mixes bed outputs with proportions metered by mass flow controllers [ITER PDD 2001].
 
 #### Further reading
