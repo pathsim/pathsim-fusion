@@ -163,8 +163,8 @@ At t = tau_0 + tau_1 the block with 20 tanks gives 0.631 of the steady flux, aga
 
 #### Built or operated
 
-- INEL, 1985: an ion beam implanted deuterium into a 0.5 mm disc of PCA steel. The permeation flux behind it rose over about 25 000 s, and TMAP7 reproduces the curve except at the very start [Ambrosek 2008, Val-2a].
-- IPP Garching: low-energy plasma-driven deuterium permeation through tungsten was measured at 300 K and 450 K [Kapser 2018] (abstract only). No measured coolant-side tritium flux from a tokamak wall was found.
+- INEL, 1985: an ion beam implanted deuterium into a 0.5 mm disc of PCA steel. The permeation flux behind it peaked within the first few hundred seconds and then fell, over a run of about 20 000 s in which the beam was interrupted twice; TMAP7 reproduces the curve except at the very start [Ambrosek 2008, Val-2a, Fig. 27].
+- IPP Garching: low-energy plasma-driven deuterium permeation through tungsten was measured at 300 K and 450 K, with an incident deuteron flux density of 6.0e19 D m-2 s-1 [Kapser 2018, sec. 2]. No measured coolant-side tritium flux from a tokamak wall was found.
 
 #### Further reading
 
@@ -206,7 +206,7 @@ $$
 
 Here alpha is the effective ratio of implant depth to wall thickness, and gamma the square root of the ratio of inner to outer surface recombination coefficients, (k_r1 / k_r2)^(1/2) without a thermal gradient [Brice 1984, eqs. 20c and 21b]. DD is diffusion-limited throughout. RD is recombination-limited at the front and diffusion-limited at the back. RR is recombination-limited at both surfaces [Dolan 1994]. The general form for release kinetics of order r is given in [Doyle 1985].
 
-Per-regime flux formulas were not found in [Brice 1984], which prints a general approximate solution for the permeating fraction (eqs. 22-23). The flux balance is [Brice 1984, eq. 8] in the site's symbols. The two surface fluxes after it are **own construction** from the steady balance for a slab of thickness L with front and back recombination coefficients k_f, k_b:
+Per-regime flux formulas were not found in [Brice 1984], which prints a general approximate solution for the permeating fraction (eqs. 22-23). The flux balance is [Brice 1984, eq. 8] in the site's symbols. The front surface flux after it is the profile of [Doyle 1985, eq. 13], $C(x) = C_1 + k_1 C_1^r x / D_1$ for x < R, taken at x = R with r = 2 and the release law $J_1 = k_1 C_1^r$ of its eq. 5a, rearranged (c_0 = C_1, k_f = k_1). The back surface flux is **own construction** for a slab of thickness L with back recombination coefficient k_b: [Doyle 1985, eqs. 5b and 27] give the same balance for an isothermal wall, but with x_0 (here L) in place of L − R, since that paper takes exp(R/delta) = 1:
 
 $$
 \phi = J_{rec} + J_{perm}
@@ -218,13 +218,13 @@ $$
 J_{rec} = \frac{D \left( c_R - c_0 \right)}{R} = k_f c_0^2
 $$
 
-::source[own construction, built on Brice 1984 eqs. 6 and 13]{status=own}
+::source[Doyle 1985, eq. 13 at x = R, r = 2, rearranged]{status=verified}
 
 $$
 J_{perm} = \frac{D \left( c_R - c_L \right)}{L - R} = k_b c_L^2
 $$
 
-::source[own construction, built on Brice 1984 eqs. 6 and 13]{status=own}
+::source[own construction, built on Doyle 1985 eqs. 5b and 27]{status=own}
 
 The permeated flux in all three regimes is given by the approximate solution of [Doyle 1985, eqs. 31 and 35], written here for quadratic release (r = 2); it is valid for 0.1 < gamma^2 < 1/alpha:
 
@@ -270,15 +270,15 @@ $$
 |---|---|---|---|
 | R | implantation range, 3 keV deuterium in steel | 11 +/- 5.4 nm (SRIM, from the TMAP reports) | [FESTIM V&V] |
 | phi | implanted flux in that validation case | 4.9e19 D m-2 s-1 | [FESTIM V&V] |
-| gamma^2 alpha | RR boundary, order of magnitude quoted | about 1e-6 | [Dolan 1994] |
+| gamma^2 alpha | RR boundary in the Brice and Doyle classification curve for SS 304 in INTOR | about 1e-6 | [Dolan 1994, Fig. 1.1] |
 | W tungsten coating | first-wall coating assumed for DEMO HCPB | 2 mm | [Franza 2013] |
 | FW permeation, bare steel | DEMO-95 studies quoted | about 18 g/d, uncertainty range 2-60 g/d | [Franza 2013] |
 | FW permeation, 2 mm W | same source | below 0.1 g/d | [Franza 2013] |
-| k_r | recombination coefficient | use measured values; order-of-magnitude accuracy is considered good | [Dolan 1994] |
+| k_r | recombination coefficient | use measured values; otherwise the Pick and Sonnenberg model is recommended over Baskes; order-of-magnitude accuracy is considered good | [Dolan 1994, p. 2] |
 
 **What it shows that a residence time cannot.** Whether permeation scales with flux (DD, RR) or with its square root (RD). How armour thickness, temperature and surface state move the wall between regimes. It gives the recycled fraction instead of assuming it.
 
-**Main limitation.** Steady state, single effective material, no traps, no temperature gradient. Recombination coefficients are uncertain by orders of magnitude [Dolan 1994]. The per-regime limits quoted above are read from [Doyle 1985, Eq. 35] and are not printed as such.
+**Main limitation.** Steady state, single effective material, no traps, no temperature gradient. Recombination coefficients vary so much with surface condition that an order-of-magnitude accuracy is considered good [Dolan 1994, p. 2]. The per-regime limits quoted above are read from [Doyle 1985, Eq. 35] and are not printed as such.
 
 #### The same relations in Python
 
@@ -338,10 +338,11 @@ With the same parameters the block passes 9.2e-4 of the implanted tritium to the
 #### Built or operated
 
 - INEL, 1985: the plasma-driven permeation experiment above, on PCA steel. TRIM gave an implantation depth of 11 ± 5.4 nm, and 25 % of the incident ions were re-emitted at once [Ambrosek 2008, Val-2a].
-- IPP Garching: the permeation flux through tungsten was the same at 300 K and 450 K within the uncertainty, although sub-surface damage formed only at 300 K [Kapser 2018] (abstract only).
+- IPP Garching: the permeation flux through tungsten was the same at 300 K and 450 K within the uncertainty, although sub-surface damage formed only at 300 K; diffusion-trapping simulations put this down to the damage lying close to the implantation surface [Kapser 2018, abstract].
 
 #### Further reading
 
+- [Doyle 1982]: introduces the transport parameter W = R (phi K_r)^(1/2) / D, with simple expressions for recycle time, maximum inventory and permeation.
 - [Doyle 1985]: the full steady theory, with the transport parameter, temperature gradients and data for many wall materials.
 - [Pick 1985]: a model of atomic hydrogen at metal surfaces and a theoretical recombination rate constant.
 - [Dolan 1994]: the database of tritium transport properties for ITER plasma-facing materials.
@@ -456,8 +457,8 @@ The block reaches the same 1.0e-3 mol mobile and 1.3e-3 mol trapped.
 
 #### Built or operated
 
-- TFTR and JET (DTE1), carbon walls: 51 % and 17 % of the injected tritium were retained over the campaigns including deuterium fuelling, and 16 % and 12 % remained long term. Most of it was co-deposited with carbon; in JET more than 95 % sat in loose flakes and dust, more on the inner divertor wall than the outer [Skinner 2001].
-- JET with the ITER-like wall (beryllium main chamber, tungsten divertor): the long-term retention rate fell by about a factor of ten from the carbon wall, in global gas balance. Co-deposition with beryllium is the likely main mechanism; implantation dominates in tungsten [Brezinsek 2013].
+- TFTR and JET (DTE1), carbon walls: 51 % and 17 % of the injected tritium were retained over the campaigns including deuterium fuelling, and 16 % and 12 % remained long term. Most of it was co-deposited with carbon; in JET more than 95 % sat in loose flakes and dust, more on the inner divertor wall than the outer [Skinner 2001, Table 1 and p. 1622].
+- JET with the ITER-like wall (beryllium main chamber, tungsten divertor): the long-term retention rate fell by more than a factor of ten (10 to 20) from the carbon wall, in global gas balance, to an upper limit of 1.5e20 D/s. Co-deposition with beryllium is the likely main mechanism; implantation dominates in tungsten but is negligible beside it [Brezinsek 2013, abstract and sec. 4.1].
 - Co-deposition in growing layers is not a fixed trap population, so the measured tokamak retention is not the process this model describes; it tests the inventory scale only.
 
 #### Further reading
@@ -470,11 +471,11 @@ The block reaches the same 1.0e-3 mol mobile and 1.3e-3 mol trapped.
 
 ## Unverified leads
 
-- The DD, RD and RR flux limits above are read from [Doyle 1985, Eq. 35], not transcriptions: Brice 1984 gives the general solution (eqs. 22-23), and its inventory and recycle-time expressions were not extracted. Doyle 1985 (p. 30) prints the RD/RR boundary as alpha (1 + gamma^r) instead of the gamma^2 alpha of Brice 1984; its general transport parameter was read from the text layer only.
+- The DD, RD and RR flux limits above are read from [Doyle 1985, Eq. 35], not transcriptions: Brice 1984 gives the general solution (eqs. 22-23), and its inventory and recycle-time expressions were not extracted. Doyle 1985 (p. 30) prints the RD/RR boundary as alpha (1 + gamma^r) instead of the gamma^2 alpha of Brice 1984; its general transport parameter is W = (phi R / D_1)(k_1/phi)^(1/r) (eq. 29a), which is the Brice 1984 form for r = 2. Dolan 1994 (p. 2) describes the DD profile as nearly linear, RD as nearly uniform and RR as peaked near R, which is the reverse of Doyle 1985 (p. 30: DD peaked at R, RR uniform); the page follows Doyle 1985.
 - Equation 7 of Delaporte-Mathurin 2026 is printed with prefactor c_0/L, without D. Only its normalised time dependence is used on this page.
 - The Daynes time-lag L^2 / (6 D) as an estimate of the breakthrough delay tau_0: standard, but not confirmed against a source in this session.
 - Arredondo 2021 gives tritium permeation flux densities and retained amounts for the WCLL and HCPB first wall of DEMO, computed with TESSIM-X; its numbers are not used on this page yet.
-- Recycling coefficient values, and measured recombination coefficients for tungsten and steels (Anderl, Causey, Pick and Sonnenberg, Baskes): only named in Dolan 1994; no numbers were taken. One pre-exponential in that scanned report was unreadable.
+- Recycling coefficient values, and measured recombination coefficients for tungsten and steels (Anderl, Causey, Pick and Sonnenberg, Baskes): only named in Dolan 1994; no numbers were taken. Its summary (p. 2) says most data fit a pre-exponential printed as ~10^18 cm4/s (the sign of the exponent looks doubtful) with activation energy 2E_S − 2E_C, 0.03 < E_C < 0.57 eV, from a private communication.
 - The surrogate-predicted tau_0 and tau_1 for the three ST-E1 components are shown only in figures of Yang 2026.
 - Meschini 2025 eq. 12 (multi-trap form) was read only partly; the text extraction broke the summation layout.
 
@@ -485,17 +486,17 @@ The block reaches the same 1.0e-3 mol mobile and 1.3e-3 mol trapped.
 - [Meschini 2023] S. Meschini, S.E. Ferry, R. Delaporte-Mathurin, D.G. Whyte. Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants. Nuclear Fusion 63, 126005 (2023). https://doi.org/10.1088/1741-4326/acf3fc
 - [Brice 1984] D.K. Brice, B.L. Doyle. Steady state hydrogen transport in solids exposed to fusion reactor plasmas. Journal of Nuclear Materials 120, 230-244 (1984). https://doi.org/10.1016/0022-3115(84)90061-8 (full text read)
 - [Doyle 1984] B.L. Doyle, D.K. Brice. Steady state hydrogen transport in solids exposed to fusion reactor plasmas, part II: applications of theory. Journal of Nuclear Materials 123, 1523-1530 (1984). https://doi.org/10.1016/0022-3115(84)90295-2 (abstract at https://www.osti.gov/biblio/5530243)
-- [Doyle 1982] B.L. Doyle. A simple theory for maximum H inventory and release: a new transport parameter. Journal of Nuclear Materials 111-112, 628-635 (1982). https://doi.org/10.1016/0022-3115(82)90277-X (record only)
+- [Doyle 1982] B.L. Doyle. A simple theory for maximum H inventory and release: a new transport parameter. Journal of Nuclear Materials 111-112, 628-635 (1982). https://doi.org/10.1016/0022-3115(82)90277-X (full text read)
 - [Doyle 1985] B.L. Doyle, D.K. Brice. Steady state hydrogen transport in solids. Radiation Effects 89, 21-48 (1985). https://doi.org/10.1080/00337578508220694 (full text read)
-- [Dolan 1994] T.J. Dolan, R.A. Anderl. Assessment of database for interaction of tritium with ITER plasma facing materials. EGG-FSP-11348, Idaho National Engineering Laboratory (1994). https://www.osti.gov/servlets/purl/10191406
+- [Dolan 1994] T.J. Dolan, R.A. Anderl. Assessment of database for interaction of tritium with ITER plasma facing materials. EGG-FSP-11348, Idaho National Engineering Laboratory (1994). https://www.osti.gov/servlets/purl/10191406 (scanned report read)
 - [Franza 2013] F. Franza. Tritium transport analysis in HCPB DEMO blanket with the FUS-TPC code. KIT Scientific Reports 7642 (2013). https://publikationen.bibliothek.kit.edu/1000034375
 - [Delaporte-Mathurin 2026] R. Delaporte-Mathurin, R. MacDonald, J. Dark, M. Rother, T. Zulfiqar, K.B. Woller. Physics-informed tritium fuel cycle modelling workflow for fusion reactors. arXiv:2603.25751 (2026). https://arxiv.org/abs/2603.25751 (full text read)
 - [FESTIM V&V] FESTIM V&V report, "Plasma-driven permeation" validation case. https://festim-vv-report.readthedocs.io/en/latest/validation/plasma-driven-permeation/plasma-driven-permeation.html (page source read)
 - [Arredondo 2021] R. Arredondo, K. Schmid, F. Subba, G. Spagnuolo. Preliminary estimates of tritium permeation and retention in the first wall of DEMO due to ion bombardment. Nuclear Materials and Energy 28, 101039 (2021). https://doi.org/10.1016/j.nme.2021.101039 (full text read)
 - [Ambrosek 2008] J. Ambrosek, G.R. Longhurst. Verification and validation of TMAP7. INEEL/EXT-04-01657 Rev. 2, Idaho National Engineering and Environmental Laboratory (2008). (full text read; problem Val-2a)
-- [Kapser 2018] S. Kapser, M. Balden, T. Fiorini da Silva, S. Elgeti, A. Manhard, K. Schmid, T. Schwarz-Selinger, U. von Toussaint. Influence of sub-surface damage evolution on low-energy-plasma-driven deuterium permeation through tungsten. Nuclear Fusion 58, 056027 (2018). https://doi.org/10.1088/1741-4326/aab571 (abstract only)
+- [Kapser 2018] S. Kapser, M. Balden, T. Fiorini da Silva, S. Elgeti, A. Manhard, K. Schmid, T. Schwarz-Selinger, U. von Toussaint. Influence of sub-surface damage evolution on low-energy-plasma-driven deuterium permeation through tungsten. Nuclear Fusion 58, 056027 (2018). https://doi.org/10.1088/1741-4326/aab571 (full text read)
 - [Skinner 2001] C.H. Skinner, C.A. Gentile, K.M. Young, J.P. Coad, J.T. Hogan, R.-D. Penzhorn, N. Bekris. Long term tritium trapping in TFTR and JET. 28th EPS Conference on Controlled Fusion and Plasma Physics, ECA 25A, 1621-1624 (2001). https://www.ipfn.tecnico.ulisboa.pt/cfn/EPS2001/fin/pdf/P4.080.pdf (full text read)
-- [Brezinsek 2013] S. Brezinsek, T. Loarer, V. Phillips, H.G. Esser, S. Grünhagen, R. Smith et al. Fuel retention studies with the ITER-Like Wall in JET. Nuclear Fusion 53, 083023 (2013). https://doi.org/10.1088/0029-5515/53/8/083023 (full text read as preprint EFDA-JET-PR(12)26, https://scipub.euro-fusion.org/wp-content/uploads/2014/11/EFDP12026.pdf)
+- [Brezinsek 2013] S. Brezinsek, T. Loarer, V. Phillips, H.G. Esser, S. Grünhagen, R. Smith et al. Fuel retention studies with the ITER-Like Wall in JET. Nuclear Fusion 53, 083023 (2013). https://doi.org/10.1088/0029-5515/53/8/083023 (full text read, journal version; preprint EFDA-JET-PR(12)26, https://scipub.euro-fusion.org/wp-content/uploads/2014/11/EFDP12026.pdf)
 - [Schmid 2025] K. Schmid. Re-evaluation of the impact of wall retention on tritium self-sufficiency in fusion reactors. Nuclear Fusion 65, 026039 (2025). https://doi.org/10.1088/1741-4326/ada458 (abstract read; full text held)
 - [Simon 2025] P.-C.A. Simon, C.T. Icenhour, G. Singh, A.D. Lindsay, C.V. Bhave, L. Yang, A.A. Riet, Y. Che, P. Humrickhouse, M. Shimada, P. Calderoni. MOOSE-based Tritium Migration Analysis Program, Version 8 (TMAP8) for advanced open-source tritium transport and fuel cycle modeling. Fusion Engineering and Design 214, 114874 (2025). https://doi.org/10.1016/j.fusengdes.2025.114874 (open copy https://www.osti.gov/servlets/purl/2567520, introduction read)
 - [Pick 1985] M.A. Pick, K. Sonnenberg. A model for atomic hydrogen-metal interactions: application to recycling, recombination and permeation. Journal of Nuclear Materials 131, 208-220 (1985). https://doi.org/10.1016/0022-3115(85)90459-3 (abstract read; full text held)

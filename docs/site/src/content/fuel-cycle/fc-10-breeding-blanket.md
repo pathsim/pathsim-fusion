@@ -19,12 +19,6 @@ technologies:
     how: "The wall loss crosses the liquid film, the solubility jump and the wall in series, for PbLi (Sieverts) or FLiBe (Henry)."
     reported: "No measurement on a blanket found; tritium permeability, diffusivity and solubility of FLiBe measured through a nickel membrane at 500 to 700 °C."
     blocks: ["WellMixedBlanket"]
-  - key: C
-    name: "Multi-region lumped chain"
-    anchor: model-c-multi-region-lumped-chain-breeder-purge-or-structure-coolant
-    how: "Several well-mixed nodes (breeder, purge or structure, coolant) linked by permeation and extraction fluxes."
-    reported: "Models only: 417 mg mean system inventory and about 1.66 mg/h of PbLi-to-helium permeation for the EU DCLL."
-    blocks: []
 ---
 ## What it is
 
@@ -40,7 +34,7 @@ The L0 model the models replace is the residence-time balance [Abdou 2021; Mesch
 
 ### Model A: Well-mixed breeder volume with mass-transfer release paths
 
-**Idea.** One concentration for the whole breeder volume. Each release path (free surface to sweep gas, wall) removes tritium at a rate `area x mass-transfer coefficient x concentration`. This is the model used to interpret the BABY and Kumagai molten-salt irradiation experiments [Delaporte-Mathurin 2025].
+**Idea.** One concentration for the whole breeder volume. Each release path (free surface to sweep gas, wall) removes tritium at a rate `area x mass-transfer coefficient x concentration`. This is the model used to interpret the BABY and Kumagai molten-salt irradiation experiments [Delaporte-Mathurin 2025; Kumagai 2018, eqs. 1, 2].
 
 **State variable.** Breeder tritium concentration c_salt (or inventory I = V c_salt).
 
@@ -78,17 +72,18 @@ $$
 V \frac{dc}{dt} = \mathrm{TBR}\,\dot N_\mathrm{burn} + \dot V \left( c_\mathrm{in} - c \right) - \sum_i A_i k_i c - \lambda V c
 $$
 
-::source[Hattab 2026, eq. 23]{status=verified}
+::source[own construction, built on Hattab 2026, eq. 23]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
 | N_burn | tritium burn rate, ARC-class, 525 MWth | 9.3e-7 kg/s | [Meschini 2023, Table 3] |
 | TBR | tritium breeding ratio | required value below 1.2 if TBE is 0.5-1 % | [Meschini 2023] |
 | tau_BZ | L0 breeding-zone residence time, for comparison | 1.25 h, back-fitted to a 3 g inventory | [Meschini 2023, Table 4, citing Ferrero 2022] |
+| I_blanket | steady tritium inventory of the ARC blanket from a CFD and transport model; 76 % of it in the Inconel 718 vessel, 23.8 % in the FLiBe | 3.16 g | [Ferrero 2022, p. 627] |
 | k_top | salt-to-sweep-gas mass-transfer coefficient, 190 g ClLiF salt in a small crucible, natural convection | 9.11e-7 m/s (fitted) | [Delaporte-Mathurin 2025] |
 | k_wall | salt-to-wall coefficient, same experiment | 3.65e-8 m/s (fitted) | [Delaporte-Mathurin 2025] |
-| k_top, k_wall | same quantities from Kumagai, as quoted in the BABY paper | 4.9e-7 and 1.9e-8 m/s | [Delaporte-Mathurin 2025, citing Kumagai] |
-| D (T in FLiBe) | liquid diffusivity | 9.3e-7 exp(-42 kJ/mol / RT) m2/s | [Rader 2018, Table II, attributed to Calderoni 2008] |
+| k_top, k_wall | same quantities, 300 mL of FLiNaK at 773 K under AmBe neutrons, fitted with eq. 3 of the source | 4.9e-7 and 1.9e-8 m/s | [Kumagai 2018, p. 1271] |
+| D (T in FLiBe) | liquid diffusivity, 550-700 °C | 9.3e-7 exp(-42 kJ/mol / RT) m2/s | [Calderoni 2008, eq. 6] |
 | V, A_i, V_dot | breeder volume, path areas, volumetric flow | design inputs | - |
 
 **What it shows that a residence time cannot.** tau is no longer an input. It becomes V / (V_dot + sum A_i k_i), so inventory responds to flow rate, tank size and temperature. The split between extraction and wall loss follows from areas and coefficients.
@@ -138,7 +133,7 @@ Per square metre of interface, the wall takes 3.9 % of the release with the BABY
 
 - BABY, MIT: a 100 mL crucible of molten ClLiF salt irradiated by two 14 MeV D-T neutron generators. The measured TBR was 3.57e-4, below the OpenMC value; the authors attribute the gap to permeation through the container walls, and fitted $k_\mathrm{top}$ and $k_\mathrm{wall}$ from the release transients [Delaporte-Mathurin 2025].
 - BABY 1L: ten times the salt volume and four irradiations; measured TBRs agree with OpenMC, and release is diffusion-limited in the salt between 630 and 750 °C [Delaporte-Mathurin 2025b].
-- Kumagai et al.: tritium release from molten FLiNaK under low-flux neutron irradiation from an AmBe source [Kumagai 2018].
+- Kumagai et al.: 300 mL of molten FLiNaK at 773 K irradiated by an AmBe neutron source at OKTAVIAN. More than 96 % of the recovered tritium left through the free surface, more than 98 % of it as TF or T2O; the fitted coefficients are those of the table above [Kumagai 2018, pp. 1271-1272].
 - LIBRA, planned: about 1000 kg (500 L) of FLiBe with D-T neutron generators, aiming to show a TBR of at least 1 [Delaporte-Mathurin 2025].
 
 #### Further reading
@@ -159,7 +154,7 @@ $$
 V \frac{dC_B}{dt} = \mathrm{TBR}\,\dot N_\mathrm{burn} + \dot V \left( C_\mathrm{in} - C_B \right) - A_w J_w(C_B) - \lambda V C_B
 $$
 
-::source[Hattab 2026, eq. 23]{status=verified}
+::source[own construction, built on Hattab 2026, eq. 23]{status=own}
 
 **Wall flux, Sieverts liquid (PbLi), tube geometry, downstream concentration near zero** [Humrickhouse 2015, eqs. 8-9]:
 
@@ -232,16 +227,23 @@ $$
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
 | alpha_c, beta, gamma | Sherwood coefficients, turbulent tube flow | 0.023, 0.83, 1/3 (Linton-Sherwood, 2000 < Re < 70000); five other sets tabulated | [Humrickhouse 2015, Table I] |
-| K_l (PbLi) | Sieverts constant, lower bound | 1.26e-3 exp(-1350/RT) mol m-3 Pa-0.5, 508-700 K | [Humrickhouse 2015, Table II]; attributed to Reiter 1991 in [Rader 2018] |
+| K_l (PbLi) | Sieverts constant, lower bound | 1.26e-3 exp(-1350/RT) mol m-3 Pa-0.5, 508-700 K | [Humrickhouse 2015, Table II]; it is [Reiter 1991, eq. 3], 2.32e-8 exp(-1350/RT) in atomic fraction per Pa^0.5, extrapolated to tritium from H and D, times the molar density of PbLi |
 | K_l (PbLi) | Sieverts constant, upper bound | 5.86e-2 mol m-3 Pa-0.5, 573-723 K | [Humrickhouse 2015, Table II] |
-| K_l (PbLi) | measured with deuterium in a VST rig | (8.5 +/- 1.9)e-3 mol D m-3 Pa-0.5 (from abstract) | [Diaz-Alvarez 2021] |
+| K_l (PbLi) | measured with deuterium in a VST rig | (8.5 +/- 1.9)e-3 mol D m-3 Pa-0.5 | [Diaz-Alvarez 2021, abstract; per-run values in Sec. 5.5, Table 5.7] |
 | D_l (PbLi) | diffusivity, lower / upper bound | 2.62e-9 exp(-6630/RT) / 2.50e-7 exp(-27000/RT) m2/s | [Humrickhouse 2015, Table II] |
 | rho, mu (PbLi) | density, viscosity | 10520(1 - 1.13e-4 T) kg/m3; 1.87e-4 exp(11640/RT) Pa s | [Humrickhouse 2015, Table II] |
 | Phi_s (RAFM) | wall permeability | 8.72e-8 exp(-41800/RT) mol m-1 s-1 Pa-0.5 | [Humrickhouse 2015, eq. 28] |
 | K_h (FLiBe) | Henry constant | 8.27e-9 exp(4.27e-3 T); units not printed in the table | [Rader 2018, Table II, attributed to Stempien thesis] |
-| D_l (FLiBe) | diffusivity | 9.3e-7 exp(-42 kJ/mol / RT) m2/s | [Rader 2018, Table II] |
+| K_h (FLiBe) | Henry constant of H2, converted from Malinauskas and Richardson, assumed for T2 | 2.714e-8 exp(4.235e-3 T) mol m-3 Pa-1, T in °C | [Stempien 2016, eq. 13] |
+| K_h (FLiBe) | solubility of T measured through nickel, 500-700 °C; used as the Henry constant by [Stempien 2016] and [Ferrero 2022] | 7.9e-2 exp(-35 kJ/mol / RT), units printed as mol m-3 Pa-1 | [Calderoni 2008, eq. 7] |
+| K_h (FLiBe) | Calderoni value at the ARC operating temperature | 4.54e-4 mol m-3 Pa-1 | [Ferrero 2022, Table III] |
+| D_l (FLiBe) | diffusivity | 9.3e-7 exp(-42 kJ/mol / RT) m2/s | [Calderoni 2008, eq. 6]; [Rader 2018, Table II] |
 | rho, mu (FLiBe) | density, viscosity | 2415.6 - 0.49072 T kg/m3; 1.16e-4 exp(3755/T) Pa s | [Rader 2018, Table II] |
 | K_s, D_s (nickel wall) | wall solubility, diffusivity | 953 exp(-10.7 kJ/mol / RT); 7.43e-7 exp(-44.1 kJ/mol / RT) m2/s | [Rader 2018, Table II] |
+
+:::discrepancy[Published Henry constants of FLiBe differ by about three orders of magnitude]
+At 700 °C the Calderoni correlation gives 1.0e-3 mol m-3 Pa-1, the Stempien fit for H2 5.2e-7. Calderoni prints the unit mol/(m3 Pa), but fits the measured flux with the square root of the T2 pressure [Calderoni 2008, eqs. 2, 7], so the printed unit and the flux law do not agree. A study with the Henry form of this model has to state which value it uses.
+:::
 
 **What it shows that a residence time cannot.** The model tells which resistance limits wall loss (zeta for PbLi, a concentration-dependent number for FLiBe). It reproduces the published observation that the PbLi solubility uncertainty changes the answer by more than an order of magnitude [Humrickhouse 2015]. For FLiBe the permeated fraction depends on concentration, so losses do not scale linearly with power. A residence time has no such behaviour.
 
@@ -330,93 +332,20 @@ The steady share $A K_T \tfrac{\zeta}{1+\zeta} / (\dot V + A K_T \tfrac{\zeta}{1
 #### Built or operated
 
 - STAR facility, INL: tritium permeated through a 2 mm nickel membrane into a layer of molten FLiBe at 500 to 700 °C; permeability, diffusivity and solubility of tritium in FLiBe were derived [Calderoni 2008].
-- The TRIDENT model of tritium transport in FLiBe matched the transient and steady results of static-salt diffusion tests in FLiBe and FLiNaK; no forced-convection loop data with tritium existed [Stempien 2016].
+- The TRIDENT model of tritium transport in FLiBe matched the transient and steady results of static-salt diffusion tests in FLiBe and FLiNaK; no forced-convection loop data with tritium existed [Stempien 2016]. Its wall boundary is the one of this model: Henry's law in the salt, Sieverts' law in the metal, equal T2 pressure at the interface and equal fluxes on both sides of it [Stempien 2016, eqs. 27-30].
 - PbLi: the Sieverts constant of deuterium was measured in a vacuum sieve tray rig at KIT [Diaz-Alvarez 2021].
 - No blanket-scale measurement of wall loss was found.
 
 #### Further reading
 
 - [Stempien 2016]: TRIDENT, a FLiBe model with redox chemistry, mass transfer, wall diffusion and graphite uptake.
-- [Urgorri 2017]: system model of the EU DCLL blanket with PbLi-to-helium permeation.
+- [Urgorri 2017]: EcosimPro system model of the EU DCLL blanket for a pulsed DEMO; the mean permeation from PbLi to the helium coolant is 1.66 mg/h and the mean inventory of the whole system 417 mg, with an 80 % extraction efficiency assumed.
 - [Forsberg 2017]: review of tritium control in salt-cooled reactors, with barrier and double-wall options.
-
-### Model C: Multi-region lumped chain (breeder, purge or structure, coolant)
-
-**Idea.** Several well-mixed nodes linked by permeation and extraction fluxes, as in the FUS-TPC code for the HCPB blanket. Each node has one mass-averaged concentration. The same structure works for a liquid breeder with nodes for breeder, wall and coolant.
-
-**State variables.** One concentration per node and per chemical form (HT, HTO in FUS-TPC).
-
-**Equations.** Breeder node and coolant HT node of the FUS-TPC system [Franza 2013, eq. 3.1]:
-
-$$
-\frac{dC_T^{br}}{dt} = \dot G_v^{br} - \frac{C_T^{br}}{\tau_{res}}
-$$
-
-::source[Franza 2013, eq. 3.1]{status=verified}
-
-$$
-\frac{dC_{HT}^{c}}{dt} = \frac{\Phi_{perm}^{CP} + \Phi_{imp}^{FW} - \Phi_{perm}^{SG} - \dot\Delta_{HT}^{c} - \Phi_{leak,HT}^{c} - \Phi_{CPS}^{HT}}{m_{He}^{c}}
-$$
-
-::source[Franza 2013, eq. 3.1]{status=verified}
-
-Here CP is the cooling-plate permeation, FW the implantation-driven first-wall flux, SG the steam-generator permeation, Delta the isotope-exchange term and CPS the purification flux.
-
-| Symbol | Meaning | Typical value | Source |
-|---|---|---|---|
-| eta_TES | extraction efficiency (HCPB purge) | 0.90 | [Franza 2013, Table 4-3] |
-| PRF_CP | permeation reduction factor on cooling channels | 10 (range 1-100 in earlier studies) | [Franza 2013] |
-| eta_TES (DCLL) | PbLi extraction, treated as a black box | 0.80 | [Urgorri 2017, publisher page] |
-| - | DCLL result for scale: mean system inventory; PbLi-to-helium permeation | 417 mg; about 1.66 mg/h | [Urgorri 2017, abstract/publisher page] |
-
-**What it shows that a residence time cannot.** Coolant tritium concentration becomes a state. That makes FC-12 and FC-13 physically coupled to the blanket instead of fed by a fixed fraction.
-
-**Main limitation.** More parameters than data. The published system models that go further (EcosimPro for DCLL) use 1-D components, not lumped nodes [Urgorri 2017], so node counts need checking against such a model.
-
-#### The same relations in Python
-
-```python title="FUS-TPC breeder and coolant nodes as functions"
-def breeder_rhs(c_br, generation, tau_res):
-    """Breeder node of FUS-TPC, dC/dt = G - C / tau_res."""
-    return generation - c_br / tau_res
-
-
-def coolant_rhs(perm_cp, imp_fw, perm_sg, exchange, leak, cps, m_he):
-    """Coolant HT node of FUS-TPC [per kg of helium per s]."""
-    return (perm_cp + imp_fw - perm_sg - exchange - leak - cps) / m_he
-
-
-# breeder node from empty: after one residence time it holds 63 % of its steady value
-tau, dt = 4500.0, 1.0
-c = 0.0
-for _ in range(int(tau / dt)):
-    c += dt * breeder_rhs(c, generation=1.0, tau_res=tau)
-print(f"{c / tau:.3f}")  # 0.632
-```
-
-From empty, the breeder node holds 63 % of its steady value after one residence time, as a first-order node should.
-
-No block in the package yet.
-
-#### Built or operated
-
-- EXOTIC and PBA irradiations in the HFR Petten, 1985 to 2010: in-pile tritium release from purged lithium ceramics (aluminate, zirconate, titanate, silicate) and thermo-mechanical tests of pebble beds [Magielsen 2010].
-- No test of a complete breeder, purge and coolant chain in a fusion neutron field was found.
-
-#### Further reading
-
-- [Urgorri 2017]: EcosimPro system model of the DCLL blanket, the 1-D counterpart of these nodes.
-- [Magielsen 2010]: overview of HFR ceramic breeder campaigns for the helium-cooled test blanket module.
-- [Abdou 2021]: review of fuel cycle and blanket conditions for tritium self-sufficiency.
-
-**Recommendation.** Start with model B, because one extra relation (the series-resistance wall flux) makes the blanket solubility-aware for both FLiBe and PbLi, and model A is its liquid-limited limit.
 
 ## Unverified leads
 
 - Abdou 2021 and Forsberg 2017 author lists are truncated to the eight names shown in the metadata record seen.
-- FLiBe Henry constant from Calderoni 2008 or Malinauskas and Richardson: published values are thought to exist, but no source giving them with units was opened. The only value seen is the Rader 2018 table entry, which prints no units.
-- Fuerst, Taylor, Humrickhouse, "Tritium Transport Phenomena in Molten-Salt Reactors", INL/EXT-21-63108 (2021), https://www.osti.gov/servlets/purl/1777267: the report exists and was downloaded, but its text layer is unreadable, so no equations or numbers were taken from it. It likely contains a FLiBe-specific transport framework.
-- Stempien, Ballinger, Forsberg, TRIDENT model [Stempien 2016]: now held; only the abstract and introduction were read. It is the likely source for a system-level FLiBe model with redox chemistry.
+- Fuerst, Taylor, Humrickhouse, "Tritium Transport Phenomena in Molten-Salt Reactors", INL/EXT-21-63108 (2021), https://www.osti.gov/servlets/purl/1777267: the report exists and was downloaded, but its text layer is unreadable (font-encoded, checked again 2026-12-10), so no equations or numbers were taken from it. It likely contains a FLiBe-specific transport framework.
 - TRIOMA (Ferrero and Meschini) and the EcosimPro tritium libraries of Candido/Utili: not located in this session.
 
 ## References
@@ -428,15 +357,13 @@ No block in the package yet.
 - [Humrickhouse 2015] P.W. Humrickhouse, B.J. Merrill. Vacuum permeator analysis for extraction of tritium from DCLL blankets. Fusion Science and Technology 68, 295-302 (2015). https://doi.org/10.13182/FST14-941 (full text read as preprint INL/CON-14-32207, https://www.osti.gov/servlets/purl/1236843; equation numbers may differ from the journal version)
 - [Rader 2018] J.D. Rader, M.S. Greenwood, P.W. Humrickhouse. Verification of Modelica-based models with analytical solutions for tritium diffusion. Nuclear Technology 203, 58-65 (2018). https://doi.org/10.1080/00295450.2018.1431505 (full text read as accepted manuscript, https://www.osti.gov/servlets/purl/1454407; equation numbers may differ from the journal version)
 - [Alberghi 2022] C. Alberghi, L. Candido, M. Utili, M. Zucchetti. Development of new analytical tools for tritium transport modelling. Fusion Engineering and Design 177, 113083 (2022). https://doi.org/10.1016/j.fusengdes.2022.113083 (full text read as postprint, https://iris.polito.it/handle/11583/2957914; equation numbers may differ from the journal version)
-- [Franza 2013] F. Franza. Tritium transport analysis in HCPB DEMO blanket with the FUS-TPC code. KIT Scientific Reports 7642 (2013). https://publikationen.bibliothek.kit.edu/1000034375
 - [Urgorri 2017] F.R. Urgorri, C. Moreno, E. Carella, D. Rapisarda, I. Fernandez-Berceruelo, I. Palermo, A. Ibarra. Tritium transport modeling at system level for the EUROfusion dual coolant lithium-lead breeding blanket. Nuclear Fusion 57, 116045 (2017). https://doi.org/10.1088/1741-4326/aa7f9d
 - [Forsberg 2017] C. Forsberg, S. Lam, D. Carpenter, D. Whyte, R. Scarlat, C. Contescu, L. Wei, J. Stempien, et al. Tritium control and capture in salt-cooled fission and fusion reactors: status, challenges, and path forward. Nuclear Technology 197, 119-139 (2017). https://doi.org/10.13182/NT16-101 (read at https://www.osti.gov/pages/servlets/purl/1394392)
 - [Diaz-Alvarez 2021] E. Diaz-Alvarez. Experimental study on deuterium extraction from liquid Pb-Li with the vacuum sieve tray technique for the European DEMO fusion reactor. Doctoral thesis, KIT (2021). https://publikationen.bibliothek.kit.edu/1000142627
-- [Ferrero 2022] G. Ferrero, S. Meschini, R. Testoni. A preliminary CFD and tritium transport analysis for ARC blanket. Fusion Science and Technology 78, 617-630 (2022). https://doi.org/10.1080/15361055.2022.2096365 (record confirmed; content used only as quoted in Meschini 2023)
-- [Reiter 1991] F. Reiter. Solubility and diffusivity of hydrogen isotopes in liquid Pb-17Li. Fusion Engineering and Design 14, 207-211 (1991). https://doi.org/10.1016/0920-3796(91)90003-9 (record confirmed; values taken from Humrickhouse 2015 and Rader 2018 tables)
-- [Calderoni 2008] P. Calderoni, P. Sharpe, M. Hara, Y. Oya. Measurement of tritium permeation in flibe (2LiF-BeF2). Fusion Engineering and Design 83, 1331-1334 (2008). https://doi.org/10.1016/j.fusengdes.2008.05.016 (abstract only, at https://www.osti.gov/biblio/920416; value taken from Rader 2018 table)
-- [Kumagai 2018] K. Kumagai, T. Tanaka, J. Yagi, T. Watanabe, F. Sato, S. Tamaki, I. Murata, A. Sagara. Tritium release from molten salt FLiNaK under low flux neutron irradiation with an AmBe neutron source. Fusion Engineering and Design 136, 1269-1272 (2018). https://doi.org/10.1016/j.fusengdes.2018.04.115 (record confirmed; assumed to be the "Kumagai et al." reference of the BABY paper)
+- [Ferrero 2022] G. Ferrero, S. Meschini, R. Testoni. A preliminary CFD and tritium transport analysis for ARC blanket. Fusion Science and Technology 78, 617-630 (2022). https://doi.org/10.1080/15361055.2022.2096365 (full text read)
+- [Reiter 1991] F. Reiter. Solubility and diffusivity of hydrogen isotopes in liquid Pb-17Li. Fusion Engineering and Design 14, 207-211 (1991). https://doi.org/10.1016/0920-3796(91)90003-9 (full text read)
+- [Calderoni 2008] P. Calderoni, P. Sharpe, M. Hara, Y. Oya. Measurement of tritium permeation in flibe (2LiF-BeF2). Fusion Engineering and Design 83, 1331-1334 (2008). https://doi.org/10.1016/j.fusengdes.2008.05.016 (full text read)
+- [Kumagai 2018] K. Kumagai, T. Tanaka, J. Yagi, T. Watanabe, F. Sato, S. Tamaki, I. Murata, A. Sagara. Tritium release from molten salt FLiNaK under low flux neutron irradiation with an AmBe neutron source. Fusion Engineering and Design 136, 1269-1272 (2018). https://doi.org/10.1016/j.fusengdes.2018.04.115 (full text read; its coefficients are those the BABY paper quotes)
 - [Delaporte-Mathurin 2025b] R. Delaporte-Mathurin, N. Goles, C. Dunn, E. Edwards, S. Ferry, R. MacDonald, E. Peterson, D. Pettinari, S. Segantin, W. Zhou, K.B. Woller. BABY 1L: first tritium breeding campaign results. arXiv:2509.26174 (2025). https://arxiv.org/abs/2509.26174 (abstract only)
 - [Delaporte-Mathurin 2026] R. Delaporte-Mathurin, R. MacDonald, J. Dark, M. Rother, T. Zulfiqar, K.B. Woller. Physics-informed tritium fuel cycle modelling workflow for fusion reactors. arXiv:2603.25751 (2026). https://arxiv.org/abs/2603.25751 (abstract read)
-- [Stempien 2016] J.D. Stempien, R.G. Ballinger, C.W. Forsberg. An integrated model of tritium transport and corrosion in Fluoride Salt-Cooled High-Temperature Reactors (FHRs), Part I: theory and benchmarking. Nuclear Engineering and Design 310, 258-272 (2016). https://doi.org/10.1016/j.nucengdes.2016.10.051 (abstract and introduction read)
-- [Magielsen 2010] A.J. Magielsen, J.G. van der Laan, S. van Til, A.V. Fedorov. Overview of irradiation campaigns in the HFR on ceramic breeder candidates. 26th Symposium on Fusion Technology, abstract P4-126 (2010). https://www.ipfn.tecnico.ulisboa.pt/soft2010_abstractbook/pdf/P4-126.pdf (abstract only)
+- [Stempien 2016] J.D. Stempien, R.G. Ballinger, C.W. Forsberg. An integrated model of tritium transport and corrosion in Fluoride Salt-Cooled High-Temperature Reactors (FHRs), Part I: theory and benchmarking. Nuclear Engineering and Design 310, 258-272 (2016). https://doi.org/10.1016/j.nucengdes.2016.10.051 (full text read)

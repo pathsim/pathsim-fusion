@@ -28,6 +28,13 @@ The label is the citation and must match an entry of the page's References list.
 number in the label. Symbols may be renamed to the site's notation; a rearrangement or a
 change of units is said in the text.
 
+A rearrangement counts as `verified` when it is symbolically equivalent to the printed
+equation: solved for another variable, written with other symbols, or a special case of it
+(one node of a multi-node balance, a limit stated in the paper). The label then says so,
+for example `[Doyle 1985, eq. 13 at x = R, rearranged]`. An equation that combines published
+ones into a new relation, or adds a term or a closure that the paper does not print, is
+`own`, built on them.
+
 ## What follows from the status
 
 - A block is only added to the package from `verified` equations.

@@ -17,7 +17,7 @@ technologies:
     name: "Sorption beds with batch regeneration"
     anchor: model-b-model-a-plus-a-lumped-sorption-bed-with-batch-regeneration
     how: "Sorption beds load up until breakthrough and are then regenerated, releasing their tritium in batches."
-    reported: "74.4 % regeneration efficiency of a zeolite bed in a process model; earlier saturation and incomplete regeneration measured in HYDREX."
+    reported: "74.4 % regeneration efficiency of a zeolite bed in a process model; 75 to 94 % measured in HYDREX, with early breakthrough and incomplete regeneration."
     blocks: ["RegenerativeSorptionBed"]
 ---
 ## What it is
@@ -66,6 +66,8 @@ $$
 
 ::source[Franza 2013, eq. 3.6]{status=verified}
 
+The same removal law is eq. 12 of the paper that introduced FUS-TPC, for an HCLL helium loop, written there with the volume flow $\dot Q_{He}$ and the total tritium concentration per unit volume; eq. 13 splits it between HT and HTO in proportion to their concentrations [Franza 2012].
+
 Required CPS flow for a target coolant concentration c_0, given a permeation rate into the coolant F_T,p and total loop flow F_PHTS [Narcisi 2024, eq. 1]:
 
 $$
@@ -96,7 +98,7 @@ For small alpha times eta this reduces to Phi_in / (alpha eta W), and the loop t
 | p_HT target | HT partial pressure allowed in coolant | 0.04 Pa | [Narcisi 2024, Table 1; Schwenzer 2023] |
 | H2 addition | protium added to coolant | 640 Pa [Narcisi 2024]; 80, 300 or 1000 Pa under study [Schwenzer 2023] | - |
 | p_He | helium coolant pressure | 8 MPa | [Schwenzer 2023] |
-| eta (experiment) | hydrogen removal by CuO plus zeolite beds, HYDREX facility | 96 % (from abstract) | [Narcisi 2025] |
+| eta (experiment) | hydrogen removal by CuO plus zeolite beds, HYDREX facility | 96 % and 100 % (two tests each), above 95 % expected | [Narcisi 2025, eq. 1 and p. 5] |
 
 **What it shows that a residence time cannot.** The coolant concentration becomes a predicted quantity. It scales as 1/(alpha eta), which is the trade between CPS size and steam-generator losses. The loop time constant follows from coolant mass and CPS flow. Franza's sensitivity study identified the recirculation fraction as an especially influential parameter [Franza 2013].
 
@@ -174,7 +176,7 @@ print(f"{p_ht[-1]:.3f} Pa")  # 0.038 Pa after about 12 time constants of 1700 s
 #### Built or operated
 
 - HTTR (Japan) and HTR-10 (China), helium-cooled fission reactors: coolant purification removes hydrogen isotopes, tritium included, with copper oxide and zeolite molecular sieve beds, at about 99 % efficiency [Narcisi 2025, citing Sakaba et al. 2004 and Yao et al. 2002].
-- HYDREX, ENEA Brasimone: the same process at 1.5 to 7 Nm³/h of helium with protium, CuO at 250 °C. It removed 96 % of the hydrogen, and the copper oxide oxidised about 98.7 % of it [Narcisi 2025].
+- HYDREX, ENEA Brasimone: the same process at 1.5 to 7 Nm³/h of helium at 0.8 MPa with 640 Pa of protium, CuO at 250 °C, 500 g of zeolite 3A at 20 °C (Table 3). Purification efficiency was 96 % in the two tests with residual water at the bed outlet before breakthrough and 100 % in the two without, and the copper oxide oxidised about 98.7 % of the hydrogen (Table 5) [Narcisi 2025].
 - No CPS has yet operated on a fusion coolant loop carrying bred tritium.
 
 #### Further reading
@@ -207,11 +209,14 @@ $$
 
 ::source[own construction, built on Narcisi 2024 eq. 4]{status=own}
 
+This ratio is not bounded by 1: a large $m_{bed} k_{LDF}$ or a small feed gives an efficiency above 1, an uptake larger than the tritium fed. A model that uses it needs a cap at 1. `RegenerativeSorptionBed` does not use it; its node balance keeps the outlet concentration non-negative, so it removes at most the tritium fed.
+
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
 | k_LDF | linear-driving-force coefficient | computed from film and pore diffusion; no single value quoted | [Narcisi 2024; Schwenzer 2023] |
 | bed void fraction | zeolite bed | 0.37 | [Narcisi 2024] |
 | regeneration efficiency | zeolite bed, studied procedure | 74.4 % (from abstract) | [Narcisi 2024] |
+| regeneration efficiency (experiment) | zeolite 3A bed, purge at 2 to 10 % of the maximum flow | 75 to 94 % | [Narcisi 2025, conclusions; Table 6 gives 75.6 to 93.4 %] |
 | CuO bed temperature | oxidation step | 300 C | [Narcisi 2024] |
 | bed discretisation used in the reference model | axial elements | 80 | [Schwenzer 2023] |
 
@@ -285,7 +290,7 @@ Over the last 16 h cycle the beds return the permeated tritium (ratio about 1), 
 
 #### Built or operated
 
-- HYDREX, ENEA Brasimone: four adsorption and three regeneration runs on a zeolite bed fed by a CuO bed. The bed saturated earlier than an ideal bed because the flow was spread unevenly, regeneration was incomplete, and a large hydrogen release appeared in the first minutes of regeneration [Narcisi 2025].
+- HYDREX, ENEA Brasimone: four adsorption and three regeneration runs on a zeolite bed fed by a CuO bed. Breakthrough began about eight hours earlier than the simulation of the same test predicted, because the flow was spread unevenly, though the time to full saturation matched. Regeneration recovered 75 to 94 % and was incomplete at the lowest purge flow, and almost all the hydrogen adsorbed was released in the first few minutes of regeneration [Narcisi 2025].
 - The helium purification systems of HTTR and HTR-10 regenerate their beds in batches: oxygen through the CuO bed at 80 °C, helium through the zeolite bed at 280 °C [Narcisi 2025, citing Yao et al. 2002].
 
 #### Further reading
@@ -306,9 +311,8 @@ Over the last 16 h cycle the beds return the permeated tritium (ratio about 1), 
 
 ## References
 
-- [Franza 2013] F. Franza. Tritium transport analysis in HCPB DEMO blanket with the FUS-TPC code. KIT Scientific Reports 7642 (2013). https://publikationen.bibliothek.kit.edu/1000034375
-- [Franza 2013 (FED)] F. Franza, L.V. Boccaccini, A. Ciampichetti, M. Zucchetti. Tritium transport analysis in HCPB DEMO blanket with the FUS-TPC code. Fusion Engineering and Design 88 (2013). https://doi.org/10.1016/j.fusengdes.2013.05.045 (record only; one index gives pages 2444-2447, another 652-656)
-- [Franza 2012] F. Franza, A. Ciampichetti, I. Ricapito, M. Zucchetti. A model for tritium transport in fusion reactor components: the FUS-TPC code. Fusion Engineering and Design 87, 299-302 (2012). https://doi.org/10.1016/j.fusengdes.2012.01.002 (record only)
+- [Franza 2013] F. Franza. Tritium transport analysis in HCPB DEMO blanket with the FUS-TPC code. KIT Scientific Reports 7642 (2013). https://publikationen.bibliothek.kit.edu/1000034375 . A journal version of the same work, by F. Franza, L.V. Boccaccini, A. Ciampichetti, M. Zucchetti, is in Fusion Engineering and Design 88 (2013), https://doi.org/10.1016/j.fusengdes.2013.05.045
+- [Franza 2012] F. Franza, A. Ciampichetti, I. Ricapito, M. Zucchetti. A model for tritium transport in fusion reactor components: the FUS-TPC code. Fusion Engineering and Design 87, 299-302 (2012). https://doi.org/10.1016/j.fusengdes.2012.01.002
 - [Narcisi 2024] V. Narcisi, A. Santucci. Analysis of the integral zeolite molecular sieve process for helium CPS application. Fusion Engineering and Design 202, 114321 (2024). Read at https://iris.enea.it/bitstream/20.500.12079/82808/1/Analysis%20of%20the%20integral%20zeolite%20molecular%20sieve%20process%20for%20helium%20CPS%20application.pdf (full text read)
 - [Schwenzer 2023] J.C. Schwenzer, A. Santucci, C. Day. Modeling of the HCPB helium coolant purification system for EU-DEMO: process simulations of molecular sieves and NEG sorbents. Fusion Science and Technology 79, 1208-1218 (2023). https://doi.org/10.1080/15361055.2023.2189550 (full text read, open copy at https://publikationen.bibliothek.kit.edu/1000158618)
 - [Narcisi 2025] V. Narcisi, D. Diamanti, D. Martelli, A. Santucci. First experimental results of HYDREX operation in hydrogen removal from helium for fusion applications. Fusion Engineering and Design 215, 114936 (2025). https://doi.org/10.1016/j.fusengdes.2025.114936 (full text read, open copy at https://iris.enea.it/retrieve/d1f9327f-d1b1-4f29-9d9f-a0a807ff236f/First%20experimental%20results%20of%20HYDREX%20operation%20in%20hydrogen%20removal%20from%20%20helium%20for%20fusion%20applications.pdf)

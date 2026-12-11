@@ -9,14 +9,8 @@ receives: "Contaminated air of a room or building after a release"
 sends: "Cleaned air back to the room or to the stack (FC-18); collected tritiated water to water detritiation (FC-15)"
 technologies:
   - key: A
-    name: "Well-mixed room with recirculating clean-up"
-    anchor: model-a-well-mixed-room-with-recirculating-clean-up
-    how: "One mixed air volume is drawn through a detritiation unit of fixed single-pass efficiency."
-    reported: "Over 99.9 % single-pass collection by the TSTA room air clean-up system, in tests without tritium (measurement)."
-    blocks: []
-  - key: B
     name: "Room with HT to HTO conversion and wall soaking"
-    anchor: model-b-room-with-ht-to-hto-conversion-and-wall-soaking-recommended
+    anchor: model-a-room-with-ht-to-hto-conversion-and-wall-soaking
     how: "HT in the air converts to HTO, and both soak into the wall paint and come back out, which gives the clean-up a long tail."
     reported: "Residual wall contamination in a 12 m3 caisson depended on initial humidity and was removed quickly by adding water vapour (measurement)."
     blocks: ["AirDetritiationRoom"]
@@ -31,105 +25,7 @@ What differs is the physics of the room. Released HT slowly converts to HTO, and
 
 ## L1 model options
 
-### Model A: Well-mixed room with recirculating clean-up
-
-Idea: one perfectly mixed volume, a source term, and a detritiation unit that returns air cleaned by a fixed single-pass efficiency. This is own construction from a standard mixed-volume balance; no source gave it in this exact form.
-
-State variables: `C` airborne tritium concentration (optionally one each for HT and HTO).
-
-Room balance (own construction):
-
-$$
-V\,\frac{dC}{dt} = S(t) - \eta\,Q\,C - Q_{leak}\,C - \lambda_d\,V\,C
-$$
-
-::source[own construction]{status=own}
-
-Single-pass efficiency from the unit's detritiation factor (definition):
-
-$$
-\eta = 1 - \frac{1}{\mathrm{DF}}
-$$
-
-::source[own construction]{status=own}
-
-Clean-up time constant and decay after a puff release (solution of the balance with S = 0 and negligible leak and decay; for eta = 1 it is the integral of the ideal ventilation law of [Kobayashi 2002, Eq. 1]):
-
-$$
-C(t) = C_0\,\exp\!\left(-\frac{t}{\tau_c}\right), \qquad \tau_c = \frac{V}{\eta\,Q}
-$$
-
-::source[own construction, built on Kobayashi 2002 eq. 1]{status=own}
-
-Tritium discharged to the stack through the unit (own construction):
-
-$$
-\dot{m}_{stack} = (1 - \eta)\,Q\,C
-$$
-
-::source[own construction]{status=own}
-
-| Symbol | Meaning | Typical value | Source |
-|---|---|---|---|
-| `V` | room volume | 30 m3 glovebox; 12 m3 CATS caisson; 3000 m3 TSTA cell; 51 000 m3 ITER containment volume | [ITER PDD 2001, 3.1]; [Hayashi 2002, abstract]; [Carlson 1997, abstract]; [ITER PDD 2001, 3.1] |
-| `Q` | clean-up flow | 150 m3/h glovebox ADS; 4500 m3/h standby ADS; 4500 m3/h hot cell ADS; 3000 m3/h standby vent DS | [ITER PDD 2001, 3.1] |
-| `Q` (CATS) | ventilation in the confinement test | 50 m3/h | [Hayashi 2002, abstract] |
-| `eta` | single-pass tritium collection | > 99.9 % (TSTA ETC, tests without tritium) | [Carlson 1985, abstract] |
-| `DF` | standby atmosphere detritiation system, design | > 1e3 | [ITER PDD 2001, 3.1] |
-| `Q_leak` | containment air leakage | 10 vol%/day at 2 bar(abs) | [ITER PDD 2001, 3.1] |
-| `C_0` | release size examples | 1 Ci into 3000 m3 (TSTA); about 3 GBq into 12 m3 (CATS); 100 g in a 30 m3 glovebox (ITER design case) | [Carlson 1997, abstract]; [Hayashi 2002, abstract]; [ITER PDD 2001, 3.1] |
-| occupancy limit | 1 DAC of HTO, 10 microSv/h unprotected | 3.1e5 Bq/m3 | [ITER PDD 2001, 5] |
-
-Check against a design statement (own arithmetic): for the ITER glovebox, tau_c = 30/150 = 0.2 h, so 99.9 % removal takes 6.9 tau_c = 1.4 h. The design document says 99.9 % recovery "in a few hours" [ITER PDD 2001, 3.1].
-
-What it shows that a residence time cannot: the clean-up time is set by V/Q and the unit efficiency, so room size and system capacity become design inputs. It also separates what is captured from what goes up the stack.
-
-Main limitation: pure exponential decay. Real rooms show a slow tail from surfaces, and large rooms are not well mixed; CATS and TSTA results were compared with 3-D flow codes [Hayashi 2002, abstract; Carlson 1997, abstract].
-
-#### The same relations in Python
-
-```python title="Well-mixed room as functions"
-import numpy as np
-
-
-def room_rate(c, source, eta, q, q_leak, vol, lam_d=0.0):
-    """Well-mixed room balance, dC/dt [mol/m3/s]."""
-    return (source - eta * q * c - q_leak * c - lam_d * vol * c) / vol
-
-
-def cleanup_time(vol, eta, q):
-    """Clean-up time constant tau_c = V / (eta Q) [s]."""
-    return vol / (eta * q)
-
-
-def stack_rate(c, eta, q):
-    """Tritium sent to the stack through the unit, (1 - eta) Q C [mol/s]."""
-    return (1 - eta) * q * c
-
-
-# ITER glovebox: 30 m3 cleaned at 150 m3/h by a unit of DF 1e3
-tau_c = cleanup_time(30.0, 1 - 1e-3, 150.0 / 3600)
-print(
-    f"tau_c = {tau_c / 3600:.2f} h, 99.9 % removed after {np.log(1e3) * tau_c / 3600:.1f} h"
-)
-```
-
-#### As a PathSim block
-
-No block implements Model A on its own. `AirDetritiationRoom` (Model B) with no walls and no conversion comes close, with one difference: its clean-up unit draws $Q C$ out of the room, recovers $\eta Q C$ and exhausts the rest, so its time constant is $V / Q$ rather than $V / (\eta Q)$. For $\eta$ near one the two agree.
-
-#### Built or operated
-
-- TSTA, Los Alamos: the room air tritium removal system for the 3000 m3 test cell collected over 99.9 % in a single pass in tests without tritium [Carlson 1985, abstract only]. A later study followed a 1 Ci release into the cell [Carlson 1997, abstract only].
-- JET torus hall: ventilation at one air change per day held tritium from permeation at about 0.3 MBq/m3, close to 80 % HTO, with routine stack discharges of 10 GBq/day [Patel 1999]. For a 1997 neutral beam injector repair the exhaust detritiation system ventilated the work enclosure, with suited entries at up to 100 DAC [Patel 1999].
-
-#### Further reading
-
-- [Carlson 1985]: operation of the TSTA room air clean-up system.
-- [Patel 1999]: room and enclosure tritium levels, ventilation and detritiation during JET tritium operation.
-- [Edao 2019]: a scrubber column for the ITER room atmosphere detritiation system, tested at 1/5 scale.
-
-### Model B: Room with HT to HTO conversion and wall soaking (recommended)
+### Model A: Room with HT to HTO conversion and wall soaking
 
 Idea: the Holland and Jalbert test-cell model, as documented in the TMAP8 validation case val-2c. The air is well mixed, T2 and HT convert to HTO, and both elemental and oxide forms dissolve into the wall paint and come back out. For L1 the paint diffusion is lumped into one wall node per species.
 
@@ -193,6 +89,14 @@ $$
 
 ::source[own construction]{status=own}
 
+A published single-node alternative for a stainless steel wall: the room balance of each water vapour species j (H2O, HTO, T2O) with ventilation flow F, Freundlich adsorption on the wall area A and first-order desorption of the adsorbed amount q_j, fitted to the CATS caisson [Kobayashi 2002, Eq. 2]. The share W_j / sum W_j is what makes added water vapour strip the adsorbed HTO:
+
+$$
+\frac{dW_j}{dt} = -W_j \frac{F}{V} - k_a A \frac{W_j}{\sum_{j=1}^{3} W_j} \left( \sum_{j=1}^{3} C_j \right)^{0.53} + k_d q_j
+$$
+
+::source[Kobayashi 2002, eq. 2]{status=verified}
+
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
 | `V` | enclosure volume | 0.96 m3 | [TMAP8 val-2c, from Holland 1986] |
@@ -201,23 +105,27 @@ $$
 | initial T2 | released inventory per volume | 10 Ci/m3 | [TMAP8 val-2c, from Holland 1986] |
 | `T` | temperature | 303 K | [TMAP8 val-2c, from Holland 1986] |
 | purge humidity | ambient air, 20 % relative humidity | 714 Pa water | [TMAP8 val-2c] |
-| `K^0` | conversion rate constant | 2.0e-10 m3/Ci/s (TMAP4 value); 2.8e-11 after calibration | [TMAP8 val-2c] |
-| `D^e` | diffusivity of T2, HT in paint | 4.0e-12 m2/s | [TMAP8 val-2c, from Holland 1986] |
-| `D^w` | diffusivity of HTO, H2O in paint | 1.0e-14 m2/s (1.7e-14 calibrated) | [TMAP8 val-2c] |
-| `K_S^e` | solubility of elemental species in paint | 4.0e19 1/m3/Pa (TMAP4 value); 2.5e16 calibrated | [TMAP8 val-2c] |
-| `K_S^w` | solubility of water species in paint | 6.0e24 1/m3/Pa (TMAP4 value); 9.9e20 calibrated | [TMAP8 val-2c] |
+| `K^0` | conversion rate constant | 2.0e-10 m3/Ci/s (TMAP4 value); 2.833e-11 calibrated | [TMAP8 val-2c, calibrated parameters table] |
+| `D^e` | diffusivity of T2, HT in paint | 4.0e-12 m2/s (3.864e-12 calibrated) | [TMAP8 val-2c, from Holland 1986; calibrated parameters table] |
+| `D^w` | diffusivity of HTO, H2O in paint | 1.0e-14 m2/s (1.737e-14 calibrated) | [TMAP8 val-2c, calibrated parameters table] |
+| `K_S^e` | solubility of elemental species in paint | 4.0e19 1/m3/Pa (TMAP4 value); 2.514e16 calibrated | [TMAP8 val-2c, calibrated parameters table] |
+| `K_S^w` | solubility of water species in paint | 6.0e24 1/m3/Pa (TMAP4 value); 9.862e20 calibrated | [TMAP8 val-2c, calibrated parameters table] |
+| `k_a`, `k_d` | Freundlich adsorption and desorption rates of tritiated water on SS 304, fitted to CATS | 2.26e-9 m/s; 2.68e-5 1/s | [Kobayashi 2002, Figs. 6 and 7] |
 | tail check | hot cell from 500 DAC to 1 DAC at full ADS capacity | about 5 days, limited by wall decontamination | [ITER PDD 2001, 3.1] |
 | source check | divertor cassette outgassing in hot cell | about 18 Ci/h, giving 500 DAC = 1.6e8 Bq/m3 | [ITER PDD 2001, 3.1] |
 
 Timescales (own arithmetic from the table): l^2/D is about 1.8 h for elemental tritium and about 30 days for HTO. The air exchange time V/f in the experiment is 1.8 h. So HTO soaking, not ventilation, controls the tail.
 
-What it shows that a residence time cannot: the two-slope clean-up curve, the rise and fall of HTO from an HT release, and re-contamination of the air after the system is switched off. It also gives the chemical form sent to the detritiation unit and the residual wall inventory. Humidity matters: CATS tests found the residual wall contamination depended on initial humidity, and that adding water vapour stripped it quickly [Kobayashi 2002].
+What it shows that a residence time cannot: the two-slope clean-up curve, the rise and fall of HTO from an HT release, and re-contamination of the air after the system is switched off. It also gives the chemical form sent to the detritiation unit and the residual wall inventory. Humidity matters: CATS tests found the residual wall contamination depended on initial humidity, and that adding water vapour stripped it quickly [Kobayashi 2002]. At 7300 to 10 000 ppm of water the released tritium was removed as fast as ideal ventilation predicts, within 180 to 200 min at 36 and 50 m3/h; in dry air (0.5 to 27 ppm) removal took longer and left wall contamination, and in neither case did the clean-up flow rate change the residual level [Kobayashi 2002, sec. III.A].
 
 Main limitation: the solubilities and K^0 had to be recalibrated by orders of magnitude to fit one small experiment, and the fit error is still tens of percent [TMAP8 val-2c]. Surface parameters are material specific; one study ranked residual contamination as linoleum, epoxy, acrylic, butyl rubber, then stainless steel (search snippet, source not identified). The one-node wall cannot resolve the early fast uptake.
 
 #### The same relations in Python
 
 ```python title="Room conversion and wall node as functions"
+import numpy as np
+
+
 def conversion_rates(c_t2, c_ht, c_hto, k0):
     """T2 and HT conversion rates K1, K2 [Ci/m3/s for K0 in m3/Ci/s]."""
     total = 2 * c_t2 + c_ht + c_hto
@@ -249,7 +157,7 @@ With the calibrated rate constant only 4e-6 of the T2 converts to HTO per hour a
 
 #### As a PathSim block
 
-`AirDetritiationRoom` holds HT and HTO in the air and in one lumped paint node each, and differs from the equations above in four ways. T2 is folded into HT, so there is no T2 or H2O species and the conversion is $K_2$ with $c_{T_2} = 0$. The paint node uses the linear driving force above, with the paint concentration in equilibrium taken as $K_i c_i$ and $K_i = S R T$, as in the sorption law above and in the TMAP8 val-2c input file. The clean-up flow is an input, drawn out of the room as in Model A's block note. Leak and decay are losses.
+`AirDetritiationRoom` holds HT and HTO in the air and in one lumped paint node each, and differs from the equations above in four ways. T2 is folded into HT, so there is no T2 or H2O species and the conversion is $K_2$ with $c_{T_2} = 0$. The paint node uses the linear driving force above, with the paint concentration in equilibrium taken as $K_i c_i$ and $K_i = S R T$, as in the sorption law above and in the TMAP8 val-2c input file. The clean-up flow is an input: the clean-up unit draws $Q C$ out of the room, recovers $\eta Q C$ and exhausts the rest. Leak and decay are losses.
 
 ```python title="Run the block"
 from pathsim import Connection, Simulation
@@ -295,7 +203,7 @@ Three days after an HTO puff, 3e-5 of it is still in the cell, held in the paint
 
 #### Built or operated
 
-- CATS caisson, Tritium Process Laboratory, JAERI: a 12 m3 gas-tight box with releases of about 3 GBq at 50 m3/h ventilation [Hayashi 2002, abstract only]. Residual wall contamination depended on the initial humidity and was removed quickly by adding water vapour [Kobayashi 2002].
+- CATS caisson, Tritium Process Laboratory, JAERI: a 12 m3 stainless steel box with releases of 0.26 to 2.6 GBq of T2 (0.02 to 10 % as HTO) under 12 to 50 m3/h of ventilation. A monitor alarm closed the ventilation within 5 s and more than 98.5 % of the tritium stayed in the caisson; a 50 m3/h detritiation loop then cleaned it [Hayashi 2002, Table 1 and sec. III.B]. Residual wall contamination depended on the initial humidity and was removed quickly by adding water vapour [Kobayashi 2002].
 - The Holland and Jalbert test cell, 0.96 m3 with painted walls and a 0.54 m3/h purge, is the data set this model was fitted to [TMAP8 val-2c].
 - ITER design: a hot cell needs about 5 days to go from 500 DAC to 1 DAC at full system capacity, limited by wall decontamination [ITER PDD 2001, 3.1]. This is a design estimate, not a measurement.
 
@@ -306,13 +214,11 @@ Three days after an HTO puff, 3e-5 of it is still in the cell, held in the paint
 - [Simon 2025]: the TMAP8 test cell case with recalibrated parameters.
 - [Carlson 1997]: a tritium release into the TSTA experimental area compared with flow calculations.
 
-Recommendation: start with Model B in its lumped form, because the surface tail is the feature that decides re-entry time and Model A is recovered by setting the wall terms to zero.
-
 ## Unverified leads
 
-- [Kobayashi 2002] has an analytical room model with HTO adsorption and desorption on the wall that "agreed well" with CATS data. Its Eq. 2 adds a Freundlich adsorption term (exponent 0.53) and a desorption term for water vapour on the stainless steel wall to the ventilation law. The full text is now read, but that equation and its rate constants are not reproduced on this page yet. It is probably the best single-node surface model to adopt in place of the linear driving force term used here.
+- [Kobayashi 2002, Eq. 2] is now on the page with its fitted rate constants, but the equation for the adsorbed amount q_j is not printed in the paper, and the units of k_a (m/s) do not close with a concentration raised to the power 0.53. It is probably the best single-node surface model to adopt for stainless steel walls in place of the linear driving force term used here, once the q_j balance is found: the code is described in Iwai et al., Fusion Engineering and Design 54, 523 (2001), seen only in the reference list of [Kobayashi 2002].
 - TSTA clean-up performance: a search summary said the test cell air was brought below one DAC in about 260 min. The number could not be tied to a specific paper.
-- The TMAP8 page cites "Simon 2025" for the updated and calibrated case and TMAP4/TMAP7 verification reports (EGG-FSP-10347, 1992; INEEL/EXT-04-01657, 2008). [Simon 2025] is now read and prints the equations above in its section 4.3. Both reports were opened: their val-2c sections print only the two reaction formulae and no rate equations. The parameter values in the table were not rechecked against [Simon 2025].
+- The TMAP8 page cites "Simon 2025" for the updated and calibrated case and TMAP4/TMAP7 verification reports (EGG-FSP-10347, 1992; INEEL/EXT-04-01657, 2008). [Simon 2025] is now read and prints the equations above in its section 4.3. Both reports were opened: their val-2c sections print only the two reaction formulae and no rate equations. [Simon 2025, Tables 8 and 9] confirm V, f, l, the initial 10 Ci/m3, T, 714 Pa, D^e and the TMAP4 base values of K^0, D^w, K_S^e and K_S^w, but print an earlier calibration (K^0 = 2.891 x 2.0e-10 m3/Ci/s, D^w = 0.965e-14 m2/s, K_S^e = 1.885e-2 x 4.0e19 and K_S^w = 3.533e-4 x 6.0e24 1/m3/Pa for the delayed-injection case). The [TMAP8 val-2c] page states that its calibration was updated after [Simon 2025], with a new multi-objective function and more simulations, and that it improves on the published one. The page values are used here and were checked against the page source on 2026-12-11.
 - Paint sorption data: Ono, Tanaka, Yamawaki, "Sorption and desorption of tritiated water on paints" (OSTI record 5129933), and an HTO diffusivity in epoxy paint of 1.0e-16 m2/s quoted in a 2013 Fusion Science and Technology conference paper. Both seen as search summaries only.
 - Munakata et al. 2010 (CATS release of about 17 GBq with an object in the vessel) and Haange et al., Fusion Technology 1995, on ITER atmosphere detritiation design. Seen as search summaries only.
 - [Simon 2025, eq. 79] and the TMAP8 val-2c page print the sorption law with paint and enclosure concentrations swapped; the input file (test/tests/val-2c/val-2c_base.i, InterfaceSorption with the paint concentration as variable and the enclosure concentration as neighbour) puts the solubility on the gas side, as the page now does.
@@ -322,12 +228,9 @@ Recommendation: start with Model B in its lumped form, because the surface tail 
 
 - [Carlson 1985] Carlson R.V., Damiano F.A., Binning K.E., "Operation of the Room Air Tritium Removal System at the Tritium Systems Test Assembly", Fusion Technology 8(2), 2190-2195, 1985. https://doi.org/10.13182/FST85-A24607 (abstract only)
 - [Carlson 1997] Carlson R., Willms S., Hayashi T., O'hira S., Okuno K., "Study of Tritium Released into the Tritium System Test Assembly Experimental Area", abstract, 17th IEEE/NPSS Symposium on Fusion Engineering (SOFE), 1997. https://aries.pppl.gov/LIB/MEETINGS/9710-SOFE97/ABS/carlson.html (abstract only; conference name inferred from the URL)
-- [Edao 2019] Edao Y., Kurata R., Iwai Y., Isobe K., Yamanishi T., Hayashi T., Willms S., "Qualification tests for detritiation to validate scrubber column technology for use at ITER DS with a pilot-scale scrubber column", 12th International Conference on Tritium Science and Technology (Tritium 2019), 2019. https://repo.qst.go.jp/records/78370 (abstract only)
-- [Hayashi 2002] Hayashi T., Kobayashi K., Iwai Y., Asanuma N., O'hira S., Nishi M.F., "Tritium Confinement Demonstration Using Caisson Assembly for Tritium Safety Study at TPL/JAERI", Fusion Science and Technology 41(3), 647-651, 2002. https://doi.org/10.13182/FST02-A22667 (abstract only)
+- [Hayashi 2002] Hayashi T., Kobayashi K., Iwai Y., Asanuma N., O'hira S., Nishi M.F., "Tritium Confinement Demonstration Using Caisson Assembly for Tritium Safety Study at TPL/JAERI", Fusion Science and Technology 41(3), 647-651, 2002. https://doi.org/10.13182/FST02-A22667 (full text read)
 - [Holland 1986] Holland D.F., Jalbert R.A., "A model for tritium concentration following tritium release into a test cell and subsequent operation of an atmospheric cleanup system", Proc. 11th Symposium on Fusion Engineering, Austin TX, IEEE Cat. No. CH2251-7, Vol. 1, 638-643, 1986. Not opened; bibliographic data from the TMAP8 bibliography file, https://github.com/idaholab/TMAP8/blob/main/doc/content/bib/tmap8.bib
 - [ITER PDD 2001, 3.1] ITER, "Plant Description Document, Chapter 3.1 Tritium Plant and Detritiation", ITER G A0 FDR 1 01-07-13 R1.0, 2001. https://www.fusion.qst.go.jp/ITER/FDR/PDD/PDD_3_1_Tritium.pdf (full text read)
-- [ITER PDD 2001, 5] ITER, "Plant Description Document, Chapter 5 Safety", ITER G A0 FDR 1 01-07-13 R1.0, 2001. https://www.fusion.qst.go.jp/ITER/FDR/PDD/PDD_5_Safety.pdf (full text read)
 - [Kobayashi 2002] Kobayashi K., Hayashi T., Iwai Y., Asanuma N., Nishi M., "Tritium Behavior Study for Detritiation of Atmosphere in a Room", Fusion Science and Technology 41(3), 673-677, 2002. https://doi.org/10.13182/FST02-A22672 (full text read)
-- [Patel 1999] Patel B., Campling D.C., Macheta P., Sandland K., Schofield P.A., "Health Physics Aspects of Tritium Operation at JET", preprint JET-P(99)05, submitted to Fusion Engineering and Design, 1999. https://scipub.euro-fusion.org/wp-content/uploads/2014/11/JETP99005.pdf (full text read as preprint)
 - [Simon 2025] Simon P.-C.A., Icenhour C.T., Singh G., Lindsay A.D., Bhave C.V., Yang L., Riet A.A., Che Y., Humrickhouse P., Shimada M., Calderoni P., "MOOSE-based Tritium Migration Analysis Program, Version 8 (TMAP8) for advanced open-source tritium transport and fuel cycle modeling", Fusion Engineering and Design 214, 114874, 2025. https://doi.org/10.1016/j.fusengdes.2025.114874 ; open copy https://www.osti.gov/servlets/purl/2567520 (full text read)
 - [TMAP8 val-2c] TMAP8 documentation, "val-2c: Test Cell Release Experiment", Idaho National Laboratory. https://mooseframework.inl.gov/TMAP8/verification_and_validation/val-2c.html ; source read at https://github.com/idaholab/TMAP8/blob/main/doc/content/verification_and_validation/val-2c.md (full page source read); input file https://github.com/idaholab/TMAP8/blob/main/test/tests/val-2c/val-2c_base.i and kernel https://github.com/idaholab/TMAP8/blob/main/src/interfacekernels/InterfaceSorption.C read

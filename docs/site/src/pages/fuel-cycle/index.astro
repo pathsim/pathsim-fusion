@@ -5,7 +5,7 @@ import FuelCycleMap from '../../components/FuelCycleMap.astro';
 <SectionIndex
   name="fuel-cycle"
   title="Fuel cycle"
-  lead="The tritium fuel cycle is split into eighteen components. Each has an L0 block, a residence time model, and one or more L1 models that replace it with lumped physics. A component page says what the component does, which technologies exist, and works through each model: equations, sources, typical values, Python and the PathSim block."
+  lead="The tritium fuel cycle is split into eighteen components. Each has an L0 block, a residence time model, and one or more L1 models that replace it with a physics-based one. A component page says what the component does, which technologies exist, and works through each model: equations, sources, typical values, Python and the PathSim block."
   groups={[
     {
       title: 'Inner fuel cycle',
@@ -19,7 +19,6 @@ import FuelCycleMap from '../../components/FuelCycleMap.astro';
       to: 1000,
       intro: 'The outer loop makes new tritium and keeps it inside the plant. The blanket breeds it, the extraction system recovers it, and the detritiation systems catch what permeates into coolants, rooms and vents before it reaches the stack. Its residence times are hours to days, so it sets how fast the plant becomes self-sufficient.',
     },
-  ]}
->
+  ]}>
   <FuelCycleMap />
 </SectionIndex>

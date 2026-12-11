@@ -20,12 +20,6 @@ technologies:
     how: "Cryogenic distillation resolved stage by stage, each stage a liquid hold-up in equilibrium with its vapour."
     reported: "JET sent 0.948 MPa m3 of hydrogen to the stack at well under 1 ppm tritium in 1997-98 (measurement); stage models give 592 g of tritium in the EU-DEMO ISS (model)."
     blocks: ["CryogenicDistillationColumn"]
-  - key: C
-    name: "Cyclic absorption separator (TCAP)"
-    anchor: model-c-cyclic-absorption-separator-tcap-or-tsa-alternative
-    how: "Palladium-packed columns are heated and cooled in cycles, and the isotopes separate chromatographically along the column."
-    reported: "In production at Savannah River since 1994; replacing the cryogenic still cut tritium emission by an order of magnitude (measurement)."
-    blocks: []
 ---
 ## What it is
 
@@ -45,13 +39,13 @@ Idea: treat each column as one hold-up whose two product compositions are tied t
 
 State variables: per column, the hold-up-averaged light-key mole fraction x_bar (or equivalently the tritium inventory); hold-up N_hold is a sized constant.
 
-Fenske relation between distillate and bottoms at total reflux, x being the mole fraction of the more volatile component [Fenske 1932, as printed in Halvorsen 2001, Eqs. 2.27-2.28]. Halvorsen writes the separation factor between top and bottom as S = (x_L/x_H)_T / (x_L/x_H)_B = alpha^N, with N_min = ln S / ln alpha; here S is written out for a binary mixture, x_H = 1 - x:
+Fenske relation between distillate and bottoms at total reflux, x being the mole fraction of the more volatile component. [Fenske 1932, eq. 1] prints it as the ratio of the two key components on plate n against plate 1, X_nA/X_nB = alpha^(n-1) X_1A/X_1B, at total reflux with constant alpha; solved for the number of steps N_min = n - 1 it is the form below. [Halvorsen 2001, Eqs. 2.27-2.28] writes the same separation factor as S = (x_L/x_H)_T / (x_L/x_H)_B = alpha^N; here S is written out for a binary mixture, x_H = 1 - x:
 
 $$
 N_{\min} = \frac{\ln\!\left[\left(\dfrac{x_D}{1-x_D}\right)\left(\dfrac{1-x_B}{x_B}\right)\right]}{\ln \alpha_{\mathrm{avg}}}
 $$
 
-::source[Halvorsen 2001, eqs. 2.27-2.28]{status=verified}
+::source[Fenske 1932, eq. 1, rearranged]{status=verified}
 
 Relative volatility from pure-component vapour pressures, for an ideal mixture obeying Raoult's law [Halvorsen 2001, Eq. 2.8]; this is the ideal limit of the vapour-liquid model in [Schwenzer 2024, section 4.2.2]:
 
@@ -77,10 +71,18 @@ $$
 
 ::source[Schwenzer 2024, eqs. 4.28-4.29]{status=verified}
 
-Lumped dynamic species balance (own construction; close it by taking x_bar as a weighted mean of x_D and x_B and solving the Fenske relation each step):
+Lumped dynamic species balance: the generic species balance of [Schwenzer 2024, eq. 4.2], d(z_i N)/dt = Delta(z_i F) + Delta Phi_i, for one hold-up of constant size with one feed, two products and no source term:
 
 $$
 N_{\mathrm{hold}}\,\frac{d\bar{x}}{dt} = F_{\mathrm{feed}}\,z_{\mathrm{feed}} - F_{\mathrm{top}}\,x_D - F_{\mathrm{bot}}\,x_B
+$$
+
+::source[Schwenzer 2024, eq. 4.2, rearranged]{status=verified}
+
+Closure (own construction): the hold-up-averaged fraction is a weighted mean of the two product fractions, which are tied by the Fenske relation and solved each step; w is a modelling choice, the block takes the distillate fraction:
+
+$$
+\bar{x} = w\,x_D + (1 - w)\,x_B
 $$
 
 ::source[own construction]{status=own}
@@ -114,12 +116,12 @@ $$
 | C1, C2 (K), C3 | vapour pressure constants | H2: 9.64596, 83.5177, 1.98042; HD: 11.5827, 109.419, 1.57756; HT: 12.7295, 123.995, 1.3444; D2: 12.6317, 130.249, 1.38962; DT: 14.2203, 147.349, 1.0495; T2: 15.8148, 164.486, 0.707997 | [Schwenzer 2024, Table B.2] after [Souers 1979] |
 | T_b | normal boiling points | H2 20.4, HD 22.1, HT 23.6, D2 23.7, DT 24.3, T2 25.0 K | [Xiao 2022] |
 | alpha | ideal relative volatility at 24 K | D2/DT 1.23, DT/T2 1.23, D2/T2 1.51, H2/HD 1.53, H2/HT 1.87, HT/D2 1.24 | own evaluation of the correlation above; not a published table |
-| - | measured correction | D2/DT and D2/T2 volatilities about 5 % below the ideal ratio | [Bartlit 1978] citing [Sherman 1976] |
+| - | measured correction | D2/DT and D2/T2 volatilities about 5 % below the ideal ratio (5 to 6 % in the conclusion), DT/T2 about 1 % below, at 23 to 27 K; a 5 % lower alpha cuts alpha - 1 by about 25 %. The ideal values tabulated there (D2/DT 1.248 at 23 K and 1.207 at 25 K; D2/T2 1.558 and 1.457) bracket the 24 K values above | [Sherman 1976, Table 1 and pp. 612-613] |
 | - | non-ideality | ideal method over-predicts mixture vapour pressure by about 10 % at 20 K; full model within 5 % | [Schwenzer 2024, section 4.2.2] citing [Sherwood 1984] |
 | HETP | height of a theoretical plate | 5 cm (TSTA 50 +/- 5 mm; ITER 5.5 cm; JET 6 cm) | [Bartlit 1978; Schwenzer 2022, Table VI] |
-| h_l | liquid hold-up fraction of packing volume | 15 % (ITER 10 %, JET 14.5 %, TSTA 10-15 %) | [Schwenzer 2022, Table VI] |
+| h_l | liquid hold-up fraction of packing volume | 15 % (ITER 10 %, JET 14.5 %, TSTA 10-15 %); measured at TSTA with D2: about 9.5 % at the design vapour velocity, against 15 % assumed in design | [Schwenzer 2022, Table VI]; [Sherman 1984, p. 627] |
 | v_gas | superficial vapour velocity that sets the cross-section A | 0.1 m/s (TSTA design 89 mm/s) | [Schwenzer 2022, Table VI; Bartlit 1978] |
-| - | reboiler liquid level | 10 cm (stable operation shown down to 7 cm) | [Schwenzer 2022] |
+| - | reboiler liquid level | 10 cm (stable operation shown down to 7 cm); TSTA stable at 2.5 cm against a 5.1 cm design level | [Schwenzer 2022]; [Sherman 1984, p. 627] |
 | n | equilibrium stages, columns 1-3, EU-DEMO | 42, 50, 35 | [Schwenzer 2024, Table A.1] |
 | RR, DTF | reflux ratio; distillate-to-feed ratio | 4, 4, 10; 0.9895, 0.94, 0.92 | [Schwenzer 2024, Table A.1] |
 | p | column pressure | 1.0e5, 0.95e5, 0.90e5 Pa (TSTA 101.35 kPa) | [Schwenzer 2024, Table A.1; Bartlit 1978] |
@@ -129,7 +131,7 @@ $$
 | A_QP, B_QP | equilibrator constants | HD 4.075, 19.456 K; HT 4.207, 75.316 K; DT 4.518, 166.588 K; see caveat below | [Schwenzer 2024, Table B.3] |
 | T_eq | equilibrator temperature | 300 K | [Schwenzer 2024, Table A.1] |
 | q_decay | decay heat load on the column | 1.95 W per mol T2 | [Schwenzer 2024] citing [Pillinger 1961] |
-| m_T | ISS tritium inventory | EU-DEMO 592 g (HCPB) or 613 g (WCLL); TSTA about 100 g of 170 g plant total | [Schwenzer 2022; Bartlit 1978] |
+| m_T | ISS tritium inventory | EU-DEMO 592 g (HCPB) or 613 g (WCLL); TSTA about 100 g of 170 g plant total, re-estimated from the measured hold-up as 69 g against 116 g in design | [Schwenzer 2022; Bartlit 1978]; [Sherman 1984, Table I] |
 | F | feed scale | TSTA 360 mol/day; EU-DEMO 0.60 + 0.22 + 7.1e-4 mol/s | [Bartlit 1978; Schwenzer 2024, section 5.2.8] |
 | - | time to steady state | product usable after about 20 h, full isotopologue steady state after more than 160 h; ITER cascade 1000 s or more | [Schwenzer 2024, section 5.2.8]; [ITER PDD 2001] |
 
@@ -232,8 +234,8 @@ About one part in a million of the tritium fed leaves with the protium at the to
 #### Built or operated
 
 - Savannah River ran a cryogenic still in two columns from 1967 to 2004, one a 20 ft column near liquid-hydrogen temperature at 900 torr. It stripped protium for the stack and split D-T into products, and needed operators around the clock [Xiao 2022].
-- The JET active gas handling system has three columns of 80, 80 and 100 stages. In inactive tests it gave protium above 99.9996 % and deuterium above 99.998 % purity. From June 1997 to February 1998 it processed 1.364 MPa m³ of gas with no unscheduled stoppages and raised tritium to up to 35 % [Bainbridge 1999].
-- The four-column system of the Tritium Systems Test Assembly at Los Alamos was designed for 360 mol/day [Bartlit 1978]. Its liquid hold-up, reboiler levels, pressure drop and product purity were measured with H/D mixtures [Sherman 1984, abstract only].
+- The JET active gas handling system has three columns of 80, 80 and 100 stages [Bainbridge 1999, Table 1]. In inactive tests it gave protium above 99.9996 % and deuterium above 99.998 % purity [Bainbridge 1999, Sec. 4.1]. From June 1997 to February 1998 it processed 1.364 MPa m³ of gas, mostly deuterium, with no unscheduled stoppages, sent 0.948 MPa m³ to the stack at well under 1 ppm tritium, and raised tritium to up to 35 % [Bainbridge 1999, Sec. 6].
+- The four-column system of the Tritium Systems Test Assembly at Los Alamos was designed for 360 mol/day [Bartlit 1978]. In five days of H/D operation in January 1983 its columns made protium with under 9 ppm HD and deuterium with under 2 ppm HD. The measured liquid hold-up (9.5 % of the packed volume) and the stable reboiler level (2.5 cm) cut the predicted tritium inventory from 116 g to 69 g [Sherman 1984, pp. 625-627 and Table I].
 
 #### Further reading
 
@@ -276,7 +278,7 @@ Parameters: as in the Model A table; virial and interaction parameters for the n
 
 What it shows that a residence time cannot: full isotopologue profiles, start-up transients, response to pulsed feeds, and the profile-dependent inventory of [Schwenzer 2022, Eq. 1].
 
-Main limitation: 35 to 50 stages times six species per column gives a stiff system [Kinoshita 1986]. Equal-molal-overflow can be badly wrong for H-T systems: one study reports a reboiler load error above 250 % [Kinoshita 1982, from abstract]. Compartment lumping needs validation against the full stage model.
+Main limitation: 35 to 50 stages times six species per column gives a stiff system [Kinoshita 1986]. Equal-molal-overflow can be badly wrong for H-T systems: with the latent-heat differences of H2, HT and T2 and the tritium decay heat neglected, one study overestimates the reboiler load by more than 250 % (23.5 W against 6.65 W) [Kinoshita 1982, p. 419 and Table X]. Compartment lumping needs validation against the full stage model.
 
 #### The same relations in Python
 
@@ -341,7 +343,7 @@ After 83 h the tritium leaving at the top is 2.4e-10 of the feed, and the column
 
 The hardware is that of Model A. Two results bear on the stage model.
 
-- Regulatory material-balance controls were added to the four-column TSTA cascade, tuned one by one, and shown to work together [Scott 1995, abstract only].
+- Regulatory material-balance controls (levels, flows, reboiler heat, pressure) were added to the four-column TSTA cascade, tuned one by one and run together: liquid levels stayed within 4 mm of setpoint through a 100 % change in feed flow. Composition control was not tested [Willms 1995, Sec. VI].
 - The JET columns were run far from their design feed, mainly deuterium instead of protium, and their operating parameters had to be reset for it [Bainbridge 1999].
 
 #### Further reading
@@ -350,65 +352,6 @@ The hardware is that of Model A. Two results bear on the stage model.
 - [Kinoshita 1986]: the dynamic stage equations and a fast integration method.
 - [Busigin 1995]: steady-state and dynamic simulation of the ITER ISS.
 - [Cristescu 2007]: ITER fuel cycle inventories, with the ISS as a dynamic cascade of four columns.
-
-### Model C: Cyclic absorption separator (TCAP or TSA alternative)
-
-Idea: for thermal-cycling absorption, the inventory follows from a material balance over the cycle. The column holds many cycles' worth of feed because only a small fraction is exchanged per cycle [Schwenzer 2022].
-
-State variable: column tritium inventory I.
-
-Effective residence time from cycle time and exchanged fraction, as used in [Schwenzer 2022], which gives the numbers in the text but no equation:
-
-$$
-\tau = \frac{t_{\mathrm{cycle}}}{f_{\mathrm{exch}}}, \qquad I = F_{\mathrm{feed}}\, x_{T}\, \tau
-$$
-
-::source[own construction, built on Schwenzer 2022 p. 668]{status=own}
-
-| Symbol | Meaning | Typical value | Source |
-|---|---|---|---|
-| t_cycle | cycle time | 30-60 min for comparable systems; 2380 s assumed for EU-DEMO | [Schwenzer 2022] citing [Heung 2011] |
-| f_exch | fraction of column inventory fed and extracted per cycle | 8 % | [Schwenzer 2022] |
-| tau | resulting residence time | 29 750 s | [Schwenzer 2022] |
-| - | inventory benefit claimed against cryogenic distillation | factor of about 90 | [Xiao 2022] |
-| - | scale-up target | up to 100 standard litres per minute | [Xiao 2022] |
-
-What it shows that a residence time cannot: it ties the residence time to cycle time and exchanged fraction, so heat-transfer improvements translate into inventory. Published 1-D column models exist [Ducret 2001; Zhou 2014] and a rate-based version is in [Schwenzer 2024, section 4.3.2].
-
-Main limitation: product compositions are inputs, not results. Getting them needs the 1-D column model.
-
-#### The same relations in Python
-
-```python title="Cycle-averaged hold-up as functions"
-def tcap_residence_time(t_cycle, f_exch):
-    """tau = t_cycle / f_exch [s]."""
-    return t_cycle / f_exch
-
-
-def tcap_inventory(f_feed, x_t, tau):
-    """I = F x_T tau, in the units of F times seconds."""
-    return f_feed * x_t * tau
-
-
-print(f"tau = {tcap_residence_time(2380, 0.08):.0f} s")
-```
-
-A 2380 s cycle that exchanges 8 % of the column gives the 29 750 s of [Schwenzer 2022].
-
-No block in the package yet for the ISS. The same cycle-averaged hold-up is the `IsotopeRebalancingUnit` of FC-7.
-
-#### Built or operated
-
-- TCAP has been in round-the-clock production at Savannah River since 1994. Replacing the cryogenic still with the first-generation TCAP cut tritium emission by an order of magnitude, and the current design holds almost two orders of magnitude less tritium than the still [Xiao 2022].
-- Palladium on kieselguhr was heat treated to fill the TCAP units of the Replacement Tritium Facility and Building 232-H, after particle breakdown restricted the flow in a laboratory unit [Mosley 1991, abstract only].
-- No temperature or pressure swing absorption unit for an ISS was found in operation.
-
-#### Further reading
-
-- [Xiao 2022]: TCAP principle, its development at Savannah River and the inventory comparison with distillation.
-- [Schwenzer 2022]: the cycle-time and exchanged-fraction estimate of TCAP inventory for EU-DEMO.
-- [Schwenzer 2024]: a rate-based column model of thermal cycling absorption (section 4.3.2).
-- [Mosley 1991]: the palladium on kieselguhr packing of the Savannah River units.
 
 ### Which to start with
 
@@ -420,7 +363,6 @@ Start with Model A, because it adds purity, cut and geometry-based inventory wit
 - A JAEA report titled "Derivation of Basic Equations for Rigorous Dynamic Simulation of Cryogenic Distillation Column for Hydrogen Isotope Separation" (2023) appeared in a library search result. Title only; authors and report number not confirmed. It may contain the stage equations I transcribed for Model B.
 - I recall Yamanishi and Kinoshita papers on column cascades and on HETP in JAERI columns, and Cristescu's TRENTA facility papers. None was confirmed in this session.
 - I recall Underwood and Gilliland shortcut correlations that would turn the Fenske minimum stage number into a finite-reflux estimate. Not confirmed here, so not used.
-- Pressure or temperature swing absorption as an ISS option is named in [Meschini 2023, Table 2] and ranked in [Day 2022]. I found no model or data for it.
 - The Table B.3 equilibrator constants are as printed in the thesis but need checking against their source, as noted above.
 
 ## References
@@ -429,25 +371,19 @@ Start with Model A, because it adds purity, cut and geometry-based inventory wit
 - [Schwenzer 2024] J. C. Schwenzer, "A Process Simulator for the Prediction and Optimization of the Operation of the Fuel Cycle of a Fusion Power Plant", Dissertation, Karlsruhe Institute of Technology (2024). https://doi.org/10.5445/IR/1000175224 (full text read)
 - [ITER PDD 2001] ITER Final Design Report, Plant Description Document, Chapter 3.1 "Tritium Plant and Detritiation", G A0 FDR 1 01-07-13 R1.0 (2001). https://www.fusion.qst.go.jp/ITER/FDR/PDD/PDD_3_1_Tritium.pdf (full text read)
 - [Bartlit 1978] J. R. Bartlit, W. H. Denton, R. H. Sherman, "Hydrogen isotope distillation for the Tritium Systems Test Assembly", Los Alamos Scientific Laboratory, LA-UR-78-1325, Third Topical Meeting on Technology of Controlled Nuclear Fusion (1978). https://www.osti.gov/servlets/purl/6715858 (scanned full text read; its Table III was not legible in my extraction, so only values stated in the running text are used)
-- [Sherman 1976] R. H. Sherman, J. R. Bartlit, R. A. Briesmeister, "Relative volatilities for the isotopic system deuterium-deuterium tritide-tritium", Cryogenics 16(10), 611-613 (1976). https://doi.org/10.1016/0011-2275(76)90198-3 (record only; result taken as quoted in Bartlit 1978)
+- [Sherman 1976] R. H. Sherman, J. R. Bartlit, R. A. Briesmeister, "Relative volatilities for the isotopic system deuterium-deuterium tritide-tritium", Cryogenics 16(10), 611-613 (1976). https://doi.org/10.1016/0011-2275(76)90198-3 (full text read)
 - [Souers 1979] P. C. Souers, "Cryogenic hydrogen data pertinent to magnetic fusion energy", Lawrence Livermore National Laboratory, UCRL-52628 (1979). https://doi.org/10.2172/6205719 (full text read: the three-constant form is its eq. 21 and the constants of its liquid-vapor table match Schwenzer 2024, Table B.2)
 - [Sherwood 1984] A. E. Sherwood, P. C. Souers, "Thermodynamics of Liquid Hydrogen Solutions", Nuclear Technology - Fusion 5(3), 350 (1984). https://doi.org/10.13182/FST84-A23110 (full text read)
-- [Fenske 1932] M. R. Fenske, "Fractionation of straight-run Pennsylvania gasoline", Industrial and Engineering Chemistry 24(5), 482 (1932). (not opened; the relation was read in Halvorsen 2001)
-- [Kinoshita 1982] M. Kinoshita, Y. Naruse, "Separation Characteristics of Cryogenic Distillation Column with a Feedback Stream for Separation of Protium Tritium Systems and Tritium", Fusion Science and Technology 2(3), 410-425 (1982). https://doi.org/10.13182/FST82-A20773 (abstract only)
+- [Fenske 1932] M. R. Fenske, "Fractionation of straight-run Pennsylvania gasoline", Industrial and Engineering Chemistry 24(5), 482-485 (1932). (full text read)
+- [Kinoshita 1982] M. Kinoshita, Y. Naruse, "Separation Characteristics of Cryogenic Distillation Column with a Feedback Stream for Separation of Protium Tritium Systems and Tritium", Nuclear Technology - Fusion 2(3), 410-425 (1982). https://doi.org/10.13182/FST82-A20773 (full text read)
 - [Kinoshita 1984] M. Kinoshita, "An Efficient Simulation Procedure Especially Developed for Hydrogen Isotope Distillation Columns", Fusion Science and Technology 6(3), 574-583 (1984). https://doi.org/10.13182/FST84-A23139 (full text read)
 - [Kinoshita 1986] M. Kinoshita, "Drastic Reduction of Computing Time in Dynamic Simulation for Hydrogen Isotope Distillation Columns", Fusion Science and Technology 9(3), 492-498 (1986). https://doi.org/10.13182/FST86-A24736 (full text read)
 - [Busigin 1988] A. Busigin, S. K. Sood, "FLOSHEET - A Computer Program for Simulating Hydrogen Isotope Separation Systems", Fusion Technology 14, 529 (1988). https://doi.org/10.13182/FST88-A25187 (full text read)
 - [Busigin 1995] A. Busigin, S. K. Sood, "Steady State and Dynamic Simulation of the ITER Hydrogen Isotope Separation System", Fusion Technology 28(3P1), 544 (1995). https://doi.org/10.13182/FST95-A30459 (full text read)
 - [Xiao 2022] X. Xiao, H. T. Sessions, R. Rabun, "Advanced Isotope Separation Technology for Fusion Fuel", Fusion Science and Technology 78(3) (2022). https://doi.org/10.1080/15361055.2021.1982331 ; accepted manuscript read at https://www.osti.gov/servlets/purl/1846758
-- [Heung 2011] L. K. Heung, H. T. Sessions, X. Xiao, "TCAP Hydrogen Isotope Separation Using Palladium and Inverse Columns", Fusion Science and Technology 60(4), 1331 (2011). https://doi.org/10.13182/FST11-T39 (not opened; cited through Schwenzer 2022 and Xiao 2022)
-- [Ducret 2001] D. Ducret, A. Ballanger, J. Steimetz, C. Laquerbe, O. Baudouin, P. Sere Peyrigain, "Hydrogen isotopes separation by thermal cycling absorption process", Fusion Engineering and Design 58-59, 417 (2001). https://doi.org/10.1016/S0920-3796(01)00475-6 (not opened; cited through Schwenzer 2024)
-- [Zhou 2014] J. Zhou, X. Zhang, S. Hao, W. Huang, "Dynamic simulation of Thermal Cycling Absorption Process with twin columns for hydrogen isotopes separation", International Journal of Hydrogen Energy 39(25), 13873 (2014). https://doi.org/10.1016/j.ijhydene.2014.04.025 (not opened; cited through Schwenzer 2024)
 - [Pillinger 1961] W. L. Pillinger, J. J. Hentges, J. A. Blair, "Tritium Decay Energy", Physical Review 121, 232 (1961). https://doi.org/10.1103/PhysRev.121.232 (not opened; value as quoted in Schwenzer 2024)
-- [Meschini 2023] S. Meschini, S. E. Ferry, R. Delaporte-Mathurin, D. G. Whyte, "Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants", Nuclear Fusion 63 (2023) 126005. https://doi.org/10.1088/1741-4326/acf3fc (full text read from https://iris.polito.it/handle/11583/2995586)
-- [Day 2022] C. Day et al., "The pre-concept design of the DEMO tritium, matter injection and vacuum systems", Fusion Engineering and Design 179 (2022) 113139. https://doi.org/10.1016/j.fusengdes.2022.113139
 - [Bainbridge 1999] N. Bainbridge et al., "Operational Experience with the JET AGHS Cryodistillation System during and after DTE1", JET Joint Undertaking, JET-P(98)87 (1999), preprint submitted to Fusion Engineering and Design. https://scipub.euro-fusion.org/wp-content/uploads/2014/11/JETP98087.pdf (full text read)
-- [Sherman 1984] R. H. Sherman, J. R. Bartlit, D. K. Veirs, "Experimental results from hydrogen/deuterium distillations at the Tritium Systems Test Assembly", Fusion Technology 6(3) (1984). https://www.osti.gov/biblio/6485034 (abstract only)
-- [Scott 1995] W. R. Scott, R. H. Sherman, S. P. Cole, J. B. Riggs, K. Okuno, "Demonstration of regulatory process controls on the TSTA cryogenic distillation system", Fusion Technology 28(3P1) (1995). https://www.osti.gov/biblio/196716 (abstract only)
-- [Mosley 1991] W. C. Mosley, "Pd/k for RTF and 232-H TCAP units", Westinghouse Savannah River Company, WSRC-TR-90-554 (1991). https://www.osti.gov/biblio/10133984 (abstract only)
+- [Sherman 1984] R. H. Sherman, J. R. Bartlit, D. K. Veirs, "Experimental results from hydrogen/deuterium distillations at the Tritium Systems Test Assembly", Fusion Technology 6(3), 625-628 (1984). https://www.osti.gov/biblio/6485034 (full text read)
+- [Willms 1995] R. S. Willms, R. H. Sherman, S. P. Cole, J. B. Riggs, K. Okuno, "Demonstration of regulatory process controls on the TSTA cryogenic distillation system", Fusion Technology 28(3P1), 778-784 (1995). https://doi.org/10.13182/FST95-A30499 (full text read)
 - [Halvorsen 2001] I. J. Halvorsen, "Minimum Energy Requirements in Complex Distillation Arrangements", Dr. ing. thesis 2001:43, Norwegian University of Science and Technology (2001). https://hdl.handle.net/11250/244482 (full text read from https://skoge.folk.ntnu.no/publications/thesis/2001_halvorsen/ThesisHalvorsen2001-www.pdf)
 - [Cristescu 2007] I. R. Cristescu et al., "Tritium inventories and tritium safety design principles for the fuel cycle of ITER", Nuclear Fusion 47, S458 (2007). https://doi.org/10.1088/0029-5515/47/7/S08 (full text read)

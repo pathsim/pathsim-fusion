@@ -17,7 +17,7 @@ technologies:
     name: "Liquid primary side, series-resistance tube bank"
     anchor: model-b-liquid-primary-side-tube-bank-with-series-resistance-pbli-or-flibe
     how: "Tritium crosses the liquid film, the solubility jump and the tube wall; integrating along the tube gives the lost fraction."
-    reported: "Up to 15 % of MSRE tritium calculated to reach the radiator cooling air, roughly confirmed by measurement."
+    reported: "Up to 15 % of MSRE tritium calculated to reach the radiator cooling air; 8 to 12 % found there."
     blocks: ["PermeatorAgainstVacuum"]
   - key: C
     name: "Double-wall tube with swept gap"
@@ -90,19 +90,20 @@ $$
 
 ::source[Alberghi 2022, eq. 10 (PoliTO postprint)]{status=verified}
 
-Here c* is the dimensionless downstream-face concentration.
+Here c* is the dimensionless downstream-face concentration. The regime number and the same relation come from [Ali-Khan 1978]: its eq. 9 defines $W' = 2\sigma k_r x_0 K_s \sqrt{p_1}/D$, which is the $W$ above with $K_r = 2\sigma k_r$ ($k_r$ there counts H$_2$ molecules released, $\sigma$ is the roughness), and its eq. 16, $W' u^2 = \sqrt{1 - u^2} - u$, gives the quartic when squared. Its Table 1 lists the scaled flux, 0.296 at $W' = 1$.
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
 | W bounds | surface-limited below about 7e-2; diffusion-limited above about 4e2 | - | [Alberghi 2022] |
 | PRF | permeation reduction factor, oxide layer on helium channels | 10 used; 1-100 in earlier assessments | [Franza 2013] |
+| PRF (measured) | Incoloy 800 oxidised in steam for 150 days | 41 at 520 °C; 148 at 725 °C; 167 to about 500 at 660 °C | [Bell 1979, Table 2] |
 | SG regime | assumed for oxidised steam-generator tubes | surface-limited | [Franza 2013, Table 4-3] |
 | p_HT | allowed HT pressure in EU-DEMO helium coolant | 0.04 Pa | [Narcisi 2024] |
 | tau_HX | L0 heat-exchanger residence time, ARC, for comparison | 1000 s | [Meschini 2023, Table 4] |
 
 **What it shows that a residence time cannot.** Losses scale with p^0.5 or with p depending on regime. That decides whether adding H2 to the coolant or lowering the tritium level is effective. Franza notes that applying a PRF to a surface-limited model has no physical meaning; the model makes this explicit [Franza 2013].
 
-**Main limitation.** One wall temperature for the whole exchanger, although permeability varies strongly along a real unit. The origin of W as the regime parameter is [Ali-Khan 1978], as cited by Alberghi; that paper has not been read.
+**Main limitation.** One wall temperature for the whole exchanger, although permeability varies strongly along a real unit. [Franza 2013] takes oxidised steam-generator tubes as surface-limited, while [Bell 1979] reports that tritium permeation through oxide layers goes with the 0.5 power of pressure, not the first power (p. 4), so the regime of an oxidised wall is not settled.
 
 #### The same relations in Python
 
@@ -177,8 +178,8 @@ print(
 
 #### Built or operated
 
-- Helium-cooled fission reactors have operated steam generators with a tritium-bearing primary. A tritium code for very high temperature reactors, with heat exchanger permeation as a main path, was verified against data based on the Peach Bottom reactor [Oh 2009].
-- Oxide layers formed on steam-generator alloys reduced permeation by two to three orders of magnitude in laboratory tests; the authors caution that this may not hold in operating steam generators [Bell 1979].
+- Helium-cooled fission reactors have operated steam generators with a tritium-bearing primary. TPAC, a tritium code for very high temperature reactors with heat exchanger permeation as the main path, was checked against the Peach Bottom HTGR: its permeation model against rates measured on the steam-generator tubing at end of life (Sec. 5.2), and its primary-coolant tritium concentration against the 1974 measurements, which ranged from about 2e-6 to 3e-4 µCi/cm³; the computed values fall in the upper part of that range (Sec. 5.5) [Oh 2009].
+- Oxide layers formed on steam-generator alloys reduced permeation by two to three orders of magnitude in laboratory tests; the authors caution that this may not hold in operating steam generators [Bell 1979, abstract and Table 2].
 - No fusion steam generator has operated.
 
 #### Further reading
@@ -295,8 +296,8 @@ A barrier enters the diffusion-limited branch by replacing Phi_s with Phi_s / PR
 | Phi_s (RAFM) | wall permeability | 8.72e-8 exp(-41800/RT) mol m-1 s-1 Pa-0.5 | [Humrickhouse 2015, eq. 28] |
 | K_l, D_l (PbLi) | bounds, see FC-10 table | 1.26e-3 exp(-1350/RT) to 5.86e-2 mol m-3 Pa-0.5 | [Humrickhouse 2015, Table II] |
 | FLiBe / nickel properties | K_h, D_l, K_s, D_s, rho, mu | see FC-10 table | [Rader 2018, Table II] |
-| FLiBe tube example | d = 25.4 mm, wall 0.25 mm, v = 2.5 m/s, 973.15 K | Re = 20616, Sc = 595, Sh = 837, K_T = 0.171 mm/s, xi = 174 | [Rader 2018, Table III] |
-| PbLi tube example | d = 10 mm, wall 0.5 mm, v = 1.768 m/s, 743.15 K | Re = 1.385e5, Sc = 40.35, Sh = 1310, K_T = 0.414 mm/s, zeta = 0.503 | [Rader 2018, Table III] |
+| FLiBe tube example | d = 25.4 mm, wall 0.25 mm, v = 2.5 m/s, 973.15 K | Re = 20616, Sc = 595, Sh = 837, K_T = 0.171 mm/s, xi = 174 | [Rader 2018, Tables I and III] |
+| PbLi tube example | d = 10 mm, wall 0.5 mm, v = 1.768 m/s, 743.15 K | Re = 1.385e5, Sc = 40.35, Sh = 1310, K_T = 0.414 mm/s, zeta = 0.503 | [Rader 2018, Tables I and III] |
 | size reference | PWR steam generator: about 15000 tubes of 20.74 m | - | [Humrickhouse 2015, Table III] |
 | W, zeta regime map | liquid-limited if zeta well above 1 and W above 1/zeta | - | [Alberghi 2022, Table 1] |
 
@@ -328,7 +329,7 @@ print(
 )  # 0.478
 ```
 
-For one 20.74 m tube, the length of the PWR steam generator tubes in the size reference, the conditions of [Rader 2018, Table III] lose 20 % of the incoming tritium for FLiBe and 48 % for PbLi. This is own arithmetic with the tabulated values.
+For one 20.74 m tube, the length of the PWR steam generator tubes in the size reference, the conditions of [Rader 2018, Tables I and III] lose 20 % of the incoming tritium for FLiBe and 48 % for PbLi. This is own arithmetic with the tabulated values.
 
 #### As a PathSim block
 
@@ -338,8 +339,8 @@ No FC-13 block covers this model. A single-wall tube bank into a sink at zero pa
 
 #### Built or operated
 
-- MSRE, Oak Ridge (8 MW thermal, 1960s), with FLiBe-based salts in both loops [Forsberg 2017]. Calculations of its tritium distribution predicted up to 15 % in the radiator cooling air downstream of the coolant salt and more than 50 % in the fuel-pump off-gas; the measurements roughly agreed, except that the reactor cell held much less than calculated [Briggs 1970].
-- STAR facility, INL: tritium permeation through a nickel membrane into molten FLiBe measured at 500 to 700 °C [Calderoni 2008].
+- MSRE, Oak Ridge (8 MW thermal, 1960s), with FLiBe-based salts in both loops [Forsberg 2017]. Calculations of its tritium distribution predicted up to 15 % in the radiator cooling air downstream of the coolant salt, more than 50 % in the fuel-pump off-gas and up to 40 % in the reactor cell. The measured split was 58 to 65 % through the fuel-salt off-gas, 0 to 13 % to the reactor cell, about 1.5 % through the coolant-salt off-gas and 8 to 12 % in the radiator cooling air, with 12 to 25 % unaccounted for (p. 4). This agreed reasonably with the calculation except for the much smaller amount in the reactor cell [Briggs 1970].
+- STAR facility, INL: tritium permeation through a 2 mm nickel membrane into a layer of molten FLiBe, measured at 500 to 700 °C with an argon sweep above the salt; the steady flow gives the permeability and the transient the diffusivity of tritium in FLiBe [Calderoni 2008].
 - No PbLi heat exchanger operated with tritium was found.
 
 #### Further reading
@@ -347,10 +348,11 @@ No FC-13 block covers this model. A single-wall tube bank into a sink at zero pa
 - [Stempien 2016]: TRIDENT, a FLiBe tritium model with heat exchanger permeation, benchmarked on static-salt diffusion tests.
 - [Briggs 1970]: the calculated and measured tritium distribution of the MSRE.
 - [Calderoni 2008]: tritium transport properties of FLiBe measured at INL.
+- [Urgorri 2017]: a system-level DCLL tritium model in which the PbLi-water exchanger is a straight tube with a steel wall (21.8 m², 31.7 m³), discretised along its axis; it finds negligible permeation in the exchanger because of the high PbLi mass flow rate.
 
 ### Model C: Double-wall tube with swept annulus
 
-**Idea.** Two walls in series with a swept gap between them. The gap is a third well-mixed node whose tritium is carried to detritiation. No ready 0-D model was found; the gap is written as a stirred-tank node [Hattab 2026, eq. 23] fed and drained by the wall-flux relations above.
+**Idea.** Two walls in series with a swept gap between them. The gap is a third well-mixed node whose tritium is carried to detritiation. No ready 0-D model was found; the gap is written as a stirred-tank node [Hattab 2026, eq. 23] fed and drained by the wall-flux relations above. The resulting balance is **own construction**.
 
 **State variable.** Tritium partial pressure p_gap in the annulus (gas amount n_gap).
 
@@ -360,16 +362,19 @@ $$
 \frac{dn_{gap}}{dt} = A_1 J_1(C_B) - \frac{P_2 A_2}{PRF_2 \, \Delta x_2} \sqrt{p_{gap}} - \dot n_{sweep} \, \frac{p_{gap}}{p_{tot}}
 $$
 
-::source[Hattab 2026, eq. 23; outer wall from Franza 2013, eq. 3.23; mole fraction from Lienhard 2024, eq. 11.15]{status=verified}
+::source[own construction, built on Hattab 2026 eq. 23, Franza 2013 eq. 3.23 and Lienhard 2024 eq. 11.15]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
 | sweep options | vacuum, solid getter, or flowing fluid in the gap | qualitative | [Forsberg 2017] |
 | HX to detritiation path | present in the ARC fuel-cycle layout if the exchanger has active removal | qualitative | [Meschini 2023] |
+| sweep gas and getter bed | helium in a closed loop through a getter bed | eta_TGB = 99 % assumed | [Zhang 2018, eq. 27] |
 
 **What it shows that a residence time cannot.** The split of permeated tritium between recovered sweep stream and true loss, as a function of sweep rate.
 
-**Main limitation.** No published validation or parameter set located. Extra wall adds a temperature drop that the tritium model does not see [Forsberg 2017].
+A published model of the same gap, steady and one-dimensional along the tubes, is [Zhang 2018, eqs. 8-10]: the sweep-gas concentration changes along the annulus by the difference of the inner and outer wall fluxes, and a closed sweep loop returns the gas through a getter bed of efficiency $\eta_{TGB}$ (eq. 27).
+
+**Main limitation.** No validation of a double-wall exchanger as a whole located; [Zhang 2018] benchmarked its heat transfer and mass transport sub-models separately against other experiments, the latter within 23 to 44 %. Extra wall adds a temperature drop that the tritium model does not see [Forsberg 2017].
 
 #### The same relations in Python
 
@@ -452,7 +457,7 @@ Of the 25 % that leaves the PbLi, the sweep carries 94 % and 6 % crosses the out
 #### Further reading
 
 - [Colliva 2024]: thermal-hydraulic and tritium transport design of a double-wall exchanger for an ARC-class FLiBe loop with a supercritical water cycle.
-- [Zhang 2018]: coupled heat transfer and tritium transport model of a double-wall exchanger for salt-cooled reactors.
+- [Zhang 2018]: coupled heat transfer and tritium mass transport model of a double-wall natural-draft exchanger for the AHTR, with a helium sweep in the annulus, comparing plain and fluted tubes.
 - [Forsberg 2017]: sweep gas, getter and vacuum options for the gap.
 
 **Recommendation.** Start with model B, because the reference plant has a liquid primary side and the closed forms for PbLi and FLiBe already exist and are numerically verified.
@@ -464,7 +469,7 @@ Of the 25 % that leaves the PbLi, the sweep carries 94 % and 6 % crosses the out
 - Causey, Karnesky, San Marchi, "Tritium barriers and tritium diffusion in fusion reactors", Comprehensive Nuclear Materials 4, 511-549 (2012): seen only in the Rader 2018 reference list. It is the usual source for barrier PRF values; none were taken from it.
 - Measured PRF values for specific coatings (alumina, erbia, aluminide) were not checked in this session.
 - A Sherwood correlation for shell-side or compact (printed-circuit) exchangers in molten salt was not searched.
-- The Ohio State double-wall exchanger tritium code mentioned in Forsberg 2017 may be a ready model for model C; its publication was not located.
+- The Ohio State double-wall exchanger tritium code mentioned in Forsberg 2017 may be a ready model for model C. [Zhang 2018], from the group of X. Sun (now at Michigan), is a published double-wall model of this kind; whether it is the same code is not confirmed.
 
 ## References
 
@@ -477,12 +482,12 @@ Of the 25 % that leaves the PbLi, the sweep carries 94 % and 6 % crosses the out
 - [Hattab 2026] F. Hattab, Y. Igitkhanov, V. Narcisi, A. Santucci, F. Giannetti, G.V. Centomani, P.A. Staniec, R. Kembleton, T. Giegerich. Analysis and modelling of Inner Fuel Cycle performance using exhaust bypass and Direct Internal Recycling. Fusion Engineering and Design 225, 115668 (2026). https://doi.org/10.1016/j.fusengdes.2026.115668 (eq. 23 read)
 - [Lienhard 2024] J.H. Lienhard IV, J.H. Lienhard V. A Heat Transfer Textbook, 6th ed., v6.00 (2024). https://ahtt.mit.edu/wp-content/uploads/2024/04/AHTTv600.pdf (open textbook; eq. 11.15 read)
 - [Narcisi 2024] V. Narcisi, A. Santucci. Analysis of the integral zeolite molecular sieve process for helium CPS application. Fusion Engineering and Design 202, 114321 (2024). Read at https://iris.enea.it/bitstream/20.500.12079/82808/1/Analysis%20of%20the%20integral%20zeolite%20molecular%20sieve%20process%20for%20helium%20CPS%20application.pdf
-- [Ali-Khan 1978] I. Ali-Khan, K.J. Dietz, F.G. Waelbroeck, P. Wienhold. The rate of hydrogen release out of clean metallic surfaces. Journal of Nuclear Materials 76-77, 337-343 (1978). https://doi.org/10.1016/0022-3115(78)90167-8 (record only; cited via Alberghi 2022)
-- [Urgorri 2017] F.R. Urgorri, C. Moreno, E. Carella, D. Rapisarda, I. Fernandez-Berceruelo, I. Palermo, A. Ibarra. Tritium transport modeling at system level for the EUROfusion dual coolant lithium-lead breeding blanket. Nuclear Fusion 57, 116045 (2017). https://doi.org/10.1088/1741-4326/aa7f9d (models the heat exchanger as a steel membrane between PbLi and water; publisher page)
-- [Oh 2009] C.H. Oh, E.S. Kim. Development and verification of tritium analyses code for a very high temperature reactor. Idaho National Laboratory, INL/EXT-09-16743 (2009). https://www.osti.gov/biblio/969495 (abstract only)
-- [Bell 1979] J.T. Bell, J.D. Redman. Tritium permeation through steam generator materials. 14th Intersociety Energy Conversion Engineering Conference, CONF-790803-38, Oak Ridge National Laboratory (1979). https://www.osti.gov/biblio/6131119 (abstract only)
-- [Briggs 1970] R.B. Briggs. Calculation of the tritium distribution in the MSRE. Oak Ridge National Laboratory, CF-70-7-13 (1970). https://doi.org/10.2172/1524611 (abstract only)
-- [Calderoni 2008] P. Calderoni, P. Sharpe, M. Hara, Y. Oya. Measurement of tritium permeation in flibe (2LiF-BeF2). Fusion Engineering and Design 83, 1331-1334 (2008). https://doi.org/10.1016/j.fusengdes.2008.05.016 (abstract only, at https://www.osti.gov/biblio/920416)
+- [Ali-Khan 1978] I. Ali-Khan, K.J. Dietz, F.G. Waelbroeck, P. Wienhold. The rate of hydrogen release out of clean metallic surfaces. Journal of Nuclear Materials 76-77, 337-343 (1978). https://doi.org/10.1016/0022-3115(78)90167-8
+- [Urgorri 2017] F.R. Urgorri, C. Moreno, E. Carella, D. Rapisarda, I. Fernandez-Berceruelo, I. Palermo, A. Ibarra. Tritium transport modeling at system level for the EUROfusion dual coolant lithium-lead breeding blanket. Nuclear Fusion 57, 116045 (2017). https://doi.org/10.1088/1741-4326/aa7f9d
+- [Oh 2009] C.H. Oh, E.S. Kim. Development and verification of tritium analyses code for a very high temperature reactor. Idaho National Laboratory, INL/EXT-09-16743 (2009). https://www.osti.gov/biblio/969495
+- [Bell 1979] J.T. Bell, J.D. Redman. Tritium permeation through steam generator materials. 14th Intersociety Energy Conversion Engineering Conference, CONF-790803-38, Oak Ridge National Laboratory (1979). https://www.osti.gov/biblio/6131119
+- [Briggs 1970] R.B. Briggs. Calculation of the tritium distribution in the MSRE. Oak Ridge National Laboratory, CF-70-7-13 (1970). https://doi.org/10.2172/1524611
+- [Calderoni 2008] P. Calderoni, P. Sharpe, M. Hara, Y. Oya. Measurement of tritium permeation in flibe (2LiF-BeF2). Fusion Engineering and Design 83, 1331-1334 (2008). https://doi.org/10.1016/j.fusengdes.2008.05.016
 - [Stempien 2016] J.D. Stempien, R.G. Ballinger, C.W. Forsberg. An integrated model of tritium transport and corrosion in Fluoride Salt-Cooled High-Temperature Reactors (FHRs), Part I: theory and benchmarking. Nuclear Engineering and Design 310, 258-272 (2016). https://doi.org/10.1016/j.nucengdes.2016.10.051 (abstract and introduction read)
 - [Colliva 2024] F. Colliva, F. Hattab, S. Siriano, G. Ferrero, S. Meschini, R. Testoni, M. Zucchetti, A. Iaboni, G.V. Centomani, A. Trotta, C. Ciurluini. Conceptual design and supporting analysis of a double wall heat exchanger for an ARC-class fusion reactor primary cooling system. Fusion Engineering and Design 201, 114261 (2024). https://doi.org/10.1016/j.fusengdes.2024.114261 (abstract read)
-- [Zhang 2018] S. Zhang, X. Wu, S. Shi, X. Sun, R. Christensen, G. Yoder. A coupled heat transfer and tritium mass transport model for a double-wall heat exchanger design for FHRs. Annals of Nuclear Energy 122 (2018). https://doi.org/10.1016/j.anucene.2018.08.039 (record only)
+- [Zhang 2018] S. Zhang, X. Wu, S. Shi, X. Sun, R. Christensen, G. Yoder. A coupled heat transfer and tritium mass transport model for a double-wall heat exchanger design for FHRs. Annals of Nuclear Energy 122 (2018). https://doi.org/10.1016/j.anucene.2018.08.039

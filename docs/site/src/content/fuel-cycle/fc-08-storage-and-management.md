@@ -27,7 +27,7 @@ The storage and delivery system holds the plant's tritium and deuterium reserve,
 
 Gas goes in and comes out; in between, the isotopes sit as a solid metal hydride at very low pressure [Shugard 2010]. Helium-3 from decay builds up in the beds and must be removed periodically, and decay heat allows the stored tritium to be measured by in-bed calorimetry [ITER PDD 2001; Beloglazov 2008].
 
-The getter absorbs hydrogen when cool and releases it when heated. Depleted uranium is the classic choice: below 0.1 Pa at room temperature, above 1 bar at 400-450 C [Shugard 2010]. ZrCo, non-nuclear and less pyrophoric, became the ITER reference [Nagasaki 1986, from abstract; ITER PDD 2001], but can disproportionate into ZrCo2 and ZrH2 at high temperature and hydrogen pressure [Konishi 1994, from abstract]. EU-DEMO stores outer-loop product on uranium beds and keeps the inner loop in gas vessels [Schwenzer 2024].
+The getter absorbs hydrogen when cool and releases it when heated. Depleted uranium is the classic choice: below 0.1 Pa at room temperature, above 1 bar at 400-450 C [Shugard 2010]. ZrCo, non-nuclear and less pyrophoric, became the ITER reference [Nagasaki 1986, from abstract; ITER PDD 2001], but can disproportionate into ZrCo2 and ZrH2 at high temperature and hydrogen pressure [Konishi 1994, eq. 1]. EU-DEMO stores outer-loop product on uranium beds and keeps the inner loop in gas vessels [Schwenzer 2024].
 
 ## L1 model options
 
@@ -85,7 +85,7 @@ $$
 \frac{dn_{s,T}}{dt} = 2\,\Phi_{T_2} - \lambda\,n_{s,T}
 $$
 
-::source[Meschini 2023, eq. A.11]{status=verified}
+::source[own construction, built on Meschini 2023, eq. A.11]{status=own}
 
 Gas hold-up in the bed free volume: the isothermal ideal-gas vessel balance of [Gómez-Pérez 2026, eq. 3], multiplied by V_g / (R T), with the uptake into the solid as one more outflow. Like the source it takes the temperature as constant over a time step; [Schwenzer 2024, section 4.3.7] uses the same ideal-gas volume model:
 
@@ -93,9 +93,9 @@ $$
 \frac{V_g}{R T}\,\frac{dp}{dt} = F_{\mathrm{in}} - F_{\mathrm{out}} - \Phi
 $$
 
-::source[Gómez-Pérez 2026, eq. 3]{status=verified}
+::source[own construction, built on Gómez-Pérez 2026, eq. 3]{status=own}
 
-Lumped energy balance (own construction; Delta H is the heat released per mole of gas absorbed):
+Lumped energy balance (own construction; Delta H is the heat released per mole of gas absorbed). It is the 3-D bed energy equation of [Kyoung 2015, eqs. 7-8] integrated over the bed, with the sensible-heat correction of its source term dropped and the heater, heat loss and decay heat terms added, none of which that paper prints:
 
 $$
 C_{\mathrm{bed}}\,\frac{dT}{dt} = Q_{\mathrm{heater}} + \Delta H\,\Phi + q_{\mathrm{decay}}\,n_{T_2} - UA\left(T - T_{\mathrm{amb}}\right)
@@ -103,10 +103,10 @@ $$
 
 ::source[own construction]{status=own}
 
-Helium-3 born in the bed and the part released to the gas phase (own construction; f_rel is an empirical release fraction):
+Helium-3 born in the bed and the part released to the gas phase (own construction). The release fraction is not a constant: uranium tritide first retains nearly all of its helium-3, and release later rises sharply toward the generation rate [Shugard 2010, Sec. IV.B and p. 1]. So f_rel depends on the age t_age of the tritide, close to 0 at first and close to 1 late; no published fit of f_rel(t_age) was found:
 
 $$
-\frac{dn_{He}}{dt} = \lambda\,n_{s,T}, \qquad \dot n_{He,\mathrm{gas}} = f_{\mathrm{rel}}\,\lambda\,n_{s,T}
+\frac{dn_{He}}{dt} = \lambda\,n_{s,T}, \qquad \dot n_{He,\mathrm{gas}} = f_{\mathrm{rel}}(t_{\mathrm{age}})\,\lambda\,n_{s,T}
 $$
 
 ::source[own construction]{status=own}
@@ -119,24 +119,26 @@ $$
 | - | U stoichiometry and swelling | 2U + 3H2 -> 2UH3; about 75 % volume expansion; breaks into sub-micron powder | [Shugard 2010] |
 | k_des (U) | decomposition rate constant | Arrhenius, E_a = 18.9 +/- 1.8 kcal/mol, pre-factor a = 1860 min^-1, in k = a ln(P0/P) exp(-E_a/RT) | [Shugard 2010] |
 | Delta H, Delta S (ZrCo) | desorption enthalpy and entropy | 83.7 +/- 3.9 kJ/mol H2; 122 +/- 4 J/mol H2/K, from isotherms at 524-624 K | [Jat 2013] |
-| p_ref (ZrCo) | reference pressure | 1 bar; not stated in the paper, but its plateau fit log10(P/Pa) = -4369.4/T + 11.39 gives 122 J/mol/K only with a 1 bar reference (own check). It gives about 0.75 bar at 673 K and about 6e-4 Pa at 300 K | own evaluation of [Jat 2013, eq. 1] |
+| p_ref (ZrCo) | reference pressure | 1 bar; not stated in the paper, but its plateau fit log10(P/Pa) = -4369.4/T + 11.39 (pressure in Pa, as printed) gives 122 J/mol/K only with a 1 bar reference (own check). The fit gives about 0.79 bar at 673 K and 7e-4 Pa at 300 K, in line with the about 1e-3 Pa at room temperature and 1e5 Pa near 673 K quoted in its introduction, and 5.8 kPa at 573 K against the 6 kPa plateau of the ITER bed at 300 C | own evaluation of [Jat 2013, eq. 1]; [Beloglazov 2008, Sec. II.A] |
+| x_max, x_min (ZrCo) | usable loading range, atoms Q per ZrCo | loading limited to Q/ZrCo = 1.8 (thermodynamic maximum 2.8) so the bed stays below 100 kPa at 350-365 C; below x = 0.5 the gas is not available at reasonable rates. Isotherms below 400 C slope and show hysteresis | [Beloglazov 2008, Secs. II.A and III] |
 | - | ZrCo against U | ZrCo plateau pressures one to two orders above uranium between 130 and 400 C, with strong hysteresis | [Nagasaki 1986, from abstract] |
-| - | ZrCo disproportionation | forms ZrCo2 + ZrH2; reversed in vacuum above 500 C in several hours; ITER quotes reproportionation at 450 C | [Konishi 1994, from abstract]; [ITER PDD 2001] |
-| m_bed | tritium per bed | 70 g T2 limit (ITER, 2008); below 100 g in the 2001 design | [Beloglazov 2008]; [ITER PDD 2001] |
+| - | ZrCo disproportionation | 2 ZrCoH_x -> ZrH2 + ZrCo2 + (1 - x) H2, only above the equilibrium pressure; Avrami-Erofeev kinetics, extremely slow below 400 C, a problem above 450 C at high pressure. Reversed by vacuum at 500 C (12 h in the laboratory, about 10 h for a 2 kg bed). Advice: heat below 400 C and for as short a time as possible. The ITER bed is held to 350 C for this reason; ITER quotes reproportionation at 450 C | [Konishi 1994, eqs. 1-2, pp. 670-672]; [Beloglazov 2008, Sec. II.A]; [ITER PDD 2001] |
+| m_bed | tritium per bed | 70 g T2 limit (ITER, 2008); at most 100 g in the 2001 design | [Beloglazov 2008]; [ITER PDD 2001] |
 | F_del | design delivery rate per bed | 20 Pa m^3/s | [ITER PDD 2001] |
 | - | ITER fuelling demand | 200 Pa m^3/s total in the analysed pulse cases | [ITER PDD 2001] |
 | - | long-term storage capacity, ITER | 1000 g, about 200 mol at 90 % tritium | [ITER PDD 2001] |
 | m_U | uranium for a 70 g bed | 1.86 kg depleted uranium in a copper-foam bed | [Yun 2020, from abstract] |
+| lambda | tritium decay constant | half-life 12.3 years, so 3He/T grows by 1.55e-4 per day at full retention | [Shugard 2010, Sec. IV.A] |
 | q_decay | tritium decay heat | 1.95 W per mol T2 (0.32 W/g and about 23 W for a 70 g bed, own arithmetic) | [Schwenzer 2024] citing [Pillinger 1961] |
 | - | calorimetry accuracy | 3 % within a shift, 1 % over longer periods; requirement 1 g | [ITER PDD 2001]; [Beloglazov 2008] |
 | - | isotopic drift during delivery | within about 2 % | [ITER PDD 2001] |
-| f_rel (U) | helium-3 release fraction | below 2 % for the first 280 days, then rising toward the generation rate by about 1000 days | [Shugard 2010] citing Malinowski and Coronado |
+| f_rel (U) | helium-3 release fraction | below 2 % for the first 280 days, then rising toward the generation rate by about 1000 days (Malinowski and Coronado); in Bowman's samples little release until 700 days, with retained He/T levelling at 0.12 +/- 0.01 by 1200 days | [Shugard 2010, Sec. IV.B and Fig. 5] |
 | k | bed-scale rate coefficient | not found; fit so that a heated full bed delivers the design rate | - |
 | C_bed, UA | heat capacity and heat loss | not found; take from a bed design | - |
 
-What it shows that a residence time cannot: delivery is limited by heating time and by the pressure the hydride can generate, not by a fixed time constant. The model gives the temperature needed for a demanded flow, the fall in delivery rate as the bed empties off the plateau, the standby pressure, and the heat a loaded bed must reject. It tracks helium-3 that will blanket the bed or pressurise a sealed one. Pump capacity and pre-heating conditions affect the real desorption rate [Kang 2015, from abstract], and this model can represent both.
+What it shows that a residence time cannot: delivery is limited by heating time and by the pressure the hydride can generate, not by a fixed time constant. The model gives the temperature needed for a demanded flow, the fall in delivery rate as the bed empties off the plateau, the standby pressure, and the heat a loaded bed must reject. It tracks helium-3 that will blanket the bed or pressurise a sealed one. Pump capacity and pre-heating conditions affect the real desorption rate [Kang 2015, Table I], and this model can represent both.
 
-Main limitation: one temperature for the whole bed. Real beds are limited by internal heat conduction, which is why the published models are 3-D [Kyoung 2015; Yun 2020]. The plateau is taken as flat; ZrCo isotherms slope significantly [Beloglazov 2008]. Hysteresis needs separate absorption and desorption constants. The rate coefficient has to be fitted.
+Main limitation: one temperature for the whole bed. Real beds are limited by internal heat conduction, which is why the published models are 3-D [Kyoung 2015; Yun 2020]. The plateau is taken as flat; ZrCo isotherms slope significantly, and below 400 C they show hysteresis [Beloglazov 2008, Sec. II.A]; [Kyoung 2015, eq. 17] fits the slope with a seventh-order polynomial in H/M. Hysteresis needs separate absorption and desorption constants. The rate coefficient has to be fitted.
 
 #### The same relations in Python
 
@@ -176,7 +178,7 @@ The uranium desorption fit reaches 1 bar at 420 C, inside the 400-450 C of [Shug
 
 #### As a PathSim block
 
-`HydrideBed` keeps three states: tritium in the solid, bed temperature and helium-3. It differs from the page in four ways. There is no gas hold-up and no exchange rate $\Phi$: the gas is at the equilibrium pressure, and the bed delivers through an outlet conductance, $F_{\mathrm{out}} = d\,C\,\max(p^{*} - p_{\mathrm{down}}, 0)$, so $\Phi$ in the energy balance becomes $F_{\mathrm{in}} - F_{\mathrm{out}}$. Below `plateau_end` the pressure falls in proportion to the inventory (own construction). $\Delta H = A R \ln 10$ comes from the plateau fit. All helium-3 stays in the bed ($f_{\mathrm{rel}} = 0$), and loading is unconditional. The run heats a full 70 g ZrCo bed with 1.2 kW; conductance, heat capacity and heat loss are illustrative.
+`HydrideBed` keeps three states: tritium in the solid, bed temperature and helium-3. It differs from the page in four ways. There is no gas hold-up and no exchange rate $\Phi$: the gas is at the equilibrium pressure, and the bed delivers through an outlet conductance, $F_{\mathrm{out}} = d\,C\,\max(p^{*} - p_{\mathrm{down}}, 0)$, so $\Phi$ in the energy balance becomes $F_{\mathrm{in}} - F_{\mathrm{out}}$. Below `plateau_end` the pressure falls in proportion to the inventory (own construction). $\Delta H = A R \ln 10$ comes from the plateau fit. All helium-3 stays in the bed ($f_{\mathrm{rel}} = 0$), which holds for uranium tritide younger than about 280 days [Shugard 2010, Sec. IV.B], and loading is unconditional. The run heats a full 70 g ZrCo bed with 1.2 kW; conductance, heat capacity and heat loss are illustrative.
 
 ```python title="Run the block"
 from pathsim import Connection, Simulation
@@ -232,9 +234,11 @@ In 2 h the bed delivers 63 g of its 70 g, at up to 5.3 Pa m³/s. Heat loss and t
 #### Built or operated
 
 - A full-scale ITER prototype ZrCo bed was tested at the Tritium Laboratory Karlsruhe. Heated to 350 C, it supplied 10 Pa m³/s on average and 30 Pa m³/s at peak against a 200 Pa m³/s target. In-bed calorimetry reached 1.9 g at 15 NL/min of helium and 0.5 g at 35 NL/min, and limiting the loading to Q/ZrCo of 1.8 leaves 45 g of the 70 g T2 limit [Beloglazov 2008].
+- A 312.5 g ZrCo bed (17.5 g tritium capacity) at NFRI delivered 90 % of the hydrogen loaded to ZrCoH1.8 in 50 min at 350 C, 1.45 Pa m³/s on average. Pre-heating to 1 bar before opening raised that rate by 15 % (43 min), and a smaller scroll pump with a ten times higher ultimate pressure lowered it by 12 % [Kang 2015, Table I].
+- A 2 kg ZrCo bed lost about 30 % of its capacity over 5 years of tritium service at the JAERI Tritium Process Laboratory, through disproportionation; about 10 h of pumping at 500 C restored it fully [Konishi 1994, p. 670].
 - Small ZrCo beds at KAERI dehydrided faster with more heating area per mass of powder and slower with taller packing; the H/D composition drifted during delivery [Shim 2008, abstract only].
-- The Savannah River tritium facilities store tritium on LaNi4.25Al0.75 beds measured by in-bed calorimetry, and the reversible capacity falls as the alloy ages under tritium [Klein 2015].
-- At JET the gas to be separated is held on uranium beds of the active gas handling system and fed from them to the cryodistillation system [Bainbridge 1999].
+- The Savannah River tritium facilities store tritium on LaNi4.25Al0.75 beds measured by in-bed calorimetry, and the reversible capacity falls as the alloy ages under tritium. Replacing these beds with palladium or depleted uranium would cut the process tritium need by over 1.5 kg; the same paper takes helium-3 as not significantly retained in depleted uranium [Klein 2015, abstract and Secs. 1-2].
+- At JET the gas to be separated is held on uranium beds of the active gas handling system and fed from them to the cryodistillation system [Bainbridge 1999, Sec. 3.1].
 
 #### Further reading
 
@@ -264,7 +268,7 @@ $$
 \frac{dI}{dt} = \dot m_{\mathrm{in}} - \dot m_{\mathrm{del}} - \lambda I
 $$
 
-::source[Meschini 2023, eq. A.11]{status=verified}
+::source[own construction, built on Meschini 2023, eq. A.11]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -350,7 +354,6 @@ Start with Model A, because the van 't Hoff relation and decay heat are the phys
 
 ## Unverified leads
 
-- Tritium decay constant: no source opened in this session printed the half-life (I recall about 12.3 years). Take lambda from the existing L0 library.
 - Uranium constants in [Schwenzer 2024, Table B.8] (35.05 kJ/mol and 92.12 J/mol/K, one value for all isotopes) do not reproduce the Shugard pressures in any reading I tried. I did not use them.
 - ZrCo activation energy for hydrogen absorption of 120 +/- 5 kJ/mol H2 at 544-603 K is confirmed in [Jat 2013] (abstract and conclusions), from fits of constant-volume kinetic data. Not used above.
 - ZrCo helium-3 behaviour: search snippets of Fusion Technology papers from the 1990s reported release fractions under 3 % over 18 months and a threefold rise in equilibrium pressure after three years of ageing. I did not open the papers or identify authors.
@@ -371,9 +374,9 @@ Start with Model A, because the van 't Hoff relation and decay heat are the phys
 - [Beloglazov 2008] S. Beloglazov, M. Glugla, E. Fanghänel, A. Perevezentsev, R. Wagner, "Performance of a Full-Scale ITER Metal Hydride Storage Bed in Comparison with Requirements", Fusion Science and Technology 54(1), 22-26 (2008). https://doi.org/10.13182/FST08-A1757 (full text read)
 - [Jat 2013] R. A. Jat, S. C. Parida, J. Nuwad et al., "Hydrogen sorption-desorption studies on ZrCo-hydrogen system", Journal of Thermal Analysis and Calorimetry 112, 37-43 (2013). https://doi.org/10.1007/s10973-012-2783-7 (full text read)
 - [Nagasaki 1986] T. Nagasaki, S. Konishi, H. Katsuta, Y. Naruse, "A Zirconium-Cobalt Compound as the Material for a Reversible Tritium Getter", Fusion Science and Technology 9(3), 506-509 (1986). https://doi.org/10.13182/FST86-A24739 (abstract only)
-- [Konishi 1994] S. Konishi, T. Nagasaki, T. Hayashi, K. Okuno, "Improvements in ZrCo Based Tritium Storage Media", Fusion Science and Technology 26(3), 668-672 (1994). https://doi.org/10.13182/FST94-A40234 (abstract only)
+- [Konishi 1994] S. Konishi, T. Nagasaki, T. Hayashi, K. Okuno, "Improvements in ZrCo Based Tritium Storage Media", Fusion Technology 26(3), 668-672 (1994). https://doi.org/10.13182/FST94-A40234 (full text read)
 - [Kyoung 2015] S. Kyoung, H. Yoo, H. Ju, "Numerical Comparison of Hydrogen Desorption Behaviors of Metal Hydride Beds Based on Uranium and on Zirconium-Cobalt", Fusion Science and Technology 67(2), 394-399 (2015). https://doi.org/10.13182/FST14-T37 (full text read)
-- [Kang 2015] H. G. Kang, S. H. Yun, D. Chung, Y. H. Oh, M. H. Chang, S. Cho, H. Chung, K. M. Song, "Effect of delivery condition on desorption rate of ZrCo metal hydride bed for fusion fuel cycle", Fusion Science and Technology 67(2) (2015). https://doi.org/10.13182/FST14-T38 (abstract only)
+- [Kang 2015] H. G. Kang, S. H. Yun, D. Chung, Y. H. Oh, M. H. Chang, S. Cho, H. Chung, K. M. Song, "Effect of delivery condition on desorption rate of ZrCo metal hydride bed for fusion fuel cycle", Fusion Science and Technology 67(2), 400-403 (2015). https://doi.org/10.13182/FST14-T38 (full text read)
 - [Yun 2020] S. Yun, G. Gwak, M. Ghasemi, J. Choi, H. Ju, "Analyzing hydriding performance in full-scale depleted uranium beds", Energy 193 (2020). https://doi.org/10.1016/j.energy.2019.116742 (abstract only)
 - [Pillinger 1961] W. L. Pillinger, J. J. Hentges, J. A. Blair, "Tritium Decay Energy", Physical Review 121, 232 (1961). https://doi.org/10.1103/PhysRev.121.232 (not opened; value as quoted in Schwenzer 2024)
 - [Shim 2008] M. Shim, H. Chung, H. Yoshida, K. Kim, S. Cho, E. Lee, M. Chang, "Experimental study on the delivery rate and recovery rate of ZrCo hydride for ITER application", Fusion Science and Technology 54(1) (2008). https://www.osti.gov/biblio/22109328 (abstract only)

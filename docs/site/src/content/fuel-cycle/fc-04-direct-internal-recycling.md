@@ -51,13 +51,13 @@ $$
 
 ::source[own construction, built on Schwenzer 2024 section 5.2.3]{status=own}
 
-DIR ratio as defined in words in [Day 2022, Sec. 3.1]. [Li 2024, Eq. 1] prints it as DIR_f = ṅ_permeate / (0.99 ṅ_feed), where 0.99 ṅ_feed is the hydrogen flow of its 1 % He feed; written here for a general exhaust and as a fraction:
+DIR ratio as defined in words in [Day 2013, Sec. 3] (the recycled percentage of the exhausted hydrogen) and [Day 2022, Sec. 3.1]. [Li 2024, Eq. 1] prints it as DIR_f = ṅ_permeate / (0.99 ṅ_feed), where 0.99 ṅ_feed is the hydrogen flow of its 1 % He feed; written here for a general exhaust and as a fraction:
 
 $$
 R_{\mathrm{DIR}} = \frac{F_{Q_2,\mathrm{recycled}}}{F_{Q_2,\mathrm{exhaust}}}
 $$
 
-::source[Li 2024, eq. 1]{status=verified}
+::source[own construction, generalising Li 2024, eq. 1, as defined in words in Day 2013, Sec. 3]{status=own}
 
 Dissolved tritium concentration in the foil, bounded by the downstream partial pressure because permeation is surface limited and the profile is flat [Schwenzer 2022, Sec. II.B]:
 
@@ -65,7 +65,7 @@ $$
 c_T = K\; p_{T_2}^{\,0.5}
 $$
 
-::source[Schwenzer 2022, p. 668]{status=verified}
+::source[Schwenzer 2022, p. 667]{status=verified}
 
 Dissolved foil inventory: foil volume times the mean of the two surface concentrations, the relation [Schwenzer 2022, p. 668] prints for a linear profile across a palladium membrane, here with the foil volume A_foil d_foil and multiplied by M_T for a mass. For the surface-limited foil pump the profile is flat, so both surface concentrations equal c_T:
 
@@ -87,6 +87,7 @@ $$
 |---|---|---|---|
 | η_i | recovery fraction, all Q2 species | 0.8 | [Schwenzer 2024, Table A.1] |
 | R_DIR | target DIR ratio, EU-DEMO | 0.8, argued to be an optimum between inner and outer loop loads | [Day 2022, Sec. 3.1 and 4.15.1] |
+| - | tritium inventory of a 2 GW DEMO-1 relative to ITER: no DIR / DIR ratio 1 / DIR ratio 1 with a tritium plant scaled down to the smaller flow | about 3.75 / 2 / close to 1 (about 40 % less inventory at a DIR ratio of 1) | [Day 2013, Sec. 3 and Fig. 4] |
 | f_DIR | DIR fraction in ARC-class study | 0.3 baseline, range 0.1 to 0.9 | [Meschini 2023, Table 3] |
 | p_low | lower operating pressure of the foil pump plasma source | about 1 Pa | [Schwenzer 2024, Sec. 3.1.4 and Table A.1] |
 | p_low,DIRL | ring line pressure held by the dwell bypass | 100 Pa | [Schwenzer 2024, Table A.1] |
@@ -240,16 +241,19 @@ $$
 |---|---|---|---|
 | j_SP, Nb | plasma-driven permeation flux, Nb foil, 15 to 60 Pa upstream | 4 to 6 Pa m³ s⁻¹ m⁻²; scales linearly with microwave power (1 to 3 kW, 0.3 m source) | [Haertl 2022, Sec. 3.2.1] |
 | j_SP, measured | H2 / D2 flux; highest so far | 4.3 / 4.4 Pa m³ s⁻¹ m⁻²; 6.6 for H2 | [Day 2022, Sec. 4.3.2] |
+| j_SP, Nb (HERMESplus) | highest repeatable flux, Nb foil at 2.8 kW, 25 Pa, 900 °C; linear in plasma power, higher at lower pressure, independent of foil temperature from 600 to 900 °C | 6.7 Pa m³ s⁻¹ m⁻² (about 5.5e-3 mol H m⁻² s⁻¹) | [Kathage 2023, abstract and Sec. 3.1] |
 | j_SP, PdCu | PdCu foil at 75 °C, 10 Pa, RF plasma | about 5e-3 mol(H) m⁻² s⁻¹; about 4e-3 at DIR_f = 92 % | [Li 2024, Sec. 3] |
 | flux decline | drop in flux as DIR fraction rises to about 90 % | about 13 % | [Li 2024, Sec. 4] |
 | A_foil, PdCu | area for 100 Pa m³/s exhaust at about 90 % DIR | about 22 m² | [Li 2024, abstract and Sec. 4] |
-| A_foil, EU-DEMO | total foil surface, 10 ports, 6 pumps each | about 200 m² | [Haertl 2022, Sec. 3.2.3] |
+| A_foil, EU-DEMO | total foil surface, 10 ports, 6 pumps each | about 200 m² | [Haertl 2022, Sec. 3.2.3 and 3.2.7] |
 | φ_cap | capacity factor: continuous / semi-batch | 90 % / 50 % assumed | [Li 2024, Sec. 4] |
 | η_max | continuous DIR fraction demonstrated / semi-batch | 92 % / above 99.8 % | [Li 2024, abstract] |
 | optimum pressure | upstream pressure for maximum atomic flux (PdCu rig) | 10 Pa | [Li 2024, Sec. 3] |
 | compression | measured compression ratio across the foil | 70 (2 Pa to 140 Pa); up to 100 | [Peters 2017; Day 2022] |
+| compression, HERMESplus | from 20 Pa upstream at 700 °C: Nb with H2 / Nb with D2 and V with both gases | 650 Pa (ratio 32.5) / 1000 Pa, where the safety limit of the rig halted the still rising pressure | [Kathage 2023, Sec. 3.1] |
 | downstream pressure | flux maintained while compressing to | above 1000 Pa | [Li 2024, Sec. 1] |
-| isotope effect | H versus D flux | nominally identical | [Li 2024, Sec. 1; Day 2022] |
+| isotope effect | H versus D flux, plasma driven | nominally identical; no isotope effect found on Nb or V | [Li 2024, Sec. 1; Day 2022; Kathage 2023, Sec. 3.1] |
+| isotope effect, atomizer | H2 / D2 / T2 pumping speed of a Nb membrane fed by a hot-filament atomizer, roughly as the inverse square root of the mass | 2.5 / 1.8 / 1.5 l cm⁻² s⁻¹ | [Musyaev 2005, Sec. III] |
 | He effect, Nb | flux attenuated as He fraction rises 0 to 30 % at 807 °C | "significantly" | [Li 2024, Sec. 1, citing earlier work] |
 | Q_DIRL | pure Q2 separated at 80 % DIR, EU-DEMO | about 341 Pa m³/s | [Teichmann 2024, Sec. IV.C] |
 
@@ -296,9 +300,9 @@ At the EU-DEMO design point the cap does not bind: 200 m² at the measured flux 
 
 - HERMES at KIT: a 100 µm vanadium foil at about 290 °C with an electron cyclotron resonance plasma compressed hydrogen from 2 Pa upstream over nine hours [Peters 2017, Sec. 3].
 - HERMESplus at KIT: niobium foils up to 1000 °C, 10 to 90 Pa upstream and a 0.3 m microwave source of 1 to 3 kW; the flux rose linearly with plasma power and stayed between 4 and 6 Pa m³ s⁻¹ m⁻² from 15 to 60 Pa [Haertl 2022, Sec. 3.2.1].
-- HERMESplus with Nb and V foils: highest repeatable flux 6.7 Pa m³ s⁻¹ m⁻² (about 5.5e-3 mol H m⁻² s⁻¹) at 2.8 kW, 25 Pa and 900 °C; no clear difference between protium and deuterium [Kathage 2023].
+- HERMESplus with Nb and V foils: highest repeatable flux 6.7 Pa m³ s⁻¹ m⁻² (about 5.5e-3 mol H m⁻² s⁻¹), on a Nb foil at 2.8 kW, 25 Pa and 900 °C; no proof of a difference between protium and deuterium; in-situ heating recovered the foils from impurity contamination; the plasma source also ignited in magnetic fields up to 250 mT [Kathage 2023, Sec. 3].
 - Colorado School of Mines: a 25 µm PdCu foil at 75 °C with an RF plasma reached a DIR fraction of 92 % continuously and above 99.8 % in semi-batch mode, from a 1 % He in H2 feed [Li 2024].
-- RFNC-VNIIEF, Sarov (Prometheus setup): a niobium membrane pumped protium, deuterium and tritium at about 2.5, 1.8 and 1.5 l cm⁻² s⁻¹, the only foil pump test with tritium found [Musyaev 2005].
+- RFNC-VNIIEF, Sarov (Prometheus setup): a cylindrical niobium membrane (100 mm diameter, 180 mm high, 0.1 mm wall), fed with atoms from tantalum ribbons at up to 2300 K rather than a plasma, pumped protium, deuterium and tritium at about 2.5, 1.8 and 1.5 l cm⁻² s⁻¹. It also ran a closed tritium circuit and separated tritium from helium. This is the only foil pump test with tritium found [Musyaev 2005, Sec. II to IV].
 
 #### Further reading
 
@@ -447,7 +451,6 @@ print(f"{p_d[-1]:.1f} Pa")
 
 ## Unverified leads
 
-- The content of Day and Giegerich 2013 (the spreadsheet fuel cycle model and its inventory numbers) was not read; only the DIR description in the paper, and its description in Giegerich 2016 and Peters 2017, were seen.
 - [Peters 2020] is now held and was read for the hardware notes and the `MetalFoilPump` surface model. The Sieverts constants of Model A, which Schwenzer 2022 takes from it, have not yet been checked in it.
 - S. Hanke et al., "Progress of the R&D programme to develop a metal foil pump for DEMO", Fusion Engineering and Design 161 (2020) 111890: seen as reference 40 of Schwenzer 2024; DOI not confirmed.
 - M. A. Pick, K. Sonnenberg, J. Nucl. Mater. 131 (1985) 208-220, DOI 10.1016/0022-3115(85)90459-3, and A. I. Livshits, M. E. Notkin, A. A. Samartsev, J. Nucl. Mater. 170 (1990) 79-94, DOI 10.1016/0022-3115(90)90329-L: seen in the reference list of Li 2024; Pick 1985 is now held, Livshits 1990 is not. Recombination coefficients for Model C should come from these or from the Peters thesis.
@@ -457,7 +460,7 @@ print(f"{p_d[-1]:.1f} Pa")
 
 ## References
 
-- [Day 2013] C. Day, T. Giegerich, "The Direct Internal Recycling concept to simplify the fuel cycle of a fusion power plant", Fusion Engineering and Design 88 (2013) 616-620. https://doi.org/10.1016/j.fusengdes.2013.05.026 (full text held; the DIR description was read, the inventory model and its numbers were not)
+- [Day 2013] C. Day, T. Giegerich, "The Direct Internal Recycling concept to simplify the fuel cycle of a fusion power plant", Fusion Engineering and Design 88 (2013) 616-620. https://doi.org/10.1016/j.fusengdes.2013.05.026 (full text read)
 - [Day 2022] C. Day et al., "The pre-concept design of the DEMO tritium, matter injection and vacuum systems", Fusion Engineering and Design 179 (2022) 113139. https://doi.org/10.1016/j.fusengdes.2022.113139
 - [Schwenzer 2024] J. C. Schwenzer, "A Process Simulator for the Prediction and Optimization of the Operation of the Fuel Cycle of a Fusion Power Plant", dissertation, Karlsruhe Institute of Technology, 2024. https://doi.org/10.5445/IR/1000175224
 - [Schwenzer 2022] J. C. Schwenzer, C. Day, T. Giegerich, A. Santucci, "Operational Tritium Inventories in the EU-DEMO Fuel Cycle", Fusion Science and Technology 78 (2022) 664-675. https://doi.org/10.1080/15361055.2022.2101834
@@ -470,8 +473,8 @@ print(f"{p_d[-1]:.1f} Pa")
 - [Coleman 2019] M. Coleman, Y. Hörstensmeyer, F. Cismondi, "DEMO tritium fuel cycle: performance, parameter explorations, and design space constraints", Fusion Engineering and Design 141 (2019) 79-90. https://doi.org/10.1016/j.fusengdes.2019.01.150 (full text read; models the foil pumps as a separation fraction f_DIR)
 - [Gomez-Perez 2026] C. A. Gomez-Perez, M. van Berkel, L. Ozkan, "Dynamic analysis and control design for the gas distribution and storage system of the tritium fuel cycle in EU-DEMO", arXiv:2607.10866 (2026). https://arxiv.org/abs/2607.10866 (preprint, full text read; a control-oriented dynamic model of the DIR loop)
 - [Peters 2020] B. J. Peters, "Development of a Hydrogen-Selective Vacuum Pump on the Basis of Superpermeation", dissertation, Karlsruhe Institute of Technology (2020). https://doi.org/10.5445/IR/1000122305 (full text held; Sec. 2.2, Sec. 4.2 and Fig. 4.8 read)
-- [Kathage 2023] Y. Kathage, A. Vazquez Cortes, S. Merli, C. Day, T. Giegerich, S. Hanke, J. Igitkhanov, A. Schulz, M. Walker, "Experimental Progress in the Development of a Metal Foil Pump for DEMO", Plasma 6 (2023) 714-734. https://doi.org/10.3390/plasma6040049 (open-access article page read)
-- [Musyaev 2005] R. K. Musyaev, B. S. Lebedev, S. K. Grishechkin, A. A. Yukhimchuk, A. A. Busnyuk, M. E. Notkin, A. A. Samartsev, A. I. Livshits, "Tritium Superpermeability: Experimental Investigation and Simulation of Tritium Recirculation in 'Prometheus' Setup", Fusion Science and Technology 48 (2005) 35-38. https://doi.org/10.13182/FST05-A874 (abstract only, via the OSTI record https://www.osti.gov/scitech/biblio/20854096)
+- [Kathage 2023] Y. Kathage, A. Vazquez Cortes, S. Merli, C. Day, T. Giegerich, S. Hanke, J. Igitkhanov, A. Schulz, M. Walker, "Experimental Progress in the Development of a Metal Foil Pump for DEMO", Plasma 6 (2023) 714-734. https://doi.org/10.3390/plasma6040049 (full text read)
+- [Musyaev 2005] R. K. Musyaev, B. S. Lebedev, S. K. Grishechkin, A. A. Yukhimchuk, A. A. Busnyuk, M. E. Notkin, A. A. Samartsev, A. I. Livshits, "Tritium Superpermeability: Experimental Investigation and Simulation of Tritium Recirculation in 'Prometheus' Setup", Fusion Science and Technology 48 (2005) 35-38. https://doi.org/10.13182/FST05-A874 (full text read)
 - [Hattab 2026] F. Hattab, Y. Igitkhanov, V. Narcisi, A. Santucci, F. Giannetti, G. V. Centomani, P. A. Staniec, R. Kembleton, T. Giegerich, "Analysis and modelling of Inner Fuel Cycle performance using exhaust bypass and Direct Internal Recycling", Fusion Engineering and Design 225 (2026) 115668. https://doi.org/10.1016/j.fusengdes.2026.115668 (full text held; abstract read)
 - [Pick 1985] M. A. Pick, K. Sonnenberg, "A model for atomic hydrogen-metal interactions: application to recycling, recombination and permeation", Journal of Nuclear Materials 131 (1985) 208-220. https://doi.org/10.1016/0022-3115(85)90459-3 (full text held; abstract read)
 - [Brice 1984] D. K. Brice, B. L. Doyle, "Steady state hydrogen transport in solids exposed to fusion reactor plasmas. Part I: Theory", Journal of Nuclear Materials 120 (1984) 230-244. https://doi.org/10.1016/0022-3115(84)90061-8 (full text held; abstract read)

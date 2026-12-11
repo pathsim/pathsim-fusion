@@ -19,12 +19,6 @@ technologies:
     how: "Pellets reach the plasma with a fuelling efficiency, and fuel-line pumps recover part of what is lost."
     reported: "Plasma fuelling efficiency measured on tokamaks: well below 50 % for deep DIII-D pellets without ELM mitigation, under 1 % for gas."
     blocks: ["PelletFuellingSplit"]
-  - key: C
-    name: "Discrete pellet train with penetration check"
-    anchor: model-c-discrete-pellet-train-with-interface-efficiencies-and-penetration-check
-    how: "Pellet size and repetition rate set the flux, and a database scaling tells how deep each pellet penetrates."
-    reported: "Penetration scaling fitted to pellet ablation data from nine tokamaks; low-field-side launch only."
-    blocks: []
 ---
 ## What it is
 
@@ -109,10 +103,13 @@ $$
 | F_torus | pellet throughput to torus, flat-top | 380 Pa m³/s DT at 273.15 K (602 mol/h) | [Schwenzer 2022, Sec. II.A] |
 | F_puff | gas puffing throughput | 50 Pa m³/s (80 mol/h) | [Schwenzer 2022, Sec. II.A] |
 | t_reserve | gas puff reserve time | 5 min, giving 20 g tritium | [Schwenzer 2022, Sec. II.A] |
-| I_pellet | pellet system tritium inventory, EU-DEMO | about 401 g, linear scale-up of the 50 g ITER extruder share at 75 mol/h; stated as very conservative | [Schwenzer 2022, Sec. II.A, citing Gouge 1992] |
+| I_pellet | pellet system tritium inventory, EU-DEMO | about 401 g, linear scale-up of the 50 g left in the ITER system without gas-gun propellant, at 75 mol/h; stated as very conservative | [Schwenzer 2022, Sec. II.A, citing Gouge 1992] |
 | I_ITER | ITER pellet system inventory limit | 150 g, of which 100 g gas-gun propellant | [Schwenzer 2022, Sec. II.A, citing Gouge 1992] |
 | share of torus input | pellets / gas puffing | 88.4 % / 11.6 % | [Schwenzer 2024, Table 3.5] |
 | processing time | fuelling system time in older L0 models | 20 min (Day) and 30 min (Coleman) | [Abdou 2021, Table 2] |
+| extra extrusion, ITER | cutting and acceleration losses on top of 0.23 g/s (about 1.0 cm³/s solid DT) to the plasma | about 30 %; the excess is recirculated | [Baylor 2007, p. 444] |
+| extruder hold-up, ITER | time the screw extruder holds the DT before pellets are formed | at least 30 s | [Baylor 2007, p. 446] |
+| F_torus, ITER | maximum pellet fuelling rate; gas fuelling | 100 Pa m³/s (50 Pa m³/s T2); up to 240 Pa m³/s | [Baylor 2007, p. 443] |
 
 Molar hold-ups N_l and N_e need the liquid and solid DT molar densities. They are not set here; Schwenzer 2022 takes hydrogen property data from Souers (1986).
 
@@ -209,7 +206,8 @@ In steady burn the pellets to the plasma equal the feed, and the 20 % recycle ra
 
 #### Built or operated
 
-- ORNL built a one-fifth ITER-scale twin-screw extruder for the ITER pellet injection system and produced a continuous solid deuterium extrusion [Meitner 2009].
+- ORNL built a one-fifth ITER-scale twin-screw extruder for the ITER pellet injection system and made continuous solid deuterium extrusions of more than 20 minutes, at 7.4 to 11.5 mm³/s, far below the 500 mm³/s predicted for it; ITER needs 1500 mm³/s for up to 3000 s [Meitner 2009, Sec. I, III and V].
+- An ITER inner-wall guide tube mockup passed 5 mm deuterium pellets intact up to 300 m/s, with under 20 % mass loss [Baylor 2007, p. 443-444].
 - Centrifuge injectors fed by extruded ice run on ASDEX Upgrade, JET, Tore Supra and JT-60U, at about 1200 m/s with 1 % speed scatter and above 80 Hz [Ploeckl 2021, Table II]. None has been run with a steady-state capable pellet feed [Abdou 2021, p. 28].
 - ASDEX Upgrade extruded and injected H/D mixture pellets into H-mode plasmas to mimic isotope control of a D-T mixture in the ice and in the plasma [Ploeckl 2021].
 - No tritium-bearing pellet line of this kind has been operated; the hold-up volumes and loss fraction on this page are design estimates [Schwenzer 2024, Table A.1].
@@ -273,6 +271,9 @@ $$
 | η_f | fuelling efficiency | HFS pellets potentially 25 to 50 %; DEMO expected < 25 %, called highly uncertain | [Abdou 2021, Sec. 4.2.1 and abstract] |
 | η_f, gas | gas fuelling efficiency | DIII-D: under 1 % of injected gas explains the density rise | [Abdou 2021, Sec. 7.2] |
 | η_f, deep pellets | DIII-D pellets beyond the pedestal, no ELM mitigation | well below 50 % | [Abdou 2021, Sec. 7.2] |
+| η_f, HFS vs LFS | DIII-D 2.7 mm pellets in the same ELMing H mode, from the integrated deposition profile | 95 % from the high-field side, 55 % from the outside midplane; LFS below 50 % at 10 MW heating | [Baylor 2000, p. 1880] |
+| η_f, ITER | inner-wall pellets, predicted | nearly 100 % | [Baylor 2007, p. 445] |
+| Γ_P | pellet particle flux for the EU-DEMO core density | 7e21 atoms/s (6e21 atoms per pellet at slightly above 1 Hz, τ_p = 30 s assumed) | [Lang 2020, Sec. 3] |
 | f_b η_f | product used for EU-DEMO | 0.006 | [Schwenzer 2022; Day 2022] |
 | η_f,pump | recovery efficiency of fuel-line pumps | 0.6 default, range ± 0.3 | [Coleman 2019, Table 2] |
 | t_freeze | pellet production delay | 0.5 h default, range ± 0.25; 30 min fuelling time per Abdou's table | [Coleman 2019, Table 2; Abdou 2021, Table 2] |
@@ -350,7 +351,7 @@ After four freezing times the line passes 70 % of its feed to the plasma and hol
 #### Built or operated
 
 - Fuelling efficiency has been measured on tokamaks and stellarators as the rise in plasma electrons over the electrons injected, from density profiles before and after each pellet [Abdou 2021, Sec. 7.2].
-- DIII-D: pellets from the high-field side deposited deeper than identical pellets from the outside midplane, at a quarter of the speed [Baylor 2000]. With gas fuelling, under 1 % of the injected gas explained the density rise [Abdou 2021, Sec. 7.2].
+- DIII-D: pellets from the high-field side deposited deeper than identical pellets from the outside midplane, at a quarter of the speed, and fuelled with 95 % efficiency against 55 % [Baylor 2000, abstract and p. 1880]. With gas fuelling, under 1 % of the injected gas explained the density rise [Abdou 2021, Sec. 7.2].
 - Pellet survival in curved guide tubes was benchmarked against the JET high-frequency pellet injector and an ITER guide tube mockup [Ploeckl 2021].
 - No measurement of fuel-line pump recovery $\eta_{f,\mathrm{pump}}$ was found; Coleman's 0.6 is an assumption [Coleman 2019, Table 2].
 
@@ -361,109 +362,13 @@ After four freezing times the line passes 70 % of its feed to the plasma and hol
 - [Baylor 2007]: pellet fuelling and control of burning plasmas in ITER.
 - [Meschini 2023]: why TBE, not fuelling efficiency times burn fraction, is the quantity a fuel cycle model needs.
 - [Ploeckl 2021]: guide tube survival limits and the speed classes of injectors.
-
-### Model C: Discrete pellet train with interface efficiencies and penetration check
-
-The pellet flow is pellet size times frequency. Delivery efficiency is the product of the efficiencies of all interfaces between storage and plasma [Ploeckl 2021, Sec. II.A]. A scaling law tells whether a pellet penetrates deep enough to fuel at all.
-
-State variables: none required; optionally a pellet counter or phase for discrete events.
-
-Particle flux from pellet content and repetition rate (definition, own construction):
-
-$$
-\Gamma_{\mathrm{pel}} = m_p\, f_p
-$$
-
-::source[own construction]{status=own}
-
-Overall delivery efficiency as the product of interface efficiencies. [Ploeckl 2021, Sec. II.A] states this in words and prints no equation:
-
-$$
-\eta_{\mathrm{overall}} = \prod_k \eta_k
-$$
-
-::source[own construction, built on Ploeckl 2021 Sec. II.A]{status=own}
-
-Penetration depth scaling from the international pellet ablation database, valid for low-field-side injection only [Baylor 1997, as reproduced in Ploeckl 2021, Sec. III.A]:
-
-$$
-\frac{\lambda}{a} = 0.079\; T_e[\mathrm{keV}]^{-0.51}\; n_e[10^{20}\,\mathrm{m^{-3}}]^{-0.03}\; m_p[10^{20}\,\mathrm{atoms}]^{0.12}\; v_p[\mathrm{m/s}]^{0.32}
-$$
-
-::source[Baylor 1997, scaling form on p. 449 with Table II, row "All databases"]{status=verified}
-
-(The exponents, including the minus signs on temperature and density, were read in Table II of Baylor 1997; T_e and n_e are central values.)
-
-| Symbol | Meaning | Typical value | Source |
-|---|---|---|---|
-| m_p | pellet content, EU-DEMO design | 2e21 atoms (reduced from the ITER-like 6e21 for burn control) | [Ploeckl 2021, Sec. II.B] |
-| m_p, ITER | ITER-size pellet | 6e21 D/T atoms, a 4.6 mm cube | [Ploeckl 2021, Sec. II] |
-| f_p | repetition rate for the ITER-size pellet | 4 to 16 Hz depending on deposition profile | [Ploeckl 2021, Sec. II] |
-| v_p | pellet speed classes | 300 m/s blower gun; 1200 m/s centrifuge or single-stage gas gun; 3000 m/s two-stage gas gun | [Ploeckl 2021, Sec. II.B] |
-| λ/a window | useful penetration | 0.1 to 0.5; below 0.1 much of the pellet is rejected at the pedestal | [Ploeckl 2021, Sec. III.A] |
-| ramp-up gas flow | gas injection before pellets take over | 5e21 to 7e21 /s (9.4 to 13.2 Pa m³/s) within 70 s | [Ploeckl 2021, Sec. III.A] |
-| hand-over in ramp-down | gas takes over from pellets | at 1e21 atoms/s | [Ploeckl 2021, Sec. III.A] |
-| ITER pellet | maximum size and mix | cylinders up to 5.3 mm, DT up to 90 % tritium | [Abdou 2021, Sec. 7.3] |
-| guide tube limit | intact delivery through ITER-type curved tube | only below 300 m/s | [Abdou 2021, Sec. 7.3] |
-
-What it shows that a residence time cannot: discretised fuelling (density perturbation per pellet), the link between injector technology (speed, size) and fuelling efficiency, and a criterion for when gas must replace pellets during ramps.
-
-Main limitation: the scaling is for low-field-side launch and present-day plasmas; EU-DEMO uses high-field-side launch [Ploeckl 2021]. Individual interface efficiencies are not published as a table.
-
-#### The same relations in Python
-
-```python title="Pellet train as functions"
-def pellet_flux(m_p, f_p):
-    """Particle flux from pellet content and repetition rate [atoms/s]."""
-    return m_p * f_p
-
-
-def overall_efficiency(interface_efficiencies):
-    """Product of the interface efficiencies from storage to plasma [-]."""
-    return float(np.prod(interface_efficiencies))
-
-
-def penetration(t_e, n_e, m_p, v_p):
-    """lambda / a from the pellet ablation database scaling, LFS launch [-].
-
-    t_e [keV], n_e [1e20 m-3], m_p [1e20 atoms], v_p [m/s], central values.
-    """
-    return 0.079 * t_e**-0.51 * n_e**-0.03 * m_p**0.12 * v_p**0.32
-
-
-# EU-DEMO: 380 Pa m3/s of DT at 273.15 K in pellets of 2e21 atoms
-atoms = 2 * 380 / (8.314462618 * 273.15) * 6.02214076e23  # [atoms/s]
-print(f"{atoms / 2e21:.0f} pellets/s")
-print(
-    f"tenfold speed: lambda/a x {penetration(1, 1, 20, 3000) / penetration(1, 1, 20, 300):.1f}"
-)
-```
-
-The flat-top pellet throughput needs about 100 pellets of 2e21 atoms per second (see "Unverified leads"). A tenfold increase in speed raises the penetration by only a factor of 2.1, whatever the plasma.
-
-No block in the package yet.
-
-#### Built or operated
-
-- The pellet ablation database behind the scaling holds deuterium and hydrogen pellet data from JET, Tore Supra, DIII-D, FTU, TFTR, ASDEX Upgrade, JIPP T-IIU, RTP and T-10 [Baylor 1997].
-- Injectors in operation span blower guns at 100 to 300 m/s (ASDEX Upgrade, JET, DIII-D, EAST, KSTAR, W7-X), single-stage gas guns at about 1000 m/s (DIII-D, FTU), two-stage gas guns above 3000 m/s (DIII-D, Tore Supra) and centrifuges at 1200 m/s [Ploeckl 2021, Table II].
-- DIII-D: high-field-side pellets reached deeper than low-field-side pellets at a quarter of the speed, outside the range of the low-field-side scaling [Baylor 2000].
-
-#### Further reading
-
-- [Baylor 2000]: high-field-side pellet penetration and density peaking on DIII-D.
-- [Baylor 2007]: pellet fuelling and ELM pacing requirements for ITER.
-- [Abdou 2021]: pellet penetration against fuelling efficiency, from DIII-D data.
-- [Ploeckl 2021]: penetration window and pellet size choice for EU-DEMO.
-
-**Start with Model A**, because it is the only one with a complete published parameter set and it reproduces the dead-time-plus-lag response that a single residence time cannot.
+- [Lang 2020]: inboard pellet injection geometries for EU-DEMO and the pellet flux each needs.
 
 ## Unverified leads
 
 - A search snippet attributed to Ploeckl/Lang says the overall technological efficiency from supply to plasma core "can be as low as about 0.1". The source could not be opened (P. T. Lang et al., "Considerations on the DEMO pellet fuelling system", Fusion Eng. Des. 96 (2015) 123; the MPG repository returned 403).
-- Implied pellet rate: 380 Pa m³/s of DT is about 2e23 atoms/s, which with 2e21-atom pellets means about 100 pellets per second in total. This is own arithmetic (the Python of Model C) and sits well above the 4 to 16 Hz quoted for ITER-size pellets, so the published throughput and pellet parameters may refer to different scenarios or include losses. Not resolved.
 - Liquid and solid D-T densities (needed for molar hold-ups) should come from P. C. Souers, "Hydrogen Properties for Fusion Energy", University of California Press, 1986, not consulted.
-- ITER pellet injector throughput figures (for example 120 Pa m³/s for two injectors, quoted in Meschini 2023 from Combs et al., Fusion Eng. Des. 87 (2012) 634-640) were seen only second-hand.
+- The 120 Pa m³/s for two ITER pellet injectors quoted in Meschini 2023 from Combs et al., Fusion Eng. Des. 87 (2012) 634-640, was not checked in Combs; Baylor 2007 (p. 443) gives a maximum pellet fuelling rate of 100 Pa m³/s.
 
 ## References
 
@@ -473,10 +378,9 @@ No block in the package yet.
 - [Coleman 2019] M. Coleman, Y. Hörstensmeyer, F. Cismondi, "DEMO tritium fuel cycle: performance, parameter explorations, and design space constraints", Fusion Engineering and Design 141 (2019) 79-90. https://doi.org/10.1016/j.fusengdes.2019.01.150 (full text read)
 - [Abdou 2021] M. Abdou et al., "Physics and technology considerations for the deuterium-tritium fuel cycle and conditions for tritium fuel self sufficiency", Nuclear Fusion 61 (2021) 013001. https://doi.org/10.1088/1741-4326/abbf35
 - [Day 2022] C. Day et al., "The pre-concept design of the DEMO tritium, matter injection and vacuum systems", Fusion Engineering and Design 179 (2022) 113139. https://doi.org/10.1016/j.fusengdes.2022.113139
-- [Baylor 1997] L. R. Baylor et al., "An International Pellet Ablation Database", Nuclear Fusion 37 (1997) 445. https://doi.org/10.1088/0029-5515/37/4/I02 (full text read)
 - [Gouge 1992] M. J. Gouge et al., "Pellet Fueling System for ITER", Fusion Engineering and Design 19 (1992) 53. https://doi.org/10.1016/0920-3796(92)90063-A (seen as reference 8 of Schwenzer 2022; not opened)
-- [Baylor 2007] L. R. Baylor, P. B. Parks, T. C. Jernigan, J. B. Caughman, S. K. Combs, C. R. Foust, W. A. Houlberg et al., "Pellet fuelling and control of burning plasmas in ITER", Nuclear Fusion 47 (2007) 443-448. https://impact.ornl.gov/en/publications/pellet-fuelling-and-control-of-burning-plasmas-in-iter/ (record and abstract only)
-- [Lang 2020] P. T. Lang et al., "Optimizing the EU-DEMO Pellet Fuelling Scheme", Fusion Engineering and Design 156 (2020) 111591 (seen as reference 10 of Ploeckl 2021; not opened)
-- [Meitner 2009] S. J. Meitner, L. R. Baylor, J. J. Carbajo, S. K. Combs, D. T. Fehling, C. R. Foust, M. T. McFee, J. M. McGill, D. A. Rasmussen, R. G. Sitterson, D. O. Sparks, A. L. Qualls, "Development of a twin-screw D2 extruder for the ITER pellet injection system", 18th ANS Topical Meeting on the Technology of Fusion Energy, San Francisco (2008); OSTI 1018302 (2009). https://www.osti.gov/biblio/1018302 (abstract only)
-- [Baylor 2000] L. R. Baylor, T. C. Jernigan, S. K. Combs, W. A. Houlberg, M. Murakami, P. Gohil, K. H. Burrell, C. M. Greenfield, R. J. Groebner, C.-L. Hsieh et al., "Improved core fueling with high field side pellet injection in the DIII-D tokamak", Physics of Plasmas 7 (2000). https://doi.org/10.1063/1.874011 (abstract only, https://www.osti.gov/biblio/20216056)
+- [Baylor 2007] L. R. Baylor, P. B. Parks, T. C. Jernigan, J. B. Caughman, S. K. Combs, C. R. Foust, W. A. Houlberg et al., "Pellet fuelling and control of burning plasmas in ITER", Nuclear Fusion 47 (2007) 443-448. https://doi.org/10.1088/0029-5515/47/5/008
+- [Lang 2020] P. T. Lang, F. Cismondi, C. Day, E. Fable, A. Frattolillo, C. Gliss, F. Janky, B. Pégourié, B. Ploeckl, "Optimizing the EU-DEMO Pellet Fuelling Scheme", Fusion Engineering and Design 156 (2020) 111591. https://doi.org/10.1016/j.fusengdes.2020.111591 (manuscript read; section numbers are those of the manuscript)
+- [Meitner 2009] S. J. Meitner, L. R. Baylor, J. J. Carbajo, S. K. Combs, D. T. Fehling, C. R. Foust, M. T. McFee, J. M. McGill, D. A. Rasmussen, R. G. Sitterson, D. W. Sparks, A. L. Qualls, "Development of a twin-screw D2 extruder for the ITER pellet injection system", Fusion Science and Technology 56 (2009) 52-56. https://doi.org/10.13182/FST09-20
+- [Baylor 2000] L. R. Baylor, T. C. Jernigan, S. K. Combs, W. A. Houlberg, M. Murakami, P. Gohil, K. H. Burrell, C. M. Greenfield, R. J. Groebner, C.-L. Hsieh et al., "Improved core fueling with high field side pellet injection in the DIII-D tokamak", Physics of Plasmas 7 (2000) 1878-1885. https://doi.org/10.1063/1.874011
 - [Meschini 2023] S. Meschini, S. E. Ferry, R. Delaporte-Mathurin, D. G. Whyte, "Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants", Nuclear Fusion 63 (2023) 126005. https://doi.org/10.1088/1741-4326/acf3fc (full text read)

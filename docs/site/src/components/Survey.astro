@@ -26,7 +26,7 @@ const questions = [
 const modelTypes = [
   { label: 'Method not stated in the abstract', values: [27] },
   { label: 'Equilibrium-stage or process-engineering model', values: [12] },
-  { label: 'Lumped physics-based ODE model', values: [10] },
+  { label: 'Physics-based ODE model', values: [10] },
   { label: 'Residence time, named as such', values: [7] },
   { label: 'Spatial transport coupled to a system model', values: [6] },
   { label: 'Steady-state balance or spreadsheet', values: [3] },
@@ -53,8 +53,8 @@ const components = [
   ['Exhaust processing', fc('fc-05-tokamak-exhaust-processing'), 'Residence time or hold-up inside system codes; multi-component mass balance', 'Kuan 1995; Busigin 1998'],
   ['Isotope separation', fc('fc-06-isotope-separation-system'), 'Equilibrium-stage, steady and dynamic; rigorous dynamic packed column with optimal control; Aspen Plus; Gaussian-process surrogate', 'Kinoshita 1981; Busigin 1988, 1995; Iwai 2002; Park 2021; Wang 2022'],
   ['Storage', fc('fc-08-storage-and-management'), 'A reserve time as a parameter; hold-up in system codes; bed and tank scenario analysis', 'Abdou 2021; Cristescu 2007; Chang 2014'],
-  ['Breeding blanket', fc('fc-10-breeding-blanket'), 'Residence time; lumped physics-based ODE; multi-dimensional finite elements coupled to a system model; neutronics with control', 'Vogelsang 1972; Carella 2017; Urgorri 2017; Ying 2018; Dark 2021'],
-  ['Tritium extraction', fc('fc-11-tritium-extraction-system'), 'An efficiency as a parameter; analytical mass transfer; Modelica lumped model with uncertainty propagation; 1-D bubble column', 'Humrickhouse 2015; Alberghi 2022; Bonifetto 2023; Delaporte-Mathurin 2026'],
+  ['Breeding blanket', fc('fc-10-breeding-blanket'), 'Residence time; physics-based ODE; multi-dimensional finite elements coupled to a system model; neutronics with control', 'Vogelsang 1972; Carella 2017; Urgorri 2017; Ying 2018; Dark 2021'],
+  ['Tritium extraction', fc('fc-11-tritium-extraction-system'), 'An efficiency as a parameter; analytical mass transfer; Modelica physics-based model with uncertainty propagation; 1-D bubble column', 'Humrickhouse 2015; Alberghi 2022; Bonifetto 2023; Delaporte-Mathurin 2026'],
   ['Coolant purification', fc('fc-12-coolant-purification'), 'Bypass fraction and efficiency in system permeation codes', 'Franza 2013; Demange 2014; Santucci 2020'],
   ['Heat exchanger permeation', fc('fc-13-heat-exchanger-permeation'), 'System permeation code, surface or diffusion limited; 2-D finite elements; 1-D permeation in a thermal-hydraulic code', 'Franza 2012; Farabolini 2006; Wang 2024'],
   ['Plasma-facing components', fc('fc-14-plasma-facing-component'), 'Loss fraction; steady particle balance; 1-D diffusion and trapping; trapping ODE inside a system model; surrogate', 'Doerner 2018; Arredondo 2021; Meschini 2025; Schmid 2025; Yang 2026'],
@@ -66,7 +66,7 @@ const tools = [
   ['TMAP8', 'INL', 'Open source', 'MOOSE multiphysics with a 0-D fuel cycle model; surrogates'],
   ['FESTIM', 'CEA, CNRS', 'Open source', 'Finite element diffusion and trapping'],
   ['PathSim and PathView', 'MIT, UKAEA', 'Open source', 'Block-diagram dynamic simulation coupling 0-D, 1-D and FESTIM blocks'],
-  ['EcosimPro models', 'CIEMAT; Kyoto Fusioneering', 'Commercial platform', 'Object-oriented lumped physics'],
+  ['EcosimPro models', 'CIEMAT; Kyoto Fusioneering', 'Commercial platform', 'Object-oriented, physics-based'],
   ['Aspen Plus, CODFISH', 'USTC; Surrey and UKAEA; SRNL', 'Commercial platform', 'Distillation cascades'],
   ['STELLA model', 'Kyoto University, JAEA', 'Commercial platform', 'System dynamics, stock and flow'],
   ['TMAP4, TMAP7, MELCOR-TMAP', 'INL', 'Owned by INL', '1-D transport; coupled to safety thermal-hydraulics'],
@@ -115,7 +115,7 @@ const SCOPE = `${REPO}/issues/25`;
 const ahead = [
   ['Open, graphical, in the browser and in Python at once', 'No other code in the comparison is all four. Simulink and Aspen offer browser access only as hosted, licensed services; the open fusion codes have no graphical editor.'],
   ['Solvers, events and control', 'Implicit and stiff solvers, algebraic loops, zero-crossing and scheduled events and control blocks come from PathSim, on a par with the commercial platforms.'],
-  ['One component, several levels of detail', 'A residence time block and its lumped-physics replacement have the same ports, so a plant model keeps running when one is swapped for the other.'],
+  ['One component, several levels of detail', 'A residence time block and its physics-based replacement have the same ports, so a plant model keeps running when one is swapped for the other.'],
   ['Cases anyone can rerun', 'The fuel cycle studies are notebooks and PathView models in the repository. Of the other codes only TMAP8 and bluemira publish theirs; the commercial and in-house fusion models cannot be obtained.'],
 ];
 const behind = [
@@ -130,7 +130,7 @@ const behind = [
 const roadmap: [string, string, [string, string][]][] = [
   ['Released', 'In the package today', [
     ['Fuel cycle, L0', `A residence time block for each of the eighteen components (${nL0} L0 blocks in all).`],
-    ['Fuel cycle, L1', `${nL1} lumped-physics blocks across the fuel cycle components, each with the same ports as the block it replaces.`],
+    ['Fuel cycle, L1', `${nL1} physics-based blocks across the fuel cycle components, each with the same ports as the block it replaces.`],
     ['Balance of plant', 'A pulsed power source, a shaft and generator, and a turbine governor.'],
     ['PathView', 'The package is preloaded in the browser editor; every study has a saved model.'],
     ['Studies', 'The ARC fuel cycle against the original model, against TMAP8 and with a bubble column; the fuel cycle of Abdou 2021.'],
@@ -210,7 +210,7 @@ const { print = false } = Astro.props;
       in that group (Abdou 2021, Meschini 2023, Coleman 2019); later papers call that family residence time models.
       Where a method is stated, process-engineering models of separation columns are the largest group.
     </p>
-    <Bars rows={modelTypes} max={30} caption="Number of the 80 papers by model type, as stated in the abstract. Counts for lumped and coupled-transport models are approximate." />
+    <Bars rows={modelTypes} max={30} caption="Number of the 80 papers by model type, as stated in the abstract. Counts for physics-based and coupled-transport models are approximate." />
 
     <h2 id="history"><a class="heading-link" href="#history">History</a></h2>
     <p>
@@ -261,7 +261,7 @@ const { print = false } = Astro.props;
     <p>
       A code that follows tritium through a millimetre of tungsten and a code that sizes a whole plant are not
       alternatives. They answer different questions and feed each other. PathSim-Fusion works at the level of the
-      lumped component and the plant: it is compared with the other system-level codes, takes its parameters from
+      component and the plant: it is compared with the other system-level codes, takes its parameters from
       the material and component codes, and its design point from the plant systems codes.
     </p>
     <CodeAtlas print={print} />

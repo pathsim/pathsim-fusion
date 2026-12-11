@@ -20,12 +20,6 @@ technologies:
     how: "Tritiated vapour in the gas exchanges with clean water falling through a packed column, with no beds to regenerate."
     reported: "HETP of 0.045 to 0.116 m measured on copper alloy packing; high DF at G/L = 1 in a 2.88 m pilot column at 1/5 ITER scale."
     blocks: ["GasDetritiationWetScrubber"]
-  - key: C
-    name: "Bubbler or adsorber with collector tank"
-    anchor: model-c-bubbler-or-adsorber-with-collector-tank-hto-only
-    how: "Water vapour, and the HTO in it, is caught in a bubbler or adsorber and drained to a collector tank; HT passes."
-    reported: "No measurement found."
-    blocks: []
 ---
 ## What it is
 
@@ -67,19 +61,21 @@ $$
 
 ::source[own construction]{status=own}
 
-Bed tritium and water inventories between regenerations (own construction):
+Bed tritium inventory between regenerations (own construction, built on the HTO balance of a bubbler or collector, $d(m x_{m,HTO})/dt = F_1 x_{1,HTO} - F_3 x_{3,HTO}$ [Willms 2002, Eq. 7], with the HT oxidised on the catalyst added to the inflow and radioactive decay added as a loss):
 
 $$
 \frac{dI_{bed}}{dt} = Q\,(c_{HTO,in} + c_{HT,in} - c_{HT,out} - c_{HTO,out}) - \lambda_d\,I_{bed}
 $$
 
-::source[own construction]{status=own}
+::source[own construction, built on Willms 2002 eq. 7]{status=own}
+
+Bed water inventory: the water balance of [Willms 2002, Eq. 3], $dm/dt = F_1 x_{1,w} - F_3 x_{3,w}$, with the water flow out written as the water flow in over the dehumidification factor, $F_3 x_{3,w} = F_1 x_{1,w} / \mathrm{DHF}$, rearranged:
 
 $$
 \frac{dW}{dt} = Q\,c_{H_2O,in}\,\left(1 - \frac{1}{\mathrm{DHF}}\right)
 $$
 
-::source[own construction]{status=own}
+::source[Willms 2002, eq. 3, rearranged (LANL preprint)]{status=verified}
 
 Regeneration is an event: when `W` reaches the bed capacity, `W` and `I_bed` are transferred to the water detritiation feed.
 
@@ -177,7 +173,7 @@ The beds swap every 20 h, and each regeneration sends tritium to the WDS at up t
 
 #### Built or operated
 
-- JET Exhaust Detritiation System: catalytic recombiners and molecular sieve driers at about 500 m3/h with a detritiation factor of 1000 [Patel 1999]. Three driers of about 400 kg of sieve each, one adsorbing, one regenerating, one on standby; isolation valves needed regular replacement after several years [Perevezentsev 2009]. During a 1997 neutral beam injector repair it collected some 29 TBq [Patel 1999].
+- JET Exhaust Detritiation System: catalytic recombiners and molecular sieve driers at about 500 m3/h with a detritiation factor of 1000 [Patel 1999, sec. 2]. The water from drier regeneration reached about 20 GBq/L during DTE1, and up to 1.3 TBq/L after the first regenerations of the remote tile exchange, falling to 200 GBq/L [Patel 1999, sec. 5.1]. Three driers of about 400 kg of sieve each, one adsorbing, one regenerating, one on standby; isolation valves needed regular replacement after several years [Perevezentsev 2009]. During a 1997 neutral beam injector repair it collected some 29 TBq while stack discharges stayed below 3 % of the site authorisation [Patel 1999, sec. 5.3].
 - TSTA Dedicated Cleanup System, Los Alamos: the catalyst at 673 K converted over 99.5 % of the T2 to HTO, and tests of ways to improve the 4A sieve beds were not very successful [Longhurst 1989].
 - On the oxygen side of a CECE electrolyser, the catalyst, condenser and sieve drier needed monthly valve repairs and were replaced by a small scrubber column [Shmayda 2019].
 
@@ -252,7 +248,7 @@ $$
 | `HETP` | Sulzer CY copper alloy packing, 293 to 324 K | 0.045 to 0.116 m | [Perevezentsev 2009, Table II] |
 | `HETP` | Sulzer CY stainless steel packing, 303 to 333 K | 0.32 to 1.33 m | [Perevezentsev 2009, Table I] |
 | `HTU` | copper alloy packing | 0.041 to 0.110 m | [Perevezentsev 2009, Table II] |
-| `K_G` normalised to 303 K | copper alloy; stainless steel | 22 to 32; 1.7 to 7.5 mol/m3/s | [Perevezentsev 2009, Tables III, IV] |
+| `K_G` normalised to 303 K | copper alloy; stainless steel | 15.5 to 36.1 (group averages 22.0 to 32.2); 1.7 to 7.5 mol/m3/s | [Perevezentsev 2009, Tables III, IV] |
 | gas velocity | superficial, upper end | about 2 m/s | [Perevezentsev 2009] |
 | sizing example | 1000 m3/h, DF 1000 | 0.6 m inner diameter, about 5 m packing | [Perevezentsev 2009] |
 | EU-DEMO EDS load | gas, humidity, tritium | 12 000 Nm3/h, 150 kg/h water, 1 g/h tritium | [Schwenzer 2022] |
@@ -344,58 +340,6 @@ The stack receives 1.3e-4 of the HTO, and the 30 m3 hold-up turns over in about 
 - [Schwenzer 2022]: EU-DEMO EDS column specification and its tritium inventory.
 - [Matsumoto 2024]: HTO removal from air by vapour-liquid exchange, with the separation factor fit.
 
-### Model C: Bubbler or adsorber with collector tank (HTO only)
-
-Idea: for low-cost systems that do not oxidise HT, a lumped tank model of water and HTO build-up, as developed in [Willms 2002].
-
-State variables: `m` moles of water in the bubbler or collector, and its HTO fraction.
-
-Water accumulation and its solution [Willms 2002, Eqs. 3 to 5]:
-
-$$
-\frac{dm}{dt} = F_1\,x_{1,w} - F_3\,x_{3,w}
-$$
-
-::source[Willms 2002, eq. 3 (LANL preprint)]{status=verified}
-
-$$
-m(t) = A\,F_1\,t + m_0, \qquad A = \frac{x_{1,w} - x_{3,w}}{1 - x_{3,w}}
-$$
-
-::source[Willms 2002, eqs. 4, 5 (LANL preprint)]{status=verified}
-
-| Symbol | Meaning | Typical value | Source |
-|---|---|---|---|
-| `F_1`, `F_3` | molar gas flow in and out | case specific | [Willms 2002] |
-| `x_{i,w}` | water mole fraction, partial pressure over total pressure | set by dew point | [Willms 2002, Eq. 1] |
-| HTO versus HT hazard | motivation for not oxidising | HTO > 20 000 times HT | [Willms 2002] |
-
-What it shows: exhaust HTO rises as the collector water becomes tritiated, which a constant-efficiency block misses. Main limitation: HT and tritiated methane pass through unchanged [Willms 2002]. The HTO equations of the paper were only partly legible, so only the water balance is reproduced.
-
-```python title="Collector water balance"
-def collector_water(f_1, x_1w, x_3w, t, m_0=0.0):
-    """Water in the bubbler or collector, m = A F_1 t + m_0 [mol]."""
-    a = (x_1w - x_3w) / (1 - x_3w)
-    return a * f_1 * t + m_0
-
-
-# 1 mol/s of gas saturated at 20 C (2.34 kPa) leaving at a 0 C dew point (0.61 kPa)
-m_day = collector_water(1.0, 2.34 / 101.3, 0.61 / 101.3, 86400.0)
-print(f"{m_day * 18e-3:.0f} kg of water a day")
-```
-
-For the illustrative flow the collector gains 27 kg of water a day, which is the waste volume this design trades against emissions. No block in the package yet.
-
-#### Built or operated
-
-No hardware found. [Willms 2002] compares the three designs by model only.
-
-#### Further reading
-
-- [Willms 2002]: the bubbler/dehumidifier, dehumidifier/collector and adsorber/collector compared; [Longhurst 1989] for bubblers as HTO traps.
-
-Recommendation: start with Model B, because it has a published closed-form DF with measured packing data and is the technology assumed for EU-DEMO exhaust detritiation.
-
 ## Unverified leads
 
 - The numerical catalyst fit in [Longhurst 1989, Eq. 2] reads in the scan (checked on an image crop) as CF = 37 exp[2.1e-8 exp(0.023 T)] for 1.4 s residence, 373 to 673 K. With that exponent CF barely changes with temperature, which contradicts the text. A prefactor of 2.1e-6 would match the text, but that is a guess. Check the journal version before using any coefficient.
@@ -417,4 +361,4 @@ Recommendation: start with Model B, because it has a published closed-form DF wi
 - [Perevezentsev 2009] Perevezentsev A.N., Bell A.C., Andreev B.M., Rozenkevich M.B., Pak Yu.S., Ovcharov A.V., "Wet Scrubber Column for Air Detritiation", Fusion Science and Technology 56(4), 1455-1461, 2009. https://doi.org/10.13182/FST56-1455 ; open copy https://scientific-publications.ukaea.uk/wp-content/uploads/Published/FusionSTVOL56P1455.pdf (full text read)
 - [Schwenzer 2022] Schwenzer J.C., Day C., Giegerich T., Santucci A., "Operational Tritium Inventories in the EU-DEMO Fuel Cycle", Fusion Science and Technology 78(8), 664-675, 2022. https://doi.org/10.1080/15361055.2022.2101834 (full text read)
 - [Shmayda 2019] Shmayda W.T., Shmayda C.R., Torres J., "Tritium Extraction from Water", Fusion Science and Technology, 2019 (volume and pages not seen). https://doi.org/10.1080/15361055.2019.1658482 ; accepted manuscript https://www.osti.gov/servlets/purl/1574950 (full text read as accepted manuscript)
-- [Willms 2002] Willms R.S., Gentile C., Rule K., Than C., Williams P., "Mathematical Comparison of Three Tritium System Effluent HTO Cleanup Systems", Fusion Science and Technology 41(3P2), 974-980, 2002. https://doi.org/10.13182/FST02-A22730 ; preprint LA-UR-01-6198 https://www.osti.gov/servlets/purl/788940 (full text read as preprint; equation numbers may differ from the journal version)
+- [Willms 2002] Willms R.S., Gentile C., Rule K., Than C., Williams P., "Mathematical Comparison of Three Tritium System Effluent HTO Cleanup Systems", Fusion Science and Technology 41(3P2), 974-980, 2002. https://doi.org/10.13182/FST02-A22730 ; preprint LA-UR-01-6198 https://www.osti.gov/servlets/purl/788940 (preprint read; its equation numbers may differ from the journal version)
