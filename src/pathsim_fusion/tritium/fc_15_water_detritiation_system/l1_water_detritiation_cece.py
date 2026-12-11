@@ -29,12 +29,12 @@ class WaterDetritiationCECE(DynamicalSystem):
     top of the column detritiated. A side stream of the electrolyser
     hydrogen goes to the isotope separation system (ISS). This is the CECE
     process of the ITER water detritiation design of [1]_ (70 exchange units
-    of 0.3 m fed with natural water at the top, 280 mol/h of electrolyser
-    hydrogen to the ISS, Table 2 of [1]_) and of [2]_. In [1]_ the waste
-    water enters the column at the sixth unit from the bottom; here, as in
-    Sec. II.D of [2]_, it is fed to the electrolyser loop. The column is
-    quasi-steady and the state is the tritium inventory :math:`I` of the
-    electrolyser water, of holdup :math:`M`:
+    of 0.3 m and 280 mol/h of electrolyser hydrogen to the ISS, Table 2 of
+    [1]_, fed with natural water at the top, Sec. 6 of [1]_) and of [2]_.
+    In [1]_ the waste water enters the column at the sixth unit from the
+    bottom; here, as in Sec. II.D of [2]_, it is fed to the electrolyser
+    loop. The column is quasi-steady and the state is the tritium
+    inventory :math:`I` of the electrolyser water, of holdup :math:`M`:
 
     .. math::
 

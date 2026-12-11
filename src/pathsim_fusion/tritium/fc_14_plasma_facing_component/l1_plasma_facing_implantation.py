@@ -64,7 +64,7 @@ class PlasmaFacingImplantation(Function):
     wall of the profile of Eq. 32 of [1]_ and :math:`C_R` from Eq. 33. Eq. 33
     approximates Eq. 13 of [1]_ at :math:`x = R`, which has the factor
     :math:`1 + W \\sqrt{1 - v^2}` in place of :math:`1 + W`; the two differ by
-    at most :math:`W v^2 / (1 + W)`. Trapping
+    at most a fraction :math:`W v^2 / (1 + W)`. Trapping
     is not included (see ``PlasmaFacingTrapping``). The model is algebraic: the
     inventory follows the inflow at once, which is an own construction on top
     of the steady solution of [1]_, as is the inventory from the average of

@@ -51,8 +51,9 @@ class PalladiumSilverPermeator(DynamicalSystem):
         m_j J_{n,j} = \\frac{A_n}{s} \\frac{p_{n,j}}{p_{Q_2,n}} P_j
         \\left( \\sqrt{p_{Q_2,n}} - \\sqrt{p_{perm}} \\right)
 
-    with :math:`p_{Q_2,n}` the sum of the hydrogen partial pressures, which
-    is Eqs. 7, 12 and 13 of [1]_. Eq. 6.4 of [2]_ as printed weights the
+    with :math:`p_{Q_2,n}` the sum of the hydrogen partial pressures. In
+    molecules this is Eqs. 7, 12 and 13 of [1]_; :math:`m_j` converts the
+    flux to atoms. Eq. 6.4 of [2]_ as printed weights the
     flux with the fraction of the isotope in the whole gas instead.
     Back permeation is not modelled: the flux is zero where
     :math:`p_{Q_2,n} < p_{perm}`, which sets the efficiency limit of Eq. 6.8

@@ -86,7 +86,7 @@ class HydrideBed(DynamicalSystem):
       with protium and is used for T2 without an isotope correction. A
       loading below :math:`x = 0.5` is not deliverable at reasonable rates,
       so :math:`n_{end} \\approx 0.25 \\, n_{ZrCo}`. The slope of the plateau
-      with loading (the steep isotherm of ZrCo noted in Sec. II.A of [1]_,
+      with loading (the sloped isotherm of ZrCo noted in Sec. II.A of [1]_,
       where the loading is limited to Q/ZrCo = 1.8), the hysteresis below
       673 K and the disproportionation are not modelled. Disproportionation
       limits supply to 623 K in [1]_; [6]_ finds it extremely slow below
