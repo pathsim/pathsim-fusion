@@ -43,7 +43,10 @@ class ExhaustDecontaminationChain(DynamicalSystem):
     factor of about :math:`10^8` by flow that ITER requires from the three
     steps of CAPER, and [2]_ reports factors above
     1000 for the impurity processing step, which drop when the permeator
-    cokes (both from the abstracts; the full texts were not accessed).
+    cokes. Both fit the response of the impurity processing step with a
+    single exponential, with a time constant of 1.6 min after permeator
+    regeneration and 20 to 25 min when coked (Sec. 4 of [2]_; about 7 min in
+    Sec. III.B of [1]_), which supports a first-order hold-up per step.
 
     Parameters
     ----------

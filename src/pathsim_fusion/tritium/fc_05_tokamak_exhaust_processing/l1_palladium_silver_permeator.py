@@ -34,7 +34,7 @@ class PalladiumSilverPermeator(DynamicalSystem):
     its length into ``n_cells`` well-mixed nodes of volume :math:`V_n` and
     membrane area :math:`A_n`. The hold-up :math:`I_{n,i}` of each species
     :math:`i` (H, D, T, He, Z, counted as atoms) in each node :math:`n`
-    follows the balance (Eq. 6.5 of [2]_):
+    follows the balance (Eq. 1 of [1]_; Eq. 6.5 of [2]_):
 
     .. math::
 
@@ -51,20 +51,20 @@ class PalladiumSilverPermeator(DynamicalSystem):
         m_j J_{n,j} = \\frac{A_n}{s} \\frac{p_{n,j}}{p_{Q_2,n}} P_j
         \\left( \\sqrt{p_{Q_2,n}} - \\sqrt{p_{perm}} \\right)
 
-    with :math:`p_{Q_2,n}` the sum of the hydrogen partial pressures. Eq.
-    6.4 of [2]_ as printed weights the flux with the fraction of the isotope
-    in the whole gas; taken literally, it does not reproduce the published
-    stage efficiencies, so the block uses the partial-pressure form above.
+    with :math:`p_{Q_2,n}` the sum of the hydrogen partial pressures, which
+    is Eqs. 7, 12 and 13 of [1]_. Eq. 6.4 of [2]_ as printed weights the
+    flux with the fraction of the isotope in the whole gas instead.
     Back permeation is not modelled: the flux is zero where
     :math:`p_{Q_2,n} < p_{perm}`, which sets the efficiency limit of Eq. 6.8
     of [2]_.
 
     [1]_ and [2]_ hold every node at the lumen pressure :math:`p_{feed}`, so
-    that the outflow is the inflow minus the permeation. That closure gives
-    a negative outflow when the membrane can permeate more than the feed
-    brings. Here instead the molecules leave each node in proportion to its
-    overpressure above :math:`p_{feed}`, with the conductance :math:`C`, and
-    carry the composition of the node (own construction):
+    that the outflow is the inflow minus the permeation (Eq. 2 of [1]_).
+    That closure gives a negative outflow when the membrane can permeate
+    more than the feed brings. Here instead the molecules leave each node in
+    proportion to its overpressure above :math:`p_{feed}`, with the
+    conductance :math:`C`, and carry the composition of the node (own
+    construction):
 
     .. math::
 
@@ -119,14 +119,16 @@ class PalladiumSilverPermeator(DynamicalSystem):
 
     The hydrogen isotopes are present as H2, D2 and T2; HD, HT and DT are
     not modelled. The permeabilities are per mole of molecules. The H2 and
-    D2 values of [1]_ (Table 6.3 of [2]_) are the fits of [3]_,
+    D2 values of [1]_ (Table II of [1]_, Table 6.3 of [2]_) are the fits of
+    [3]_,
     :math:`7.73 \\cdot 10^{-8} \\exp(-6600 / RT)` and
     :math:`3.37 \\cdot 10^{-8} \\exp(-3980 / RT)` mol/(m s Pa^0.5); Table 6.3
     of [2]_ prints 7.63e-8 for H2. The T2 value of
     :math:`6.6 \\cdot 10^{-9}` mol/(m s Pa^0.5) was measured at 673 K [4]_.
     With these values the first stage of [1]_, 40 tubes with the geometry
     and conditions of Table 6.2 of [2]_, removes 53.3 % of the hydrogen in
-    plug flow, while [1]_ reports 95.06 %. The cause of this gap is open.
+    plug flow, while [1]_ reports 95.06 % (Table III of [1]_). The cause of
+    this gap is open.
     The outputs depend on the state only.
 
     Parameters

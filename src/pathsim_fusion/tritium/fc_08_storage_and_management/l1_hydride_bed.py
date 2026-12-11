@@ -62,8 +62,10 @@ class HydrideBed(DynamicalSystem):
     with the heat of desorption :math:`\\Delta H = A R \\ln 10` from the
     plateau fit and the decay heat
     :math:`q_{decay} = 2 \\lambda N_A \\bar{E}_\\beta`, about
-    1.96 W/mol T2. All helium-3 stays in the bed (for uranium less than
-    2 % is released in the first 280 days, Sec. IV.B of [2]_). Loading and
+    1.96 W/mol T2. All helium-3 stays in the bed, which holds for tritide
+    younger than about 280 days: for uranium less than 2 % is released in
+    that time, and later the release approaches the generation rate (Sec.
+    IV.B of [2]_). Loading and
     delivery modes come from the ``heater_power`` and ``deliver`` inputs, for
     example from a ``Schedule``. Delivery with the heater off cools the bed
     at the rate :math:`\\Delta H F_{out} / C_{bed}`. [4]_ compares the
@@ -84,9 +86,11 @@ class HydrideBed(DynamicalSystem):
       with protium and is used for T2 without an isotope correction. A
       loading below :math:`x = 0.5` is not deliverable at reasonable rates,
       so :math:`n_{end} \\approx 0.25 \\, n_{ZrCo}`. The slope of the plateau
-      with loading (the steep isotherm of ZrCo noted in [1]_), the
-      hysteresis below 673 K and the disproportionation above about 623 K
-      are not modelled: keep the bed below that temperature.
+      with loading (the steep isotherm of ZrCo noted in Sec. II.A of [1]_,
+      where the loading is limited to Q/ZrCo = 1.8), the hysteresis below
+      673 K and the disproportionation are not modelled. Disproportionation
+      limits supply to 623 K in [1]_; [6]_ finds it extremely slow below
+      673 K and reversed by vacuum above 773 K. Keep the bed below 623 K.
 
     Loading is unconditional: the bed absorbs the inflow even when
     :math:`p^*` is above the supply pressure, and it has no upper capacity
@@ -160,6 +164,9 @@ class HydrideBed(DynamicalSystem):
     .. [5] U.S. Department of Energy (1999). "Tritium Handling and Safe
            Storage". DOE-HDBK-1129-99, Sec. 2.5.2.
            https://www.energy.gov/documents/doe-hdbk-1129-99pdf
+    .. [6] Konishi, S., Nagasaki, T., Hayashi, T., and Okuno, K. (1994).
+           "Improvements in ZrCo Based Tritium Storage Media". Fusion
+           Technology, 26(3P2), 668-672. :doi:`10.13182/FST94-A40234`
     """
 
     input_port_labels: ClassVar[dict[str, int]] = {
