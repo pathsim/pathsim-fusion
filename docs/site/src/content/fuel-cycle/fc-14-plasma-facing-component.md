@@ -163,7 +163,7 @@ At t = tau_0 + tau_1 the block with 20 tanks gives 0.631 of the steady flux, aga
 
 #### Built or operated
 
-- INEL, 1985: an ion beam implanted deuterium into a 0.5 mm disc of PCA steel. The permeation flux behind it rose over about 25 000 s, and TMAP7 reproduces the curve except at the very start [Ambrosek 2008, Val-2a].
+- INEL, 1985: an ion beam implanted deuterium into a 0.5 mm disc of PCA steel. The permeation flux behind it peaked within the first few hundred seconds and then fell, over a run of about 20 000 s in which the beam was interrupted twice; TMAP7 reproduces the curve except at the very start [Ambrosek 2008, Val-2a, Fig. 27].
 - IPP Garching: low-energy plasma-driven deuterium permeation through tungsten was measured at 300 K and 450 K, with an incident deuteron flux density of 6.0e19 D m-2 s-1 [Kapser 2018, sec. 2]. No measured coolant-side tritium flux from a tokamak wall was found.
 
 #### Further reading

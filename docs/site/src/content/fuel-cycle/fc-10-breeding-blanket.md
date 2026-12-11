@@ -72,7 +72,7 @@ $$
 V \frac{dc}{dt} = \mathrm{TBR}\,\dot N_\mathrm{burn} + \dot V \left( c_\mathrm{in} - c \right) - \sum_i A_i k_i c - \lambda V c
 $$
 
-::source[Hattab 2026, eq. 23]{status=verified}
+::source[own construction, built on Hattab 2026, eq. 23]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
@@ -154,7 +154,7 @@ $$
 V \frac{dC_B}{dt} = \mathrm{TBR}\,\dot N_\mathrm{burn} + \dot V \left( C_\mathrm{in} - C_B \right) - A_w J_w(C_B) - \lambda V C_B
 $$
 
-::source[Hattab 2026, eq. 23]{status=verified}
+::source[own construction, built on Hattab 2026, eq. 23]{status=own}
 
 **Wall flux, Sieverts liquid (PbLi), tube geometry, downstream concentration near zero** [Humrickhouse 2015, eqs. 8-9]:
 
@@ -229,7 +229,7 @@ $$
 | alpha_c, beta, gamma | Sherwood coefficients, turbulent tube flow | 0.023, 0.83, 1/3 (Linton-Sherwood, 2000 < Re < 70000); five other sets tabulated | [Humrickhouse 2015, Table I] |
 | K_l (PbLi) | Sieverts constant, lower bound | 1.26e-3 exp(-1350/RT) mol m-3 Pa-0.5, 508-700 K | [Humrickhouse 2015, Table II]; it is [Reiter 1991, eq. 3], 2.32e-8 exp(-1350/RT) in atomic fraction per Pa^0.5, extrapolated to tritium from H and D, times the molar density of PbLi |
 | K_l (PbLi) | Sieverts constant, upper bound | 5.86e-2 mol m-3 Pa-0.5, 573-723 K | [Humrickhouse 2015, Table II] |
-| K_l (PbLi) | measured with deuterium in a VST rig | (8.5 +/- 1.9)e-3 mol D m-3 Pa-0.5 | [Diaz-Alvarez 2021, Sec. 5.5, Table 5.7] |
+| K_l (PbLi) | measured with deuterium in a VST rig | (8.5 +/- 1.9)e-3 mol D m-3 Pa-0.5 | [Diaz-Alvarez 2021, abstract; per-run values in Sec. 5.5, Table 5.7] |
 | D_l (PbLi) | diffusivity, lower / upper bound | 2.62e-9 exp(-6630/RT) / 2.50e-7 exp(-27000/RT) m2/s | [Humrickhouse 2015, Table II] |
 | rho, mu (PbLi) | density, viscosity | 10520(1 - 1.13e-4 T) kg/m3; 1.87e-4 exp(11640/RT) Pa s | [Humrickhouse 2015, Table II] |
 | Phi_s (RAFM) | wall permeability | 8.72e-8 exp(-41800/RT) mol m-1 s-1 Pa-0.5 | [Humrickhouse 2015, eq. 28] |

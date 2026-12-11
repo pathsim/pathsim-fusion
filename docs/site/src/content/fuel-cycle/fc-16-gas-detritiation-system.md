@@ -248,7 +248,7 @@ $$
 | `HETP` | Sulzer CY copper alloy packing, 293 to 324 K | 0.045 to 0.116 m | [Perevezentsev 2009, Table II] |
 | `HETP` | Sulzer CY stainless steel packing, 303 to 333 K | 0.32 to 1.33 m | [Perevezentsev 2009, Table I] |
 | `HTU` | copper alloy packing | 0.041 to 0.110 m | [Perevezentsev 2009, Table II] |
-| `K_G` normalised to 303 K | copper alloy; stainless steel | 22 to 32; 1.7 to 7.5 mol/m3/s | [Perevezentsev 2009, Tables III, IV] |
+| `K_G` normalised to 303 K | copper alloy; stainless steel | 15.5 to 36.1 (group averages 22.0 to 32.2); 1.7 to 7.5 mol/m3/s | [Perevezentsev 2009, Tables III, IV] |
 | gas velocity | superficial, upper end | about 2 m/s | [Perevezentsev 2009] |
 | sizing example | 1000 m3/h, DF 1000 | 0.6 m inner diameter, about 5 m packing | [Perevezentsev 2009] |
 | EU-DEMO EDS load | gas, humidity, tritium | 12 000 Nm3/h, 150 kg/h water, 1 g/h tritium | [Schwenzer 2022] |

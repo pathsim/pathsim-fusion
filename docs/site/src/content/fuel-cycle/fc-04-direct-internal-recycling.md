@@ -57,7 +57,7 @@ $$
 R_{\mathrm{DIR}} = \frac{F_{Q_2,\mathrm{recycled}}}{F_{Q_2,\mathrm{exhaust}}}
 $$
 
-::source[Li 2024, eq. 1]{status=verified}
+::source[own construction, generalising Li 2024, eq. 1, as defined in words in Day 2013, Sec. 3]{status=own}
 
 Dissolved tritium concentration in the foil, bounded by the downstream partial pressure because permeation is surface limited and the profile is flat [Schwenzer 2022, Sec. II.B]:
 
@@ -65,7 +65,7 @@ $$
 c_T = K\; p_{T_2}^{\,0.5}
 $$
 
-::source[Schwenzer 2022, p. 668]{status=verified}
+::source[Schwenzer 2022, p. 667]{status=verified}
 
 Dissolved foil inventory: foil volume times the mean of the two surface concentrations, the relation [Schwenzer 2022, p. 668] prints for a linear profile across a palladium membrane, here with the foil volume A_foil d_foil and multiplied by M_T for a mass. For the surface-limited foil pump the profile is flat, so both surface concentrations equal c_T:
 
@@ -245,12 +245,12 @@ $$
 | j_SP, PdCu | PdCu foil at 75 °C, 10 Pa, RF plasma | about 5e-3 mol(H) m⁻² s⁻¹; about 4e-3 at DIR_f = 92 % | [Li 2024, Sec. 3] |
 | flux decline | drop in flux as DIR fraction rises to about 90 % | about 13 % | [Li 2024, Sec. 4] |
 | A_foil, PdCu | area for 100 Pa m³/s exhaust at about 90 % DIR | about 22 m² | [Li 2024, abstract and Sec. 4] |
-| A_foil, EU-DEMO | total foil surface, 10 ports, 6 pumps each | about 200 m² | [Haertl 2022, Sec. 3.2.3] |
+| A_foil, EU-DEMO | total foil surface, 10 ports, 6 pumps each | about 200 m² | [Haertl 2022, Sec. 3.2.3 and 3.2.7] |
 | φ_cap | capacity factor: continuous / semi-batch | 90 % / 50 % assumed | [Li 2024, Sec. 4] |
 | η_max | continuous DIR fraction demonstrated / semi-batch | 92 % / above 99.8 % | [Li 2024, abstract] |
 | optimum pressure | upstream pressure for maximum atomic flux (PdCu rig) | 10 Pa | [Li 2024, Sec. 3] |
 | compression | measured compression ratio across the foil | 70 (2 Pa to 140 Pa); up to 100 | [Peters 2017; Day 2022] |
-| compression, HERMESplus | from 20 Pa upstream at 700 °C: Nb with H2 / Nb with D2 and V with both gases | 650 Pa (ratio 32.5) / above 1000 Pa, the safety limit of the rig | [Kathage 2023, Sec. 3.1] |
+| compression, HERMESplus | from 20 Pa upstream at 700 °C: Nb with H2 / Nb with D2 and V with both gases | 650 Pa (ratio 32.5) / 1000 Pa, where the safety limit of the rig halted the still rising pressure | [Kathage 2023, Sec. 3.1] |
 | downstream pressure | flux maintained while compressing to | above 1000 Pa | [Li 2024, Sec. 1] |
 | isotope effect | H versus D flux, plasma driven | nominally identical; no isotope effect found on Nb or V | [Li 2024, Sec. 1; Day 2022; Kathage 2023, Sec. 3.1] |
 | isotope effect, atomizer | H2 / D2 / T2 pumping speed of a Nb membrane fed by a hot-filament atomizer, roughly as the inverse square root of the mass | 2.5 / 1.8 / 1.5 l cm⁻² s⁻¹ | [Musyaev 2005, Sec. III] |

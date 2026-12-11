@@ -96,7 +96,7 @@ Here c* is the dimensionless downstream-face concentration. The regime number an
 |---|---|---|---|
 | W bounds | surface-limited below about 7e-2; diffusion-limited above about 4e2 | - | [Alberghi 2022] |
 | PRF | permeation reduction factor, oxide layer on helium channels | 10 used; 1-100 in earlier assessments | [Franza 2013] |
-| PRF (measured) | Incoloy 800 oxidised in steam for 150 days | 11 at 520 °C; about 120 to 180 at 660 to 725 °C | [Bell 1979, Table 2] |
+| PRF (measured) | Incoloy 800 oxidised in steam for 150 days | 41 at 520 °C; 148 at 725 °C; 167 to about 500 at 660 °C | [Bell 1979, Table 2] |
 | SG regime | assumed for oxidised steam-generator tubes | surface-limited | [Franza 2013, Table 4-3] |
 | p_HT | allowed HT pressure in EU-DEMO helium coolant | 0.04 Pa | [Narcisi 2024] |
 | tau_HX | L0 heat-exchanger residence time, ARC, for comparison | 1000 s | [Meschini 2023, Table 4] |
@@ -296,8 +296,8 @@ A barrier enters the diffusion-limited branch by replacing Phi_s with Phi_s / PR
 | Phi_s (RAFM) | wall permeability | 8.72e-8 exp(-41800/RT) mol m-1 s-1 Pa-0.5 | [Humrickhouse 2015, eq. 28] |
 | K_l, D_l (PbLi) | bounds, see FC-10 table | 1.26e-3 exp(-1350/RT) to 5.86e-2 mol m-3 Pa-0.5 | [Humrickhouse 2015, Table II] |
 | FLiBe / nickel properties | K_h, D_l, K_s, D_s, rho, mu | see FC-10 table | [Rader 2018, Table II] |
-| FLiBe tube example | d = 25.4 mm, wall 0.25 mm, v = 2.5 m/s, 973.15 K | Re = 20616, Sc = 595, Sh = 837, K_T = 0.171 mm/s, xi = 174 | [Rader 2018, Table III] |
-| PbLi tube example | d = 10 mm, wall 0.5 mm, v = 1.768 m/s, 743.15 K | Re = 1.385e5, Sc = 40.35, Sh = 1310, K_T = 0.414 mm/s, zeta = 0.503 | [Rader 2018, Table III] |
+| FLiBe tube example | d = 25.4 mm, wall 0.25 mm, v = 2.5 m/s, 973.15 K | Re = 20616, Sc = 595, Sh = 837, K_T = 0.171 mm/s, xi = 174 | [Rader 2018, Tables I and III] |
+| PbLi tube example | d = 10 mm, wall 0.5 mm, v = 1.768 m/s, 743.15 K | Re = 1.385e5, Sc = 40.35, Sh = 1310, K_T = 0.414 mm/s, zeta = 0.503 | [Rader 2018, Tables I and III] |
 | size reference | PWR steam generator: about 15000 tubes of 20.74 m | - | [Humrickhouse 2015, Table III] |
 | W, zeta regime map | liquid-limited if zeta well above 1 and W above 1/zeta | - | [Alberghi 2022, Table 1] |
 
@@ -329,7 +329,7 @@ print(
 )  # 0.478
 ```
 
-For one 20.74 m tube, the length of the PWR steam generator tubes in the size reference, the conditions of [Rader 2018, Table III] lose 20 % of the incoming tritium for FLiBe and 48 % for PbLi. This is own arithmetic with the tabulated values.
+For one 20.74 m tube, the length of the PWR steam generator tubes in the size reference, the conditions of [Rader 2018, Tables I and III] lose 20 % of the incoming tritium for FLiBe and 48 % for PbLi. This is own arithmetic with the tabulated values.
 
 #### As a PathSim block
 

@@ -242,7 +242,7 @@ $$
 I_{\mathrm{col}} = F\,x_{T}\,\tau_{\mathrm{col}}
 $$
 
-::source[Meschini 2023, p. 12, below eq. 40]{status=verified}
+::source[Meschini 2023, p. 12, below eq. 40, rearranged]{status=verified}
 
 Dynamic form, the residence-time balance of [Meschini 2023, eq. 20] for the columns alone, with the feed as the only inflow, no loss fraction and decay neglected:
 

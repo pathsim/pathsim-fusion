@@ -85,7 +85,7 @@ $$
 \frac{dn_{s,T}}{dt} = 2\,\Phi_{T_2} - \lambda\,n_{s,T}
 $$
 
-::source[Meschini 2023, eq. A.11]{status=verified}
+::source[own construction, built on Meschini 2023, eq. A.11]{status=own}
 
 Gas hold-up in the bed free volume: the isothermal ideal-gas vessel balance of [Gómez-Pérez 2026, eq. 3], multiplied by V_g / (R T), with the uptake into the solid as one more outflow. Like the source it takes the temperature as constant over a time step; [Schwenzer 2024, section 4.3.7] uses the same ideal-gas volume model:
 
@@ -93,7 +93,7 @@ $$
 \frac{V_g}{R T}\,\frac{dp}{dt} = F_{\mathrm{in}} - F_{\mathrm{out}} - \Phi
 $$
 
-::source[Gómez-Pérez 2026, eq. 3]{status=verified}
+::source[own construction, built on Gómez-Pérez 2026, eq. 3]{status=own}
 
 Lumped energy balance (own construction; Delta H is the heat released per mole of gas absorbed). It is the 3-D bed energy equation of [Kyoung 2015, eqs. 7-8] integrated over the bed, with the sensible-heat correction of its source term dropped and the heater, heat loss and decay heat terms added, none of which that paper prints:
 
@@ -123,7 +123,7 @@ $$
 | x_max, x_min (ZrCo) | usable loading range, atoms Q per ZrCo | loading limited to Q/ZrCo = 1.8 (thermodynamic maximum 2.8) so the bed stays below 100 kPa at 350-365 C; below x = 0.5 the gas is not available at reasonable rates. Isotherms below 400 C slope and show hysteresis | [Beloglazov 2008, Secs. II.A and III] |
 | - | ZrCo against U | ZrCo plateau pressures one to two orders above uranium between 130 and 400 C, with strong hysteresis | [Nagasaki 1986, from abstract] |
 | - | ZrCo disproportionation | 2 ZrCoH_x -> ZrH2 + ZrCo2 + (1 - x) H2, only above the equilibrium pressure; Avrami-Erofeev kinetics, extremely slow below 400 C, a problem above 450 C at high pressure. Reversed by vacuum at 500 C (12 h in the laboratory, about 10 h for a 2 kg bed). Advice: heat below 400 C and for as short a time as possible. The ITER bed is held to 350 C for this reason; ITER quotes reproportionation at 450 C | [Konishi 1994, eqs. 1-2, pp. 670-672]; [Beloglazov 2008, Sec. II.A]; [ITER PDD 2001] |
-| m_bed | tritium per bed | 70 g T2 limit (ITER, 2008); below 100 g in the 2001 design | [Beloglazov 2008]; [ITER PDD 2001] |
+| m_bed | tritium per bed | 70 g T2 limit (ITER, 2008); at most 100 g in the 2001 design | [Beloglazov 2008]; [ITER PDD 2001] |
 | F_del | design delivery rate per bed | 20 Pa m^3/s | [ITER PDD 2001] |
 | - | ITER fuelling demand | 200 Pa m^3/s total in the analysed pulse cases | [ITER PDD 2001] |
 | - | long-term storage capacity, ITER | 1000 g, about 200 mol at 90 % tritium | [ITER PDD 2001] |
@@ -268,7 +268,7 @@ $$
 \frac{dI}{dt} = \dot m_{\mathrm{in}} - \dot m_{\mathrm{del}} - \lambda I
 $$
 
-::source[Meschini 2023, eq. A.11]{status=verified}
+::source[own construction, built on Meschini 2023, eq. A.11]{status=own}
 
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|

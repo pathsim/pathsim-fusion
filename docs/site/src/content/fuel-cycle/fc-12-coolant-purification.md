@@ -98,7 +98,7 @@ For small alpha times eta this reduces to Phi_in / (alpha eta W), and the loop t
 | p_HT target | HT partial pressure allowed in coolant | 0.04 Pa | [Narcisi 2024, Table 1; Schwenzer 2023] |
 | H2 addition | protium added to coolant | 640 Pa [Narcisi 2024]; 80, 300 or 1000 Pa under study [Schwenzer 2023] | - |
 | p_He | helium coolant pressure | 8 MPa | [Schwenzer 2023] |
-| eta (experiment) | hydrogen removal by CuO plus zeolite beds, HYDREX facility | 96 % and 100 % in two tests, above 95 % expected | [Narcisi 2025, eq. 1 and p. 5] |
+| eta (experiment) | hydrogen removal by CuO plus zeolite beds, HYDREX facility | 96 % and 100 % (two tests each), above 95 % expected | [Narcisi 2025, eq. 1 and p. 5] |
 
 **What it shows that a residence time cannot.** The coolant concentration becomes a predicted quantity. It scales as 1/(alpha eta), which is the trade between CPS size and steam-generator losses. The loop time constant follows from coolant mass and CPS flow. Franza's sensitivity study identified the recirculation fraction as an especially influential parameter [Franza 2013].
 
@@ -176,7 +176,7 @@ print(f"{p_ht[-1]:.3f} Pa")  # 0.038 Pa after about 12 time constants of 1700 s
 #### Built or operated
 
 - HTTR (Japan) and HTR-10 (China), helium-cooled fission reactors: coolant purification removes hydrogen isotopes, tritium included, with copper oxide and zeolite molecular sieve beds, at about 99 % efficiency [Narcisi 2025, citing Sakaba et al. 2004 and Yao et al. 2002].
-- HYDREX, ENEA Brasimone: the same process at 1.5 to 7 Nm³/h of helium at 0.8 MPa with 640 Pa of protium, CuO at 250 °C, 500 g of zeolite 3A at 20 °C (Table 3). Purification efficiency was 96 % and 100 % in the two tests without residual water, and the copper oxide oxidised about 98.7 % of the hydrogen (Table 5) [Narcisi 2025].
+- HYDREX, ENEA Brasimone: the same process at 1.5 to 7 Nm³/h of helium at 0.8 MPa with 640 Pa of protium, CuO at 250 °C, 500 g of zeolite 3A at 20 °C (Table 3). Purification efficiency was 96 % in the two tests with residual water at the bed outlet before breakthrough and 100 % in the two without, and the copper oxide oxidised about 98.7 % of the hydrogen (Table 5) [Narcisi 2025].
 - No CPS has yet operated on a fusion coolant loop carrying bred tritium.
 
 #### Further reading
@@ -216,7 +216,7 @@ This ratio is not bounded by 1: a large $m_{bed} k_{LDF}$ or a small feed gives 
 | k_LDF | linear-driving-force coefficient | computed from film and pore diffusion; no single value quoted | [Narcisi 2024; Schwenzer 2023] |
 | bed void fraction | zeolite bed | 0.37 | [Narcisi 2024] |
 | regeneration efficiency | zeolite bed, studied procedure | 74.4 % (from abstract) | [Narcisi 2024] |
-| regeneration efficiency (experiment) | zeolite 3A bed, purge at 2 to 10 % of the maximum flow | 75 to 94 % | [Narcisi 2025, Table 6] |
+| regeneration efficiency (experiment) | zeolite 3A bed, purge at 2 to 10 % of the maximum flow | 75 to 94 % | [Narcisi 2025, conclusions; Table 6 gives 75.6 to 93.4 %] |
 | CuO bed temperature | oxidation step | 300 C | [Narcisi 2024] |
 | bed discretisation used in the reference model | axial elements | 80 | [Schwenzer 2023] |
 

@@ -102,7 +102,7 @@ $$
 | `N` | theoretical stages | 22 to 23 (EU-DEMO model) | [Schwenzer 2022] |
 | `H` | column height | 8 m, four 2 m sections of 55 mm ID (TLK TRENTA); 3.9 m (Shmayda example); 17 to 25 m (heavy water) | [Cristescu 2008, sec. II]; [Shmayda 2019] |
 | mass transfer coefficients | TRENTA catalyst, gas to vapour and vapour to liquid, G/L = 3.2; unchanged over 9 months | K_gv about 400, K_lv about 650 kmol m-3 h-1 | [Cristescu 2008, Table I] |
-| `M_el` | electrolyser liquid holdup | 0.038 m3 per 30 Nm3/h SPE module, i.e. 1.27e-4 m3 per Nm3/h; about 40 L effective in a 3 Nm3/h alkaline cell (20 L expected) | [Iwai 2002, Table 3]; [Miller 2002, sec. III] |
+| `M_el` | electrolyser liquid holdup | 0.038 m3 per 30 Nm3/h SPE module, i.e. 1.27e-3 m3 per Nm3/h ([Schwenzer 2022] prints 1.27e-4 m3 per Nm3/h from the same module data, and uses it); about 40 L effective in a 3 Nm3/h alkaline cell (20 L expected) | [Iwai 2002, Table 3]; [Schwenzer 2022]; [Miller 2002, sec. III] |
 | `alpha_el` | measured electrolysis cell separation factor, heavy water | 1.8 to 2.2 | [Miller 2002, sec. III] |
 | column liquid holdup | fraction of packed volume | 5 vol% | [Schwenzer 2022] |
 | inventory check | WDS tritium inventory | 35 g (WCLL) or 31.5 g (HCPB) EU-DEMO upper bound; of which electrolyser 1.65 or 1.55 g; ITER EDA figure 15 g | [Schwenzer 2022]; [Petti 2001] |
@@ -110,7 +110,7 @@ $$
 
 Consistency check (own arithmetic): [Shmayda 2019] states that 0.7 m of extra column cuts the top activity tenfold at lambda = 2. With alpha_col = 4.9 this is ln(10)/ln(2.45) = 2.6 stages, so HETP is about 0.27 m, close to the 0.30 m ITER unit height.
 
-What it shows that a residence time cannot: the stack release depends exponentially on column height and on G/L, so throughput and emissions trade off explicitly. The electrolyser concentration builds up over time and sets both the inventory and the emission, which a fixed tau cannot represent. Deuterium build-up lowering DF [Busigin 2014] could be added through alpha. At Chalk River the measured DF fell approximately exponentially with product rate at high DF, as distillation theory predicts, and the slip of DT through the oxygen-side recombiner set an upper limit on the plant DF [Graham 2002, sec. III].
+What it shows that a residence time cannot: the stack release depends exponentially on column height and on G/L, so throughput and emissions trade off explicitly. The electrolyser concentration builds up over time and sets both the inventory and the emission, which a fixed tau cannot represent. Deuterium build-up lowering DF [Busigin 2014] could be added through alpha. At Chalk River the measured DF fell approximately exponentially with product rate at high DF, as distillation theory predicts, and the slip of DT through the oxygen-side recombiner set an upper limit on the plant DF [Graham 2002, secs. II and III].
 
 Main limitation: the column is assumed to be at steady state and at equilibrium-stage efficiency. Real columns need a long time to establish the profile, and a trip destroys it [Shmayda 2019]. A temperature correlation for alpha was not obtained in this session (see Unverified leads).
 

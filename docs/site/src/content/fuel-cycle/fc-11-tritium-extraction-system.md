@@ -12,7 +12,7 @@ technologies:
     name: "Permeator against vacuum"
     anchor: a-permeator-against-vacuum
     how: "The breeder flows through metal tubes. Tritium crosses the tube wall into a vacuum."
-    reported: "3 % to 70 % for PbLi, depending on the solubility data, and 42 % for a FLiBe design in models; 0.1 % to 39 % predicted for a small prototype; a niobium mock-up in flowing PbLi measured permeation but no efficiency."
+    reported: "3 % to 70 % for PbLi, depending on the diffusivity and solubility data, and 42 % for a FLiBe design in models; 0.1 % to 39 % predicted for a small prototype; a niobium mock-up in flowing PbLi measured permeation but no efficiency."
     blocks: ["PermeatorAgainstVacuum"]
   - key: B
     name: "Gas-liquid contactor"
@@ -44,7 +44,7 @@ $$
 \label{efficiency}
 $$
 
-::source[Malara 1995, eq. 26]{status=verified}
+::source[Malara 1995, eq. 26, rearranged]{status=verified}
 
 The same definition is used for the permeator against vacuum [D'Auria 2017, p. 538].
 
@@ -66,7 +66,7 @@ $$
 \label{l0-balance}
 $$
 
-::source[Meschini 2023, eqs. A.3, A.13]{status=verified}
+::source[Meschini 2023, eqs. A.3, A.13, rearranged]{status=verified}
 
 and the efficiency splits that outflow between the two outlets:
 
@@ -262,7 +262,7 @@ $$
 - $\eta_\mathrm{SLR}$: efficiency in the surface-limited regime, with $W_\mathrm{in}$ the value of $W$ at the inlet [-]
 :::
 
-The wall is diffusion-limited for $W$ above about 400 and surface-limited below about 0.07. Because $W$ falls with the local tritium pressure, the outlet end of a tube can turn surface-limited while the inlet is not [Alberghi 2022].
+For a wall between two gases, Alberghi finds it diffusion-limited for $W$ above about 400 and surface-limited below about 0.07 [Alberghi 2022, p. 3]; with a liquid on one side the boundaries between regimes depend on $\zeta$ as well. Because $W$ falls with the local tritium pressure, the outlet end of a tube can turn surface-limited while the inlet is not [Alberghi 2022].
 
 #### The same relations in Python
 
@@ -353,7 +353,7 @@ print(f"{efficiency_henry(tau, xi=174):.3f}")  # 0.416, the paper gives 0.415
 | Prototype for the CIEMAT PbLi loop | 7 channels, 1.26 m² of membrane, 2 kg/s and 39 kg/s | Vanadium 21 % to 39 %; α-iron 0.1 % to 28 %, depending on the PbLi solubility data | [Garcinuno 2017, Table 3] |
 
 :::discrepancy[Material data move the answer more than the model does]
-With the same geometry and the same equations, the efficiency of the steel permeator for PbLi is 70 % with one published solubility of tritium in PbLi and 3 % with another [Humrickhouse 2015, Table IV]. A study with this model has to state which property set it uses, and should sample the spread.
+With the same geometry and the same equations, the efficiency of the steel permeator for PbLi is 70 % with one set of published diffusivity and solubility data for tritium in PbLi and 3 % with another [Humrickhouse 2015, Table IV]. A study with this model has to state which property set it uses, and should sample the spread.
 :::
 
 :::note[How far this has been checked]
@@ -369,7 +369,7 @@ $$
 \label{pav-cells}
 $$
 
-::source[Hattab 2026, eq. 23; flux from Humrickhouse 2015, eq. 8]{status=verified}
+::source[own construction, built on Hattab 2026, eq. 23, with the flux of Humrickhouse 2015, eq. 8]{status=own}
 
 :::where
 - $c_k$: tritium concentration in cell $k$, the state of the block [mol/m³]
@@ -485,7 +485,7 @@ print(f"{extracted[-1] / 1e-3:.3f}")  # 0.696 with 50 cells, 0.700 in the limit
 #### Built or operated
 
 - TRIEX-II, ENEA Brasimone: the niobium mock-up PAV-ONE, 16 U-tubes in a vacuum chamber, ran in flowing PbLi at about 450 °C and 1.2 kg/s with 170 to 360 Pa of hydrogen. It permeated about 1e-8 mol/s, the first operation of a permeator against vacuum in flowing PbLi; no efficiency is reported [Papa 2023].
-- CIEMAT: a rectangular multi-channel permeator with vanadium membranes and a steel structure was designed for the CIEMAT lead-lithium loop, which carries 1.5 % of the DEMO mass flow [Garcinuno 2017].
+- CIEMAT: a rectangular multi-channel permeator with vanadium membranes and a steel structure was designed for the CIEMAT lead-lithium loop, which carries 1.5 % of the mass flow of one DEMO DCLL loop [Garcinuno 2017].
 - INL: the TEX loop was designed in 2021 to measure the efficiency of vacuum permeator membranes in PbLi [Taylor 2021].
 - No permeator against vacuum operated with FLiBe was found.
 
@@ -618,7 +618,7 @@ def efficiency_dispersion(phi_l, bodenstein):
 :::discrepancy[The reference case of the source paper does not reproduce]
 With the gas hold-up and transfer coefficient that Malara quotes for the reference column, the plug-flow closed form [](#eq:glc-plug) gives 11 % for the 3 m column. Malara's Table 2 prints 26.8 % for his closed form with dispersion, although dispersion can only lower the plug-flow value. The example below shows the calculation. By our own arithmetic the printed correlations, the quoted reference values and Table 2 do not agree with each other, and the authors of the re-implementation also report that they could not reproduce the paper's results [Delaporte-Mathurin 2026].
 
-The correlations for hold-up, bubble size, dispersion and $a h_l$ are printed without a validity range, and no surface tension is given for the Bond number [Malara 1995, eqs. 18-22, 35]. Malara prints the Galilei number as $g D^3 / \nu_l$ [Malara 1995, eq. 23]; the source of the hold-up and $a h_l$ correlations defines it as $g D^3 / \nu_l^2$ and fitted them to water, glycol, methanol and salt solutions in columns of 15 cm to 60 cm [Akita 1973, eqs. 5, 11, 18, Tables I, II], far from liquid PbLi. Treat the absolute efficiency of this model as uncertain by a factor of two to three until the original correlations have been checked.
+The correlations for hold-up, bubble size, dispersion and $a h_l$ are printed without a validity range, and no surface tension is given for the Bond number [Malara 1995, eqs. 18-22, 35]. Malara prints the Galilei number as $g D^3 / \nu_l$ [Malara 1995, eq. 23]; the source of the hold-up and $a h_l$ correlations defines it as $g D^3 / \nu_l^2$ and fitted them to water, glycol, methanol and salt solutions in columns of 15 cm to 60 cm [Akita 1973, eqs. 5, 11, 18, Tables I, II], far from liquid PbLi. The gas dispersion correlation $E_g = 0.2 D^2 u_{g0}$ has units of m³/s as printed, not the m²/s of $E_g$ in [](#eq:glc-gas) [Malara 1995, eq. 19 and nomenclature]. Treat the absolute efficiency of this model as uncertain by a factor of two to three until the original correlations have been checked.
 :::
 
 #### As PathSim blocks
@@ -735,7 +735,7 @@ $$
 \label{vst-series}
 $$
 
-::source[Mertens 2016, eq. 1]{status=verified}
+::source[Mertens 2016, eq. 1, rearranged]{status=verified}
 
 The time available is the time of flight from the nozzle to the pool below [Mertens 2016, eq. 2]:
 
@@ -957,7 +957,7 @@ $$
 \label{lvc-cells}
 $$
 
-::source[Hattab 2026, eq. 23; flux from Alberghi 2022, eqs. 15, 18]{status=verified}
+::source[own construction, built on Hattab 2026, eq. 23, with the flux of Alberghi 2022, eqs. 15, 18]{status=own}
 
 ```python title="LiquidVacuumContactor, simplified"
 class LiquidVacuumContactor(DynamicalSystem):
@@ -1037,9 +1037,7 @@ Start with the permeator against vacuum. It is closed-form, covers both PbLi and
 - A search snippet for a Fusion Science and Technology paper on a conceptual vacuum sieve tray design (https://www.ans.org/pubs/journals/fst/article-12442/) stated 45 % collection efficiency for a 1 m single-stage tray at 500 °C. The page was not opened, and title and authors are not confirmed.
 - Okino 2016 (https://doi.org/10.1016/j.fusengdes.2015.10.004), cited by Mertens 2016 for reabsorption by neighbouring droplets, was not read.
 - A packed-column correlation for the height of a transfer unit fitted to PbLi data (for example in Alpy 2000) was not found.
-- Yoshida 1988 and Sotelo 1994, which Malara cites for the dispersion and bubble-size correlations [Malara 1995, eqs. 18, 19, 35], were not read. The hold-up and $a h_l$ correlations were checked in [Akita 1973]; the bubble-size paper of Akita and Yoshida (1974) is not held.
-- The values taken from Okino 2013 were read from the text layer of the PDF and not checked against the rendered pages.
-- The Humrickhouse 2015 and Alberghi 2022 equations and tables were not re-checked against the PDFs.
+- Yoshida 1988 and Sotelo 1994, which Malara cites for the dispersion, hold-up, $a h_l$ and bubble-size correlations [Malara 1995, eqs. 18-22, 35], were not read. The hold-up and $a h_l$ correlations were checked in [Akita 1973]; the bubble-size paper of Akita and Yoshida (1974) is not held.
 
 ## References
 
@@ -1052,7 +1050,7 @@ Start with the permeator against vacuum. It is closed-form, covers both PbLi and
 - [Diaz-Alvarez 2021] E. Diaz-Alvarez. Experimental study on deuterium extraction from liquid Pb-Li with the vacuum sieve tray technique for the European DEMO fusion reactor. Doctoral thesis, KIT (2021). https://publikationen.bibliothek.kit.edu/1000142627
 - [Meschini 2023] S. Meschini, S.E. Ferry, R. Delaporte-Mathurin, D.G. Whyte. Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants. Nuclear Fusion 63, 126005 (2023). https://doi.org/10.1088/1741-4326/acf3fc
 - [Okino 2012] F. Okino, K. Noborio, Y. Yamamoto, S. Konishi. Vacuum sieve tray for tritium extraction from liquid Pb-17Li. Fusion Engineering and Design 87, 1014-1018 (2012). https://doi.org/10.1016/j.fusengdes.2012.02.071 (full text read)
-- [Okino 2013] F. Okino, K. Noborio, R. Kasada, S. Konishi. Enhanced mass transfer of deuterium extracted from falling liquid Pb-17Li droplets. Fusion Science and Technology 64, 543-548 (2013). https://doi.org/10.13182/FST12-546 (read; text layer only)
+- [Okino 2013] F. Okino, K. Noborio, R. Kasada, S. Konishi. Enhanced mass transfer of deuterium extracted from falling liquid Pb-17Li droplets. Fusion Science and Technology 64, 543-548 (2013). https://doi.org/10.13182/FST12-546 (full text read)
 - [Mertens 2016] M. Mertens, D. Demange, L. Frances. Model and simulation of a vacuum sieve tray for T extraction from liquid PbLi breeding blankets. Fusion Engineering and Design 112, 541-547 (2016). https://doi.org/10.1016/j.fusengdes.2016.05.038 (full text read)
 - [Alpy 2000] N. Alpy, A. Terlain, V. Lorentz. Hydrogen extraction from Pb-17Li: results with a 800 mm high packed column. Fusion Engineering and Design 49-50, 775-780 (2000). https://doi.org/10.1016/S0920-3796(00)00461-0 (record only; values as quoted in Diaz-Alvarez 2021 and Ricapito 2011)
 - [Utili 2016] M. Utili, A. Aiello, L. Laffi, A. Malavasi, I. Ricapito. Investigation on efficiency of gas liquid contactor used as tritium extraction unit for HCLL-TBM Pb-16Li loop. Fusion Engineering and Design 109-111, 1-6 (2016). https://doi.org/10.1016/j.fusengdes.2016.03.067 (record only; value as quoted in Diaz-Alvarez 2021)

@@ -103,7 +103,7 @@ $$
 | F_torus | pellet throughput to torus, flat-top | 380 Pa m³/s DT at 273.15 K (602 mol/h) | [Schwenzer 2022, Sec. II.A] |
 | F_puff | gas puffing throughput | 50 Pa m³/s (80 mol/h) | [Schwenzer 2022, Sec. II.A] |
 | t_reserve | gas puff reserve time | 5 min, giving 20 g tritium | [Schwenzer 2022, Sec. II.A] |
-| I_pellet | pellet system tritium inventory, EU-DEMO | about 401 g, linear scale-up of the 50 g ITER extruder share at 75 mol/h; stated as very conservative | [Schwenzer 2022, Sec. II.A, citing Gouge 1992] |
+| I_pellet | pellet system tritium inventory, EU-DEMO | about 401 g, linear scale-up of the 50 g left in the ITER system without gas-gun propellant, at 75 mol/h; stated as very conservative | [Schwenzer 2022, Sec. II.A, citing Gouge 1992] |
 | I_ITER | ITER pellet system inventory limit | 150 g, of which 100 g gas-gun propellant | [Schwenzer 2022, Sec. II.A, citing Gouge 1992] |
 | share of torus input | pellets / gas puffing | 88.4 % / 11.6 % | [Schwenzer 2024, Table 3.5] |
 | processing time | fuelling system time in older L0 models | 20 min (Day) and 30 min (Coleman) | [Abdou 2021, Table 2] |
@@ -206,7 +206,7 @@ In steady burn the pellets to the plasma equal the feed, and the 20 % recycle ra
 
 #### Built or operated
 
-- ORNL built a one-fifth ITER-scale twin-screw extruder for the ITER pellet injection system and made continuous solid deuterium extrusions of more than 20 minutes, at 7.4 to 8.6 mm³/s, far below the 500 mm³/s predicted for it; ITER needs 1500 mm³/s for up to 3000 s [Meitner 2009, Sec. I and V].
+- ORNL built a one-fifth ITER-scale twin-screw extruder for the ITER pellet injection system and made continuous solid deuterium extrusions of more than 20 minutes, at 7.4 to 11.5 mm³/s, far below the 500 mm³/s predicted for it; ITER needs 1500 mm³/s for up to 3000 s [Meitner 2009, Sec. I, III and V].
 - An ITER inner-wall guide tube mockup passed 5 mm deuterium pellets intact up to 300 m/s, with under 20 % mass loss [Baylor 2007, p. 443-444].
 - Centrifuge injectors fed by extruded ice run on ASDEX Upgrade, JET, Tore Supra and JT-60U, at about 1200 m/s with 1 % speed scatter and above 80 Hz [Ploeckl 2021, Table II]. None has been run with a steady-state capable pellet feed [Abdou 2021, p. 28].
 - ASDEX Upgrade extruded and injected H/D mixture pellets into H-mode plasmas to mimic isotope control of a D-T mixture in the ice and in the plasma [Ploeckl 2021].

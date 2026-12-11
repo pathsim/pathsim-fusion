@@ -67,7 +67,7 @@ $$
 | limit, HTO | ITER project release guideline, normal operation | < 0.1 g T per year as HTO | [ITER PDD 2001, 5, Table 5.2.3-2] |
 | ITER estimate | expected end-of-life effluents | 0.18 g/a as HT (67 TBq/a); 0.05 g/a as HTO in air (18 TBq/a); 0.0004 g/a in water | [ITER PDD 2001, 5, Table 5.4.1-1] |
 | incident and accident guidelines | per event | 1 g HT or 0.1 g HTO; 50 g HT or 5 g HTO | [ITER PDD 2001, 5, Table 5.2.3-2] |
-| limit, EU-DEMO | assumed legal limit, gaseous plus liquid | 9.9 g T per calendar year | [Coleman 2019, Sec. 1] |
+| limit, EU-DEMO | assumed legal limit, gaseous plus liquid | 9.9 g T per calendar year | [Coleman 2019, Secs. 1 and 2.6] |
 | US goal | DOE Fusion Safety Standard, normal operation | < 0.1 mSv/yr; 20 to 30 Ci/day up the stack as HTO at a 1 km boundary; ten times more if HT | [Petti 2001] |
 | JET target | normal operation | 40 GBq/day (14.6 TBq/yr) | [Raskob 2026] |
 | specific activity | tritium | 3.57e14 Bq/g | [Raskob 2026] |
@@ -78,7 +78,7 @@ $$
 
 Where the "about 1 g per year" scale comes from (own arithmetic): 20 to 30 Ci/day [Petti 2001] is 7300 to 11 000 Ci/yr, or 0.8 to 1.1 g/yr at 3.57e14 Bq/g [Raskob 2026]. The ITER guideline is 1 g/yr as HT and 0.1 g/yr as HTO [ITER PDD 2001, 5].
 
-What it shows that a residence time cannot: a stack is not a holdup at all, so tau has no meaning here. Splitting by chemical form shows that an upstream oxidiser can raise the dose while lowering the grams. The annual window exposes maintenance campaigns. ITER's estimate splits effluents between operation and maintenance, and on a reading of the extracted chart labels about 80 % of HTO comes from maintenance [ITER PDD 2001, 5, Fig. 5.4.1-2; chart read from text extraction, so treat the split as approximate].
+What it shows that a residence time cannot: a stack is not a holdup at all, so tau has no meaning here. Splitting by chemical form shows that an upstream oxidiser can raise the dose while lowering the grams. The annual window exposes maintenance campaigns. ITER's estimate splits effluents between operation and maintenance, and 80 % of HTO comes from maintenance, while all HT comes from operation [ITER PDD 2001, 5, Fig. 5.4.1-2].
 
 Main limitation: the unit-dose factors belong to one site model, one distance and one set of weather statistics [Raskob 2026]. They cannot be rescaled for another stack height or boundary distance. That needs Model B.
 
@@ -175,13 +175,13 @@ $$
 
 ::source[IAEA SRS-19, eq. 3]{status=verified}
 
-Vertical diffusion parameter for release heights above 45 m [IAEA SRS-19, text below Eq. 3]:
+Vertical diffusion parameter for release heights above 45 m [IAEA SRS-19, Table I, note b]:
 
 $$
 \sigma_z = E\,x^{G}
 $$
 
-::source[IAEA SRS-19, text below eq. 3]{status=verified}
+::source[IAEA SRS-19, Table I, note b]{status=verified}
 
 Inhalation dose rate [Karajgikar 2023, Eq. 2.2], with C_A standing for the long-term concentration C_LT of the paper:
 
@@ -219,7 +219,7 @@ $$
 | `P_p` | fraction of time the wind blows to the receptor | 0.25 (screening default) | [IAEA SRS-19] |
 | `u_a` | mean wind speed at release height | 2 m/s (default) | [IAEA SRS-19] |
 | `H` | release height | 60 m minimum recommended; 150 m or more recommended for DEMO | [Karajgikar 2023]; [Raskob 2026] |
-| `E`, `G` | sigma_z coefficients | 0.215, 0.885 for H = 46 to 80 m; 0.265, 0.818 for H > 80 m | [IAEA SRS-19, text below Eq. 3] |
+| `E`, `G` | sigma_z coefficients | 0.215, 0.885 for H = 46 to 80 m; 0.265, 0.818 for H > 80 m | [IAEA SRS-19, Table I, note b] |
 | `F` | tabulated diffusion factor at x = 1000 m | 4e-5 m-2 (H = 0 to 5 m); 1e-5 m-2 (H = 46 to 80 m and > 80 m) | [IAEA SRS-19, Table I] |
 | `e_HTO` | inhalation dose coefficient, HTO | 1.8e-11 Sv/Bq | [Karajgikar 2023]; [Raskob 2026] |
 | `e_HT` | inhalation dose coefficient, HT | 1.8e-15 Sv/Bq | [Karajgikar 2023]; [Raskob 2026] |
@@ -335,7 +335,7 @@ Recommendation: start with Model A, because the fuel cycle model needs grams per
 
 ## Unverified leads
 
-- The Gaussian plume point-source formula [IAEA SRS-19, Eq. V-1] is an image in the PDF and did not extract. Only its variable list was read, so it is not reproduced. The sector-averaged Eq. 3 above was restored from partly garbled text; check the prefactor against the printed report.
+- The Gaussian plume point-source formula [IAEA SRS-19, Eq. V-1] is an image in the PDF and did not extract. Only its variable list was read, so it is not reproduced. The sector-averaged Eq. 3 above, including its prefactor 12/sqrt(2 pi^3), has since been checked on an image of the printed page.
 - The inhalation dose coefficients are quoted from two fusion papers. [Karajgikar 2023] takes them from an internal UKAEA handbook. They are probably the ICRP adult values; no ICRP publication was opened.
 - The EU-DEMO limit of 9.9 g per year rests on an internal document, Johnston 2017, "DEMO Plant Safety Requirements Document", cited by [Coleman 2019]. Not public as far as could be found.
 - The ITER release guidelines quoted are from the 2001 design documents. Current licensed discharge limits for ITER in France were not found in this session.

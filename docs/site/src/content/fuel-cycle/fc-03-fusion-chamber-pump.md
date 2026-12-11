@@ -93,13 +93,13 @@ $$
 
 ::source[Teichmann 2024, eq. 9]{status=verified}
 
-Largest gas load at which the terminal pressure can still be reached, from the steady state of the pressure balance [Teichmann 2024, Sec. IV.D]. Teichmann prints the same steady balance for the burn phase as the required speed S_eff,req = Q_INTL / (N_ports p_burn) [Teichmann 2024, Eq. 7]; here it is solved for the gas load, with the terminal pressure p_1 in place of p_burn:
+Largest gas load at which the terminal pressure can still be reached, from the steady state of the pressure balance: [Teichmann 2024, Sec. IV.D] finds this critical outgassing rate by solving Eq. 8 with dp/dt = 0; here it is written out for the gas load at the terminal pressure p_1:
 
 $$
 Q_{\mathrm{crit}} = N_{\mathrm{ports}}\; S_{\mathrm{eff}}\; p_1
 $$
 
-::source[Teichmann 2024, eq. 7]{status=verified}
+::source[Teichmann 2024, eq. 8 at dp/dt = 0, rearranged]{status=verified}
 
 Gaseous tritium hold-up of a pump stage, ideal gas at the mean of inlet and outlet pressure. [Schwenzer 2022, Sec. II.B] states the assumptions in words; the formula is written out here:
 
@@ -120,7 +120,7 @@ $$
 | N_ports | pumping ports | 10 of 16 lower ports (±2) | [Schwenzer 2024, Sec. 3.1.4; Haertl 2022] |
 | S_eff,port required | required effective speed per port, INTL train | 6.3 m³/s | [Teichmann 2024, Sec. IV.C] |
 | S_eff,port achieved | hybrid-model result at 570 K, large-tube configurations B and D | about 28 and 25 m³/s | [Teichmann 2024, Sec. IV.C] |
-| ς_eff | effective system capture coefficient for DT | 0.003 to 0.013 depending on configuration | [Teichmann 2024, Table IV] |
+| ς_eff | effective system capture coefficient for DT | 0.0031 to 0.0135 depending on configuration | [Teichmann 2024, Table IV] |
 | ς_LDP | linear diffusion pump capture coefficient | 0.20 to 0.22 in burn (0.5 Pa inlet); 0.24 to 0.26 in dwell | [Teichmann 2024, Table III] |
 | κ_LDP | diffusion pump compression ratio | about 17 in burn; about 4400 to 4800 in dwell | [Teichmann 2024, Table III] |
 | S_LDP,stage | diffusion pump stage effective speed used in the simulator | 31.14 m³/s | [Schwenzer 2024, Table A.1] |
@@ -434,8 +434,8 @@ print(f"{max_inventory.max() * 3.016:.0f} g")  # 40 g, the peak above
 - [Abdou 2021] M. Abdou et al., "Physics and technology considerations for the deuterium-tritium fuel cycle and conditions for tritium fuel self sufficiency", Nuclear Fusion 61 (2021) 013001. https://doi.org/10.1088/1741-4326/abbf35
 - [Meschini 2023] S. Meschini, S. E. Ferry, R. Delaporte-Mathurin, D. G. Whyte, "Modeling and analysis of the tritium fuel cycle for ARC- and STEP-class D-T fusion power plants", Nuclear Fusion 63 (2023) 126005. https://doi.org/10.1088/1741-4326/acf3fc
 - [Giegerich 2017] T. Giegerich, C. Day, M. Jäger, "Mercury ring pump proof-of-principle testing in the THESEUS facility", 29th Symposium on Fusion Technology (SOFT 2016), EUROfusion preprint WPTFV-CP(16) 15425. https://scipub.euro-fusion.org/wp-content/uploads/eurofusion/WPTFVCP16_15425_submitted.pdf (full text of the preprint read)
-- [Peters 2020] B. J. Peters, "Development of a Hydrogen-Selective Vacuum Pump on the Basis of Superpermeation", dissertation, Karlsruhe Institute of Technology, 2020. https://doi.org/10.5445/IR/1000122305 (abstract and contents read)
-- [Scannapiego 2017] M. Scannapiego, C. Day, "Experimental investigation on charcoal adsorption for cryogenic pump application", IOP Conference Series: Materials Science and Engineering 278 (2017) 012160. https://doi.org/10.1088/1757-899X/278/1/012160 (abstract only)
-- [Day 2005] C. Day, D. Brennan, P. Camp, H. S. Jensen, G. Jones, A. Mack, A. Miller, "Performance of ITER-relevant cryopump panels for tritiated gases", Fusion Science and Technology 48 (2005) 29-34 (seen as reference 7 of Hauer 2007; not opened)
+- [Peters 2020] B. J. Peters, "Development of a Hydrogen-Selective Vacuum Pump on the Basis of Superpermeation", dissertation, Karlsruhe Institute of Technology, 2020. https://doi.org/10.5445/IR/1000122305 (full text read)
+- [Scannapiego 2017] M. Scannapiego, C. Day, "Experimental investigation on charcoal adsorption for cryogenic pump application", IOP Conference Series: Materials Science and Engineering 278 (2017) 012160. https://doi.org/10.1088/1757-899X/278/1/012160 (full text read)
+- [Day 2005] C. Day, D. Brennan, P. Camp, H. S. Jensen, G. Jones, A. Mack, A. Miller, "Performance of ITER-relevant cryopump panels for tritiated gases", Fusion Science and Technology 48 (2005) 29-34 (full text read; DOI not shown on the copy held)
 - [Busigin 1998] A. Busigin, P. Gierszewski, "CFTSIM-ITER dynamic fuel cycle model", Fusion Engineering and Design 39-40 (1998) 909-914. https://doi.org/10.1016/S0920-3796(98)00222-1 (full text read)
 - [Day 2013] C. Day, T. Giegerich, "The Direct Internal Recycling concept to simplify the fuel cycle of a fusion power plant", Fusion Engineering and Design 88 (2013) 616-620. https://doi.org/10.1016/j.fusengdes.2013.05.026 (full text read)

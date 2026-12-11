@@ -39,7 +39,7 @@ $$
 V_k\, \frac{dp_k}{dt} = -S_k\, p_k + Q_k , \qquad Q_k = S_{k-1}\, p_{k-1} + R\, T\, F_{k,\mathrm{bypass}}
 $$
 
-::source[Teichmann 2024, eq. 8]{status=verified}
+::source[own construction, built on Teichmann 2024, eq. 8]{status=own}
 
 Stage speed from the number of parallel pumps [Schwenzer 2024, Sec. 5.2.3]:
 
@@ -75,7 +75,7 @@ $$
 | LRP stage 4 | 6 pumps, 0.1 m³, 8 000 to 22 000 Pa | 10.7 g | [Schwenzer 2022, Table I] |
 | LRP stage 5 | 3 pumps, 0.1 m³, 22 000 to 75 000 Pa | 17.2 g | [Schwenzer 2022, Table I] |
 | LRP stage 6 | 3 pumps, 0.1 m³, 75 000 to 95 000 Pa | 30.2 g | [Schwenzer 2022, Table I] |
-| tritium in mercury | concentration found in mercury used 25 years in Sprengel pumps; judged negligible | 8.5 Ci/kg; under 1 g T2 per ton of mercury | [Giegerich 2016, Sec. 4.5] |
+| tritium in mercury | concentration found in mercury used 25 years in Sprengel pumps; judged negligible | 8.5 µCi/kg; under 1 µg T2 per ton of mercury | [Giegerich 2016, Sec. 4.5] |
 | τ_vp | single vacuum pump residence time in L0 models (primary and secondary together) | 600 s | [Meschini 2023, Table 4] |
 
 Derived checks (own arithmetic): the six ring pump stages sum to 66.8 g and the booster adds 1.2 g, so the secondary pumps hold about 68 g of the 76 to 78 g quoted for all torus vacuum pumps. At 0.57 g/s tritium throughput this is a residence time near two minutes. The last two stages hold 70 % of it, because hold-up scales with pressure. The stage 6 entry reproduces from the hold-up formula: 3 × 0.1 m³ × 85 000 Pa at 300 K is 10.2 mol of gas, 49 % T2, 30.2 g.
@@ -198,7 +198,7 @@ print(f"{p_ring[-1]:.0f} Pa, {inventory[-1] * 3.016:.0f} g")
 
 - T. Giegerich, C. Day, "Conceptuation of a continuously working vacuum pump train for fusion power plants", Fusion Engineering and Design 88 (2013) 2206-2209: seen as reference 55 of Meschini 2023; not opened.
 - T. Giegerich et al., "Advanced design of the Mechanical Tritium Pumping System for JET DTE2", Fusion Engineering and Design 109-111 (2016) 359, DOI 10.1016/j.fusengdes.2016.02.098: reference list only; a source for all-metal mechanical pump data.
-- Mercury vapour carry-over and its effect on downstream systems were not quantified in the sources read. The mass-percent figure printed next to the mercury solubility value in Giegerich 2016 (8.8e-11 mass%) does not match the 8.5 Ci/kg and "less than 1 g per ton" statements beside it; the latter two are used here.
+- Mercury vapour carry-over and its effect on downstream systems were not quantified in the sources read. The mercury solubility figures in Giegerich 2016 (8.5 µCi/kg, 8.8e-11 mass%, under 1 µg per ton) are consistent with each other.
 - The interstage pressures in Schwenzer 2022 Table I come from a preliminary configuration attributed there to a KALPUREX test stand; the cited source (reference 11 of that paper) appears mismatched in the reference list, so the origin of the per-pump speeds is unclear.
 
 ## References

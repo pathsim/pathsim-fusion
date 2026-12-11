@@ -203,9 +203,9 @@ print(f"{exhaust[-1] / burn[-1]:.0f}")  # 49 tritium atoms exhausted per atom bu
 
 #### Built or operated
 
-- DIII-D, with a helium puff and the outer strike point near the pump plenum entrance: exhaust helium enrichment of 1.1 with fuelling at the top and 0.9 with fuelling in the divertor, at an exhaust helium fraction of 6.1 % and 4.8 % [Wade 1998, Table II, p. 1848]. With $f_{He,\mathrm{div}} \approx 0.05$, Eq. 16 above gives a TBE of about 0.09 at $\Sigma = 1$ (own arithmetic; [Whyte 2023, p. 9] discusses the same data). The cryopump did not pump helium [Wade 1998, Sec. 2.1, p. 1842].
-- JT-60U, W-shaped divertor: enrichment of about 1 [Whyte 2023, p. 9].
-- JET, Mark IIAP and Mark IIGB divertors, with helium puffed in: helium enrichment of about 1 in low-density L mode, falling as the core density rises; about 0.4 to 0.5 in ELMy H mode, and of order 0.2 (marginally above the 0.1 that ITER requires) at high density with active helium pumping, which lowered it by a factor 2 to 3. The divertor geometry made no difference [Groth 2002, Sec. 3, Fig. 3, 4 and 9]. Earlier JET measurements gave 0.1 to 1 [Groth 2002, p. 592]; [Whyte 2023, p. 9] quotes 0.3 to 1.0.
+- DIII-D, with a helium puff and the outer strike point near the pump plenum entrance: exhaust helium enrichment of 1.1 with fuelling at the top and 0.9 with fuelling in the divertor, at an exhaust helium fraction of 6.1 % and 4.8 % [Wade 1998, Table II, p. 1848]. With $f_{He,\mathrm{div}} \approx 0.05$, Eq. 16 above gives a TBE of about 0.09 at $\Sigma = 1$ (own arithmetic; [Whyte 2023, p. 6] discusses the same data). The cryopump did not pump helium [Wade 1998, Sec. 2.1, p. 1842].
+- JT-60U, W-shaped divertor: enrichment of about 1 [Whyte 2023, p. 6].
+- JET, Mark IIAP and Mark IIGB divertors, with helium puffed in: helium enrichment of about 1 in low-density L mode, falling as the core density rises; about 0.4 to 0.5 in ELMy H mode, and of order 0.2 (twice the 0.1 that ITER requires) at high density with active helium pumping, which lowered it by a factor 2 to 3. The divertor geometry made no difference [Groth 2002, Sec. 3, Fig. 3, 4 and 9]. Earlier JET measurements gave 0.1 to 1 [Groth 2002, p. 592]; [Whyte 2023, p. 6] quotes 0.3 to 1.0.
 - Alcator C-Mod is listed with JET and JT-60U for a measured enrichment of 0.5 to 1 [Meschini 2023, Sec. 1.1].
 
 #### Further reading
@@ -236,7 +236,7 @@ $$
 R_{\mathrm{fus}}(t) = \frac{P_{\mathrm{fus}}(t)}{E_{DT}\, N_A}
 $$
 
-::source[Whyte 2023, eq. 20]{status=verified}
+::source[Whyte 2023, eq. 20, rearranged]{status=verified}
 
 Outlet neutral pressure from average particle density and divertor gas temperature (ideal gas, as stated in [Schwenzer 2024, Sec. 5.2.2]); this is the ideal-gas mixture relation p = R T Σ c_i of [Lienhard 2024, Eq. 11.13] with the molar concentrations c_i = N_i / V_torus:
 
@@ -244,7 +244,7 @@ $$
 p_{\mathrm{div}} = \frac{R\, T_{\mathrm{div}}}{V_{\mathrm{torus}}} \sum_i N_i
 $$
 
-::source[Lienhard 2024, eq. 11.13]{status=verified}
+::source[Lienhard 2024, eq. 11.13, rearranged]{status=verified}
 
 Pumped flow, coupling to FC-3: neutral density times effective pumping speed, the form of [Meschini 2023, Eq. 14], with the molar density of species i taken as N_i / V_torus (by the ideal gas law above this equals x_i S_eff p_div / (R T_div)):
 
@@ -381,7 +381,7 @@ The simplest physically based core model is a reservoir with particle confinemen
 
 State variables: core contents N_D, N_T, N_He; divertor/vessel gas contents as in Model B.
 
-Core fuel balance for tritium, the fuel ion balance of [Jackson 2013, Eq. 1] for j = T, Ṅ_T = η_eff Γ_in - N_T / τ_p + R N_T / τ_p - Γ_α, with the two loss terms combined into the effective confinement time τ_p,T = τ_p / (1 - R) (τ*_p of [Jackson 2013, Eq. 2]; also [Abdou 2021, Eq. 3.7]). The injected rate that reaches the core is Ṅ_inj,T = η_f F_T,in with the fuelling efficiency η_f [Meschini 2023, Eq. 1]. Jackson writes the balance at steady state (Ṅ_T = 0); the same balance without the closures is [Morandi 2026, Eq. 2d] for X = T multiplied by the plasma volume (N = n V_p, R_fus = V_p R_DT):
+Core fuel balance for tritium, the fuel ion balance of [Jackson 2013, Eq. 1] for j = T, Ṅ_T = η_eff Γ_in - N_T / τ_p + R N_T / τ_p - Γ_α, with the two loss terms combined into the effective confinement time τ_p,T = τ_p / (1 - R) (τ*_p of [Jackson 2013, Eq. 2]; also [Abdou 2021, Eq. 3.7]). The injected rate that reaches the core is Ṅ_inj,T = η_f F_T,in with the fuelling efficiency η_f [Meschini 2023, Eq. 2]. Jackson writes the balance at steady state (Ṅ_T = 0); the same balance without the closures is [Morandi 2026, Eq. 2d] for X = T multiplied by the plasma volume (N = n V_p, R_fus = V_p R_DT):
 
 $$
 \frac{dN_{T,c}}{dt} = \dot N_{\mathrm{inj},T} - R_{\mathrm{fus}} - \frac{N_{T,c}}{\tau_{p,T}}
@@ -395,7 +395,7 @@ $$
 \frac{dN_{He,c}}{dt} = R_{\mathrm{fus}} - \frac{N_{He,c}}{\tau^{*}_{He}}
 $$
 
-::source[Morandi 2026, eq. 2d]{status=verified}
+::source[Morandi 2026, eq. 2d for X = He, rearranged]{status=verified}
 
 Volumetric DT burn rate for equal temperatures, the alpha-particle source term of the particle balance in [Reiter 1990, Eq. 5.1a], N_D N_T ⟨σv⟩ / V, written with densities n = N / V_p:
 
@@ -501,9 +501,9 @@ print(f"{p_fus[-1] / 1e6:.0f} MW, f_dil = {f_dil[-1]:.3f}")  # 687 MW, f_dil = 0
 
 #### Built or operated
 
-- JT-60U: the ratio of global helium confinement time to energy confinement time was changed from about 3 to about 10 by moving the separatrix [Whyte 2023, p. 12].
-- TFTR: helium transport measured in supershot and L-mode plasmas; core particle diffusivities were one to two orders of magnitude above neoclassical values, and core convection raised the on-axis helium concentration [Synakowski 1993].
-- DIII-D: helium enrichment measured with the strike point near the pump plenum entrance, and found the same within the uncertainties with fuelling at the top or in the divertor [Wade 1998, Table II, p. 1848; Whyte 2023, p. 9].
+- JT-60U: the ratio of global helium confinement time to energy confinement time was changed from about 3 to about 10 by moving the separatrix [Whyte 2023, p. 9].
+- TFTR: helium transport measured in supershot and L-mode plasmas; particle diffusivities were one to two orders of magnitude above neoclassical values except near the magnetic axis, and core convection in supershots raised the on-axis helium concentration [Synakowski 1993].
+- DIII-D: helium enrichment measured with the strike point near the pump plenum entrance, and found the same within the uncertainties with fuelling at the top or in the divertor [Wade 1998, Table II, p. 1848; Whyte 2023, p. 6].
 
 #### Further reading
 
@@ -519,7 +519,7 @@ print(f"{p_fus[-1] / 1e6:.0f} MW, f_dil = {f_dil[-1]:.3f}")  # 687 MW, f_dil = 0
 ## Unverified leads
 
 - Abdou 2021 Eq. 3.6 and 3.7 give the burn fraction as a function of density, reactivity and an effective confinement time τ* built from τ and the recycling coefficient R. The printed forms, read in the paper, are f_b = ⟨σv⟩ n τ* / (2 + ⟨σv⟩ n τ*) and τ* ≅ τ / (1 - R). Jackson 2013 Eq. 2 and 8 give the same structure, with τ*_p = τ_p / (1 - R) and the fuelling efficiency as a prefactor of the burn-up fraction (read in the paper).
-- The printed forms of Whyte 2023 Eq. 20 to 28 (power density, gain condition) were not read. Eq. 29 and the numbers quoted from Whyte were checked in the paper.
+- The printed forms of Whyte 2023 Eq. 21 to 28 (gain condition) were not read. Eq. 20, Eq. 29 and the numbers quoted from Whyte were checked in the paper.
 - Schwenzer 2024 states that 2.68 Pa m³/s of helium corresponds to 3.55e20 fusion reactions per second at 2 GW, while Day 2022 gives 7.2e20 /s for 2.6 Pa m³/s. At 17.589 MeV per reaction, 2 GW is 7.1e20 reactions per second (the Python of Model B), which agrees with Day 2022; the thesis figure is half of that. Not resolved.
 - The EU-DEMO plasma scenario paper cited by the thesis (Siccinio et al., Fusion Eng. Des. 176 (2022) 113047, DOI 10.1016/j.fusengdes.2022.113047) was seen only in a reference list.
 
@@ -539,7 +539,7 @@ print(f"{p_fus[-1] / 1e6:.0f} MW, f_dil = {f_dil[-1]:.3f}")  # 687 MW, f_dil = 0
 - [Wade 1998] M. R. Wade et al., "Impurity enrichment studies with induced scrape-off layer flow on DIII-D", Nuclear Fusion 38 (1998) 1839-1859. https://doi.org/10.1088/0029-5515/38/12/309
 - [Groth 2002] M. Groth, P. Andrew, W. Fundamenski, H. Y. Guo, D. L. Hillis, J. T. Hogan, L. D. Horton, G. F. Matthews, A. G. Meigs, P. D. Morgan, M. F. Stamp, D. Stork, M. von Hellermann, "Helium and neon enrichment studies in the JET mark IIAP and mark IIGB divertors", Nuclear Fusion 42 (2002) 591-600. https://www.differ.nl/bibcite/reference/6222
 - [Widdowson 2024] A. Widdowson et al., "Overview of fuel retention and recovery in JET DT operation", 26th International Conference on Plasma Surface Interactions in Controlled Fusion Devices, Marseille (2024), UKAEA-CCFE-CP(25)21. https://scientific-publications.ukaea.uk/papers/overview-of-fuel-retention-and-recovery-in-jet-dt-operation/ (accepted manuscript read; section numbers are those of the manuscript)
-- [Synakowski 1993] E. J. Synakowski et al., "Particle and energy transport studies on TFTR and implications for helium ash in future fusion devices", 14th IAEA Conference on Plasma Physics and Controlled Nuclear Fusion Research, Würzburg (1992), report PPPL-2887 (1993). https://www.osti.gov/biblio/6583541 (abstract only)
+- [Synakowski 1993] E. J. Synakowski et al., "Particle and energy transport studies on TFTR and implications for helium ash in future fusion devices", 14th IAEA Conference on Plasma Physics and Controlled Nuclear Fusion Research, Würzburg (1992), report PPPL-2887 (1993). https://www.osti.gov/biblio/6583541
 - [Bosch 1992] H.-S. Bosch, G. M. Hale, "Improved formulas for fusion cross-sections and thermal reactivities", Nuclear Fusion 32 (1992) 611-631. https://doi.org/10.1088/0029-5515/32/4/I07
 - [Morandi 2026] A. Morandi, R. Testoni, M. Zucchetti, S. Meschini, "Modeling fuel cycle dynamics beyond 50:50 deuterium-tritium operation", Fusion Engineering and Design 231 (2026) 115982. https://doi.org/10.1016/j.fusengdes.2026.115982 (full text read)
 - [Lienhard 2024] J. H. Lienhard IV, J. H. Lienhard V, "A Heat Transfer Textbook", 6th ed., v6.00, 2024. https://ahtt.mit.edu/wp-content/uploads/2024/04/AHTTv600.pdf

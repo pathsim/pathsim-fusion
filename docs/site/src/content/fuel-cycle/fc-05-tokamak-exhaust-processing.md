@@ -253,7 +253,7 @@ $$
 | DF_tot | overall detritiation factor, ITER | >= 1e8, demonstrated in CAPER | [ITER PDD 2001]; [Bornschein 2005] |
 | - | concentration range covered | about 130 g/m^3 down to about 1e-4 g/m^3 | [Bornschein 2005] |
 | DF_2 | impurity-processing step | designed for above 1000, which needs regular permeator regeneration because of coking; measured 7 with a coked permeator and 150 after regeneration, at 100 ml/min feed | [Bornschein 2007, Sec. 1 and 4] |
-| DF_2, CAPER 2005 | methane decontamination factor of the impurity-processing step in continuous mode, strongly dependent on the feed flow (0 to 100 ml/min) | between about 10 and 1000 | [Bornschein 2005, Fig. 6] |
+| DF_2, CAPER 2005 | methane decontamination factor of the impurity-processing step in continuous mode, strongly dependent on the feed flow (0 to 100 ml/min) | between about 30 and 700 (read from the figure) | [Bornschein 2005, Fig. 6] |
 | tau_2 | impurity-processing time constant, from a single-exponential fit of the loop activity | 1.6 +/- 0.15 min after regeneration; 20 to 25 min with a coked permeator; about 7 min with a partly cold permeator | [Bornschein 2007, Sec. 4]; [Bornschein 2005, Sec. III.B] |
 | tau_cracker | converter residence time assumed for EU-DEMO | 17.5 min, giving 6 g of tritium at 0.34 g/min | [Schwenzer 2022] |
 | eta | getter and PEG-removal recovery efficiency, EU-DEMO | 90 % each (assumed) | [Schwenzer 2024, Table A.1] |
