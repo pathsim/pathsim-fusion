@@ -100,7 +100,7 @@ def _calculate_properties(params):
 
     epsilon_l = 1 - epsilon_g  # Liquid phase fraction
 
-    # Dispersion coefficients
+    # Dispersion coefficients, Eqs. 18 and 19 of Malara (1995)
     E_l = (D * u_g0) / ((13 * Fr) / (1 + 6.5 * (Fr**0.8)))
     E_g = (0.2 * D**2) * u_g0
 
@@ -405,7 +405,9 @@ class GasLiquidContactor(BVP1D):
     surface tension of [5]_, the tritium diffusivity of [6]_ and the Sieverts
     constant of [7]_; the viscosity, diffusivity and Sieverts constant are
     those of Table II of [8]_. The gas hold-up and the volumetric
-    mass-transfer coefficient follow [9]_, the bubble diameter [10]_.
+    mass-transfer coefficient follow Eqs. 11 and 18 of [9]_ (Eqs. 21 and 22
+    of [1]_), the bubble diameter Eq. 35 of [1]_ (from [10]_, which was not
+    read), and the axial dispersion coefficients Eqs. 18 and 19 of [1]_.
 
     **Input ports:**
     ``c_T_in`` -- dissolved tritium concentration in liquid inlet [mol/m³],

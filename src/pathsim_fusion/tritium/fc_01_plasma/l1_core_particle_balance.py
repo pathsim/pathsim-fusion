@@ -56,9 +56,15 @@ class CoreParticleBalance(DynamicalSystem):
     :math:`n_Q = 2 n_D = 2 n_T`) times :math:`V_p`, with the D-T reactivity
     of [3]_ at the ion temperature :math:`T_i`, valid for 0.2 to 100 keV.
     The reactivity fit reproduces Table VIII of [4]_. H, D and T share the
-    particle confinement time; helium ash has its own
-    :math:`\\tau_{He}^* = n_\\alpha / \\dot n_\\alpha` (Eq. 29 of [1]_, [5]_)
-    and impurities a third one.
+    particle confinement time and impurities have their own. Helium ash has
+    its own global confinement time :math:`\\tau_{He}^*`, the alpha content
+    over the net outward alpha flux (Eq. 1.2 of [5]_; Eq. 29 of [1]_), so
+    that the steady state is the alpha balance of Eq. 2.6 of [5]_, and the
+    burn is the alpha source term of Eq. 5.1a of [5]_. [5]_ derives
+    :math:`\\tau_{He}^* = \\tau_{\\alpha 1} + \\tau_{\\alpha 2} R_{eff} / (1 - R_{eff})`
+    (Eq. 5.6), which is :math:`\\tau_\\alpha / (1 - R_{eff})` for equal
+    times; the single reservoir here matches its steady state, not its
+    response in time.
 
     The torus model of [6]_ (Sec. 5.2.2) is one balance area with an imposed
     fusion power. The species balance with confinement times and a burn from

@@ -59,7 +59,8 @@ class BubbleColumnExtractor(DynamicalSystem):
         Gas volume fraction [-].
     volumetric_transfer_coefficient : float
         Specific area times liquid mass-transfer coefficient, per liquid
-        volume [1/s].
+        volume [1/s]. The :math:`a h_l` of Eq. 22 of [1]_ is per column
+        volume; divide it by :math:`1 - \\varepsilon_g`.
     dispersion_coefficient : float
         Axial dispersion coefficient of the liquid, zero for plug flow
         [m2/s].

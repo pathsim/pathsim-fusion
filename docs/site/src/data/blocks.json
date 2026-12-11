@@ -328,7 +328,7 @@
    {
     "name": "volumetric_transfer_coefficient",
     "default": null,
-    "description": "Specific area times liquid mass-transfer coefficient, per liquid volume [1/s]."
+    "description": "Specific area times liquid mass-transfer coefficient, per liquid volume [1/s]. The :math:`a h_l` of Eq. 22 of [1]_ is per column volume; divide it by :math:`1 - \\varepsilon_g`."
    },
    {
     "name": "dispersion_coefficient",
