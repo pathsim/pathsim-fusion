@@ -90,7 +90,7 @@ $$
 | Symbol | Meaning | Typical value | Source |
 |---|---|---|---|
 | `F_f` | tritiated water feed | ~20 kg/h (ITER); 150 t/yr capacity at 300 days a year | [ITER PDD 2001, 3.1]; [Iwai 2002, abstract] |
-| ITER column (2002 design) | units of 0.3 m; feed unit; towers; flows of natural water, to ISS, through the electrolysers | 70; 9th from the bottom; 2 x 13.6 m, 489 mm ID, 70 C, 0.15 MPa; 1150, 280, 3480 mol/h | [Iwai 2002, Table 2] |
+| ITER column (2002 design) | units of 0.3 m; feed unit; towers; flows of natural water, to ISS, through the electrolysers | 70; 6th from the bottom; 2 x 13.6 m, 489 mm ID, 70 C, 0.15 MPa; 1150, 280, 3480 mol/h | [Iwai 2002, Table 2] |
 | `L` | clean water fed to column top | ~20 kg/h (ITER) | [ITER PDD 2001, 3.1] |
 | `G_ISS` | hydrogen side stream to ISS | 280 mol/h (ITER) | [ITER PDD 2001, 3.1] |
 | `x_f` | feed activity | < 10 Ci/kg to column; 100 to 500 Ci/kg direct to electrolyser | [ITER PDD 2001, 3.1] |
