@@ -102,7 +102,7 @@ $$
 | `N` | theoretical stages | 22 to 23 (EU-DEMO model) | [Schwenzer 2022] |
 | `H` | column height | 8 m, four 2 m sections of 55 mm ID (TLK TRENTA); 3.9 m (Shmayda example); 17 to 25 m (heavy water) | [Cristescu 2008, sec. II]; [Shmayda 2019] |
 | mass transfer coefficients | TRENTA catalyst, gas to vapour and vapour to liquid, G/L = 3.2; unchanged over 9 months | K_gv about 400, K_lv about 650 kmol m-3 h-1 | [Cristescu 2008, Table I] |
-| `M_el` | electrolyser liquid holdup | 0.038 m3 per 30 Nm3/h SPE module, i.e. 1.27e-3 m3 per Nm3/h ([Schwenzer 2022] prints 1.27e-4 m3 per Nm3/h from the same module data, and uses it); about 40 L effective in a 3 Nm3/h alkaline cell (20 L expected) | [Iwai 2002, Table 3]; [Schwenzer 2022]; [Miller 2002, sec. III] |
+| `M_el` | electrolyser liquid holdup | 1.27e-4 m3 per Nm3/h of hydrogen, the value [Schwenzer 2022] prints and uses (used here). It is scaled from the 0.038 m3, 30 Nm3/h SPE module of [Iwai 2002, Table 3], which gives 1.27e-3 m3 per Nm3/h: the two differ by a factor of 10, and the larger value is the alternative. About 40 L effective in a 3 Nm3/h alkaline cell (20 L expected) [Miller 2002, sec. III] | [Schwenzer 2022]; [Iwai 2002, Table 3]; [Miller 2002, sec. III] |
 | `alpha_el` | measured electrolysis cell separation factor, heavy water | 1.8 to 2.2 | [Miller 2002, sec. III] |
 | column liquid holdup | fraction of packed volume | 5 vol% | [Schwenzer 2022] |
 | inventory check | WDS tritium inventory | 35 g (WCLL) or 31.5 g (HCPB) EU-DEMO upper bound; of which electrolyser 1.65 or 1.55 g; ITER EDA figure 15 g | [Schwenzer 2022]; [Petti 2001] |
@@ -148,7 +148,7 @@ tau = m_el * 5.0 / (iss + gas / df)  # electrolyser time constant [s]
 print(f"G/L = {gas / liquid:.2f}, DF = {df:.1e}, tau_el = {tau / h:.1f} h")
 ```
 
-With the ITER flows, light-water separation factors at 60 C and 22 stages, G/L is 1.75 and the column DF is about 1e10, so almost all the tritium leaves to the ISS. The electrolyser time constant is about 6 h. This is own arithmetic; the electrolyser holdup is scaled from [Schwenzer 2022].
+With the ITER flows, light-water separation factors at 60 C and 22 stages, G/L is 1.75 and the column DF is about 1e10, so almost all the tritium leaves to the ISS. The electrolyser time constant is about 6 h. This is own arithmetic; the electrolyser holdup is scaled from [Schwenzer 2022]. With the holdup recomputed from the module data of [Iwai 2002, Table 3], ten times larger, the time constant would be about 60 h (see the `M_el` row).
 
 #### As a PathSim block
 
