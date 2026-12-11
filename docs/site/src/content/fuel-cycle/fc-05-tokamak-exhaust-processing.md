@@ -147,7 +147,7 @@ At 723.15 K the Table B.9 data give permeabilities of 1.96e-8 (H), 1.23e-8 (D) a
 
 #### As a PathSim block
 
-`PalladiumSilverPermeator` follows the 1-D model of [Hörstensmeyer 2020] rather than the single node above. It splits the tubes into $N$ well-mixed nodes along their length; the states are the hold-ups of H, D, T, He and impurities in each node. It differs from the equations above in four ways:
+`PalladiumSilverPermeator` follows the 1-D model of [Hörstensmeyer 2020] rather than the single node above. It splits the tubes into $N$ well-mixed nodes along their length; the states of each node are its overpressure above the feed pressure and the partial pressures of H, D, T and impurities, all over the feed pressure, and the He hold-up follows from the node pressure. It differs from the equations above in four ways:
 
 - the flux of each isotope is its share of the hydrogen partial pressure times $\sqrt{p_{Q_2,\mathrm{ret}}} - \sqrt{p_{\mathrm{perm}}}$, so the permeate side is treated as having the composition of the node, and there is no back-permeation;
 - gas leaves each node through an outflow conductance in proportion to its overpressure above the feed pressure (own construction in the block), in place of the bleed flow $F_{\mathrm{bleed}}$;
