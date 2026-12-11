@@ -149,7 +149,7 @@
       "evidence": "repo (GitHub API, README, doc/content/examples, Makefile, 2026-12-09)",
       "search_only_fields": [],
       "relation_to_pathsim_fusion": "compared with",
-      "notes": "doc/content/examples holds fuel_cycle_Abdou and fuel_cycle_Meschini. The documentation site returned HTTP 403 in the earlier survey and was not retried."
+      "notes": "doc/content/examples holds fuel_cycle_Abdou and fuel_cycle_Meschini. The documentation site returned HTTP 403 in the earlier survey and was not retried. Simon 2026 (doi 10.1016/j.fusengdes.2026.116089, local paper, section 5) reproduces the Meschini 2023 model and matches its MATLAB results over the first 20 days."
     },
     {
       "id": "salamander",
@@ -406,22 +406,20 @@
         "system or plant (network of components)"
       ],
       "time": "dynamic",
-      "platform": "STELLA (commercial system dynamics tool)",
+      "platform": "STELLA version 10 (ISEE Systems; commercial system dynamics tool)",
       "licence": "in-house or not available (commercial platform)",
       "fusion_use": {
-        "text": "Stock and flow of tritium in a fusion power plant",
+        "text": "Residence-time stock and flow of tritium in two Japanese DEMO concepts; D-D start-up without initial tritium",
         "citation": "R. Kasada et al., A system dynamics model for stock and flow of tritium in fusion power plant, Fusion Engineering and Design 98-99 (2015) 1804-1807",
         "doi": "10.1016/j.fusengdes.2015.03.047",
         "url": "https://doi.org/10.1016/j.fusengdes.2015.03.047",
-        "citation_evidence": "crossref"
+        "citation_evidence": "local paper"
       },
       "url_visited": "https://doi.org/10.1016/j.fusengdes.2015.03.047",
-      "evidence": "crossref (title and DOI only); platform from the existing synthesis",
-      "search_only_fields": [
-        "platform"
-      ],
+      "evidence": "local paper (platform and model read in the PDF, 2026-12-10)",
+      "search_only_fields": [],
       "relation_to_pathsim_fusion": "compared with",
-      "notes": null
+      "notes": "Stocks: plasma, exhaust clean-up, isotope separation, fuelling and storage, blanket, each with dead stocks; rate equations generated from the pipe diagram and solved with RK4. The paper says the model's benefits will be shared on the group website (http://www.atomic-energy.iae.kyoto-u.ac.jp/), not opened."
     },
     {
       "id": "fc-fns",
@@ -491,7 +489,7 @@
       "evidence": "visited 2026-12-09 (Aspen Custom Modeler page, which names Aspen Plus); Aspen Plus page itself not opened",
       "search_only_fields": [],
       "relation_to_pathsim_fusion": "compared with",
-      "notes": "Wilson 2019 (doi 10.1080/15361055.2019.1629249) sized the ITER exhaust-processing permeators with Aspen Dynamics (search only)."
+      "notes": "Wilson 2019 (doi 10.1080/15361055.2019.1629249) sized the ITER exhaust-processing permeators with Aspen Dynamics (search only). Barrow 2026 (doi 10.3390/pr14091373, local paper): Aspen Plus V14 runs driven from MATLAB train Gaussian process surrogates of the isotope separation system; data in the MDPI supplementary files. Rowell 2026 (doi 10.1080/15361055.2026.2707641, local paper): steady-state Athena fuel cycle; start-up inventory from SRNL's RHINO model, since the Aspen model is not time-dependent."
     },
     {
       "id": "aspen-custom-modeler",
@@ -578,7 +576,7 @@
         "licence"
       ],
       "relation_to_pathsim_fusion": "compared with",
-      "notes": "Leaflet: two areas, Test Blanket Systems and Tritium Plant; transient and steady studies; schematic diagrams; libraries can be delivered with source. Licence terms and version are search only."
+      "notes": "Leaflet: two areas, Test Blanket Systems and Tritium Plant; transient and steady studies; schematic diagrams; libraries can be delivered with source. Licence terms and version are search only. Carella 2017 (HCPB) and Candido 2026 (SCYLLA, Kyoto Fusioneering) use it (local papers); Candido 2026 states 1-D hydrogen transport and builds on TRITIUM_LIBS."
     },
     {
       "id": "simulink",
@@ -606,7 +604,7 @@
       "evidence": "visited 2026-12-09",
       "search_only_fields": [],
       "relation_to_pathsim_fusion": "compared with",
-      "notes": "Also A. Ying et al. 2018 (doi 10.1016/j.fusengdes.2018.04.093), Simulink with COMSOL for a test blanket system. No fusion balance-of-plant study in Simscape was found by search."
+      "notes": "Also A. Ying et al. 2018 (doi 10.1016/j.fusengdes.2018.04.093, local paper): 2-D COMSOL component models called through LiveLink inside Simulink S-functions for the HCCR test blanket system. No fusion balance-of-plant study in Simscape was found by search."
     },
     {
       "id": "modelica-tools",
