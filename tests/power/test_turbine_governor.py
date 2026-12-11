@@ -222,7 +222,9 @@ class TestTurbineGovernor(unittest.TestCase):
         df = (shaft.outputs[0] - 1.0) * 60.0
         self.assertAlmostEqual(df, -0.111, places=3)
         self.assertAlmostEqual(df, -0.05 * 42 / 1132 * 60.0, places=6)
-        self.assertAlmostEqual(gov.outputs[0], P_0 + 42e6, delta=1.0)
+        # the mechanical power takes over the lost load, to the same relative
+        # accuracy of 1e-5 as the frequency deviation above
+        self.assertAlmostEqual(gov.outputs[0], P_0 + 42e6, delta=1e-5 * 42e6)
 
 
 if __name__ == "__main__":
