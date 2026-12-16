@@ -44,13 +44,13 @@ const domains = [...new Set(codes.flatMap((c) => c.domain))].sort();
     <div class="filters">
       <fieldset>
         <legend>Used for</legend>
-        <button type="button" data-filter="domain" data-value="" aria-pressed="true">All</button>
-        {domains.map((d) => (<button type="button" data-filter="domain" data-value={d} aria-pressed="false">{d}</button>))}
+        <button class="pill" type="button" data-filter="domain" data-value="" aria-pressed="true"><span>All</span></button>
+        {domains.map((d) => (<button class="pill" type="button" data-filter="domain" data-value={d} aria-pressed="false"><span>{d}</span></button>))}
       </fieldset>
       <fieldset>
         <legend>Availability</legend>
-        <button type="button" data-filter="licence" data-value="" aria-pressed="true">All</button>
-        {Object.entries(LICENCE).slice(0, 3).map(([k, v]) => (<button type="button" data-filter="licence" data-value={k} aria-pressed="false">{v}</button>))}
+        <button class="pill" type="button" data-filter="licence" data-value="" aria-pressed="true"><span>All</span></button>
+        {Object.entries(LICENCE).slice(0, 3).map(([k, v]) => (<button class="pill" type="button" data-filter="licence" data-value={k} aria-pressed="false"><span>{v}</span></button>))}
       </fieldset>
       <p class="count" aria-live="polite"><span data-count>{codes.length}</span> of {codes.length} codes</p>
     </div>
@@ -66,7 +66,7 @@ const domains = [...new Set(codes.flatMap((c) => c.domain))].sort();
           <th rowspan="2">For PathSim-Fusion</th>
         </tr>
         <tr class="scales">
-          {SCALES.map(([short, long]) => (<th title={long}><span>{short}</span></th>))}
+          {SCALES.map(([short, long]) => (<th data-tip={long}><span>{short}</span></th>))}
         </tr>
       </thead>
       <tbody>
@@ -92,7 +92,7 @@ const domains = [...new Set(codes.flatMap((c) => c.domain))].sort();
                 </div>
               </details>
             </th>
-            {c.at.map((on, i) => (<td class:list={['cell', { on }]} title={on ? SCALES[i][1] : undefined}>{on && <span class="sr-only">{SCALES[i][0]}</span>}</td>))}
+            {c.at.map((on, i) => (<td class:list={['cell', { on }]} data-tip={on ? SCALES[i][1] : undefined}>{on && <span class="sr-only">{SCALES[i][0]}</span>}</td>))}
             <td>{c.time ?? ''}</td>
             <td class:list={{ open: c.licenceKind === 'open' }}>{LICENCE[c.licenceKind]}</td>
             <td>{c.relation}</td>
@@ -160,33 +160,27 @@ const domains = [...new Set(codes.flatMap((c) => c.domain))].sort();
     padding: 0;
   }
   button {
-    background: none;
-    border: var(--rule-hair) solid var(--color-rule-2);
+    background: var(--surface-raised);
     color: var(--color-ink-2);
     cursor: pointer;
-    font: inherit;
+    font-family: inherit;
     font-size: var(--text-sm);
-    padding: var(--space-2xs) var(--space-sm);
   }
   button:hover {
     border-color: var(--color-accent);
     color: var(--color-accent);
   }
   button[aria-pressed='true'] {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-    color: var(--color-on-accent, #fff);
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--link);
   }
   .count {
     color: var(--color-muted);
     font-size: var(--text-sm);
     margin: 0 0 0 auto;
   }
-  table {
-    font-size: var(--text-sm);
-  }
   .scale-head {
-    border-bottom: 0;
     text-align: center;
   }
   .scales th {
@@ -194,7 +188,7 @@ const domains = [...new Set(codes.flatMap((c) => c.domain))].sort();
     height: 7.5rem;
     padding: 0 0 var(--space-2xs);
     vertical-align: bottom;
-    width: 1.75rem;
+    min-width: 1.75rem;
   }
   .scales th span {
     display: inline-block;

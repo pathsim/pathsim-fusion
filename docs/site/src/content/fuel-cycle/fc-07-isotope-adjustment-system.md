@@ -3,6 +3,8 @@ id: FC-7
 title: "Isotope adjustment / isotope rebalancing"
 order: 70
 status: notes
+cardTitle: "Isotope adjustment"
+caption: "Fresh fuel restores the required deuterium-to-tritium ratio in recycled gas."
 summary: "This function makes sure the fuel sent to the plasma has the commanded D:T ratio and little protium. Burn-up, separate deuterium injection and outgassing all push the recycled gas off target."
 receives: "Recycled hydrogen from direct recycling and exhaust processing, tritium-rich product from isotope separation, bottled deuterium"
 sends: "Fuel at the commanded D:T ratio to the fuelling system (FC-2); a protium-rich side stream to isotope separation"

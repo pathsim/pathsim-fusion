@@ -1,0 +1,68 @@
+---
+import { collection, blocksOf } from '../lib/content';
+import { url } from '../lib/url';
+import BlockIcon from './BlockIcon.astro';
+
+interface Props {
+  name: string;
+  group?: { from: number; to: number };
+  detailed?: boolean;
+}
+const { name, group, detailed = false } = Astro.props;
+const pages = collection(name, group);
+---
+<div class:list={['tile-grid', detailed ? 'cols-2' : 'cols-3']}>
+  {pages.map(({ data, slug }) => {
+    const blocks = [...blocksOf(slug, 'L0'), ...blocksOf(slug, 'L1')];
+    return (
+      <a class="tile elevated" href={url(`${name}/${slug}/`)}>
+        <span class="panel-header"><span>{data.cardTitle ?? data.title}</span><span class="num">{data.id}</span></span>
+        <span class="tile-body">
+          <span class="overview panel-body">
+            <BlockIcon name={data.icon ?? blocks[0]?.name ?? ''} size={128} />
+            <span>{data.caption}</span>
+          </span>
+          {detailed && blocks.length > 0 && (
+            <>
+              <span class="separator" aria-hidden="true"></span>
+              <span class="models panel-body">
+                {blocks.map((block) => (
+                  <span class="block">
+                    <BlockIcon name={block.name} size={56} />
+                    <code>{block.name}</code><span>{block.level}</span>
+                  </span>
+                ))}
+              </span>
+            </>
+          )}
+        </span>
+      </a>
+    );
+  })}
+</div>
+
+<style>
+  .panel-header { align-items: baseline; }
+  .num { flex: none; }
+  .tile-body {
+    display: flex;
+    flex-direction: column;
+    container-type: inline-size;
+    font-size: var(--font-sm);
+    line-height: 1.5;
+  }
+  .overview, .block {
+    display: flex;
+    gap: var(--space-md);
+    align-items: center;
+    overflow-wrap: anywhere;
+  }
+  .models {
+    display: grid;
+    gap: var(--space-xs);
+  }
+  code { flex: 1; }
+  @container (max-width: 18rem) {
+    .overview { flex-direction: column; text-align: center; }
+  }
+</style>

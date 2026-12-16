@@ -34,8 +34,7 @@ const date = new Date().toISOString().slice(0, 10);
           <a class="link" href={new URL(url(''), Astro.site).href}>{new URL(url(''), Astro.site).href}</a>
         </p>
         <p class="meta">
-          An equation that has not yet been read in its published source, or that is our own construction, has a
-          vermilion line under it saying so. An equation without one has been read in the source the text names.
+          The notes below equations identify unverified sources and original formulations.
         </p>
       </section>
       <slot />
@@ -48,6 +47,9 @@ const date = new Date().toISOString().slice(0, 10);
     margin: 18mm 16mm 20mm;
     size: A4;
   }
+  @page landscape {
+    size: A4 landscape;
+  }
   .sheet {
     margin-inline: auto;
     max-width: 50rem;
@@ -58,7 +60,7 @@ const date = new Date().toISOString().slice(0, 10);
     padding-top: 30vh;
   }
   .sheet .cover h1 {
-    font-size: var(--text-display, 3rem);
+    font-size: var(--space-3xl);
     margin-top: var(--space-xl);
   }
   .sheet .cover .lead {
@@ -84,7 +86,7 @@ const date = new Date().toISOString().slice(0, 10);
   }
   .sheet .toc h2,
   .sheet .part > h1 {
-    font-size: var(--text-page);
+    font-size: var(--font-lg);
   }
   .sheet .toc h3 {
     break-after: avoid;
@@ -100,7 +102,7 @@ const date = new Date().toISOString().slice(0, 10);
     padding-bottom: var(--space-md);
   }
   .sheet .chapter > header h1 {
-    font-size: var(--text-page);
+    font-size: var(--font-lg);
   }
   .sheet .chapter > header .num {
     color: var(--color-muted);
@@ -129,6 +131,11 @@ const date = new Date().toISOString().slice(0, 10);
       max-width: none;
       padding: 0;
     }
+    /* The literature chapters compare up to thirteen columns per paper. */
+    .sheet .catalogue {
+      page: landscape;
+    }
+    .sheet .table-wrap thead th { overflow-wrap: normal; }
     .sheet h2,
     .sheet h3,
     .sheet h4 {

@@ -4,6 +4,7 @@ title: "Stack"
 aka: "environmental release accounting"
 order: 180
 status: notes
+caption: "The stack monitors how much tritium leaves the plant in exhaust gases."
 summary: "The stack is the monitored point where the plant's remaining gaseous tritium leaves to the atmosphere. In fuel cycle models it is the only path by which tritium reaches the environment."
 receives: "Cleaned exhausts of the detritiation systems, vented hydrogen and ventilation air"
 sends: "A release rate and a cumulative release to the environment, split into HT and HTO"

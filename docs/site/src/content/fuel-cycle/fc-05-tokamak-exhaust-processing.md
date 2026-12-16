@@ -4,6 +4,7 @@ title: "Tokamak exhaust processing"
 aka: "TEP / fuel clean-up / EPS"
 order: 50
 status: notes
+caption: "The system recovers hydrogen isotopes from the remaining exhaust gas."
 summary: "The exhaust processing system receives the pumped torus exhaust that is not recycled directly. Its job is to recover every hydrogen isotope and release an almost tritium-free waste gas."
 receives: "Pumped torus exhaust that is not recycled directly: D-T, helium, seeding gases, tritiated impurities"
 sends: "Pure hydrogen isotopes to isotope separation or rebalancing (FC-6, FC-7); detritiated waste gas to gas detritiation (FC-16)"

@@ -8,7 +8,7 @@
 
 :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon,
 .block-icon:hover {
-  color: var(--color-accent);
+  color: var(--accent);
 }
 
 /* rotation about a point of the drawing */

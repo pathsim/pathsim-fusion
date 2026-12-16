@@ -27,6 +27,7 @@
 
 import { unified } from 'unified';
 import { iconHtml } from './icon.mjs';
+import { referenceParts } from './references.mjs';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -37,7 +38,7 @@ import rehypeStringify from 'rehype-stringify';
 import { visit, SKIP } from 'unist-util-visit';
 import { toString } from 'hast-util-to-string';
 import katex from 'katex';
-import { createHighlighter } from 'shiki';
+import { createHighlighter, createCssVariablesTheme } from 'shiki';
 import blocks from '../data/blocks.json' with { type: 'json' };
 
 const REPO = 'https://github.com/pathsim/pathsim-fusion';
@@ -49,14 +50,14 @@ const CALLOUTS = {
 };
 const PROVENANCE = {
   verified: 'Verified in the published source',
-  unverified: 'Not yet verified against the published source',
-  own: 'Own construction, not from a published paper',
+  unverified: 'Unverified equation',
+  own: 'Original formulation',
 };
 
 let highlighter;
 const getHighlighter = () =>
   (highlighter ??= createHighlighter({
-    themes: ['github-light', 'github-dark'],
+    themes: [createCssVariablesTheme()],
     langs: ['python', 'bash', 'markdown', 'yaml', 'json'],
   }));
 
@@ -127,17 +128,20 @@ function blockPanel(name) {
     ...block.inputs.map((p) => ({ ...p, name: `in: ${p.name}` })),
     ...block.outputs.map((p) => ({ ...p, name: `out: ${p.name}` })),
   ];
-  // the block's drawing is the large thing in the panel, the text sits beside it
-  return `<section class="block-panel icon-host">
-${iconHtml(block.name, 144)}
+  return `<section class="block-panel icon-host tile elevated">
+<div class="panel-header">
+<span class="block-name">${block.name}</span> <span>${block.level ?? ''} block</span>
+<a class="icon-btn" data-source data-tip="View source" aria-label="View ${block.name} source" href="${REPO}/blob/master/${block.source}">Source</a>
+</div>
+<div class="panel-body tile-body">
+${iconHtml(block.name, 112)}
 <div class="block-panel-body">
-<p class="block-panel-head"><code>${block.name}</code> <span>${block.level ?? ''} block</span>
-<a href="${REPO}/blob/master/${block.source}">Source</a></p>
 <p>${inlineMath(block.summary)}</p>
 <details><summary>Ports and parameters</summary>
 <div class="table-wrap"><table><thead><tr><th>Port</th><th>Carries</th></tr></thead><tbody>${rows(ports, false)}</tbody></table></div>
 <div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Default</th><th>Meaning</th></tr></thead><tbody>${rows(block.parameters, true)}</tbody></table></div>
 </details>
+</div>
 </div>
 </section>`;
 }
@@ -259,21 +263,23 @@ function rehypeCitations() {
     if (heading !== -1) {
       const list = tree.children.slice(heading + 1).find((n) => n.tagName === 'ul');
       if (list) {
-        list.properties.className = ['bibliography'];
+        list.tagName = 'dl';
+        list.properties.className = ['param-list'];
+        const rows = [];
         for (const item of list.children.filter((n) => n.tagName === 'li')) {
           const first = item.children.find((n) => n.type === 'text' || n.type === 'element');
           const lead = first?.type === 'text' ? first : first?.children?.[0];
           const match = lead?.type === 'text' && lead.value.match(/^\s*\[([^\]]+)\]\s*/);
-          if (!match) continue;
+          if (!match) file.fail('A reference must start with a label in square brackets', item);
           const label = match[1];
           lead.value = lead.value.slice(match[0].length);
           const id = `ref-${slugify(label)}`;
           const summary = toString(item).replace(/\s+/g, ' ').trim();
-          item.properties = { id };
-          const holder = first.type === 'text' ? item : first;
-          holder.children.unshift(el('span', { className: ['ref-label'] }, [text(label)]), text(' '));
+          item.tagName = 'dd';
+          rows.push(el('dt', { id }, [el('span', { className: ['param-name'] }, [text(label)])]), item);
           entries.set(label, { id, item, summary });
         }
+        list.children = rows;
       }
     }
     file.data.references = [...entries].map(([label, { id, summary }]) => ({ label, id, text: summary }));
@@ -289,7 +295,7 @@ function rehypeCitations() {
       for (const child of node.children) {
         if (child.type === 'element') {
           const entry = [...entries.values()].find((e) => e.item === child) ?? ownEntry;
-          if (!NO_LINK.has(child.tagName) && !child.properties?.className?.includes?.('ref-label')) {
+          if (!NO_LINK.has(child.tagName) && !child.properties?.className?.includes?.('param-name')) {
             walk(child, inside, entry);
           }
           next.push(child);
@@ -328,11 +334,11 @@ function rehypeCitations() {
     for (const { item } of entries.values()) {
       visit(item, 'text', (node, index, parent) => {
         if (parent.tagName === 'a') return;
-        const parts = node.value.split(/(https?:\/\/[^\s)]+[^\s).,;])/);
-        if (parts.length === 1) return;
-        const replaced = parts.map((part, i) =>
-          i % 2 ? el('a', { href: part, className: ['ref-link'] }, [text(part.replace(/^https?:\/\/(doi\.org\/)?/, (m, doi) => (doi ? 'doi:' : '')))]) : text(part),
-        );
+        const parts = referenceParts(node.value);
+        if (!parts.some((part) => part.href)) return;
+        const replaced = parts.map((part) => part.href
+          ? el('a', { href: part.href, className: ['ref-link'] }, [text(part.text)])
+          : text(part.text));
         parent.children.splice(index, 1, ...replaced);
         return [SKIP, index + replaced.length];
       });
@@ -350,17 +356,29 @@ function rehypeCode(shiki) {
       const lang = code?.properties?.className?.find((c) => c.startsWith('language-'))?.slice(9) ?? 'text';
       const title = code?.data?.meta?.match(/title="([^"]+)"/)?.[1];
       const source = toString(code).replace(/\n$/, '');
-      const html = shiki.codeToHtml(source, {
+      const { tokens } = shiki.codeToTokens(source, {
         lang: shiki.getLoadedLanguages().includes(lang) ? lang : 'text',
-        themes: { light: 'github-light', dark: 'github-dark' },
-        defaultColor: false,
+        theme: 'css-variables',
       });
-      parent.children[index] = el('figure', { className: ['code'], dataLang: lang }, [
-        el('figcaption', {}, [
+      // Only tokens with a distinct colour need a wrapper. Keep literal
+      // newlines between rows so textContent is the original source.
+      const lines = tokens.flatMap((line, i) => {
+        const children = line.map(({ content, color }) => {
+          const kind = color?.match(/^var\(--shiki-token-([\w-]+)\)$/)?.[1];
+          const value = text(content);
+          return !kind || kind === 'punctuation' || kind === 'parameter'
+            ? value
+            : el('span', { className: [`tok-${kind}`] }, [value]);
+        });
+        const row = el('span', { className: ['line'] }, children);
+        return i ? [text('\n'), row] : [row];
+      });
+      parent.children[index] = el('figure', { className: ['code', 'code-panel'], dataLang: lang }, [
+        el('figcaption', { className: ['panel-header'] }, [
           el('span', {}, [text(title ?? (lang === 'python' ? 'Python' : lang))]),
-          el('button', { type: 'button', className: ['copy'], dataCopy: '' }, [text('Copy')]),
+          el('span', { dataCopy: '' }, []),
         ]),
-        raw(html),
+        el('pre', { className: ['shiki'], tabIndex: 0 }, [el('code', {}, lines)]),
       ]);
       return SKIP;
     });
@@ -391,21 +409,26 @@ function rehypeBaseLinks() {
   };
 }
 
-function rehypeHeadings() {
+function rehypeHeadings(technologies) {
+  const results = new Map(technologies.map((t) => [t.anchor, t.reported]));
   return (tree, file) => {
     const headings = [];
-    visit(tree, 'element', (node) => {
+    visit(tree, 'element', (node, index, parent) => {
       if (!['h2', 'h3'].includes(node.tagName)) return;
       headings.push({ depth: Number(node.tagName[1]), id: node.properties.id, text: toString(node) });
       node.children = [el('a', { href: `#${node.properties.id}`, className: ['heading-link'] }, node.children)];
+      const result = results.get(node.properties.id);
+      if (result) parent.children.splice(index + 1, 0, el('p', { className: ['model-result'] }, [text(result)]));
+      results.delete(node.properties.id);
     });
+    if (results.size) throw new Error(`Missing model headings in ${file.path}: ${[...results.keys()].join(', ')}`);
     file.data.headings = headings;
   };
 }
 
 // ---- entry point ---------------------------------------------------------------
 
-export async function renderMarkdown(source, name = 'page') {
+export async function renderMarkdown(source, name = 'page', technologies = []) {
   const shiki = await getHighlighter();
   const file = await unified()
     .use(remarkParse)
@@ -421,7 +444,7 @@ export async function renderMarkdown(source, name = 'page') {
     .use(rehypeCitations)
     .use(rehypeTables)
     .use(rehypeBaseLinks)
-    .use(rehypeHeadings)
+    .use(rehypeHeadings, technologies)
     .use(rehypeStringify, { allowDangerousHtml: true })
     .process({ value: source, path: name });
   return {

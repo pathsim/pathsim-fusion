@@ -1,0 +1,243 @@
+/* SPDX-License-Identifier: MIT */
+.action-card {
+	display: inline-grid;
+	justify-items: center;
+	align-content: start;
+	gap: var(--space-sm);
+	padding: calc(var(--space-md) / 2) var(--space-md);
+	border-radius: var(--radius-md);
+	font-size: var(--font-base);
+	font-weight: 500;
+	color: var(--text-muted);
+	text-decoration: none;
+}
+
+.action-card svg { color: var(--accent); }
+.action-card:is(:hover, :focus-visible) {
+	color: var(--text);
+	background: var(--surface-hover);
+	text-decoration: none;
+}
+
+.section-heading, .panel-header {
+	color: var(--text-muted);
+	font-size: var(--font-base);
+	font-weight: 600;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+}
+
+.panel-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--space-sm);
+	padding: var(--space-sm) var(--space-lg);
+	background: var(--surface-raised);
+	border-bottom: 1px solid var(--border);
+}
+
+.code-panel {
+	min-width: 0;
+	overflow: hidden;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+}
+
+.code-panel .panel-header { padding: var(--space-xs) var(--space-md); }
+:is(.code-panel, .install-card) .panel-header .icon-btn {
+	height: var(--icon-xl);
+	width: var(--icon-xl);
+}
+
+.icon-btn.copied { color: var(--link); }
+
+.panel-body {
+	padding: var(--space-lg);
+	background: var(--surface);
+}
+
+.tile-grid {
+	display: grid;
+	grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+	gap: var(--space-lg);
+}
+
+.tile-grid.cols-2 { --columns: 2; }
+.tile-grid.cols-3 { --columns: 3; }
+.tile-grid.cols-4 { --columns: 4; }
+
+@media (max-width: 900px) {
+	.tile-grid:is(.cols-3, .cols-4) { --columns: 2; }
+}
+
+@media (max-width: 600px) {
+	.tile-grid:is(.cols-2, .cols-3, .cols-4) { --columns: 1; }
+}
+
+.tile {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	overflow: hidden;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
+	scroll-margin-top: var(--space-lg);
+	text-decoration: none;
+	transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.elevated { box-shadow: var(--shadow-md); }
+
+.tile:is(:hover, :focus-within) {
+	border-color: var(--accent);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+	text-decoration: none;
+}
+
+.tile-body {
+	flex: 1;
+	color: var(--text-muted);
+	font-size: var(--font-base);
+	line-height: 1.7;
+}
+
+input, select, textarea {
+	min-width: 0;
+	max-width: 100%;
+	border-radius: var(--radius-md);
+	padding: var(--space-sm) var(--space-md);
+	background: var(--surface-raised);
+	color: var(--text);
+	font: var(--font-base) var(--font-ui);
+	border: 1px solid var(--border);
+	transition: border-color var(--transition-fast);
+}
+
+:is(input, select, textarea):hover { border-color: var(--border-focus); }
+:is(input, select, textarea):focus {
+	outline: none;
+	border-color: var(--accent);
+	box-shadow: 0 0 0 3px var(--accent-bg);
+}
+input::placeholder { color: var(--text-muted); }
+
+button.install-card {
+	width: 100%;
+	gap: var(--space-sm);
+	text-align: left;
+	font: 500 var(--font-base) var(--font-ui);
+	color: var(--text);
+	cursor: pointer;
+	padding: 0;
+	background: transparent;
+}
+
+.install-card > :is(.panel-header, .install-body) { width: 100%; }
+.install-body { display: flex; }
+.install-body code {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	font: 500 var(--font-base) var(--font-mono);
+	overflow-wrap: anywhere;
+}
+
+/* Markdown, API data and interactive tables share the same scroll boundary. */
+.table-wrap, .param-list {
+	min-width: 0;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	background: var(--surface);
+	font-size: var(--font-base);
+	color: var(--text-muted);
+}
+
+.table-wrap {
+	position: relative;
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+.table-wrap table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	text-align: left;
+	overflow-wrap: normal;
+}
+
+.table-wrap :where(th, td) {
+	padding: var(--space-xs) var(--space-sm);
+	text-align: inherit;
+	vertical-align: top;
+}
+
+.table-wrap :where(th, td) + :where(th, td) {
+	border-inline-start: 1px solid var(--border);
+}
+
+.table-wrap :where(thead, tbody tr:not(:last-child)) :where(th, td) {
+	border-bottom: 1px solid var(--border);
+}
+
+.table-wrap :where(thead th) {
+	background: var(--surface-raised);
+	font-weight: 600;
+	vertical-align: bottom;
+}
+
+.table-wrap :where(tbody th) { font-weight: 400; }
+
+/* Use the same definition list for parameters and bibliographic references. */
+.param-list {
+	display: grid;
+	grid-template-columns: fit-content(30%) minmax(0, 1fr);
+	overflow-wrap: anywhere;
+}
+
+.param-list > :is(dt, dd) {
+	margin: 0;
+	padding: var(--space-xs) var(--space-md);
+}
+
+.param-list > dt {
+	font-family: var(--font-mono);
+}
+
+.param-list .param-name {
+	color: var(--node-color, var(--link));
+	font-weight: 500;
+}
+
+.param-list > dd { border-inline-start: 1px solid var(--border); }
+.param-list > dd > :last-child { margin-bottom: 0; }
+
+.param-list > :where(dt:not([hidden]) ~ dt, dt:not([hidden]) ~ dt + dd) {
+	border-top: 1px solid var(--border);
+}
+
+.param-list > dt:target,
+.param-list > dt:target + dd { background: var(--accent-bg); }
+
+@container (max-width: 560px) {
+	.param-list { grid-template-columns: minmax(0, 1fr); }
+	.param-list > dt + dd {
+		border: 0;
+		padding-top: 0;
+	}
+}
+
+@media print {
+	.table-wrap {
+		overflow: visible;
+		font-size: var(--font-xs);
+		line-height: 1.4;
+	}
+	.table-wrap :where(th, td) { padding: var(--space-xs); }
+	.table-wrap table { overflow-wrap: anywhere; }
+	/* A break after a grid label applies to its entire row. Keep rows independent. */
+	.param-list > dd { break-inside: avoid; }
+}

@@ -14,5 +14,13 @@ export const pathviewModel = (name: string) =>
   `${PATHVIEW}/?model=https://raw.githubusercontent.com/pathsim/pathsim-fusion/master/docs/site/public/models/${name}.pvm`;
 
 // The PDFs printed from the site by scripts/pdf.sh.
-export const PDF_COMPONENTS = url('downloads/pathsim-fusion-component-reference.pdf');
-export const PDF_STATE_OF_THE_ART = url('downloads/pathsim-fusion-state-of-the-art.pdf');
+export const PDF_COMPONENTS = {
+  href: url('downloads/pathsim-fusion-component-reference.pdf'),
+  title: 'Component reference',
+  description: 'Download all fuel cycle and balance of plant components as one PDF',
+};
+export const PDF_STATE_OF_THE_ART = {
+  href: url('downloads/pathsim-fusion-state-of-the-art.pdf'),
+  title: 'State of the art',
+  description: 'Download the survey and paper lists as one PDF',
+};

@@ -1,0 +1,40 @@
+---
+import Icon from '../lib/ui/Icon.svelte';
+
+interface Props {
+  title: string;
+  href: string;
+  label?: string;
+}
+const { title, href, label } = Astro.props;
+const external = href.startsWith('https://');
+---
+<div class="section-head">
+  {label && <h2 class="section-heading">{title}</h2>}
+  <a href={href} class:list={{ pill: !!label }}>
+    {label ? <span>{label}</span> : <h2 class="section-heading">{title}</h2>}
+    <Icon name={external ? 'external-link' : 'chevron-right'} size={14} />
+  </a>
+</div>
+
+<style>
+  .section-head, a:not(.pill) {
+    display: flex;
+    align-items: center;
+  }
+  .section-head {
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-lg);
+    margin-bottom: var(--space-lg);
+  }
+  a {
+    gap: var(--space-xs);
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .pill {
+    background: var(--surface-raised);
+  }
+  a:is(:hover, :focus-visible), a:is(:hover, :focus-visible) h2 { color: var(--link); }
+  .pill:hover { border-color: var(--border-focus); }
+</style>

@@ -3,6 +3,8 @@ id: BoP-15
 title: "ShaftGenerator"
 order: 150
 status: notes
+cardTitle: "Shaft generator"
+caption: "The generator converts turbine shaft power into three-phase electrical power."
 summary: "The turbine sections and the generator rotor are bolted into one long shaft. The generator converts shaft power into three-phase electrical power."
 icon: ShaftGenerator
 ---

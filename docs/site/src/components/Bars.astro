@@ -29,7 +29,7 @@ const max = Astro.props.max ?? Math.max(...rows.flatMap((r) => r.values));
         <span class="label" role="rowheader">{r.label}</span>
         <span class="tracks">
           {r.values.map((v, i) => (
-            <span class="track" role="cell" title={`${r.label}${series[i] ? `, ${series[i]}` : ''}: ${v}${unit}`}>
+            <span class="track" role="cell" data-tip={`${r.label}${series[i] ? `, ${series[i]}` : ''}: ${v}${unit}`}>
               <span class={`bar s${i}`} style={`width:calc(${v / max} * (100% - 4.5rem))`}></span>
               <span class="value num">{v}{unit}</span>
             </span>
@@ -72,6 +72,12 @@ const max = Astro.props.max ?? Math.max(...rows.flatMap((r) => r.values));
     grid-template-columns: var(--label) minmax(0, 1fr);
     padding: var(--space-xs) 0;
   }
+  @media (max-width: 540px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xs);
+    }
+  }
   .row:first-child {
     border-top: var(--rule-hair) solid var(--color-rule);
   }
@@ -105,7 +111,7 @@ const max = Astro.props.max ?? Math.max(...rows.flatMap((r) => r.values));
   .value {
     white-space: nowrap;
     color: var(--color-ink-2);
-    font-size: 0.8125rem;
+    font-size: var(--font-base);
   }
   figcaption {
     color: var(--color-muted);

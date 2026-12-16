@@ -4,6 +4,7 @@ title: "Tritium extraction system"
 aka: "TES"
 order: 110
 status: extended
+caption: "The system recovers tritium from the breeder before it reaches the heat exchanger."
 summary: "Takes the bred tritium out of the breeder, between the blanket outlet and the heat exchanger. Whatever it fails to remove is carried on to the heat exchanger and drives the permeation losses there."
 receives: "Breeder carrying bred tritium, from the breeding blanket (FC-10)"
 sends: "Extracted tritium to the inner fuel cycle; cleaner breeder to the heat exchanger (FC-13)"

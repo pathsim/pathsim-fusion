@@ -30,7 +30,7 @@ const short = (label: string) => label.replace(/ \(.*\)$/, '').replace(' fuel cy
       <thead>
         <tr>
           <th>Capability</th>
-          {codes.map((c, i) => (<th class:list={['code', { ours: i === 0 }]} title={`${c.label}. ${c.note}`}><span>{short(c.label)}</span></th>))}
+          {codes.map((c, i) => (<th class:list={['code', { ours: i === 0 }]} data-tip={`${c.label}. ${c.note}`}><span>{short(c.label)}</span></th>))}
         </tr>
       </thead>
       <tbody>
@@ -52,7 +52,7 @@ const short = (label: string) => label.replace(/ \(.*\)$/, '').replace(' fuel cy
                     data-url={cell.url ?? ''}
                     data-evidence={cell.evidence}
                     aria-label={`${c.label}, ${cap.label}: ${word}. ${cell.basis}`}
-                    title={`${word}. ${cell.basis}`}
+                    data-tip={`${word}. ${cell.basis}`}
                   >{glyph}</button>
                 </td>
               );
@@ -118,15 +118,12 @@ const short = (label: string) => label.replace(/ \(.*\)$/, '').replace(' fuel cy
   .legend li {
     margin: 0;
   }
-  table {
-    font-size: var(--text-sm);
-  }
   th.code {
     font-weight: 400;
     height: 11rem;
     padding: 0 0 var(--space-xs);
     vertical-align: bottom;
-    width: 2.25rem;
+    min-width: 2.25rem;
   }
   th.code span {
     display: inline-block;
@@ -142,20 +139,18 @@ const short = (label: string) => label.replace(/ \(.*\)$/, '').replace(' fuel cy
     font-weight: 400;
     min-width: 15rem;
     text-align: left;
+    vertical-align: middle;
   }
   td {
-    padding: 0 !important;
+    padding: 0;
     text-align: center;
-    vertical-align: middle !important;
-  }
-  tbody th {
-    vertical-align: middle !important;
+    vertical-align: middle;
   }
   .ours {
     background: var(--color-accent-wash);
   }
   .mark {
-    font-size: 1.05rem;
+    font-size: var(--font-lg);
     line-height: 1;
   }
   button.mark {

@@ -4,6 +4,7 @@ title: "Air detritiation system"
 aka: "room and building atmosphere"
 order: 170
 status: notes
+caption: "After a leak, the system removes tritium from the air in the room."
 summary: "This system cleans the air of a room or building after tritium has leaked into it. The room is the last confinement barrier, so its atmosphere must be recoverable."
 receives: "Contaminated air of a room or building after a release"
 sends: "Cleaned air back to the room or to the stack (FC-18); collected tritiated water to water detritiation (FC-15)"

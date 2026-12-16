@@ -3,6 +3,7 @@ id: FC-10
 title: "Breeding blanket"
 order: 100
 status: notes
+caption: "Fusion neutrons react with lithium in the blanket to produce tritium."
 summary: "The blanket surrounds the plasma and makes the plant's tritium. Fusion neutrons react with lithium in the breeder."
 receives: "Fusion neutrons, which breed tritium in the lithium of the breeder"
 sends: "Bred tritium in the breeder flow to the extraction system (FC-11); a small part through the walls to coolant or building"

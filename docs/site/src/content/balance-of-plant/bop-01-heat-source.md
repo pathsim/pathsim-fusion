@@ -4,6 +4,8 @@ title: "HeatSource"
 aka: "first wall / blanket / divertor as heat sources"
 order: 10
 status: notes
+cardTitle: "Heat source"
+caption: "The coolant absorbs heat from the blanket, first wall and divertor."
 summary: "The heat source block turns fusion power into hot coolant. In ARC the coolant is the FLiBe salt itself."
 icon: PulsedPowerSource
 ---
