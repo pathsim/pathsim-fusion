@@ -353,16 +353,29 @@ function rehypeCode(shiki) {
       const lang = code?.properties?.className?.find((c) => c.startsWith('language-'))?.slice(9) ?? 'text';
       const title = code?.data?.meta?.match(/title="([^"]+)"/)?.[1];
       const source = toString(code).replace(/\n$/, '');
-      const html = shiki.codeToHtml(source, {
+      const { tokens } = shiki.codeToTokens(source, {
         lang: shiki.getLoadedLanguages().includes(lang) ? lang : 'text',
         theme: 'css-variables',
+      });
+      // Only tokens with a distinct colour need a wrapper. Keep literal
+      // newlines between rows so textContent is the original source.
+      const lines = tokens.flatMap((line, i) => {
+        const children = line.map(({ content, color }) => {
+          const kind = color?.match(/^var\(--shiki-token-([\w-]+)\)$/)?.[1];
+          const value = text(content);
+          return !kind || kind === 'punctuation' || kind === 'parameter'
+            ? value
+            : el('span', { className: [`tok-${kind}`] }, [value]);
+        });
+        const row = el('span', { className: ['line'] }, children);
+        return i ? [text('\n'), row] : [row];
       });
       parent.children[index] = el('figure', { className: ['code', 'code-panel'], dataLang: lang }, [
         el('figcaption', { className: ['panel-header'] }, [
           el('span', {}, [text(title ?? (lang === 'python' ? 'Python' : lang))]),
           el('span', { dataCopy: '' }, []),
         ]),
-        raw(html),
+        el('pre', { className: ['shiki'], tabIndex: 0 }, [el('code', {}, lines)]),
       ]);
       return SKIP;
     });

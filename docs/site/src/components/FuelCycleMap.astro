@@ -148,13 +148,15 @@ const alt =
     height: auto;
     width: 100%;
   }
+  @container (max-width: 52rem) {
+    .canvas .node .name, .canvas .loop { font-size: var(--font-lg); }
+  }
   @container (max-width: 44rem) {
     .canvas {
       --portrait: 1;
       margin-inline: calc(-1 * var(--space-md));
     }
     .canvas > svg { max-width: 28rem; }
-    .canvas .node .name, .canvas .loop { font-size: var(--font-lg); }
     .canvas .edge text { text-anchor: middle; }
     .map figcaption {
       display: grid;

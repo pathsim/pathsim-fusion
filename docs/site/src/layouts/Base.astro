@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import Nav from '../components/Nav.svelte';
 import Sidebar from '../lib/ui/Sidebar.svelte';
 import { navigation } from '../lib/navigation';
@@ -23,6 +24,7 @@ const fullTitle = title ? `${title} | PathSim-Fusion` : 'PathSim-Fusion: fuel cy
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={inter} as="font" type="font/woff2" crossorigin />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={fullTitle} />

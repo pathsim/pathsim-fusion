@@ -137,6 +137,11 @@
   }
 }
 
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-focus) transparent;
+}
+
 /* ---- Layout -------------------------------------------------------------- */
 
 .wrap {
@@ -334,6 +339,19 @@
   white-space: nowrap;
 }
 
+/* The 18 component pages average 1.75 lines per display equation and
+   3.95 per symbol list. Reuse actual heights once a block has been seen. */
+@media screen {
+  #main-content .equation {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 2lh;
+  }
+  #main-content .where {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 4lh;
+  }
+}
+
 /* equations: body on the left, number on the right */
 .equation {
   align-items: center;
@@ -510,21 +528,17 @@ figure.code pre {
   overflow-wrap: anywhere;
 }
 .shiki {
-  --shiki-foreground: var(--text);
-  --shiki-background: var(--surface);
-  --shiki-token-constant: var(--syntax-number);
-  --shiki-token-string: var(--syntax-string);
-  --shiki-token-string-expression: var(--syntax-string);
-  --shiki-token-comment: var(--text-muted);
-  --shiki-token-keyword: var(--syntax-keyword);
-  --shiki-token-parameter: var(--text);
-  --shiki-token-function: var(--link);
-  --shiki-token-punctuation: var(--text);
-  --shiki-token-link: var(--link);
-  --shiki-token-inserted: var(--success);
-  --shiki-token-deleted: var(--error);
-  --shiki-token-changed: var(--syntax-type);
+  color: var(--text);
+  background: var(--surface);
 }
+.shiki .tok-constant { color: var(--syntax-number); }
+.shiki :is(.tok-string, .tok-string-expression) { color: var(--syntax-string); }
+.shiki .tok-comment { color: var(--text-muted); }
+.shiki .tok-keyword { color: var(--syntax-keyword); }
+.shiki :is(.tok-function, .tok-link) { color: var(--link); }
+.shiki .tok-inserted { color: var(--success); }
+.shiki .tok-deleted { color: var(--error); }
+.shiki .tok-changed { color: var(--syntax-type); }
 .shiki .line::before {
   counter-increment: line;
   content: counter(line);
