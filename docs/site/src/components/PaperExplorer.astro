@@ -130,23 +130,13 @@ const tags = [...new Set(papers.flatMap((p) => p.tags))].sort();
     padding-bottom: var(--space-md);
   }
   label {
+    max-width: 100%;
     color: var(--color-muted);
     display: grid;
     font-size: var(--text-sm);
     gap: var(--space-3xs);
   }
-  input,
-  select {
-    background: var(--color-paper);
-    border: var(--rule-hair) solid var(--color-ink-2);
-    color: var(--color-ink);
-    font: inherit;
-    font-size: var(--text-md);
-    padding: var(--space-2xs) var(--space-sm);
-  }
-  input {
-    min-width: 16rem;
-  }
+  input { width: min(16rem, 100%); }
   .count {
     color: var(--color-ink-2);
     font-size: var(--text-sm);

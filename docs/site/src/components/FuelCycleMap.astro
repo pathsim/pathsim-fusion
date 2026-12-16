@@ -69,6 +69,7 @@ type Kind = 'flow' | 'choice' | 'neutron' | 'ion';
 interface Edge {
   pts: Pt[];
   kind?: Kind;
+  branchFrom?: number;
   label?: string;
   at?: Pt; // where the label sits
   anchor?: 'start' | 'middle' | 'end';
@@ -91,7 +92,7 @@ const EDGES: Edge[] = [
   { pts: [B(13, -20), [X(13) - 20, yBelow0], [X(10), yBelow0], B(10)], label: 'breeder returns', at: [X(11), yBelow0 - 7] },
   { pts: [T(11), [X(11), yTop], [X(8), yTop], T(8)], label: 'extracted tritium', at: [(X(8) + X(11)) / 2, yTop - 7] },
   // permeation into the coolant, and its clean-up
-  { pts: [B(13, 20), [X(13) + 20, Y(12) + MID], R(12)], label: 'permeation', at: [X(13) + 28, Y(12) + MID - 34], anchor: 'start' },
+  { pts: [B(13, 20), [X(13) + 20, Y(12) + MID], R(12)], label: 'permeation', at: [X(13) + 11, Y(12) + MID - 34], anchor: 'end' },
   { pts: [R(14), L(12)] },
   { pts: [B(12), [X(12), yBelow1], [X(15), yBelow1], T(15)] },
   // detritiation
@@ -101,8 +102,8 @@ const EDGES: Edge[] = [
   { pts: [R(17), [X(18), Y(17) + MID], B(18)] },
   { pts: [B(15, -18), [X(15) - 18, yBelow2], [xLeft, yBelow2], [xLeft, Y(6) + MID], L(6)], label: 'recovered tritium', at: [X(9), yBelow2 - 7] },
   // what the plasma sends to the first wall and the blanket
-  { pts: [R(1, -9), L(14, -9)], kind: 'neutron', label: 'neutrons', at: [xMid + 8, Y(10) + MID + 60], anchor: 'start' },
-  { pts: [[xMid, Y(1) + MID - 9], [xMid, Y(10) + MID], L(10)], kind: 'neutron' },
+  { pts: [R(1, -9), L(14, -9)], kind: 'neutron', label: 'neutrons', at: [xMid - 8, Y(10) + MID + 60], anchor: 'end' },
+  { pts: [[xMid, Y(1) + MID - 9], [xMid, Y(10) + MID], L(10)], branchFrom: 1, kind: 'neutron' },
   { pts: [R(1, 9), L(14, 9)], kind: 'ion', label: 'ions, neutrals', at: [(X(1) + HW + X(14) - HW) / 2, Y(1) + MID + 28] },
 ];
 
@@ -127,7 +128,9 @@ const nodeAt = ([x, y]: Pt) =>
   Object.keys(NODES)
     .map(Number)
     .find((n) => Math.abs(x - X(n)) <= HW + 1 && y >= Y(n) - UP - 1 && y <= Y(n) + DOWN + 1);
-const touches = (e: Edge) => current !== undefined && [nodeAt(e.pts[0]), nodeAt(e.pts[e.pts.length - 1])].includes(current);
+// The branch to the blanket starts at the junction on the plasma stream.
+const endpoints = (e: Edge) => [e.branchFrom ?? nodeAt(e.pts[0]), nodeAt(e.pts[e.pts.length - 1])];
+const touches = (e: Edge) => current !== undefined && endpoints(e).includes(current);
 const dim = (on: boolean) => current !== undefined && !on;
 
 const pages = collection('fuel-cycle');
@@ -143,20 +146,29 @@ const icon = (n: number) => {
 const alt =
   'The fuel cycle as a flow diagram. Inner loop: storage feeds isotope adjustment, fuelling and the plasma; the chamber pump takes the exhaust; direct internal recycling returns part of it to isotope adjustment and the rest goes through the secondary pump, exhaust processing and isotope separation back to storage. Outer loop: neutrons from the plasma reach the breeding blanket and the plasma-facing components; the breeder carries bred tritium to extraction, which sends it to storage, then through the heat exchanger and back to the blanket. Tritium that permeates into the coolant is removed by coolant purification and sent to water detritiation, which also takes the water from gas and air detritiation and returns the recovered tritium to isotope separation. Cleaned gas leaves by the stack.';
 ---
-<figure class:list={['map', { focused: current !== undefined }]}>
+<figure class="map">
   <div class="scroll">
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={alt}>
+    <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={alt}>
       <defs>
-        <marker id="map-head" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+        <marker id="map-head" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
           <path d="M0 0L10 5L0 10z" fill="context-stroke" />
+        </marker>
+        <marker id="ion-head" viewBox="-1 -7 13 14" refX="10" refY="0" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="14" orient="auto">
+          <!-- Mask both rails inside the outline, even at the pointed end. -->
+          <rect y="-3" width="11" height="6" fill="var(--surface)" />
+          <path d="M-1 -1.75H0V-5.5L10 0L0 5.5V1.75H-1" />
         </marker>
       </defs>
       <text class="loop" x={X(6) - HW} y="18">Inner fuel cycle</text>
       <text class="loop" x={X(10) - HW} y="18">Outer fuel cycle</text>
       {EDGES.map((e) => (
-        <g class:list={['edge', e.kind ?? 'flow', { dim: dim(touches(e)) }]}>
-          <path d={path(e.pts)} marker-end="url(#map-head)" />
-          {e.kind === 'ion' && <path class="gap" d={path([e.pts[0], [e.pts[1][0] - 9, e.pts[1][1]]])} />}
+        <g data-endpoints={endpoints(e).join(' ')} class:list={['edge', e.kind ?? 'flow', { dim: dim(touches(e)) }]}>
+          {e.kind === 'ion' ? (
+            <>
+              <path d={path(e.pts)} />
+              <path class="gap" d={path(e.pts)} marker-end="url(#ion-head)" />
+            </>
+          ) : <path d={path(e.pts)} marker-end="url(#map-head)" />}
           {e.label && e.at && <text x={e.at[0]} y={e.at[1]} text-anchor={e.anchor ?? 'middle'}>{e.label}</text>}
         </g>
       ))}
@@ -166,11 +178,13 @@ const alt =
         return (
           <a
             class:list={['node', { plasma: n === 1, dim: dim(n === current) }]}
+            data-node={n}
+            aria-label={pageOf(n).data.title}
             href={url(`fuel-cycle/${pageOf(n).slug}/`)}
             aria-current={n === current ? 'page' : undefined}
           >
-            <rect x={X(n) - HW} y={Y(n) - UP} width={HW * 2} height={UP + DOWN} fill="transparent" />
-            <g class="block-icon" set:html={icon(n)} />
+            <rect x={X(n) - HW} y={Y(n) - UP} width={HW * 2} height={UP + DOWN} />
+            <g aria-hidden="true" class="block-icon" set:html={icon(n)} />
             {lines.map((line, i) => (
               <text class="name" x={X(n)} y={Y(n) + 36 + i * 17} text-anchor="middle">{line}</text>
             ))}
@@ -183,92 +197,113 @@ const alt =
     <span><svg viewBox="0 0 36 8" aria-hidden="true"><path class="k-flow" d="M0 4H36" /></svg>Tritium flow</span>
     <span><svg viewBox="0 0 36 8" aria-hidden="true"><path class="k-choice" d="M0 4H36" /></svg>Present only with this technology</span>
     <span><svg viewBox="0 0 36 8" aria-hidden="true"><path class="k-neutron" d="M0 4H36" /></svg>Neutrons</span>
-    <span><svg viewBox="0 0 36 8" aria-hidden="true"><path class="k-neutron" d="M0 1.5H36M0 6.5H36" /></svg>Tritium ions and neutrals</span>
+    <span><svg viewBox="0 0 36 8" aria-hidden="true"><path class="k-ion" d="M0 1.5H36M0 6.5H36" /></svg>Tritium ions and neutrals</span>
   </figcaption>
 </figure>
 
+<script>
+  for (const canvas of document.querySelectorAll<HTMLElement>('.map .scroll')) {
+    const edges = canvas.querySelectorAll<SVGGElement>('[data-endpoints]');
+    const nodes = canvas.querySelectorAll<SVGAElement>('[data-node]');
+
+    function center(node: SVGAElement) {
+      const bounds = node.getBoundingClientRect();
+      canvas.scrollLeft += bounds.left - canvas.getBoundingClientRect().left
+        + (bounds.width - canvas.clientWidth) / 2;
+    }
+
+    function highlight(node?: SVGAElement) {
+      for (const edge of edges) {
+        const connected = node && edge.dataset.endpoints!.split(' ').includes(node.dataset.node!);
+        edge.classList.toggle('connected', Boolean(connected));
+      }
+    }
+
+    for (const node of nodes) {
+      if (node.hasAttribute('aria-current')) center(node);
+      node.addEventListener('pointerenter', () => highlight(node));
+      node.addEventListener('pointerleave', () => highlight());
+      node.addEventListener('focus', () => {
+        if (node.matches(':focus-visible')) center(node);
+        highlight(node);
+      });
+      node.addEventListener('blur', () => highlight());
+    }
+  }
+</script>
+
 <style>
   .map {
-    margin: var(--space-xl) 0 0;
+    margin-top: var(--space-lg);
+    --neutron: var(--port-signal);
+    --ion: var(--port-control);
+  }
+  :global([data-theme='light']) .map {
+    --neutron: var(--accent);
+    --ion: var(--syntax-type);
   }
   .scroll {
     overflow-x: auto;
   }
-  .scroll svg {
+  .scroll > svg {
     display: block;
     height: auto;
-    min-width: 46rem;
+    min-width: 60rem;
     width: 100%;
   }
   .loop {
-    fill: var(--color-ink);
-    font-family: var(--font-display);
-    font-size: 15px;
+    fill: var(--text-muted);
+    font-size: var(--font-md);
     font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
   }
-  .edge path {
+  .edge path, figcaption path {
     fill: none;
-    stroke: var(--color-grey);
+    stroke: var(--edge);
     stroke-width: 1.5;
   }
-  .edge.choice path {
-    stroke-dasharray: 5 4;
+  .edge.choice path, figcaption .k-choice { stroke-dasharray: 5 4; }
+  .edge.neutron path, figcaption .k-neutron { stroke: var(--neutron); }
+  .joint { fill: var(--neutron); }
+  .edge.ion path, figcaption .k-ion { stroke: var(--ion); }
+  #ion-head path {
+    stroke: var(--ion);
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+    fill: var(--surface);
   }
-  .edge.neutron path,
-  .joint {
-    stroke: var(--color-accent);
-  }
-  .joint {
-    fill: var(--color-accent);
-  }
-  .edge.ion path {
-    stroke: var(--color-accent);
-    stroke-width: 5;
-  }
+  .edge.ion path { stroke-width: 5; }
   .edge.ion path.gap {
-    stroke: var(--color-paper);
+    stroke: var(--surface);
     stroke-width: 2;
   }
   .edge text {
-    fill: var(--color-muted);
-    font-size: 12px;
+    fill: var(--text-muted);
+    font-size: var(--font-md);
     paint-order: stroke;
-    stroke: var(--color-paper);
+    stroke: var(--surface);
     stroke-width: 4px;
   }
-  .node {
-    text-decoration: none;
-  }
+  .node { text-decoration: none; }
+  .node > rect { fill: transparent; }
   .node .name {
-    fill: var(--color-ink);
-    font-family: var(--font-display);
-    font-size: 14px;
-    font-weight: 600;
+    fill: var(--text);
+    font-size: var(--font-md);
+    font-weight: 500;
   }
-  .node:is(:hover, :focus-visible) .name {
-    fill: var(--color-accent);
-  }
-  .node :global(.block-icon) {
-    color: var(--color-grey);
-  }
-  .node.plasma :global(.block-icon) {
-    color: var(--color-signal);
-  }
-  .dim {
-    opacity: 0.25;
-    transition: opacity var(--dur-micro);
-  }
-  .node.dim:is(:hover, :focus-visible) {
-    opacity: 1;
-  }
-  .node[aria-current] :global(.block-icon) {
-    color: var(--color-accent);
-  }
+  .node[aria-current] :global(.block-icon) { color: var(--accent); }
+  .node.plasma :global(.block-icon) { color: var(--color-signal); }
+  .node:is(:hover, :focus-visible, [aria-current]) .name,
+  .edge.connected text { fill: var(--link); }
+  .edge.connected:not(.neutron, .ion) path { stroke: var(--link); }
+  .edge.connected:not(.ion) path { stroke-width: 3; }
+  .dim { opacity: 0.45; }
+  .node.dim:is(:hover, :focus-visible), .edge.connected { opacity: 1; }
   figcaption {
-    color: var(--color-muted);
     display: flex;
     flex-wrap: wrap;
-    font-size: var(--text-sm);
+    justify-content: center;
     gap: var(--space-xs) var(--space-lg);
     margin-top: var(--space-md);
   }
@@ -281,16 +316,5 @@ const alt =
     flex: none;
     height: 8px;
     width: 36px;
-  }
-  figcaption path {
-    fill: none;
-    stroke: var(--color-grey);
-    stroke-width: 1.5;
-  }
-  figcaption .k-choice {
-    stroke-dasharray: 5 4;
-  }
-  figcaption .k-neutron {
-    stroke: var(--color-accent);
   }
 </style>

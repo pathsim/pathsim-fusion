@@ -34,6 +34,21 @@ export const pages: Page[] = Object.entries(sources).map(([path, source]) => {
 export const collection = (name: string) =>
   pages.filter((p) => p.collection === name).sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
 
+export const fuelCycleGroups = [
+  {
+    title: 'Inner fuel cycle',
+    from: 0,
+    to: 95,
+    intro: 'The inner loop handles the fuel that was injected and not burnt, which is most of it. It is pumped out of the chamber, cleaned, brought back to the right mix of deuterium and tritium, stored and injected again. Its residence times are minutes to hours, so it sets how much tritium the plant holds at any moment.',
+  },
+  {
+    title: 'Outer fuel cycle',
+    from: 95,
+    to: 1000,
+    intro: 'The outer loop makes new tritium and keeps it inside the plant. The blanket breeds it, the extraction system recovers it, and the detritiation systems catch what permeates into coolants, rooms and vents before it reaches the stack. Its residence times are hours to days, so it sets how fast the plant becomes self-sufficient.',
+  },
+];
+
 export const page = (name: string, slug: string) => pages.find((p) => p.collection === name && p.slug === slug)!;
 
 export const allBlocks = blocks as Record<string, Block>;

@@ -114,9 +114,6 @@ const showSummary = d.summary && !flat(page.body).includes(flat(d.summary));
     display: flex;
     gap: var(--space-lg);
   }
-  h1 {
-    font-size: var(--text-page);
-  }
   .aka {
     color: var(--color-muted);
     margin-top: var(--space-2xs);
@@ -168,7 +165,7 @@ const showSummary = d.summary && !flat(page.body).includes(flat(d.summary));
     border-top: var(--rule-hair) solid var(--color-rule);
   }
   .techs .ledger > .cols {
-    border-bottom-color: var(--color-ink-2);
+    border-bottom-color: var(--border);
   }
   .techs a {
     display: grid;
@@ -222,7 +219,7 @@ const showSummary = d.summary && !flat(page.body).includes(flat(d.summary));
   }
   .blk code {
     color: var(--color-ink-2);
-    font-size: 0.85rem;
+    font-size: var(--font-base);
   }
   .provenance-summary {
     color: var(--color-ink-2);

@@ -37,7 +37,7 @@ import rehypeStringify from 'rehype-stringify';
 import { visit, SKIP } from 'unist-util-visit';
 import { toString } from 'hast-util-to-string';
 import katex from 'katex';
-import { createHighlighter } from 'shiki';
+import { createHighlighter, createCssVariablesTheme } from 'shiki';
 import blocks from '../data/blocks.json' with { type: 'json' };
 
 const REPO = 'https://github.com/pathsim/pathsim-fusion';
@@ -56,7 +56,7 @@ const PROVENANCE = {
 let highlighter;
 const getHighlighter = () =>
   (highlighter ??= createHighlighter({
-    themes: ['github-light', 'github-dark'],
+    themes: [createCssVariablesTheme()],
     langs: ['python', 'bash', 'markdown', 'yaml', 'json'],
   }));
 
@@ -127,17 +127,20 @@ function blockPanel(name) {
     ...block.inputs.map((p) => ({ ...p, name: `in: ${p.name}` })),
     ...block.outputs.map((p) => ({ ...p, name: `out: ${p.name}` })),
   ];
-  // the block's drawing is the large thing in the panel, the text sits beside it
-  return `<section class="block-panel icon-host">
-${iconHtml(block.name, 144)}
+  return `<section class="block-panel icon-host tile elevated">
+<div class="panel-header">
+<span class="block-name">${block.name}</span> <span>${block.level ?? ''} block</span>
+<a class="icon-btn" data-source data-tip="View source" aria-label="View ${block.name} source" href="${REPO}/blob/master/${block.source}">Source</a>
+</div>
+<div class="panel-body tile-body">
+${iconHtml(block.name, 112)}
 <div class="block-panel-body">
-<p class="block-panel-head"><code>${block.name}</code> <span>${block.level ?? ''} block</span>
-<a href="${REPO}/blob/master/${block.source}">Source</a></p>
 <p>${inlineMath(block.summary)}</p>
 <details><summary>Ports and parameters</summary>
 <div class="table-wrap"><table><thead><tr><th>Port</th><th>Carries</th></tr></thead><tbody>${rows(ports, false)}</tbody></table></div>
 <div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Default</th><th>Meaning</th></tr></thead><tbody>${rows(block.parameters, true)}</tbody></table></div>
 </details>
+</div>
 </div>
 </section>`;
 }
@@ -352,13 +355,12 @@ function rehypeCode(shiki) {
       const source = toString(code).replace(/\n$/, '');
       const html = shiki.codeToHtml(source, {
         lang: shiki.getLoadedLanguages().includes(lang) ? lang : 'text',
-        themes: { light: 'github-light', dark: 'github-dark' },
-        defaultColor: false,
+        theme: 'css-variables',
       });
-      parent.children[index] = el('figure', { className: ['code'], dataLang: lang }, [
-        el('figcaption', {}, [
+      parent.children[index] = el('figure', { className: ['code', 'code-panel'], dataLang: lang }, [
+        el('figcaption', { className: ['panel-header'] }, [
           el('span', {}, [text(title ?? (lang === 'python' ? 'Python' : lang))]),
-          el('button', { type: 'button', className: ['copy'], dataCopy: '' }, [text('Copy')]),
+          el('span', { dataCopy: '' }, []),
         ]),
         raw(html),
       ]);

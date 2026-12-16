@@ -30,7 +30,7 @@ const short = (label: string) => label.replace(/ \(.*\)$/, '').replace(' fuel cy
       <thead>
         <tr>
           <th>Capability</th>
-          {codes.map((c, i) => (<th class:list={['code', { ours: i === 0 }]} title={`${c.label}. ${c.note}`}><span>{short(c.label)}</span></th>))}
+          {codes.map((c, i) => (<th class:list={['code', { ours: i === 0 }]} data-tip={`${c.label}. ${c.note}`}><span>{short(c.label)}</span></th>))}
         </tr>
       </thead>
       <tbody>
@@ -52,7 +52,7 @@ const short = (label: string) => label.replace(/ \(.*\)$/, '').replace(' fuel cy
                     data-url={cell.url ?? ''}
                     data-evidence={cell.evidence}
                     aria-label={`${c.label}, ${cap.label}: ${word}. ${cell.basis}`}
-                    title={`${word}. ${cell.basis}`}
+                    data-tip={`${word}. ${cell.basis}`}
                   >{glyph}</button>
                 </td>
               );
@@ -155,7 +155,7 @@ const short = (label: string) => label.replace(/ \(.*\)$/, '').replace(' fuel cy
     background: var(--color-accent-wash);
   }
   .mark {
-    font-size: 1.05rem;
+    font-size: var(--font-lg);
     line-height: 1;
   }
   button.mark {

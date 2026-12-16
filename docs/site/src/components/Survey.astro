@@ -321,11 +321,11 @@ const { print = false } = Astro.props;
       What closes the gaps of the comparison, in the order it is being built. The planned items are those of the
       public <a href={SCOPE}>scope list</a>; nothing here carries a date.
     </p>
-    <div class="roadmap">
+    <div class="roadmap tile-grid cols-3">
       {roadmap.map(([stage, , items]) => (
-        <section>
-          <h3>{stage}</h3>
-          <ul class="ledger">
+        <section class="tile elevated">
+          <h3 class="panel-header">{stage}</h3>
+          <ul class="panel-body tile-body">
             {items.map(([what, why]) => (<li><strong>{what}.</strong> {why}</li>))}
           </ul>
         </section>
@@ -359,9 +359,6 @@ const { print = false } = Astro.props;
   header {
     margin-bottom: var(--space-xl);
   }
-  h1 {
-    font-size: var(--text-page);
-  }
   .lead {
     margin-top: var(--space-md);
   }
@@ -369,25 +366,13 @@ const { print = false } = Astro.props;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-top: var(--space-lg);
   }
-  .two.even .ledger,
-  .roadmap .ledger {
-    font-size: var(--text-sm);
-  }
-  .roadmap {
-    align-items: start;
-    display: grid;
-    gap: var(--space-xl);
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: var(--space-lg);
-  }
-  .roadmap h3 {
-    margin-top: 0;
-  }
-  @media (max-width: 900px) {
-    .roadmap,
-    .two.even {
-      grid-template-columns: 1fr;
-    }
+  .two.even .ledger { font-size: var(--font-base); }
+  .roadmap { margin-top: var(--space-lg); }
+  .roadmap h3 { margin-top: 0; }
+  .roadmap ul {
+    padding: var(--space-lg);
+    list-style: none;
+    margin: 0;
   }
   .two {
     align-items: start;
@@ -410,14 +395,14 @@ const { print = false } = Astro.props;
   .spreads strong {
     color: var(--color-accent);
     display: inline-block;
-    font-size: 1.25rem;
+    font-size: var(--font-lg);
     min-width: 11rem;
   }
   td.open {
     font-weight: 600;
   }
   @media (max-width: 900px) {
-    .two {
+    .two, .two.even {
       grid-template-columns: 1fr;
     }
   }

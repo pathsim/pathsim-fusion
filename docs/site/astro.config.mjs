@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import svelte from '@astrojs/svelte';
 import tailwindcss from '@tailwindcss/vite';
 import relativeLinks from './src/lib/relative-links.mjs';
 
@@ -10,6 +11,6 @@ const site = process.env.SITE_URL ?? 'https://fusion.pathsim.org';
 export default defineConfig({
   site,
   trailingSlash: 'always',
-  integrations: [relativeLinks()],
+  integrations: [svelte(), relativeLinks()],
   vite: { plugins: [tailwindcss()] },
 });

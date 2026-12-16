@@ -46,12 +46,12 @@ const linked = (text: string) =>
       </p>
     </header>
 
-    <section>
+    <section class="section">
       <h2>Where the {all} equations stand</h2>
-      <dl class="totals">
-        <div class="verified"><dt>Verified in the published source</dt><dd class="num">{total.verified}</dd></div>
-        <div class="unverified"><dt>Not yet verified</dt><dd class="num">{total.unverified}</dd></div>
-        <div class="own"><dt>Own construction</dt><dd class="num">{total.own}</dd></div>
+      <dl class="tile-grid cols-3">
+        <div class="tile elevated"><dt class="panel-header">Verified in the published source</dt><dd class="panel-body num verified">{total.verified}</dd></div>
+        <div class="tile elevated"><dt class="panel-header">Not yet verified</dt><dd class="panel-body num unverified">{total.unverified}</dd></div>
+        <div class="tile elevated"><dt class="panel-header">Own construction</dt><dd class="panel-body num own">{total.own}</dd></div>
       </dl>
       <p class="how">
         <strong>Verified</strong> means the equation was read in the paper it is attributed to, and the page gives
@@ -81,7 +81,7 @@ const linked = (text: string) =>
       ))}
     </section>
 
-    <section id="papers-to-obtain">
+    <section class="section" id="papers-to-obtain">
       <h2>Papers to obtain: {papers.length}</h2>
       <p class="how">
         Sources the pages cite without having read them in full, most cited first. The note says how far each was
@@ -105,38 +105,11 @@ const linked = (text: string) =>
   header {
     padding-top: var(--space-2xl);
   }
-  h1 {
-    font-size: var(--text-page);
-  }
   .lead,
   .how {
     margin-top: var(--space-md);
   }
-  section {
-    margin-top: var(--space-2xl);
-  }
-  h2 {
-    font-size: var(--text-section);
-  }
-  .totals {
-    display: grid;
-    gap: var(--space-lg);
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    margin-top: var(--space-lg);
-  }
-  .totals div {
-    border-top: var(--rule-hair) solid var(--color-rule);
-    padding-top: var(--space-xs);
-  }
-  .totals dt {
-    color: var(--color-ink);
-    font-family: var(--font-display);
-    font-weight: 600;
-  }
-  .totals dd {
-    font-size: var(--text-section);
-    line-height: 1.2;
-  }
+  dd { font-size: var(--font-lg); }
   .verified {
     color: var(--color-verified);
   }

@@ -66,7 +66,7 @@ const domains = [...new Set(codes.flatMap((c) => c.domain))].sort();
           <th rowspan="2">For PathSim-Fusion</th>
         </tr>
         <tr class="scales">
-          {SCALES.map(([short, long]) => (<th title={long}><span>{short}</span></th>))}
+          {SCALES.map(([short, long]) => (<th data-tip={long}><span>{short}</span></th>))}
         </tr>
       </thead>
       <tbody>
@@ -92,7 +92,7 @@ const domains = [...new Set(codes.flatMap((c) => c.domain))].sort();
                 </div>
               </details>
             </th>
-            {c.at.map((on, i) => (<td class:list={['cell', { on }]} title={on ? SCALES[i][1] : undefined}>{on && <span class="sr-only">{SCALES[i][0]}</span>}</td>))}
+            {c.at.map((on, i) => (<td class:list={['cell', { on }]} data-tip={on ? SCALES[i][1] : undefined}>{on && <span class="sr-only">{SCALES[i][0]}</span>}</td>))}
             <td>{c.time ?? ''}</td>
             <td class:list={{ open: c.licenceKind === 'open' }}>{LICENCE[c.licenceKind]}</td>
             <td>{c.relation}</td>
@@ -160,8 +160,9 @@ const domains = [...new Set(codes.flatMap((c) => c.domain))].sort();
     padding: 0;
   }
   button {
-    background: none;
-    border: var(--rule-hair) solid var(--color-rule-2);
+    background: var(--surface-raised);
+    border-radius: var(--radius-lg);
+    border: var(--rule-hair) solid var(--border);
     color: var(--color-ink-2);
     cursor: pointer;
     font: inherit;
@@ -173,9 +174,9 @@ const domains = [...new Set(codes.flatMap((c) => c.domain))].sort();
     color: var(--color-accent);
   }
   button[aria-pressed='true'] {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-    color: var(--color-on-accent, #fff);
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--link);
   }
   .count {
     color: var(--color-muted);

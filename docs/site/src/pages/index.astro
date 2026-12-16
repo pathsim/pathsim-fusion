@@ -1,17 +1,14 @@
 ---
+import Icon from '../lib/ui/Icon.svelte';
+import InstallCard from '../lib/ui/InstallCard.svelte';
+import SectionHeading from '../components/SectionHeading.astro';
+import ActionLinks from '../lib/ui/ActionLinks.svelte';
 import Base from '../layouts/Base.astro';
 import { url, PATHVIEW, API_DOCS, pathviewModel } from '../lib/url';
-import { collection, blocksOf } from '../lib/content';
+import { fuelCycleGroups } from '../lib/content';
 import { renderMarkdown } from '../lib/markdown.mjs';
-import BlockIcon from '../components/BlockIcon.astro';
+import ComponentTiles from '../components/ComponentTiles.astro';
 import FuelCycleMap from '../components/FuelCycleMap.astro';
-
-const iconOf = (p: (typeof fuelCycle)[number]) =>
-  p.data.icon ?? blocksOf(p.slug, 'L0')[0]?.name ?? blocksOf(p.slug)[0]?.name ?? '';
-
-const fuelCycle = collection('fuel-cycle');
-const inner = fuelCycle.filter((p) => p.data.order <= 90);
-const outer = fuelCycle.filter((p) => p.data.order > 90);
 
 const example = await renderMarkdown(`
 \`\`\`python title="A closed fuel cycle in four blocks"
@@ -63,19 +60,22 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
 `);
 ---
 <Base>
-  <section class="hero band">
+  <section class="hero">
     <div class="wrap">
-      <h1>PathSim-Fusion: fuel cycle and balance of plant models</h1>
+      <img class="hero-logo" src={url('logo.svg')} alt="PathSim-Fusion" width="230" height="105" />
+      <h1>Fuel cycle and balance of plant models</h1>
       <p class="lead">
         Open-source blocks for dynamic models of the tritium fuel cycle and the balance of plant of a fusion power
         plant. Each block comes with its equations, where they come from, and how it compares with published models
         and codes.
       </p>
-      <p class="actions">
-        <a class="btn btn-primary-on-band" href={url('fuel-cycle/')}>Fuel cycle components</a>
-        <a class="btn btn-on-band" href={url('studies/')}>Studies</a>
-      </p>
-      <p class="install"><code>pip install pathsim-fusion</code></p>
+      <ActionLinks links={[
+        { href: url('fuel-cycle/'), icon: 'grid', label: 'Fuel cycle' },
+        { href: url('studies/'), icon: 'bar-chart', label: 'Studies' },
+        { href: API_DOCS, icon: 'braces', label: 'API' },
+        { href: API_DOCS + '/examples', icon: 'code', label: 'Examples' },
+        { href: PATHVIEW, icon: 'play', label: 'Editor' }
+      ]} />
     </div>
   </section>
 
@@ -86,36 +86,30 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
   </div>
 
   <section class="wrap section">
-    <div class="split-head">
-      <h2>The fuel cycle in eighteen components</h2>
-      <a class="link-strong" href={url('fuel-cycle/')}>Fuel cycle components</a>
-    </div>
+    <SectionHeading title="The fuel cycle in eighteen components" href={url('fuel-cycle/')} />
     <FuelCycleMap />
   </section>
 
   <section class="wrap section">
-    <div class="split-head">
-      <h2>Fidelity levels</h2>
-      <a class="link-strong" href={url('fuel-cycle/fc-11-tritium-extraction-system/')}>A worked example: tritium extraction</a>
-    </div>
-    <dl class="ledger levels">
-      <div>
-        <dt>L0, a residence time</dt>
-        <dd>
+    <SectionHeading title="Fidelity levels" href={url('fuel-cycle/fc-11-tritium-extraction-system/')} label="Tritium extraction example" />
+    <dl class="tile-grid cols-3">
+      <div class="tile elevated">
+        <dt class="panel-header">L0, a residence time</dt>
+        <dd class="panel-body tile-body">
           The component holds an inventory that leaves after a residence time, split by fixed fractions. Enough to
           close a plant-wide tritium balance and ask how much tritium a plant needs to start.
         </dd>
       </div>
-      <div>
-        <dt>L1, physics-based</dt>
-        <dd>
+      <div class="tile elevated">
+        <dt class="panel-header">L1, physics-based</dt>
+        <dd class="panel-body tile-body">
           The role splits into technologies. A few states and closed-form relations give the performance from
           geometry, flows and material properties, so a design change has a consequence.
         </dd>
       </div>
-      <div>
-        <dt>Same ports at every level</dt>
-        <dd>
+      <div class="tile elevated">
+        <dt class="panel-header">Same ports at every level</dt>
+        <dd class="panel-body tile-body">
           A block is replaced by a more detailed one without rewiring the plant model, and the plant keeps running.
         </dd>
       </div>
@@ -123,58 +117,38 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
   </section>
 
   <section class="wrap section">
-    <div class="split-head">
-      <h2>Fuel cycle components</h2>
-      <a class="link-strong" href={url('balance-of-plant/')}>Balance of plant</a>
-    </div>
-    <div class="cycle">
-      {[['Inner fuel cycle', inner], ['Outer fuel cycle', outer]].map(([name, pages]) => (
-        <div>
-          <h3>{name as string}</h3>
-          <ol class="icons">
-            {(pages as typeof fuelCycle).map((p) => (
-              <li>
-                <a href={url(`fuel-cycle/${p.slug}/`)}>
-                  <BlockIcon name={iconOf(p)} size={104} />
-                  <span class="num">{p.data.id}</span>
-                  <span class="name">{p.data.title}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </div>
-      ))}
-    </div>
+    <h2 class="section-heading">Installation</h2>
+    <InstallCard client:load name="pip" command="pip install pathsim-fusion" />
   </section>
 
   <section class="wrap section">
-    <div class="split-head">
-      <h2>Example</h2>
-      <a class="link-strong" href={API_DOCS}>API reference and notebooks</a>
+    <SectionHeading title="Example" href={API_DOCS} label="API and notebooks" />
+    <div class="example-intro">
+      <p>
+        This model tracks tritium in storage, the breeding blanket and the extraction system for 30 days.
+        Storage falls until the first bred tritium returns. The lowest inventory tells you how much fuel
+        the plant needs at start-up.
+      </p>
+      <a class="open-model" href={pathviewModel('fuel-cycle-basic')}>
+        <Icon name="play" size={14} />
+        Open in PathView
+      </a>
     </div>
-    <div class="try">
-      <div class="prose" set:html={example.html} />
-      <div>
-        <p>
-          Blocks are ordinary <a class="link" href="https://pathsim.org">PathSim</a> blocks: connect them, run, read
-          the scope. The example closes the loop between storage, plasma, blanket and extraction and follows the
-          inventories for thirty days. The storage first drains, while the bred tritium is still on its way round, then recovers: its lowest point is the start-up inventory the plant needs.
-        </p>
-        <p>
-          The same model opens in <a class="link" href={PATHVIEW}>PathView</a>, the browser editor for PathSim
-          models: press run and it solves in the browser, with nothing to install. The fusion blocks are in its
-          block library under Fusion.
-        </p>
-        <p><a class="btn" href={pathviewModel('fuel-cycle-basic')}>Open this model in PathView</a></p>
+    <div class="prose" set:html={example.html} />
+  </section>
+
+  <section class="wrap section">
+    <SectionHeading title="Fuel cycle components" href={url('balance-of-plant/')} label="Balance of plant" />
+    {fuelCycleGroups.map((group) => (
+      <div class="cycle-group">
+        <h3>{group.title}</h3>
+        <ComponentTiles name="fuel-cycle" {group} />
       </div>
-    </div>
+    ))}
   </section>
 
   <section class="wrap section">
-    <div class="split-head">
-      <h2>State of the art</h2>
-      <a class="link-strong" href={url('state-of-the-art/')}>State of the art</a>
-    </div>
+    <SectionHeading title="State of the art" href={url('state-of-the-art/')} />
     <div class="survey">
       <p>
         Eighty fuel cycle modelling papers are tabulated: the fifty most cited and thirty recent ones. They name
@@ -191,119 +165,50 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
 
 <style>
   .notice {
-    border-bottom: var(--rule-hair) solid var(--color-rule);
-    color: var(--color-muted);
+    color: var(--text-muted);
     font-size: var(--text-sm);
-    padding-block: var(--space-sm);
+    text-align: center;
   }
   .hero {
-    padding-block: var(--space-3xl) var(--space-2xl);
+    padding-top: var(--space-2xl);
+    padding-bottom: var(--space-lg);
+    text-align: center;
   }
-  .hero h1 {
-    color: var(--color-on-band);
-    font-size: var(--text-display);
-    line-height: 1.05;
+  .hero-logo {
+    height: auto;
+    max-width: 100%;
+    margin: 0 auto var(--space-lg);
   }
   .hero .lead {
-    color: var(--color-on-band-2);
-    margin-top: var(--space-lg);
+    max-width: 68ch;
+    margin: var(--space-md) auto var(--space-xl);
+    color: var(--text-muted);
+    font-size: var(--font-base);
+    line-height: 1.7;
   }
-  .actions {
+  .cycle-group + .cycle-group { margin-top: var(--space-xl); }
+  h3 { margin-bottom: var(--space-md); }
+  .example-intro {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
-    gap: var(--space-md);
-    margin-top: var(--space-xl);
+    gap: var(--space-md) var(--space-xl);
   }
-  .btn-primary-on-band {
-    background: var(--color-band-action);
-    border-color: var(--color-band-action);
-    color: var(--color-on-band);
+  .example-intro p { flex: 1 1 48ch; }
+  .open-model {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    border: var(--rule-hair) solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-raised);
+    color: var(--text-muted);
+    font-weight: 500;
   }
-  .btn-primary-on-band:hover {
-    background: var(--color-band-action-2);
-    border-color: var(--color-band-action-2);
-    color: var(--color-on-band);
-  }
-  .install {
-    color: var(--color-on-band-2);
-    margin-top: var(--space-lg);
-  }
-  .install code {
-    border: var(--rule-hair) solid var(--color-on-band-rule);
-    padding: var(--space-xs) var(--space-sm);
-  }
-  .section {
-    margin-top: var(--space-3xl);
-  }
-  .levels,
-  .cycle {
-    display: grid;
-    gap: var(--space-xl);
-    margin-top: var(--space-lg);
-  }
-  .levels {
-    border-top: 0;
-    gap: 0;
-  }
-  .levels div {
-    border-bottom: var(--rule-hair) solid var(--color-rule);
-    display: grid;
-    gap: var(--space-2xs) var(--space-lg);
-    grid-template-columns: 16rem minmax(0, 1fr);
-    padding: var(--space-md) 0;
-  }
-  .levels dt {
-    font-family: var(--font-display);
-    font-weight: 600;
-  }
-  .cycle {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  h3 {
-    font-size: var(--text-title);
-    margin-bottom: var(--space-xs);
-  }
-  .icons {
-    display: grid;
-    gap: var(--space-lg) var(--space-md);
-    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-    list-style: none;
-    margin: var(--space-md) 0 0;
-    padding: 0;
-  }
-  .cycle a {
-    display: grid;
-    gap: var(--space-3xs);
-    justify-items: start;
-    text-decoration: none;
-  }
-  .cycle a :global(.block-icon) {
-    margin-bottom: var(--space-xs);
-  }
-  .cycle .num {
-    color: var(--color-muted);
-    font-size: var(--text-sm);
-  }
-  .cycle .name {
-    color: var(--color-ink);
-    font-family: var(--font-display);
-    font-weight: 600;
-    line-height: 1.25;
-  }
-  .cycle a:hover .name {
-    color: var(--color-accent);
-  }
-  .try {
-    display: grid;
-    gap: var(--space-xl);
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    margin-top: var(--space-md);
-  }
-  .try > div:last-child > * + * {
-    margin-top: var(--space-md);
-  }
-  .try :global(figure.code) {
-    margin-top: var(--space-xs);
+  .open-model:is(:hover, :focus-visible) {
+    background: var(--surface-hover);
+    color: var(--link);
   }
   .survey {
     columns: 2 22rem;
@@ -313,13 +218,5 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
   .survey p {
     break-inside: avoid;
     margin-bottom: var(--space-md);
-  }
-  @media (max-width: 900px) {
-    .levels,
-    .cycle,
-    .try,
-    .levels div {
-      grid-template-columns: 1fr;
-    }
   }
 </style>

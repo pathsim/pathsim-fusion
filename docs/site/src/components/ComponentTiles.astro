@@ -1,0 +1,66 @@
+---
+import { collection, blocksOf, technologies } from '../lib/content';
+import { url } from '../lib/url';
+import BlockIcon from './BlockIcon.astro';
+
+interface Props {
+  name: string;
+  group?: { from: number; to: number };
+  detailed?: boolean;
+}
+const { name, group, detailed = false } = Astro.props;
+const pages = collection(name).filter(({ data }) =>
+  !group || (data.order >= group.from && data.order < group.to));
+---
+<div class:list={['tile-grid', detailed ? 'cols-2' : 'cols-3']}>
+  {pages.map(async (page) => {
+    const { data, slug } = page;
+    const blocks = [...blocksOf(slug, 'L0'), ...blocksOf(slug, 'L1')];
+    const count = detailed && (data.technologies?.length ?? (await technologies(page)).length);
+    return (
+      <a class="tile elevated" href={url(`${name}/${slug}/`)}>
+        <span class="panel-header"><span>{data.title}</span><span class="num">{data.id}</span></span>
+        <span class="panel-body tile-body">
+          <span class="overview">
+            <BlockIcon name={data.icon ?? blocks[0]?.name ?? ''} size={80} />
+            <span>{data.summary}</span>
+          </span>
+          {detailed && (
+            <span class="models">
+              <span>{data.aka && `${data.aka} - `}{count} {count === 1 ? 'model' : 'models'}</span>
+              {blocks.map((block) => (
+                <span class="block">
+                  <BlockIcon name={block.name} size={44} />
+                  <code>{block.name}</code><span>{block.level}</span>
+                </span>
+              ))}
+              {!blocks.length && <span>No block in the package yet</span>}
+            </span>
+          )}
+        </span>
+      </a>
+    );
+  })}
+</div>
+
+<style>
+  .panel-header { align-items: baseline; }
+  .num { flex: none; }
+  .overview, .block {
+    display: flex;
+    gap: var(--space-md);
+    align-items: center;
+    overflow-wrap: anywhere;
+  }
+  .models {
+    display: grid;
+    gap: var(--space-xs);
+    margin-top: var(--space-md);
+    padding-top: var(--space-md);
+    border-top: var(--rule-hair) solid var(--border);
+  }
+  code { flex: 1; }
+  @media (max-width: 420px) {
+    .overview { flex-direction: column; }
+  }
+</style>

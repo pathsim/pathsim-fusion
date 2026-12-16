@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import Nav from '../components/Nav.astro';
+import Nav from '../components/Nav.svelte';
 import Footer from '../components/Footer.astro';
 import { url } from '../lib/url';
 
@@ -27,20 +27,11 @@ const fullTitle = title ? `${title} | PathSim-Fusion` : 'PathSim-Fusion: fuel cy
     <link rel="icon" href={url('favicon.ico')} sizes="32x32" />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
-    <!-- Set the theme before the first paint: the reader's choice if saved,
-         otherwise the system preference. -->
-    <script is:inline>
-      (() => {
-        let theme = null;
-        try { theme = localStorage.getItem('theme'); } catch {}
-        if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.dataset.theme = theme;
-      })();
-    </script>
   </head>
   <body class="flex min-h-screen flex-col">
-    <Nav />
-    <main class="flex-1">
+    <a class="skip" href="#main-content">Skip to main content</a>
+    <Nav client:load pathname={Astro.url.pathname} />
+    <main id="main-content" class="flex-1" tabindex="-1">
       <slot />
     </main>
     <Footer />
@@ -54,16 +45,38 @@ const fullTitle = title ? `${title} | PathSim-Fusion` : 'PathSim-Fusion: fuel cy
       }
     </script>
     <script>
-      // Copy buttons of the code blocks.
-      document.addEventListener('click', (event) => {
-        const button = (event.target as HTMLElement).closest('[data-copy]') as HTMLButtonElement | null;
-        if (!button) return;
-        const code = button.closest('figure')?.querySelector('pre')?.textContent ?? '';
-        navigator.clipboard.writeText(code).then(() => {
-          button.textContent = 'Copied';
-          setTimeout(() => (button.textContent = 'Copy'), 1500);
-        });
-      });
+      import { mount } from 'svelte';
+      import Icon from '../lib/ui/Icon.svelte';
+      import CopyButton from '../lib/ui/CopyButton.svelte';
+      import { tooltip } from '../lib/ui/Tooltip.svelte';
+
+      for (const target of document.querySelectorAll<HTMLElement>('[data-copy]')) {
+        const code = target.closest('figure')?.querySelector('pre, code');
+        if (code) mount(CopyButton, { target, props: { read: () => code.textContent ?? '' } });
+      }
+      for (const target of document.querySelectorAll<HTMLElement>('[data-source]')) {
+        target.replaceChildren();
+        mount(Icon, { target, props: { name: 'github', size: 14 } });
+      }
+      for (const cell of document.querySelectorAll<HTMLElement>('[data-tip]')) {
+        tooltip(cell, cell.dataset.tip!);
+      }
     </script>
   </body>
 </html>
+
+<style>
+  .skip {
+    position: fixed;
+    inset: var(--space-xs) auto auto var(--space-xs);
+    z-index: var(--z-dropdown);
+    transform: translateY(-150%);
+    background: var(--surface-raised);
+    padding: var(--space-sm) var(--space-lg);
+    border-radius: var(--radius-sm);
+  }
+  .skip:focus {
+    transform: none;
+    z-index: var(--z-modal);
+  }
+</style>

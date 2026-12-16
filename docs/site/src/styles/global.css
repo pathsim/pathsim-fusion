@@ -1,30 +1,28 @@
 @import 'tailwindcss';
 
-@import '@fontsource-variable/source-sans-3';
-@import '@fontsource-variable/source-sans-3/wght-italic.css';
-@import '@fontsource-variable/inconsolata';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/inter/wght-italic.css';
+@import '@fontsource-variable/jetbrains-mono';
+@import '../lib/ui/tokens.css';
+@import '../lib/ui/navigation.css';
+@import '../lib/ui/content.css';
 @import 'katex/dist/katex.min.css';
 @import './icon-motion.css';
 
-/* PathSim-Fusion design tokens. The rules are in docs/site/DESIGN.md.
-   The core is the PathSim branding deck: blue #0070c0, grey #808090, dark
-   #1c1c26 / #08080c, light #ffffff / #f0f0f4. Around it sit three highlight
-   colours with fixed jobs: plasma (the one mark), vermilion (caution, not yet
-   verified) and green (verified). Paper, rules and type carry the design. */
+/* Keep the scientific figure and verification colors separate from site chrome. */
 @theme static {
-  --color-paper: #ffffff; /* pathsim_bg_light */
-  --color-paper-2: #f0f0f4; /* pathsim_hd_light: header, wells */
-  --color-paper-3: #e2e2e9;
-  --color-ink: #1c1c26; /* pathsim_bg_dark, as text */
-  --color-ink-2: #3d3d4a;
-  --color-muted: #5e5e6e; /* pathsim_grey, darkened to read as text */
-  --color-grey: #808090; /* pathsim_grey: icons, strokes, never body text */
-  --color-rule: #d5d5dc;
-  --color-rule-2: #1c1c26;
-  --color-accent: #0070c0; /* pathsim_blue: links, actions, our results */
-  --color-accent-2: #00548f;
-  --color-accent-ink: #ffffff;
-  --color-accent-wash: #e6f1f9;
+  --color-paper: var(--surface);
+  --color-paper-2: var(--surface-raised);
+  --color-paper-3: var(--surface-hover);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-muted);
+  --color-muted: var(--text-muted);
+  --color-grey: var(--text-muted);
+  --color-rule: var(--border);
+  --color-accent: var(--link);
+  --color-accent-2: var(--text);
+  --color-accent-ink: var(--surface);
+  --color-accent-wash: var(--accent-bg);
   --color-signal: #b0307a; /* plasma: the one mark on a page */
   --color-signal-wash: #fbeaf3;
   --color-caution: #b5341f; /* vermilion (deck #d14129), darkened for text */
@@ -32,14 +30,7 @@
   --color-caution-wash: #fdeeea;
   --color-verified: #007a5a;
   --color-verified-wash: #e3f4ee;
-  --color-focus: #0070c0;
-  --color-band: #1c1c26;
-  --color-on-band: #ffffff;
-  --color-on-band-2: #b4b4c2;
-  --color-on-band-rule: #3a3a48;
-  --color-band-action: #0070c0; /* the primary button on the dark band, both modes */
-  --color-band-action-2: #2a8ad4;
-  --color-header: #f0f0f4;
+  --color-focus: var(--link);
 
   /* data series, in this order (blue, vermilion, green and plasma follow the
      Okabe-Ito colour-blind-safe set, which PathSim blue already sits in) */
@@ -50,47 +41,33 @@
   --color-series-5: #56b4e9;
   --color-series-6: #808090;
 
-  /* One face everywhere, so the site looks the same on every machine: Source
-     Sans 3, an open humanist sans in the family of Gill Sans MT (the face of
-     the PathSim logos and the slide decks) whose figures cannot be misread;
-     a zero is never taken for a capital O. */
-  --font-display: 'Source Sans 3 Variable', 'Gill Sans MT', 'Gill Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-body: 'Source Sans 3 Variable', 'Gill Sans MT', 'Gill Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Inconsolata Variable', Consolas, ui-monospace, monospace;
-
-  --text-display: clamp(2.5rem, 4vw + 1rem, 4.5rem);
-  --text-page: clamp(2.125rem, 2.5vw + 1rem, 3.25rem);
-  --text-section: clamp(1.625rem, 1vw + 1.25rem, 2.125rem);
-  --text-title: 1.375rem;
-  --text-lead: clamp(1.1875rem, 0.4vw + 1.05rem, 1.4375rem);
-  --text-md: 1.0625rem;
-  --text-sm: 0.9375rem;
+  --font-display: var(--font-ui);
+  --font-body: var(--font-ui);
+  --text-section: var(--font-base);
+  --text-title: var(--font-base);
+  --text-lead: var(--font-base);
+  --text-md: var(--font-base);
+  --text-sm: var(--font-base);
 }
 
-/* The spacing scale. Every gap, margin and padding is one of these steps. */
 :root {
-  --space-3xs: 2px;
-  --space-2xs: 4px;
-  --space-xs: 8px;
-  --space-sm: 12px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 40px;
-  --space-2xl: 64px;
-  --space-3xl: 96px;
+  --font-ui: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', monospace;
+  --space-3xs: calc(var(--space-xs) / 2);
+  --space-2xs: var(--space-xs);
   /* Two widths only. --page: the outer edge of every page and of the nav;
      on a page without a contents list everything, text included, runs to it.
      --measure: the column of a document page, which with its contents list
      makes --page. Within a page, text, figures, tables and code share one
      right edge. */
-  --measure: 57rem;
+  --measure: 50rem;
   --toc: 15rem;
   --page: calc(var(--measure) + var(--space-2xl) + var(--toc));
   --container: calc(var(--page) + 2 * var(--gutter));
   --gutter: clamp(20px, 4vw, 64px);
   --rule-hair: 1px;
   --rule-bar: 2px;
-  --nav-height: 64px;
+  --nav-height: var(--header-height);
   --dur-micro: 120ms;
   --dur-short: 220ms;
   --dur-long: 420ms;
@@ -98,19 +75,6 @@
 }
 
 :root[data-theme='dark'] {
-  color-scheme: dark;
-  --color-paper: #1c1c26; /* pathsim_bg_dark */
-  --color-paper-2: #13131a;
-  --color-paper-3: #2c2c3a;
-  --color-ink: #f0f0f4;
-  --color-ink-2: #d2d2dc;
-  --color-muted: #a6a6b6;
-  --color-rule: #3a3a48;
-  --color-rule-2: #f0f0f4;
-  --color-accent: #56b4e9;
-  --color-accent-2: #8ccbf2;
-  --color-accent-ink: #08080c;
-  --color-accent-wash: #16293a;
   --color-signal: #e884c0;
   --color-signal-wash: #3a1c2e;
   --color-caution: #f0714f;
@@ -118,9 +82,6 @@
   --color-caution-wash: #3a1f18;
   --color-verified: #3ecf9d;
   --color-verified-wash: #12332a;
-  --color-focus: #56b4e9;
-  --color-band: #08080c;
-  --color-header: #08080c; /* pathsim_hd_dark */
   --color-series-1: #56b4e9;
   --color-series-2: #f0714f;
   --color-series-3: #3ecf9d;
@@ -137,21 +98,30 @@
     font-size: 100%;
     scroll-padding-top: calc(var(--nav-height) + var(--space-lg));
     -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
   }
   body {
     font-size: var(--text-md);
-    line-height: 1.6;
+    line-height: 1.7;
   }
-  h1,
-  h2,
-  h3,
-  h4 {
-    color: var(--color-ink);
-    font-family: var(--font-display);
+  #main-content {
+    container-type: inline-size;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+  }
+  h1, h2, h3, h4 {
+    color: var(--text-muted);
+    font-size: var(--font-base);
     font-weight: 600;
-    line-height: 1.15;
+    line-height: 1.4;
     text-wrap: balance;
   }
+  #main-content :is(h1, h2, h3, h4) {
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  #main-content h1 { font-size: var(--font-md); }
+  strong { color: var(--text); }
   a {
     color: inherit;
   }
@@ -186,78 +156,36 @@
 .lead {
   color: var(--color-ink-2);
   font-size: var(--text-lead);
-  line-height: 1.45;
+  line-height: 1.7;
 }
 
 .link,
-.prose a:not(.heading-link, .equation-number, .copy) {
+.prose a:not(.heading-link, .equation-number, .icon-btn) {
   color: var(--color-accent);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
 .link:hover,
-.prose a:not(.heading-link, .equation-number):hover {
+.prose a:not(.heading-link, .equation-number, .icon-btn):hover {
   color: var(--color-accent-2);
   text-decoration-thickness: 2px;
 }
-.link-strong {
-  color: var(--color-accent);
-  font-family: var(--font-display);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.22em;
+.section {
+  position: relative;
+  padding-top: var(--space-xl);
+  margin-top: var(--space-xl);
 }
-.link-strong:hover {
-  color: var(--color-accent-2);
+.section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100cqw;
+  transform: translateX(-50%);
+  border-top: var(--rule-hair) solid var(--border);
 }
-
-.btn {
-  border: var(--rule-bar) solid var(--color-accent);
-  color: var(--color-accent);
-  display: inline-block;
-  font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.2;
-  padding: var(--space-sm) var(--space-lg);
-  text-decoration: none;
-  transition: background-color var(--dur-micro), color var(--dur-micro);
-}
-.btn:hover {
-  background: var(--color-accent);
-  color: var(--color-accent-ink);
-}
-.btn-primary {
-  background: var(--color-accent);
-  color: var(--color-accent-ink);
-}
-.btn-primary:hover {
-  background: var(--color-accent-2);
-  border-color: var(--color-accent-2);
-}
-.btn-on-band {
-  border-color: var(--color-on-band);
-  color: var(--color-on-band);
-}
-.btn-on-band:hover {
-  background: var(--color-on-band);
-  color: var(--color-band);
-}
-
-/* A section head on the left, its line or link on the right, a firm rule under. */
-.split-head {
-  align-items: baseline;
-  border-bottom: var(--rule-hair) solid var(--color-rule);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs) var(--space-lg);
-  justify-content: space-between;
-  padding-bottom: var(--space-sm);
-}
-.split-head h2 {
-  font-size: var(--text-section);
-}
+.section > h2 { margin-bottom: var(--space-lg); }
 
 .num {
   font-family: var(--font-mono);
@@ -277,15 +205,6 @@
   display: block;
 }
 
-.band {
-  background: var(--color-band);
-  color: var(--color-on-band);
-}
-.band h2,
-.band h3 {
-  color: var(--color-on-band);
-}
-
 /* ---- Prose: the rendered Markdown of a content page ---------------------- */
 
 .prose {
@@ -295,9 +214,10 @@
   margin-top: var(--space-md);
 }
 .prose h2 {
+  color: var(--text-muted);
   border-top: var(--rule-hair) solid var(--color-rule);
   font-size: var(--text-section);
-  margin-top: var(--space-2xl);
+  margin-top: var(--space-lg);
   padding-top: var(--space-lg);
 }
 .prose h3 {
@@ -334,6 +254,7 @@
   font-weight: 600;
 }
 .prose :not(pre) > code {
+  border-radius: var(--radius-sm);
   background: var(--color-paper-2);
   font-size: 0.95em;
   padding: 0.08em 0.32em;
@@ -352,18 +273,19 @@
 
 /* tables: ruled rows, no fills */
 .table-wrap {
+  position: relative;
   overflow-x: auto;
 }
 .prose table,
 .table {
   border-collapse: collapse;
   font-size: var(--text-sm);
-  line-height: 1.45;
+  line-height: 1.7;
   width: 100%;
 }
 .prose th,
 .table th {
-  border-bottom: var(--rule-hair) solid var(--color-ink-2);
+  border-bottom: var(--rule-hair) solid var(--border);
   color: var(--color-ink);
   font-family: var(--font-display);
   font-weight: 600;
@@ -508,7 +430,7 @@
 /* block icons: line drawings in the text colour that draw themselves on
    hover or focus of the row, card or figure that holds them */
 .block-icon {
-  color: var(--color-grey);
+  color: var(--edge);
   display: block;
   flex: none;
   height: auto;
@@ -523,10 +445,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .block-icon svg :is(path, rect, ellipse, line, polyline, polygon, circle) {
     transition: color var(--dur-short) var(--ease-out);
-  }
-  :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon,
-  .block-icon:hover {
-    color: var(--color-accent);
   }
   :is(a, button, .icon-host):is(:hover, :focus-visible) .block-icon svg:not([data-motion]) > :not([fill='currentColor']),
   .block-icon:hover svg:not([data-motion]) > :not([fill='currentColor']) {
@@ -565,88 +483,77 @@
 figure.code {
   margin-block: var(--space-lg);
 }
-figure.code figcaption {
-  align-items: baseline;
-  color: var(--color-muted);
-  display: flex;
-  font-size: var(--text-sm);
-  justify-content: space-between;
-  padding-bottom: var(--space-2xs);
-}
-figure.code .copy {
-  color: var(--color-accent);
-  cursor: pointer;
-  font-family: var(--font-display);
-}
-figure.code .copy:hover {
-  text-decoration: underline;
-}
+
 figure.code pre {
-  background: var(--color-paper-2) !important;
-  font-size: 0.9375rem;
-  line-height: 1.5;
+  font-size: var(--font-base);
+  font-weight: 500;
+  line-height: 1.4;
   margin: 0;
-  overflow-x: auto;
-  padding: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  counter-reset: line;
 }
-.shiki,
-.shiki span {
-  color: var(--shiki-light);
+.shiki code {
+  display: block;
+  white-space: normal;
 }
-:root[data-theme='dark'] .shiki,
-:root[data-theme='dark'] .shiki span {
-  color: var(--shiki-dark);
+.shiki .line {
+  position: relative;
+  display: block;
+  padding-left: calc(3ch + var(--space-lg));
+  min-height: 1lh;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.shiki {
+  --shiki-foreground: var(--text);
+  --shiki-background: var(--surface);
+  --shiki-token-constant: var(--syntax-number);
+  --shiki-token-string: var(--syntax-string);
+  --shiki-token-string-expression: var(--syntax-string);
+  --shiki-token-comment: var(--text-muted);
+  --shiki-token-keyword: var(--syntax-keyword);
+  --shiki-token-parameter: var(--text);
+  --shiki-token-function: var(--link);
+  --shiki-token-punctuation: var(--text);
+  --shiki-token-link: var(--link);
+  --shiki-token-inserted: var(--success);
+  --shiki-token-deleted: var(--error);
+  --shiki-token-changed: var(--syntax-type);
+}
+.shiki .line::before {
+  counter-increment: line;
+  content: counter(line);
+  position: absolute;
+  left: 0;
+  color: var(--text-muted);
+  text-align: right;
+  width: 3ch;
+  user-select: none;
 }
 
-/* the ports and parameters of a block, beside its drawing */
-.block-panel {
-  align-items: start;
-  border-block: var(--rule-hair) solid var(--color-rule);
+.block-panel { margin-block: var(--space-lg); }
+.block-panel .panel-header { flex-wrap: wrap; }
+.block-name {
+  font-family: var(--font-mono);
+  text-transform: none;
+  margin-right: auto;
+  min-width: 0;
+}
+.block-panel .tile-body {
   display: grid;
+  align-items: start;
   gap: var(--space-md) var(--space-lg);
-  grid-template-columns: 144px minmax(0, 1fr);
-  margin-block: var(--space-lg);
-  padding-block: var(--space-lg);
+  grid-template-columns: auto minmax(0, 1fr);
 }
-.block-panel-body > * + * {
-  margin-top: var(--space-xs);
-}
-.block-panel-head {
-  align-items: baseline;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs) var(--space-md);
-}
-.block-panel-head > code {
-  background: none !important;
-  color: var(--color-ink);
-  font-size: 1.125rem !important;
-  font-weight: 600;
-  padding: 0 !important;
-}
-.block-panel-head > span {
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-}
-.block-panel-head > a {
-  font-size: var(--text-sm);
-  margin-left: auto;
-}
+.block-panel-body > * + * { margin-top: var(--space-xs); }
 .block-panel summary {
-  color: var(--color-accent);
+  color: var(--link);
   cursor: pointer;
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
 }
-.block-panel details > * + * {
-  margin-top: var(--space-md);
-}
+.block-panel details > * + * { margin-top: var(--space-md); }
 @media (max-width: 640px) {
-  .block-panel {
+  .block-panel .tile-body {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .block-panel > .block-icon {
-    width: 112px !important;
   }
 }
 

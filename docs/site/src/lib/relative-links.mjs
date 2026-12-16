@@ -24,7 +24,7 @@ const rewriteUrls = (text, from) =>
   );
 
 function rewriteHtml(html, from) {
-  html = html.replace(/(\s(?:href|src|action|poster|data))=(["'])(\/[^"']*)\2/g, (match, attribute, quote, value) =>
+  html = html.replace(/(\s(?:href|src|action|poster|data|component-url|renderer-url))=(["'])(\/[^"']*)\2/g, (match, attribute, quote, value) =>
     isRoot(value) ? `${attribute}=${quote}${relative(from, value)}${quote}` : match,
   );
   html = html.replace(/(\ssrcset)=(["'])([^"']*)\2/g, (_, attribute, quote, value) => {

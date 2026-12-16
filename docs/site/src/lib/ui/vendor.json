@@ -1,0 +1,19 @@
+{
+  "source": "https://github.com/pathsim/ui",
+  "revision": "825d0aba76bafb6afe2504f40a0d3e986da69e6e",
+  "profile": "landing",
+  "files": [
+    "LICENSE-MIT",
+    "tokens.css",
+    "navigation.css",
+    "theme.ts",
+    "Icon.svelte",
+    "Tooltip.svelte",
+    "Header.svelte",
+    "themeStore.ts",
+    "ActionLinks.svelte",
+    "CopyButton.svelte",
+    "InstallCard.svelte",
+    "content.css"
+  ]
+}

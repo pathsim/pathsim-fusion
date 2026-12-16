@@ -1,0 +1,146 @@
+/* SPDX-License-Identifier: MIT */
+.action-card {
+	display: inline-grid;
+	justify-items: center;
+	align-content: start;
+	gap: var(--space-sm);
+	padding: calc(var(--space-md) / 2) var(--space-md);
+	border-radius: var(--radius-md);
+	font-size: var(--font-base);
+	font-weight: 500;
+	color: var(--text-muted);
+	text-decoration: none;
+}
+
+.action-card svg { color: var(--accent); }
+.action-card:is(:hover, :focus-visible) {
+	color: var(--text);
+	background: var(--surface-hover);
+	text-decoration: none;
+}
+
+.section-heading, .panel-header {
+	color: var(--text-muted);
+	font-size: var(--font-base);
+	font-weight: 600;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+}
+
+.panel-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--space-sm);
+	padding: var(--space-sm) var(--space-lg);
+	background: var(--surface-raised);
+	border-bottom: 1px solid var(--border);
+}
+
+.code-panel {
+	min-width: 0;
+	overflow: hidden;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+}
+
+.code-panel .panel-header { padding: var(--space-xs) var(--space-md); }
+:is(.code-panel, .install-card) .panel-header .icon-btn {
+	height: var(--icon-xl);
+	width: var(--icon-xl);
+}
+
+.icon-btn.copied { color: var(--link); }
+
+.panel-body {
+	padding: var(--space-lg);
+	background: var(--surface);
+}
+
+.tile-grid {
+	display: grid;
+	grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+	gap: var(--space-lg);
+}
+
+.tile-grid.cols-2 { --columns: 2; }
+.tile-grid.cols-3 { --columns: 3; }
+.tile-grid.cols-4 { --columns: 4; }
+
+@media (max-width: 900px) {
+	.tile-grid:is(.cols-3, .cols-4) { --columns: 2; }
+}
+
+@media (max-width: 600px) {
+	.tile-grid:is(.cols-2, .cols-3, .cols-4) { --columns: 1; }
+}
+
+.tile {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	overflow: hidden;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
+	scroll-margin-top: var(--space-lg);
+	text-decoration: none;
+	transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.elevated { box-shadow: var(--shadow-md); }
+
+.tile:is(:hover, :focus-within) {
+	border-color: var(--accent);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+	text-decoration: none;
+}
+
+.tile-body {
+	flex: 1;
+	color: var(--text-muted);
+	font-size: var(--font-base);
+	line-height: 1.7;
+}
+
+input, select, textarea {
+	min-width: 0;
+	max-width: 100%;
+	border-radius: var(--radius-md);
+	padding: var(--space-sm) var(--space-md);
+	background: var(--surface-raised);
+	color: var(--text);
+	font: var(--font-base) var(--font-ui);
+	border: 1px solid var(--border);
+	transition: border-color var(--transition-fast);
+}
+
+:is(input, select, textarea):hover { border-color: var(--border-focus); }
+:is(input, select, textarea):focus {
+	outline: none;
+	border-color: var(--accent);
+	box-shadow: 0 0 0 3px var(--accent-bg);
+}
+input::placeholder { color: var(--text-muted); }
+
+button.install-card {
+	width: 100%;
+	gap: var(--space-sm);
+	text-align: left;
+	font: 500 var(--font-base) var(--font-ui);
+	color: var(--text);
+	cursor: pointer;
+	padding: 0;
+	background: transparent;
+}
+
+.install-card > :is(.panel-header, .install-body) { width: 100%; }
+.install-body { display: flex; }
+.install-body code {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	font: 500 var(--font-base) var(--font-mono);
+	overflow-wrap: anywhere;
+}

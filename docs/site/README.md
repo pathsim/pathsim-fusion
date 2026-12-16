@@ -11,8 +11,7 @@ It is separate from the API reference and notebooks on
 Built with [Astro](https://astro.build). The output is a plain static site in
 `dist/`, published to GitHub Pages by the `Docs site` workflow.
 
-The design rules are in [DESIGN.md](DESIGN.md), the rules for marking where an equation
-comes from in [VERIFICATION.md](VERIFICATION.md), and what is planned in [PLAN.md](PLAN.md).
+[VERIFICATION.md](VERIFICATION.md) describes the source annotations on equations.
 
 ## Run it locally
 
@@ -26,7 +25,7 @@ npm install                             # first time, and when package.json chan
 npm run dev
 ```
 
-Open <http://localhost:4321/pathsim-fusion/>. The page reloads when a file
+Open <http://localhost:4321/>. The page reloads when a file
 changes. `npm run build` writes the production site to `dist/`, and
 `npm run preview` serves that folder.
 
@@ -39,7 +38,7 @@ changes. `npm run build` writes the production site to `dist/`, and
 | State of the art page | `src/pages/state-of-the-art/index.astro`, papers in `src/data/papers.json` |
 | Blocks, ports and parameters | `src/data/blocks.json`, written by `scripts/export_blocks.py` |
 | Figures | `public/figures/`, drawn by `scripts/figures.py` |
-| Design tokens and shared classes | `src/styles/global.css`, explained in `DESIGN.md` |
+| Design tokens and shared classes | `src/lib/ui` and `src/styles/global.css` |
 | PathView models of the notebooks | `public/models/*.pvm`, written by `scripts/pathview_models.py`, checked by `scripts/check_models.py` |
 | Logo and favicons | `public/logo.svg`, `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, written by `scripts/logo.py` |
 | Block icons | `src/components/BlockIcon.astro`, inlined from `src/pathsim_fusion/icons/` |
@@ -120,20 +119,6 @@ name the models to check only some: `check_models.py bubbler fuel-cycle-basic`.
 
 ## Design
 
-The rules are in [DESIGN.md](DESIGN.md): the PathSim branding colours (blue
-`#0070c0`, grey `#808090`, dark `#1c1c26`) with three highlight colours that
-each have one job, Source Sans 3 and Inconsolata, one spacing scale, and
-emphasis by whitespace, rules and type instead of cards. The tokens are in
-`src/styles/global.css`. In short:
-
-- No cards, shadows, gradients or pills. A note box is a tinted well under a
-  rule, reserved for things a reader must not miss.
-- No small uppercase labels and no label line above a heading.
-- One filled button per page; everything else outlined or a text link.
-- Lists and tables are ruled rows.
-- In figures our result is a solid blue line and reference data are white
-  discs with a vermilion edge. Every figure has a caption that states a fact
-  and names the source of the reference data.
-- Comparisons with other codes are studies, not validation.
-- Copy: British English, no em dashes, no buzzwords. Anything not checked
-  against its source is said to be unchecked.
+The site vendors the `landing` profile from [pathsim/ui](https://github.com/pathsim/ui).
+Astro renders the documentation and Svelte provides the shared header, tooltips and copy controls.
+The styles for equations, figures, tables and verification marks live in `src/styles/global.css`.
