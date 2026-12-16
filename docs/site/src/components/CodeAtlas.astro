@@ -44,13 +44,13 @@ const domains = [...new Set(codes.flatMap((c) => c.domain))].sort();
     <div class="filters">
       <fieldset>
         <legend>Used for</legend>
-        <button type="button" data-filter="domain" data-value="" aria-pressed="true">All</button>
-        {domains.map((d) => (<button type="button" data-filter="domain" data-value={d} aria-pressed="false">{d}</button>))}
+        <button class="pill" type="button" data-filter="domain" data-value="" aria-pressed="true"><span>All</span></button>
+        {domains.map((d) => (<button class="pill" type="button" data-filter="domain" data-value={d} aria-pressed="false"><span>{d}</span></button>))}
       </fieldset>
       <fieldset>
         <legend>Availability</legend>
-        <button type="button" data-filter="licence" data-value="" aria-pressed="true">All</button>
-        {Object.entries(LICENCE).slice(0, 3).map(([k, v]) => (<button type="button" data-filter="licence" data-value={k} aria-pressed="false">{v}</button>))}
+        <button class="pill" type="button" data-filter="licence" data-value="" aria-pressed="true"><span>All</span></button>
+        {Object.entries(LICENCE).slice(0, 3).map(([k, v]) => (<button class="pill" type="button" data-filter="licence" data-value={k} aria-pressed="false"><span>{v}</span></button>))}
       </fieldset>
       <p class="count" aria-live="polite"><span data-count>{codes.length}</span> of {codes.length} codes</p>
     </div>
@@ -161,13 +161,10 @@ const domains = [...new Set(codes.flatMap((c) => c.domain))].sort();
   }
   button {
     background: var(--surface-raised);
-    border-radius: var(--radius-lg);
-    border: var(--rule-hair) solid var(--border);
     color: var(--color-ink-2);
     cursor: pointer;
-    font: inherit;
+    font-family: inherit;
     font-size: var(--text-sm);
-    padding: var(--space-2xs) var(--space-sm);
   }
   button:hover {
     border-color: var(--color-accent);

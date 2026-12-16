@@ -31,8 +31,8 @@
     {links} onMenuClick={() => open = true} menuOpen={open}>
     <nav aria-label="Sections">
       {#each sections as section}
-        <a href={section.href} aria-current={active?.href === section.href ? 'location' : undefined}
-          use:tooltip={section.label}>{section.label}</a>
+        <a class="pill" href={section.href} aria-current={active?.href === section.href ? 'location' : undefined}
+          use:tooltip={section.label}><span>{section.label}</span></a>
       {/each}
     </nav>
   </Header>
@@ -57,16 +57,10 @@
   }
 
   a {
-    display: flex;
-    align-items: center;
     font-size: var(--font-base);
     font-weight: 500;
-    padding-inline: var(--space-sm);
-    height: var(--space-xl);
     color: var(--text-muted);
     background: var(--surface);
-    border: var(--rule-hair) solid var(--border);
-    border-radius: var(--radius-lg);
     white-space: nowrap;
     text-decoration: none;
   }
