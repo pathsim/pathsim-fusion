@@ -26,17 +26,15 @@
 <svelte:window onresize={() => { if (window.matchMedia('(min-width: 769px)').matches) open = false; }} />
 
 <Tooltip />
-<div class="masthead">
-  <Header brand={{ href: root, label: 'Fusion', icon: 'atom' }}
-    {links} onMenuClick={() => open = true} menuOpen={open}>
-    <nav aria-label="Sections">
-      {#each sections as section}
-        <a class="pill" href={section.href} aria-current={active?.href === section.href ? 'location' : undefined}
-          use:tooltip={section.label}><span>{section.label}</span></a>
-      {/each}
-    </nav>
-  </Header>
-</div>
+<Header brand={{ href: root, label: 'Fusion', icon: 'atom' }}
+  {links} onMenuClick={() => open = true} menuOpen={open}>
+  <nav aria-label="Sections">
+    {#each sections as section}
+      <a class="pill" href={section.href} aria-current={active?.href === section.href ? 'location' : undefined}
+        use:tooltip={section.label}><span>{section.label}</span></a>
+    {/each}
+  </nav>
+</Header>
 
 {#if open}
   <Drawer title="Navigation" onClose={() => open = false}>
@@ -45,12 +43,6 @@
 {/if}
 
 <style>
-  .masthead {
-    position: sticky;
-    top: 0;
-    z-index: var(--z-sticky);
-  }
-
   nav {
     display: flex;
     gap: var(--space-xs);

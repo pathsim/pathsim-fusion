@@ -60,7 +60,6 @@
   --gutter: clamp(20px, 4vw, 64px);
   --rule-hair: 1px;
   --rule-bar: 2px;
-  --nav-height: var(--header-height);
   --dur-micro: 120ms;
   --dur-short: 220ms;
   --dur-long: 420ms;
@@ -89,7 +88,6 @@
     color: var(--color-ink);
     font-family: var(--font-body);
     font-size: 100%;
-    scroll-padding-top: calc(var(--nav-height) + var(--space-lg));
     -webkit-text-size-adjust: 100%;
     -webkit-font-smoothing: antialiased;
   }
@@ -340,7 +338,6 @@
   grid-template-columns: minmax(0, 1fr) auto;
   margin-block: var(--space-lg);
   padding-left: var(--space-lg);
-  scroll-margin-top: calc(var(--nav-height) + var(--space-lg));
 }
 .equation-body {
   overflow-x: auto;

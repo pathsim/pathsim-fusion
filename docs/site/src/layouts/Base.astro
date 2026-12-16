@@ -43,33 +43,35 @@ const fullTitle = title ? `${title} | PathSim-Fusion` : 'PathSim-Fusion: fuel cy
       ></script>
     )}
   </head>
-  <body class="flex min-h-screen flex-col">
+  <body>
     <a class="skip" href="#main-content">Skip to main content</a>
     <Nav client:load {...menu} />
-    <div class="workspace">
-      {menu.groups.length > 0 && (
-        <aside class="rail">
-          <Sidebar groups={menu.groups} label={menu.active?.label ?? 'Research'} />
-        </aside>
-      )}
-      <main id="main-content" tabindex="-1">
-        <slot />
-      </main>
+    <div class="page-scroll">
+      <div class="workspace">
+        {menu.groups.length > 0 && (
+          <aside class="rail">
+            <Sidebar groups={menu.groups} label={menu.active?.label ?? 'Research'} />
+          </aside>
+        )}
+        <main id="main-content" tabindex="-1">
+          <slot />
+        </main>
+      </div>
+      <Footer
+        links={[
+          { href: 'https://pathsim.org/', label: 'PathSim' },
+          { href: REPO, label: 'GitHub' },
+          { href: API_DOCS, label: 'API reference' },
+          { href: url('verification/'), label: 'Verification' },
+        ]}
+        note={'PathSim-Fusion \u00b7 MIT Plasma Science and Fusion Center \u00b7 MIT License'}
+      >
+        <nav class="downloads" aria-label="PDF downloads">
+          <PdfDownload file={PDF_COMPONENTS} showTitle />
+          <PdfDownload file={PDF_STATE_OF_THE_ART} showTitle />
+        </nav>
+      </Footer>
     </div>
-    <Footer
-      links={[
-        { href: 'https://pathsim.org/', label: 'PathSim' },
-        { href: REPO, label: 'GitHub' },
-        { href: API_DOCS, label: 'API reference' },
-        { href: url('verification/'), label: 'Verification' },
-      ]}
-      note={'PathSim-Fusion \u00b7 MIT Plasma Science and Fusion Center \u00b7 MIT License'}
-    >
-      <nav class="downloads" aria-label="PDF downloads">
-        <PdfDownload file={PDF_COMPONENTS} showTitle />
-        <PdfDownload file={PDF_STATE_OF_THE_ART} showTitle />
-      </nav>
-    </Footer>
     <!-- Links that leave the site open in a new tab. -->
     <script is:inline>
       for (const a of document.querySelectorAll('a[href^="http"]')) {
@@ -107,16 +109,32 @@ const fullTitle = title ? `${title} | PathSim-Fusion` : 'PathSim-Fusion: fuel cy
 </html>
 
 <style>
+  @media screen {
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: clip;
+    }
+    .page-scroll {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      scroll-padding-top: var(--space-lg);
+    }
+  }
   .workspace {
     display: flex;
-    flex: 1;
+    flex: 1 0 auto;
     align-items: flex-start;
   }
   .rail {
     flex: none;
     width: var(--sidebar-width);
     position: sticky;
-    top: var(--header-height);
+    top: 0;
     height: calc(100dvh - var(--header-height));
     overflow-y: auto;
     border-right: var(--rule-hair) solid var(--border);
