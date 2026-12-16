@@ -9,9 +9,9 @@ interface Props {
   lead?: string;
 }
 const { collection, slug, title, lead } = Astro.props;
-const { html, headings } = await render(page(collection, slug));
+const { html } = await render(page(collection, slug));
 ---
-<Doc title={title} description={lead} headings={headings}>
+<Doc title={title} description={lead}>
   <header>
     <h1>{title}</h1>
     {lead && <p class="lead">{lead}</p>}

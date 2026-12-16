@@ -65,9 +65,7 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
       <img class="hero-logo" src={url('logo.svg')} alt="PathSim-Fusion" width="230" height="105" />
       <h1>Fuel cycle and balance of plant models</h1>
       <p class="lead">
-        Open-source blocks for dynamic models of the tritium fuel cycle and the balance of plant of a fusion power
-        plant. Each block comes with its equations, where they come from, and how it compares with published models
-        and codes.
+        PathSim-Fusion provides open-source blocks for modelling tritium inventories, fuel flows and power conversion in fusion plants.
       </p>
       <ActionLinks links={[
         { href: url('fuel-cycle/'), icon: 'grid', label: 'Fuel cycle' },
@@ -79,14 +77,8 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
     </div>
   </section>
 
-  <div class="wrap">
-    <p class="notice">
-      This site is under construction. Pages are still being written and checked, and the layout is not final.
-    </p>
-  </div>
-
   <section class="wrap section">
-    <SectionHeading title="The fuel cycle in eighteen components" href={url('fuel-cycle/')} />
+    <SectionHeading title="Fuel cycle" href={url('fuel-cycle/')} />
     <FuelCycleMap />
   </section>
 
@@ -94,23 +86,21 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
     <SectionHeading title="Fidelity levels" href={url('fuel-cycle/fc-11-tritium-extraction-system/')} label="Tritium extraction example" />
     <dl class="tile-grid cols-3">
       <div class="tile elevated">
-        <dt class="panel-header">L0, a residence time</dt>
+        <dt class="panel-header">L0 residence time</dt>
         <dd class="panel-body tile-body">
-          The component holds an inventory that leaves after a residence time, split by fixed fractions. Enough to
-          close a plant-wide tritium balance and ask how much tritium a plant needs to start.
+          A residence time and fixed outlet fractions determine how much tritium the component holds and releases.
         </dd>
       </div>
       <div class="tile elevated">
-        <dt class="panel-header">L1, physics-based</dt>
+        <dt class="panel-header">L1 physics-based models</dt>
         <dd class="panel-body tile-body">
-          The role splits into technologies. A few states and closed-form relations give the performance from
-          geometry, flows and material properties, so a design change has a consequence.
+          Each model uses geometry, flow rates and material properties to describe a specific technology.
         </dd>
       </div>
       <div class="tile elevated">
         <dt class="panel-header">Same ports at every level</dt>
         <dd class="panel-body tile-body">
-          A block is replaced by a more detailed one without rewiring the plant model, and the plant keeps running.
+          You can swap an L0 block for an L1 model without changing its connections.
         </dd>
       </div>
     </dl>
@@ -149,26 +139,13 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
 
   <section class="wrap section">
     <SectionHeading title="State of the art" href={url('state-of-the-art/')} />
-    <div class="survey">
-      <p>
-        Eighty fuel cycle modelling papers are tabulated: the fifty most cited and thirty recent ones. They name
-        eighteen codes, of which three are open source. Published material data alone spread one component's
-        efficiency from 3 % to 70 %.
-      </p>
-      <p>
-        Where a published model could not be reproduced, or a number could not be checked against its source, the page
-        says so in a marked box. Every citation links to its entry, with a DOI or a direct link.
-      </p>
-    </div>
+    <p>
+      The survey covers 80 papers on tritium fuel cycles. Three of the 18 simulation codes cited in those papers are open source.
+    </p>
   </section>
 </Base>
 
 <style>
-  .notice {
-    color: var(--text-muted);
-    font-size: var(--text-sm);
-    text-align: center;
-  }
   .hero {
     padding-top: var(--space-2xl);
     padding-bottom: var(--space-lg);
@@ -195,13 +172,4 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
     gap: var(--space-md) var(--space-xl);
   }
   .example-intro p { flex: 1 1 48ch; }
-  .survey {
-    columns: 2 22rem;
-    column-gap: var(--space-xl);
-    margin-top: var(--space-lg);
-  }
-  .survey p {
-    break-inside: avoid;
-    margin-bottom: var(--space-md);
-  }
 </style>

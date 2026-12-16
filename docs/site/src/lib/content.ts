@@ -39,13 +39,13 @@ export const fuelCycleGroups = [
     title: 'Inner fuel cycle',
     from: 0,
     to: 95,
-    intro: 'The inner loop handles the fuel that was injected and not burnt, which is most of it. It is pumped out of the chamber, cleaned, brought back to the right mix of deuterium and tritium, stored and injected again. Its residence times are minutes to hours, so it sets how much tritium the plant holds at any moment.',
+    intro: 'The inner loop recovers unburnt fuel from the exhaust, separates the hydrogen isotopes and feeds them back into the plasma.',
   },
   {
     title: 'Outer fuel cycle',
     from: 95,
     to: 1000,
-    intro: 'The outer loop makes new tritium and keeps it inside the plant. The blanket breeds it, the extraction system recovers it, and the detritiation systems catch what permeates into coolants, rooms and vents before it reaches the stack. Its residence times are hours to days, so it sets how fast the plant becomes self-sufficient.',
+    intro: 'The outer loop supplies tritium from the breeding blanket and recovers it from coolant, water and air.',
   },
 ];
 
@@ -110,13 +110,16 @@ block = ${block.name}(${args})
 const cache = new Map<string, Awaited<ReturnType<typeof renderMarkdown>>>();
 export async function render(p: Page) {
   const key = `${p.collection}/${p.slug}`;
-  if (!cache.has(key)) cache.set(key, await renderMarkdown(withL0(p), `src/content/${key}.md`));
+  if (!cache.has(key)) cache.set(key, await renderMarkdown(withL0(p), `src/content/${key}.md`, p.data.technologies));
   return cache.get(key)!;
 }
 
-// The model options of a component page, read from its "Model" heads
-// and the "Idea." line under each.
-export async function technologies(p: Page) {
+// Fall back to the model headings for pages without a curated list.
+export async function technologies(p: Page): Promise<{ id: string; key: string; name: string; idea: string }[]> {
+  if (p.data.technologies) {
+    return p.data.technologies.map((t: { anchor: string; key: string; name: string; how: string }) =>
+      ({ id: t.anchor, key: t.key, name: t.name, idea: t.how }));
+  }
   const { headings } = await render(p);
   // the first sentence under each head, without its "Idea." lead or citations
   const ideas = new Map<string, string>();

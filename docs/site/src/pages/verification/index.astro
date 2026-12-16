@@ -30,7 +30,6 @@ for (const s of SECTIONS) {
   }
 }
 const total = rows.reduce((t, r) => ({ verified: t.verified + r.verified, unverified: t.unverified + r.unverified, own: t.own + r.own }), { verified: 0, unverified: 0, own: 0 });
-const all = total.verified + total.unverified + total.own;
 const papers = [...toObtain.values()].sort((a, b) => b.pages.length - a.pages.length || a.label.localeCompare(b.label));
 const linked = (text: string) =>
   text.split(/(https?:\/\/[^\s)]+[^\s).,;])/).map((part, i) => (i % 2 ? { href: part, text: part.replace(/^https?:\/\/(doi\.org\/)?/, (m: string, d: string) => (d ? 'doi:' : '')) } : { text: part }));
@@ -38,33 +37,25 @@ const linked = (text: string) =>
 <Base title="Verification" description="Which equations on the site have been read in their published source, and which papers are still to obtain.">
   <div class="wrap">
     <header>
-      <h1>Verification of the equations</h1>
+      <h1>Equation verification</h1>
       <p class="lead">
-        Every equation that goes into PathSim-Fusion has to come from a published paper, and has to have been read
-        there. This page counts how far that is true today. An equation is marked on its page until someone has
-        opened the source and found it.
+        The counts distinguish equations checked against a published source, equations still awaiting a check
+        and original formulations without a published source.
       </p>
     </header>
 
     <section class="section">
-      <h2>Where the {all} equations stand</h2>
+      <h2>Equations by component</h2>
       <dl class="tile-grid cols-3">
         <div class="tile elevated"><dt class="panel-header">Verified in the published source</dt><dd class="panel-body num verified">{total.verified}</dd></div>
-        <div class="tile elevated"><dt class="panel-header">Not yet verified</dt><dd class="panel-body num unverified">{total.unverified}</dd></div>
-        <div class="tile elevated"><dt class="panel-header">Own construction</dt><dd class="panel-body num own">{total.own}</dd></div>
+        <div class="tile elevated"><dt class="panel-header">Unverified</dt><dd class="panel-body num unverified">{total.unverified}</dd></div>
+        <div class="tile elevated"><dt class="panel-header">Original formulation</dt><dd class="panel-body num own">{total.own}</dd></div>
       </dl>
-      <p class="how">
-        <strong>Verified</strong> means the equation was read in the paper it is attributed to, and the page gives
-        the equation or page number. <strong>Not yet verified</strong> covers everything else that names a source:
-        taken from an abstract, a review or another paper's citation, or from a paper we do not hold.{' '}
-        <strong>Own construction</strong> is an equation we assembled ourselves. It stays out of the package until
-        a published source is found for it or it is published.
-      </p>
       {SECTIONS.map((s) => (
         <div class="table-wrap">
           <table class="table">
             <thead>
-              <tr><th>{s.title}</th><th class="n">Verified</th><th class="n">Not yet verified</th><th class="n">Own construction</th></tr>
+              <tr><th>{s.title}</th><th class="n">Verified</th><th class="n">Unverified</th><th class="n">Original formulation</th></tr>
             </thead>
             <tbody>
               {rows.filter((r) => r.section === s.title).map((r) => (
@@ -82,11 +73,7 @@ const linked = (text: string) =>
     </section>
 
     <section class="section" id="papers-to-obtain">
-      <h2>Papers to obtain: {papers.length}</h2>
-      <p class="how">
-        Sources the pages cite without having read them in full, most cited first. The note says how far each was
-        read. Once a paper is in hand, its equations are checked and the note is removed from the page.
-      </p>
+      <h2>Sources awaiting full-text review</h2>
       <ol class="ledger">
         {papers.map((p) => (
           <li>
@@ -105,8 +92,7 @@ const linked = (text: string) =>
   header {
     padding-top: var(--space-2xl);
   }
-  .lead,
-  .how {
+  .lead {
     margin-top: var(--space-md);
   }
   dd { font-size: var(--font-lg); }

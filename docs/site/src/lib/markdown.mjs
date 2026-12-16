@@ -49,8 +49,8 @@ const CALLOUTS = {
 };
 const PROVENANCE = {
   verified: 'Verified in the published source',
-  unverified: 'Not yet verified against the published source',
-  own: 'Own construction, not from a published paper',
+  unverified: 'Unverified equation',
+  own: 'Original formulation',
 };
 
 let highlighter;
@@ -393,21 +393,26 @@ function rehypeBaseLinks() {
   };
 }
 
-function rehypeHeadings() {
+function rehypeHeadings(technologies) {
+  const results = new Map(technologies.map((t) => [t.anchor, t.reported]));
   return (tree, file) => {
     const headings = [];
-    visit(tree, 'element', (node) => {
+    visit(tree, 'element', (node, index, parent) => {
       if (!['h2', 'h3'].includes(node.tagName)) return;
       headings.push({ depth: Number(node.tagName[1]), id: node.properties.id, text: toString(node) });
       node.children = [el('a', { href: `#${node.properties.id}`, className: ['heading-link'] }, node.children)];
+      const result = results.get(node.properties.id);
+      if (result) parent.children.splice(index + 1, 0, el('p', { className: ['model-result'] }, [text(result)]));
+      results.delete(node.properties.id);
     });
+    if (results.size) throw new Error(`Missing model headings in ${file.path}: ${[...results.keys()].join(', ')}`);
     file.data.headings = headings;
   };
 }
 
 // ---- entry point ---------------------------------------------------------------
 
-export async function renderMarkdown(source, name = 'page') {
+export async function renderMarkdown(source, name = 'page', technologies = []) {
   const shiki = await getHighlighter();
   const file = await unified()
     .use(remarkParse)
@@ -423,7 +428,7 @@ export async function renderMarkdown(source, name = 'page') {
     .use(rehypeCitations)
     .use(rehypeTables)
     .use(rehypeBaseLinks)
-    .use(rehypeHeadings)
+    .use(rehypeHeadings, technologies)
     .use(rehypeStringify, { allowDangerousHtml: true })
     .process({ value: source, path: name });
   return {

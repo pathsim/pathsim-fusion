@@ -55,14 +55,9 @@
   --font-mono: 'JetBrains Mono Variable', monospace;
   --space-3xs: calc(var(--space-xs) / 2);
   --space-2xs: var(--space-xs);
-  /* Two widths only. --page: the outer edge of every page and of the nav;
-     on a page without a contents list everything, text included, runs to it.
-     --measure: the column of a document page, which with its contents list
-     makes --page. Within a page, text, figures, tables and code share one
-     right edge. */
+  /* The diagram uses the page width. Long articles use a narrower measure. */
   --measure: 50rem;
-  --toc: 15rem;
-  --page: calc(var(--measure) + var(--space-2xl) + var(--toc));
+  --page: 67rem;
   --container: calc(var(--page) + 2 * var(--gutter));
   --gutter: clamp(20px, 4vw, 64px);
   --rule-hair: 1px;
@@ -246,6 +241,10 @@
   font-size: var(--text-title);
   margin-top: var(--space-xl);
 }
+.model-result {
+  border-left: var(--rule-bar) solid var(--border);
+  padding-left: var(--space-md);
+}
 .prose h4 {
   font-size: var(--text-md);
   margin-top: var(--space-lg);
@@ -425,29 +424,10 @@
 /* where an equation comes from: a line under it, and a flag when the source
    has not been checked against the published paper */
 .provenance {
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-  margin: calc(-1 * var(--space-sm)) 0 var(--space-lg) var(--space-lg);
+  font-size: var(--font-sm);
+  margin: calc(-1 * var(--space-sm)) 0 var(--space-lg);
 }
-.provenance-flag {
-  font-family: var(--font-display);
-  font-weight: 600;
-  margin-right: var(--space-xs);
-}
-.provenance-verified .provenance-flag {
-  color: var(--color-verified);
-}
-.provenance-unverified,
-.provenance-own {
-  width: fit-content;
-  background: var(--color-caution-wash);
-  color: var(--color-ink-2);
-  padding: var(--space-2xs) var(--space-xs);
-}
-.provenance-unverified .provenance-flag,
-.provenance-own .provenance-flag {
-  color: var(--color-caution);
-}
+.provenance-flag { color: var(--color-caution); }
 
 /* block icons: line drawings in the text colour that draw themselves on
    hover or focus of the row, card or figure that holds them */
