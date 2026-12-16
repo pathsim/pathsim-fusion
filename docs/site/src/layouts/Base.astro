@@ -1,8 +1,9 @@
 ---
 import '../styles/global.css';
 import Nav from '../components/Nav.svelte';
-import Footer from '../components/Footer.astro';
-import { url } from '../lib/url';
+import Footer from '../lib/ui/Footer.svelte';
+import PdfDownload from '../components/PdfDownload.astro';
+import { url, API_DOCS, PDF_COMPONENTS, PDF_STATE_OF_THE_ART, REPO } from '../lib/url';
 
 interface Props {
   title?: string;
@@ -34,7 +35,20 @@ const fullTitle = title ? `${title} | PathSim-Fusion` : 'PathSim-Fusion: fuel cy
     <main id="main-content" class="flex-1" tabindex="-1">
       <slot />
     </main>
-    <Footer />
+    <Footer
+      links={[
+        { href: 'https://pathsim.org/', label: 'PathSim' },
+        { href: REPO, label: 'GitHub' },
+        { href: API_DOCS, label: 'API reference' },
+        { href: url('verification/'), label: 'Verification' },
+      ]}
+      note={'PathSim-Fusion \u00b7 MIT Plasma Science and Fusion Center \u00b7 MIT License'}
+    >
+      <nav class="downloads" aria-label="PDF downloads">
+        <PdfDownload file={PDF_COMPONENTS} showTitle />
+        <PdfDownload file={PDF_STATE_OF_THE_ART} showTitle />
+      </nav>
+    </Footer>
     <!-- Links that leave the site open in a new tab. -->
     <script is:inline>
       for (const a of document.querySelectorAll('a[href^="http"]')) {
@@ -66,6 +80,13 @@ const fullTitle = title ? `${title} | PathSim-Fusion` : 'PathSim-Fusion: fuel cy
 </html>
 
 <style>
+  #main-content { padding-bottom: var(--space-xl); }
+  .downloads {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-sm);
+  }
   .skip {
     position: fixed;
     inset: var(--space-xs) auto auto var(--space-xs);

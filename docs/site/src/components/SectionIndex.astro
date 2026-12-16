@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { PDF_COMPONENTS } from '../lib/url';
+import PdfDownload from './PdfDownload.astro';
 import ComponentTiles from './ComponentTiles.astro';
 
 interface Props {
@@ -14,9 +15,11 @@ const { name, title, lead, groups } = Astro.props;
 <Base title={title} description={lead}>
   <div class="wrap">
     <header>
-      <h1>{title}</h1>
+      <div class="page-heading">
+        <h1>{title}</h1>
+        <PdfDownload file={PDF_COMPONENTS} />
+      </div>
       <p class="lead">{lead}</p>
-      <p class="download"><a class="link" href={PDF_COMPONENTS} download>Download all components as one PDF</a></p>
       <slot />
     </header>
     {groups ? groups.map((group) => (

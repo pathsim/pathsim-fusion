@@ -7,9 +7,9 @@ import PaperExplorer from './PaperExplorer.astro';
 import CodeAtlas from './CodeAtlas.astro';
 import CapabilityMatrix from './CapabilityMatrix.astro';
 import { allBlocks } from '../lib/content';
-import { REPO } from '../lib/url';
+import PdfDownload from './PdfDownload.astro';
+import { PDF_STATE_OF_THE_ART, REPO, url } from '../lib/url';
 import papers from '../data/papers.json';
-import { url } from '../lib/url';
 
 const share = (n: number, of: number) => Math.round((100 * n) / of);
 const questions = [
@@ -170,7 +170,10 @@ interface Props {
 const { print = false } = Astro.props;
 ---
   <header>
-    <h1>State of the art</h1>
+    <div class="page-heading">
+      <h1>State of the art</h1>
+      {!print && <PdfDownload file={PDF_STATE_OF_THE_ART} />}
+    </div>
     <p class="lead">
       What fifty years of fusion tritium fuel cycle modelling cover, how the models are built, which codes are open,
       and where the field has nothing. It is the survey the blocks of PathSim-Fusion were designed from.

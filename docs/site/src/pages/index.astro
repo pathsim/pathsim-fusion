@@ -129,7 +129,7 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
         Storage falls until the first bred tritium returns. The lowest inventory tells you how much fuel
         the plant needs at start-up.
       </p>
-      <a class="open-model" href={pathviewModel('fuel-cycle-basic')}>
+      <a class="action-link" href={pathviewModel('fuel-cycle-basic')}>
         <Icon name="play" size={14} />
         Open in PathView
       </a>
@@ -195,21 +195,6 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
     gap: var(--space-md) var(--space-xl);
   }
   .example-intro p { flex: 1 1 48ch; }
-  .open-model {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-sm);
-    padding: var(--space-sm) var(--space-md);
-    border: var(--rule-hair) solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface-raised);
-    color: var(--text-muted);
-    font-weight: 500;
-  }
-  .open-model:is(:hover, :focus-visible) {
-    background: var(--surface-hover);
-    color: var(--link);
-  }
   .survey {
     columns: 2 22rem;
     column-gap: var(--space-xl);

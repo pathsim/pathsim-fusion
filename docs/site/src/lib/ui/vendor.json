@@ -1,6 +1,6 @@
 {
   "source": "https://github.com/pathsim/ui",
-  "revision": "825d0aba76bafb6afe2504f40a0d3e986da69e6e",
+  "revision": "a0428d6fa44575193b7360edfc5aecf16a9e4ce9",
   "profile": "landing",
   "files": [
     "LICENSE-MIT",
@@ -10,6 +10,7 @@
     "Icon.svelte",
     "Tooltip.svelte",
     "Header.svelte",
+    "Footer.svelte",
     "themeStore.ts",
     "ActionLinks.svelte",
     "CopyButton.svelte",

@@ -171,6 +171,28 @@
   color: var(--color-accent-2);
   text-decoration-thickness: 2px;
 }
+.page-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-lg);
+}
+
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--rule-hair) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.action-link:is(:hover, :focus-visible) {
+  background: var(--surface-hover);
+  color: var(--link);
+}
 .section {
   position: relative;
   padding-top: var(--space-xl);
