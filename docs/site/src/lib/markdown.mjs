@@ -27,6 +27,7 @@
 
 import { unified } from 'unified';
 import { iconHtml } from './icon.mjs';
+import { referenceParts } from './references.mjs';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -262,21 +263,23 @@ function rehypeCitations() {
     if (heading !== -1) {
       const list = tree.children.slice(heading + 1).find((n) => n.tagName === 'ul');
       if (list) {
-        list.properties.className = ['bibliography'];
+        list.tagName = 'dl';
+        list.properties.className = ['param-list'];
+        const rows = [];
         for (const item of list.children.filter((n) => n.tagName === 'li')) {
           const first = item.children.find((n) => n.type === 'text' || n.type === 'element');
           const lead = first?.type === 'text' ? first : first?.children?.[0];
           const match = lead?.type === 'text' && lead.value.match(/^\s*\[([^\]]+)\]\s*/);
-          if (!match) continue;
+          if (!match) file.fail('A reference must start with a label in square brackets', item);
           const label = match[1];
           lead.value = lead.value.slice(match[0].length);
           const id = `ref-${slugify(label)}`;
           const summary = toString(item).replace(/\s+/g, ' ').trim();
-          item.properties = { id };
-          const holder = first.type === 'text' ? item : first;
-          holder.children.unshift(el('span', { className: ['ref-label'] }, [text(label)]), text(' '));
+          item.tagName = 'dd';
+          rows.push(el('dt', { id }, [el('span', { className: ['param-name'] }, [text(label)])]), item);
           entries.set(label, { id, item, summary });
         }
+        list.children = rows;
       }
     }
     file.data.references = [...entries].map(([label, { id, summary }]) => ({ label, id, text: summary }));
@@ -292,7 +295,7 @@ function rehypeCitations() {
       for (const child of node.children) {
         if (child.type === 'element') {
           const entry = [...entries.values()].find((e) => e.item === child) ?? ownEntry;
-          if (!NO_LINK.has(child.tagName) && !child.properties?.className?.includes?.('ref-label')) {
+          if (!NO_LINK.has(child.tagName) && !child.properties?.className?.includes?.('param-name')) {
             walk(child, inside, entry);
           }
           next.push(child);
@@ -331,11 +334,11 @@ function rehypeCitations() {
     for (const { item } of entries.values()) {
       visit(item, 'text', (node, index, parent) => {
         if (parent.tagName === 'a') return;
-        const parts = node.value.split(/(https?:\/\/[^\s)]+[^\s).,;])/);
-        if (parts.length === 1) return;
-        const replaced = parts.map((part, i) =>
-          i % 2 ? el('a', { href: part, className: ['ref-link'] }, [text(part.replace(/^https?:\/\/(doi\.org\/)?/, (m, doi) => (doi ? 'doi:' : '')))]) : text(part),
-        );
+        const parts = referenceParts(node.value);
+        if (!parts.some((part) => part.href)) return;
+        const replaced = parts.map((part) => part.href
+          ? el('a', { href: part.href, className: ['ref-link'] }, [text(part.text)])
+          : text(part.text));
         parent.children.splice(index, 1, ...replaced);
         return [SKIP, index + replaced.length];
       });

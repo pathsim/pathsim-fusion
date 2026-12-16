@@ -183,11 +183,7 @@ const domains = [...new Set(codes.flatMap((c) => c.domain))].sort();
     font-size: var(--text-sm);
     margin: 0 0 0 auto;
   }
-  table {
-    font-size: var(--text-sm);
-  }
   .scale-head {
-    border-bottom: 0;
     text-align: center;
   }
   .scales th {
@@ -195,7 +191,7 @@ const domains = [...new Set(codes.flatMap((c) => c.domain))].sort();
     height: 7.5rem;
     padding: 0 0 var(--space-2xs);
     vertical-align: bottom;
-    width: 1.75rem;
+    min-width: 1.75rem;
   }
   .scales th span {
     display: inline-block;

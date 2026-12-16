@@ -47,6 +47,9 @@ const date = new Date().toISOString().slice(0, 10);
     margin: 18mm 16mm 20mm;
     size: A4;
   }
+  @page landscape {
+    size: A4 landscape;
+  }
   .sheet {
     margin-inline: auto;
     max-width: 50rem;
@@ -128,6 +131,11 @@ const date = new Date().toISOString().slice(0, 10);
       max-width: none;
       padding: 0;
     }
+    /* The literature chapters compare up to thirteen columns per paper. */
+    .sheet .catalogue {
+      page: landscape;
+    }
+    .sheet .table-wrap thead th { overflow-wrap: normal; }
     .sheet h2,
     .sheet h3,
     .sheet h4 {

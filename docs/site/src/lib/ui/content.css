@@ -144,3 +144,100 @@ button.install-card {
 	font: 500 var(--font-base) var(--font-mono);
 	overflow-wrap: anywhere;
 }
+
+/* Markdown, API data and interactive tables share the same scroll boundary. */
+.table-wrap, .param-list {
+	min-width: 0;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	background: var(--surface);
+	font-size: var(--font-base);
+	color: var(--text-muted);
+}
+
+.table-wrap {
+	position: relative;
+	max-width: 100%;
+	overflow-x: auto;
+}
+
+.table-wrap table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	text-align: left;
+	overflow-wrap: normal;
+}
+
+.table-wrap :where(th, td) {
+	padding: var(--space-xs) var(--space-sm);
+	text-align: inherit;
+	vertical-align: top;
+}
+
+.table-wrap :where(th, td) + :where(th, td) {
+	border-inline-start: 1px solid var(--border);
+}
+
+.table-wrap :where(thead, tbody tr:not(:last-child)) :where(th, td) {
+	border-bottom: 1px solid var(--border);
+}
+
+.table-wrap :where(thead th) {
+	background: var(--surface-raised);
+	font-weight: 600;
+	vertical-align: bottom;
+}
+
+.table-wrap :where(tbody th) { font-weight: 400; }
+
+/* Use the same definition list for parameters and bibliographic references. */
+.param-list {
+	display: grid;
+	grid-template-columns: fit-content(30%) minmax(0, 1fr);
+	overflow-wrap: anywhere;
+}
+
+.param-list > :is(dt, dd) {
+	margin: 0;
+	padding: var(--space-xs) var(--space-md);
+}
+
+.param-list > dt {
+	font-family: var(--font-mono);
+}
+
+.param-list .param-name {
+	color: var(--node-color, var(--link));
+	font-weight: 500;
+}
+
+.param-list > dd { border-inline-start: 1px solid var(--border); }
+.param-list > dd > :last-child { margin-bottom: 0; }
+
+.param-list > :where(dt:not([hidden]) ~ dt, dt:not([hidden]) ~ dt + dd) {
+	border-top: 1px solid var(--border);
+}
+
+.param-list > dt:target,
+.param-list > dt:target + dd { background: var(--accent-bg); }
+
+@container (max-width: 560px) {
+	.param-list { grid-template-columns: minmax(0, 1fr); }
+	.param-list > dt + dd {
+		border: 0;
+		padding-top: 0;
+	}
+}
+
+@media print {
+	.table-wrap {
+		overflow: visible;
+		font-size: var(--font-xs);
+		line-height: 1.4;
+	}
+	.table-wrap :where(th, td) { padding: var(--space-xs); }
+	.table-wrap table { overflow-wrap: anywhere; }
+	/* A break after a grid label applies to its entire row. Keep rows independent. */
+	.param-list > dd { break-inside: avoid; }
+}

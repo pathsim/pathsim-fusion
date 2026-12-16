@@ -118,15 +118,12 @@ const short = (label: string) => label.replace(/ \(.*\)$/, '').replace(' fuel cy
   .legend li {
     margin: 0;
   }
-  table {
-    font-size: var(--text-sm);
-  }
   th.code {
     font-weight: 400;
     height: 11rem;
     padding: 0 0 var(--space-xs);
     vertical-align: bottom;
-    width: 2.25rem;
+    min-width: 2.25rem;
   }
   th.code span {
     display: inline-block;
@@ -142,14 +139,12 @@ const short = (label: string) => label.replace(/ \(.*\)$/, '').replace(' fuel cy
     font-weight: 400;
     min-width: 15rem;
     text-align: left;
+    vertical-align: middle;
   }
   td {
-    padding: 0 !important;
+    padding: 0;
     text-align: center;
-    vertical-align: middle !important;
-  }
-  tbody th {
-    vertical-align: middle !important;
+    vertical-align: middle;
   }
   .ours {
     background: var(--color-accent-wash);

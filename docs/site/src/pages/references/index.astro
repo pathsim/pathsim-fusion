@@ -1,7 +1,9 @@
 ---
 // Every source cited on the site, merged from the reference lists of the pages.
 import Base from '../../layouts/Base.astro';
+import ReferenceList, { type Reference } from '../../components/ReferenceList.astro';
 import { url } from '../../lib/url';
+import { referenceKey } from '../../lib/references.mjs';
 import { pages, render } from '../../lib/content';
 
 const SECTION: Record<string, (slug: string) => string> = {
@@ -10,14 +12,12 @@ const SECTION: Record<string, (slug: string) => string> = {
   studies: () => 'studies/',
   literature: (slug) => (slug === 'landscape-papers' ? 'state-of-the-art/papers/' : 'state-of-the-art/code-availability/'),
 };
-const merged = new Map<string, { label: string; text: string; cited: { title: string; href: string }[] }>();
+const merged = new Map<string, Reference>();
 for (const p of pages) {
   const { references } = await render(p);
   for (const r of references) {
-    const doi = r.text.match(/doi\.org\/(10\.[^\s)]+)/i)?.[1]?.replace(/[.,;]$/, '').toLowerCase();
-    const link = r.text.match(/https?:\/\/[^\s)]+/)?.[0];
-    const key = doi ? `doi:${doi}` : link ? `url:${link}` : `label:${r.label}`;
-    if (!merged.has(key)) merged.set(key, { label: r.label, text: r.text.slice(r.label.length).trim(), cited: [] });
+    const key = referenceKey(r);
+    if (!merged.has(key)) merged.set(key, { label: r.label, text: r.text.trim(), cited: [] });
     merged.get(key)!.cited.push({
       title: p.data.id ?? p.data.title ?? (p.collection === 'studies' ? 'Studies' : 'Code availability'),
       href: url(SECTION[p.collection](p.slug)) + `#${r.id}`,
@@ -25,38 +25,37 @@ for (const p of pages) {
   }
 }
 const entries = [...merged.values()].sort((a, b) => a.label.localeCompare(b.label));
-const linked = (text: string) =>
-  text.split(/(https?:\/\/[^\s)]+[^\s).,;])/).map((part, i) => (i % 2 ? { href: part, text: part.replace(/^https?:\/\/(doi\.org\/)?/, (m: string, d: string) => (d ? 'doi:' : '')) } : { text: part }));
 ---
 <Base title="References" description="Every source cited on the site, with its DOI or a direct link.">
   <div class="wrap">
     <header>
       <h1>References</h1>
-      <p class="lead">
-        Every source cited on the site, merged from the reference lists of the pages: {entries.length} entries. Each
-        gives the DOI or a direct link, says how far the source was read where that is recorded, and links back to
-        the pages that cite it.
-      </p>
+      <p class="lead">{entries.length} sources for the models and studies.</p>
       <label>Search <input type="search" id="ref-search" placeholder="Author, title, journal, year" /></label>
     </header>
-    <ul class="bibliography" id="ref-list">
-      {entries.map((e) => (
-        <li data-text={`${e.label} ${e.text}`.toLowerCase()}>
-          <span class="ref-label">{e.label}</span>{' '}
-          {linked(e.text).map((part) => (part.href ? <a class="link ref-link" href={part.href}>{part.text}</a> : part.text))}
-          <span class="cited">Cited on {e.cited.map((c, i) => (<>{i > 0 && ', '}<a class="link" href={c.href}>{c.title}</a></>))}</span>
-        </li>
-      ))}
-    </ul>
+    <ReferenceList {entries} id="ref-list" />
+    <p id="no-matches" role="status" hidden>No references match your search.</p>
   </div>
 </Base>
 
 <script>
   const input = document.getElementById('ref-search') as HTMLInputElement;
-  const items = [...document.querySelectorAll<HTMLElement>('#ref-list > li')];
+  const list = document.getElementById('ref-list')!;
+  const empty = document.getElementById('no-matches')!;
+  const items = Array.from(list.querySelectorAll('dt'), (label) => {
+    const body = label.nextElementSibling as HTMLElement;
+    return { label, body, text: `${label.textContent} ${body.textContent}`.toLowerCase() };
+  });
   input.addEventListener('input', () => {
     const words = input.value.toLowerCase().trim().split(/\s+/);
-    for (const item of items) item.hidden = !words.every((w) => item.dataset.text!.includes(w));
+    let matches = 0;
+    for (const { label, body, text } of items) {
+      const match = words.every((word) => text.includes(word));
+      label.hidden = body.hidden = !match;
+      if (match) matches++;
+    }
+    list.hidden = matches === 0;
+    empty.hidden = matches !== 0;
   });
 </script>
 
@@ -75,16 +74,5 @@ const linked = (text: string) =>
     margin-top: var(--space-lg);
     max-width: 24rem;
   }
-  .bibliography {
-    border-top: var(--rule-hair) solid var(--color-rule);
-    font-size: var(--text-sm);
-    list-style: none;
-    margin-top: var(--space-lg);
-    padding: 0;
-  }
-  .cited {
-    color: var(--color-muted);
-    display: block;
-    margin-top: var(--space-3xs);
-  }
+  #no-matches { margin-top: var(--space-lg); }
 </style>

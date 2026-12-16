@@ -1,0 +1,38 @@
+---
+import { referenceParts } from '../lib/references.mjs';
+
+export interface Reference {
+  label: string;
+  text: string;
+  note?: string;
+  cited: { title: string; href: string }[];
+}
+interface Props {
+  entries: Reference[];
+  id?: string;
+}
+const { entries, id } = Astro.props;
+---
+<dl class="param-list" id={id}>
+  {entries.map((entry) => (
+    <>
+      <dt><span class="param-name">{entry.label}</span></dt>
+      <dd>
+        {referenceParts(entry.text).map((part) => part.href
+          ? <a class="link ref-link" href={part.href}>{part.text}</a>
+          : part.text)}
+        {entry.note && <span class="note">{entry.note}</span>}
+        <span class="cited">Cited on {entry.cited.map((c, i) => (
+          <>{i > 0 && ', '}<a class="link" href={c.href}>{c.title}</a></>
+        ))}</span>
+      </dd>
+    </>
+  ))}
+</dl>
+
+<style>
+  .param-list { margin-top: var(--space-lg); }
+  .note, .cited { display: block; }
+  .note { color: var(--color-caution); }
+  .cited { font-size: var(--font-sm); }
+</style>

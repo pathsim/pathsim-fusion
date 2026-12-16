@@ -300,41 +300,6 @@
   white-space: nowrap;
 }
 
-/* tables: ruled rows, no fills */
-.table-wrap {
-  position: relative;
-  overflow-x: auto;
-}
-.prose table,
-.table {
-  border-collapse: collapse;
-  font-size: var(--text-sm);
-  line-height: 1.7;
-  width: 100%;
-}
-.prose th,
-.table th {
-  border-bottom: var(--rule-hair) solid var(--border);
-  color: var(--color-ink);
-  font-family: var(--font-display);
-  font-weight: 600;
-  padding: var(--space-xs) var(--space-md) var(--space-xs) 0;
-  text-align: left;
-  vertical-align: bottom;
-}
-.prose td,
-.table td {
-  border-bottom: var(--rule-hair) solid var(--color-rule);
-  padding: var(--space-xs) var(--space-md) var(--space-xs) 0;
-  vertical-align: top;
-}
-.prose tbody th[scope='row'] {
-  border-bottom: var(--rule-hair) solid var(--color-rule);
-  font-family: inherit;
-  font-weight: 400;
-  text-align: left;
-  vertical-align: top;
-}
 .prose td.num {
   white-space: nowrap;
 }
@@ -576,33 +541,11 @@ figure.code pre {
   }
 }
 
-/* bibliography */
-.prose ul.bibliography {
-  border-top: var(--rule-hair) solid var(--color-rule);
-  font-size: var(--text-sm);
-  list-style: none;
-  padding: 0;
-}
-.bibliography > li {
-  border-bottom: var(--rule-hair) solid var(--color-rule);
-  margin: 0;
-  overflow-wrap: anywhere;
-  padding: var(--space-sm) 0;
-}
-.bibliography > li:target {
-  background: var(--color-signal-wash);
-}
-.ref-label {
-  color: var(--color-accent);
-  font-family: var(--font-display);
-  font-weight: 600;
-}
 .ref-link {
   font-family: var(--font-mono);
   font-size: 0.92em;
 }
 
-/* Tables restack into labelled rows on phones. */
 @media (max-width: 640px) {
   .equation {
     padding-left: 0;

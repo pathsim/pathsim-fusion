@@ -19,7 +19,7 @@ const scoped = (html: string, id: string) =>
 >
   <article class="chapter"><Survey print /></article>
   {parts.map((part) => (
-    <article class="chapter" id={part.slug}>
+    <article class="chapter catalogue" id={part.slug}>
       <div class="prose" set:html={scoped(part.html, part.slug)} />
     </article>
   ))}
