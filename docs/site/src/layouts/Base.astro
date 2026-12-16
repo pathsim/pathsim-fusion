@@ -33,6 +33,15 @@ const fullTitle = title ? `${title} | PathSim-Fusion` : 'PathSim-Fusion: fuel cy
     <link rel="icon" href={url('favicon.ico')} sizes="32x32" />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
+    {import.meta.env.PROD && (
+      <script
+        is:inline
+        defer
+        src="https://whatsmytraffic.com/beacon.js"
+        data-website-id="5ddffd8c-6bc7-48cc-a799-79340edd7a29"
+        data-domains={Astro.site?.hostname}
+      ></script>
+    )}
   </head>
   <body class="flex min-h-screen flex-col">
     <a class="skip" href="#main-content">Skip to main content</a>
