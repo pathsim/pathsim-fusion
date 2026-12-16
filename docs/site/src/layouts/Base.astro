@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import Nav from '../components/Nav.svelte';
+import Sidebar from '../lib/ui/Sidebar.svelte';
+import { navigation } from '../lib/navigation';
 import Footer from '../lib/ui/Footer.svelte';
 import PdfDownload from '../components/PdfDownload.astro';
 import { url, API_DOCS, PDF_COMPONENTS, PDF_STATE_OF_THE_ART, REPO } from '../lib/url';
@@ -13,6 +15,7 @@ const {
   title,
   description = 'PathSim-Fusion: fusion fuel cycle and balance-of-plant models for PathSim, with the equations, sources and studies behind every block.',
 } = Astro.props;
+const menu = navigation(Astro.url.pathname);
 const fullTitle = title ? `${title} | PathSim-Fusion` : 'PathSim-Fusion: fuel cycle and balance-of-plant models';
 ---
 <!doctype html>
@@ -31,10 +34,17 @@ const fullTitle = title ? `${title} | PathSim-Fusion` : 'PathSim-Fusion: fuel cy
   </head>
   <body class="flex min-h-screen flex-col">
     <a class="skip" href="#main-content">Skip to main content</a>
-    <Nav client:load pathname={Astro.url.pathname} />
-    <main id="main-content" class="flex-1" tabindex="-1">
-      <slot />
-    </main>
+    <Nav client:load {...menu} />
+    <div class="workspace">
+      {menu.groups.length > 0 && (
+        <aside class="rail">
+          <Sidebar groups={menu.groups} label={menu.active?.label ?? 'Research'} />
+        </aside>
+      )}
+      <main id="main-content" tabindex="-1">
+        <slot />
+      </main>
+    </div>
     <Footer
       links={[
         { href: 'https://pathsim.org/', label: 'PathSim' },
@@ -64,6 +74,12 @@ const fullTitle = title ? `${title} | PathSim-Fusion` : 'PathSim-Fusion: fuel cy
       import CopyButton from '../lib/ui/CopyButton.svelte';
       import { tooltip } from '../lib/ui/Tooltip.svelte';
 
+      const rail = document.querySelector<HTMLElement>('.rail');
+      const current = rail?.querySelector<HTMLElement>('[aria-current]');
+      if (rail && current && current.offsetTop + current.offsetHeight > rail.clientHeight) {
+        rail.scrollTop = current.offsetTop - rail.clientHeight / 2;
+      }
+
       for (const target of document.querySelectorAll<HTMLElement>('[data-copy]')) {
         const code = target.closest('figure')?.querySelector('pre, code');
         if (code) mount(CopyButton, { target, props: { read: () => code.textContent ?? '' } });
@@ -80,7 +96,28 @@ const fullTitle = title ? `${title} | PathSim-Fusion` : 'PathSim-Fusion: fuel cy
 </html>
 
 <style>
-  #main-content { padding-bottom: var(--space-xl); }
+  .workspace {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+  }
+  .rail {
+    flex: none;
+    width: var(--sidebar-width);
+    position: sticky;
+    top: var(--header-height);
+    height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
+    border-right: var(--rule-hair) solid var(--border);
+  }
+  #main-content {
+    flex: 1;
+    min-width: 0;
+    padding-bottom: var(--space-xl);
+  }
+  @media (max-width: 768px) {
+    .rail { display: none; }
+  }
   .downloads {
     display: flex;
     flex-wrap: wrap;

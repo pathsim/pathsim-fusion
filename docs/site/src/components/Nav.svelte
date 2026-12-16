@@ -1,63 +1,48 @@
 <script lang="ts">
-  import { tick } from 'svelte';
+  import Drawer from '../lib/ui/Drawer.svelte';
+  import Sidebar from '../lib/ui/Sidebar.svelte';
+  import type { navigation } from '../lib/navigation';
   import Header from '../lib/ui/Header.svelte';
   import Tooltip, { tooltip } from '../lib/ui/Tooltip.svelte';
   import { API_DOCS, PATHVIEW, REPO } from '../lib/url';
 
-  let { pathname }: { pathname: string } = $props();
-  const sections = [
-    { slug: 'state-of-the-art', label: 'State of the art' },
-    { slug: 'fuel-cycle', label: 'Fuel cycle' },
-    { slug: 'balance-of-plant', label: 'Balance of plant' },
-    { slug: 'studies', label: 'Studies' },
-    { slug: 'references', label: 'References' }
-  ];
+  let { root, sections, active, groups }: ReturnType<typeof navigation> = $props();
   const links = [
     { href: 'https://pathsim.org/', icon: 'home', label: 'PathSim' },
     { href: API_DOCS, icon: 'book', label: 'Docs' },
     { href: PATHVIEW, icon: 'play', label: 'Editor' },
     { href: REPO, icon: 'github', label: 'GitHub' }
   ];
-  // Keep the hydrated links relative, just like the static HTML and PDF links.
-  let parts = $derived(pathname.split('/').filter(Boolean));
-  let root = $derived('../'.repeat(parts.length) || './');
+  // The drawer combines the header and sidebar without repeating overview links.
+  let drawer = $derived([
+    { items: sections },
+    ...groups.map(({ title, items }) => ({
+      title, items: items.filter((item) => !sections.some((section) => section.href === item.href)),
+    })).filter((group) => group.items.length),
+  ]);
   let open = $state(false);
-  let container: HTMLDivElement;
-  let sectionsNav: HTMLElement;
-  let trigger: HTMLElement | null;
-
-  function close() {
-    open = false;
-    trigger?.focus();
-  }
-
-  async function toggle() {
-    if (open) return close();
-    trigger = container.querySelector('[aria-expanded]');
-    open = true;
-    await tick();
-    sectionsNav.querySelector('a')?.focus();
-  }
 </script>
 
-<svelte:window
-  onkeydown={(event) => { if (open && event.key === 'Escape') close(); }}
-  onclick={(event) => { if (!container.contains(event.target as Node)) open = false; }}
-  onfocusin={(event) => { if (!container.contains(event.target as Node)) open = false; }}
-/>
+<svelte:window onresize={() => { if (window.matchMedia('(min-width: 769px)').matches) open = false; }} />
 
 <Tooltip />
-<div bind:this={container} class="masthead">
+<div class="masthead">
   <Header brand={{ href: root, label: 'Fusion', icon: 'atom' }}
-    {links} onMenuClick={toggle} menuOpen={open}>
-    <nav bind:this={sectionsNav} class:open aria-label="Sections">
+    {links} onMenuClick={() => open = true} menuOpen={open}>
+    <nav aria-label="Sections">
       {#each sections as section}
-        <a href={root + section.slug + '/'} aria-current={parts[0] === section.slug ? 'location' : undefined}
+        <a href={section.href} aria-current={active?.href === section.href ? 'location' : undefined}
           use:tooltip={section.label}>{section.label}</a>
       {/each}
     </nav>
   </Header>
 </div>
+
+{#if open}
+  <Drawer title="Navigation" onClose={() => open = false}>
+    <Sidebar label="Navigation" groups={drawer} />
+  </Drawer>
+{/if}
 
 <style>
   .masthead {
@@ -99,22 +84,6 @@
   }
 
   @media (max-width: 768px) {
-    nav {
-      position: absolute;
-      inset: 100% 0 auto;
-      max-height: calc(100dvh - var(--header-height));
-      overflow: auto;
-      background: var(--surface-raised);
-      box-shadow: var(--shadow-md);
-      padding: var(--space-sm);
-      flex-direction: column;
-    }
-
-    nav:not(.open) { display: none; }
-    a {
-      flex-shrink: 0;
-      height: var(--header-height);
-      border-radius: var(--radius-sm);
-    }
+    nav { display: none; }
   }
 </style>

@@ -31,8 +31,10 @@ export const pages: Page[] = Object.entries(sources).map(([path, source]) => {
   return { collection, slug, data, body: content };
 });
 
-export const collection = (name: string) =>
-  pages.filter((p) => p.collection === name).sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
+export const collection = (name: string, group?: { from: number; to: number }) =>
+  pages.filter((p) => p.collection === name &&
+    (!group || (p.data.order >= group.from && p.data.order < group.to)))
+    .sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
 
 export const fuelCycleGroups = [
   {

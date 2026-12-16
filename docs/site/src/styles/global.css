@@ -55,8 +55,6 @@
   --font-mono: 'JetBrains Mono Variable', monospace;
   --space-3xs: calc(var(--space-xs) / 2);
   --space-2xs: var(--space-xs);
-  /* The diagram uses the page width. Long articles use a narrower measure. */
-  --measure: 50rem;
   --page: 67rem;
   --container: calc(var(--page) + 2 * var(--gutter));
   --gutter: clamp(20px, 4vw, 64px);
@@ -189,16 +187,21 @@
   color: var(--link);
 }
 .section {
-  position: relative;
   padding-top: var(--space-xl);
   margin-top: var(--space-xl);
 }
-.section::before {
+/* The nearest size container is the reading pane, including its gutters. */
+#main-content :is(.section, .section-rule, .prose > h2, .prose > hr) {
+  position: relative;
+  border-top: 0;
+}
+#main-content :is(.section, .section-rule, .prose > h2, .prose > hr)::before {
   content: '';
   position: absolute;
   top: 0;
   left: 50%;
   width: 100cqw;
+  pointer-events: none;
   transform: translateX(-50%);
   border-top: var(--rule-hair) solid var(--border);
 }

@@ -27,7 +27,7 @@ const link = (p?: Page) => p && { href: url(`${page.collection}/${p.slug}/`), la
   next={link(all[at + 1])}
 >
   {page.collection === 'fuel-cycle' && <FuelCycleMap slot="top" current={Number(d.id.replace('FC-', ''))} />}
-  <header class="head icon-host">
+  <header class:list={['head', 'icon-host', { 'section-rule': page.collection === 'fuel-cycle' }]}>
     <BlockIcon name={pageIcon} size={112} />
     <div>
       <h1>{d.cardTitle ?? d.title}</h1>
@@ -38,7 +38,7 @@ const link = (p?: Page) => p && { href: url(`${page.collection}/${p.slug}/`), la
   {techs.length > 0 && (
     <ol class="models" aria-label="Models">
       {techs.map((t) => (
-        <li>
+        <li class="section-rule">
           <a class="link" href={`#${t.id}`}>{t.key}. {t.name}</a>
           {t.idea && <p>{t.idea}</p>}
         </li>
@@ -55,6 +55,7 @@ const link = (p?: Page) => p && { href: url(`${page.collection}/${p.slug}/`), la
     align-items: center;
     gap: var(--space-lg);
   }
+  .head.section-rule { padding-top: var(--space-xl); }
   .head p { margin-top: var(--space-xs); }
   .models {
     margin-top: var(--space-md);
@@ -65,7 +66,6 @@ const link = (p?: Page) => p && { href: url(`${page.collection}/${p.slug}/`), la
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     gap: var(--space-xs) var(--space-xl);
-    border-top: var(--rule-hair) solid var(--border);
     padding-block: var(--space-sm);
   }
   .models li:last-child { padding-bottom: 0; }

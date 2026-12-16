@@ -96,6 +96,8 @@
 	--icon-xl: 24px;
 	--icon-button-size: 32px;
 	--header-height: 40px;
+	--sidebar-width: 220px;
+	--drawer-width: 300px;
 	--app-min-width: 280px;
 	--nav-padding: var(--space-lg);
 

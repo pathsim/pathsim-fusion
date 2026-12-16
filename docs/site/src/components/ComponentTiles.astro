@@ -9,8 +9,7 @@ interface Props {
   detailed?: boolean;
 }
 const { name, group, detailed = false } = Astro.props;
-const pages = collection(name).filter(({ data }) =>
-  !group || (data.order >= group.from && data.order < group.to));
+const pages = collection(name, group);
 ---
 <div class:list={['tile-grid', detailed ? 'cols-2' : 'cols-3']}>
   {pages.map(({ data, slug }) => {

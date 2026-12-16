@@ -27,10 +27,10 @@ const { title, description, crumbs = [], prev, next } = Astro.props;
         <slot name="top" />
       </div>
     )}
-    <article class="main">
+    <article>
       <slot />
       {(prev || next) && (
-        <nav class="pager" aria-label="Previous and next">
+        <nav class="pager section-rule" aria-label="Previous and next">
           {prev ? <a class="prev" href={prev.href}><span>Previous</span>{prev.label}</a> : <span />}
           {next && <a class="next" href={next.href}><span>Next</span>{next.label}</a>}
         </nav>
@@ -42,10 +42,6 @@ const { title, description, crumbs = [], prev, next } = Astro.props;
 <style>
   .doc {
     padding-top: var(--space-xl);
-  }
-  .main {
-    max-width: var(--measure);
-    margin-inline: auto;
   }
   .top {
     margin-bottom: var(--space-2xl);
@@ -79,7 +75,6 @@ const { title, description, crumbs = [], prev, next } = Astro.props;
   }
 
   .pager {
-    border-top: var(--rule-hair) solid var(--color-rule);
     display: grid;
     gap: var(--space-lg);
     grid-template-columns: 1fr 1fr;
