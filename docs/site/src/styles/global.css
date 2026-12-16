@@ -174,21 +174,6 @@
   gap: var(--space-sm) var(--space-lg);
 }
 
-/* Centre the cap height of short labels beside icons. */
-.pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--space-xl);
-  padding-inline: var(--space-sm);
-  border: var(--rule-hair) solid var(--border);
-  border-radius: var(--radius-lg);
-  line-height: 1;
-}
-.pill > span {
-  text-box: trim-both cap alphabetic;
-}
-
 .action-link {
   display: inline-flex;
   align-items: center;

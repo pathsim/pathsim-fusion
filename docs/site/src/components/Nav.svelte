@@ -49,24 +49,9 @@
   }
 
   a {
-    font-size: var(--font-base);
+    --pill-surface: var(--surface);
     font-weight: 500;
-    color: var(--text-muted);
-    background: var(--surface);
     white-space: nowrap;
-    text-decoration: none;
-  }
-
-  a:hover {
-    color: var(--text);
-    background: var(--surface-hover);
-    border-color: var(--border-focus);
-  }
-
-  a[aria-current] {
-    color: var(--link);
-    border-color: var(--accent);
-    background: var(--accent-bg);
   }
 
   @media (max-width: 768px) {

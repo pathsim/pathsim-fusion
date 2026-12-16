@@ -160,20 +160,8 @@ const domains = [...new Set(codes.flatMap((c) => c.domain))].sort();
     padding: 0;
   }
   button {
-    background: var(--surface-raised);
-    color: var(--color-ink-2);
-    cursor: pointer;
     font-family: inherit;
     font-size: var(--text-sm);
-  }
-  button:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
-  }
-  button[aria-pressed='true'] {
-    background: var(--accent-bg);
-    border-color: var(--accent);
-    color: var(--link);
   }
   .count {
     color: var(--color-muted);
