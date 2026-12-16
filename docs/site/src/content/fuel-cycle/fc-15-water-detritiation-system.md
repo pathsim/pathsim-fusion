@@ -4,6 +4,7 @@ title: "Water detritiation system"
 aka: "WDS"
 order: 150
 status: notes
+caption: "The system recovers tritium from water collected across the plant."
 summary: "The WDS takes tritiated water from all over the plant and removes the tritium from it. Its job is to let the bulk hydrogen and oxygen leave the plant almost tritium-free."
 receives: "Tritiated water from the detritiation dryers, coolers and drains of the plant"
 sends: "Detritiated hydrogen and oxygen to the vents; a tritium-enriched hydrogen stream to isotope separation (FC-6)"

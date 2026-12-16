@@ -50,6 +50,10 @@ changes. `npm run build` writes the production site to `dist/`, and
 Pages are Markdown with a few conventions, all implemented in
 `src/lib/markdown.mjs`. `fc-11-tritium-extraction-system.md` is the pattern.
 
+The component tiles use `caption` for a single sentence about the component.
+Use `cardTitle` when the page title is too long for a tile. The page and the
+printed reference keep the full `title` and `summary`.
+
 **Equations** go between `$$` lines and are numbered in order. Put
 `\label{name}` inside one to name it, and write `[](#eq:name)` in the text to
 get "Eq. (3)" with a link. Introduce every equation with a sentence, and

@@ -4,6 +4,7 @@ title: "Direct internal recycling"
 aka: "DIR"
 order: 40
 status: notes
+caption: "Recovered fuel goes straight from the chamber pump back to fuelling."
 summary: "Direct internal recycling is a short-cut in the fuel cycle. It pulls pure hydrogen isotopes out of the torus exhaust right at the pump and sends them back to fuelling."
 receives: "Torus exhaust from the fusion chamber pump (FC-3)"
 sends: "Pure hydrogen isotopes back to fuelling; a helium-enriched remainder to exhaust processing (FC-5)"

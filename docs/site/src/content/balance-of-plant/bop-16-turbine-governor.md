@@ -3,6 +3,8 @@ id: BoP-16
 title: "TurbineGovernor"
 order: 160
 status: notes
+cardTitle: "Turbine governor"
+caption: "The governor adjusts steam flow to control turbine speed and power output."
 summary: "The governor is the controller that positions the turbine steam valves. It keeps shaft speed, and therefore grid frequency, near its set point and sets how much power the unit delivers."
 icon: TurbineGovernor
 ---
