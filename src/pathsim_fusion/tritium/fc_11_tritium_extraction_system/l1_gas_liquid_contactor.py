@@ -21,6 +21,7 @@ from scipy.integrate import quad
 from scipy.optimize import root_scalar
 
 from ...constants import (
+    GAS_LIQUID_CONTACTOR_BO_G_MAX,
     GAS_LIQUID_CONTACTOR_GAS_LIMITED_K,
     GAS_LIQUID_CONTACTOR_MESH_EDGE_NODES,
     GAS_LIQUID_CONTACTOR_MESH_EDGE_SPACING,
@@ -92,8 +93,15 @@ def _calculate_properties(params):
     def _f_holdup(e, C_val):
         return e / (1 - e) ** 4 - C_val
 
+    # eps_g is about C for small C, so the lower end of the bracket follows C
+    # and the absolute tolerance is relative to it
     try:
-        sol = root_scalar(_f_holdup, args=(C,), bracket=[1e-12, 1 - 1e-12])
+        sol = root_scalar(
+            _f_holdup,
+            args=(C,),
+            bracket=[min(1e-12, 0.5 * C), 1 - 1e-12],
+            xtol=1e-15 * min(C, 1.0),
+        )
         epsilon_g = sol.root
     except Exception as exc:
         raise RuntimeError("Failed to solve for gas hold-up ε_g") from exc
@@ -173,7 +181,8 @@ def _calculate_dimensionless_groups(params, phys_props):
     nu = ((c_T_in / K_s) ** 2) / P_in  # Equilibrium ratio
     Bo_l = u_l * L / (epsilon_l * E_l)  # Bodenstein number, liquid
     phi_l = a * h_l * L / u_l  # Transfer units, liquid
-    Bo_g = u_g0 * L / (epsilon_g * E_g)  # Bodenstein number, gas
+    # Bodenstein number, gas, capped: the plug-flow limit (see GAS_LIQUID_CONTACTOR_BO_G_MAX)
+    Bo_g = min(u_g0 * L / (epsilon_g * E_g), GAS_LIQUID_CONTACTOR_BO_G_MAX)
 
     # Transfer units of the gas balance scaled by nu, k = phi_g / nu with
     # phi_g = 0.5 (R T c_T_in / P_in) (a h_l L / u_g0), written without nu

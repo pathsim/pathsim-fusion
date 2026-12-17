@@ -48,6 +48,17 @@ MOLECULES_PER_ATOM = np.array([0.5, 0.5, 0.5, 1.0, 1.0])
 # k ~ 2e4, so the switch keeps a margin of 20.
 GAS_LIQUID_CONTACTOR_GAS_LIMITED_K = 1e3
 
+# Cap on the gas Bodenstein number Bo_g. The gas hold-up scales with the purge
+# flow, so Bo_g = L / (0.2 D^2 eps_g) grows without bound as flow_g -> 0 (3e5 at
+# flow_g = 1e-4, 3e8 at 1e-7 for the case above). The gas dispersion layer at the
+# outlet then gets thinner than the mesh can follow and the solve runs out of
+# nodes. Above 1e6 the gas is plug flow to well below the solver tolerance, so
+# Bo_g is capped there. Measured with the case above: converges for every
+# c_T_in from 1e-5 to 1e-1 and flow_g from 1e-4 to 1e-12 mol/s, where a cap of
+# 1e7 fails near k ~ 100 and no cap fails from flow_g ~ 3e-7. The efficiency
+# changes by under 2e-6 (relative) against the uncapped solve where that converges.
+GAS_LIQUID_CONTACTOR_BO_G_MAX = 1e6
+
 # Lower bound of the gas inlet mole fraction scaled by the equilibrium ratio,
 # w = y_T2 / nu. At a T2-free gas inlet under O-C the Sieverts square root is
 # singular at xi=0 and the collocation does not reach its tolerance for
