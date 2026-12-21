@@ -4,7 +4,7 @@ import InstallCard from '../lib/ui/InstallCard.svelte';
 import SectionHeading from '../components/SectionHeading.astro';
 import ActionLinks from '../lib/ui/ActionLinks.svelte';
 import Base from '../layouts/Base.astro';
-import { url, PATHVIEW, API_DOCS, pathviewModel } from '../lib/url';
+import { url, PATHVIEW, DOCS, API_DOCS, EXAMPLES, pathviewModel } from '../lib/url';
 import { fuelCycleGroups } from '../lib/content';
 import { renderMarkdown } from '../lib/markdown.mjs';
 import ComponentTiles from '../components/ComponentTiles.astro';
@@ -71,7 +71,7 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
         { href: url('fuel-cycle/'), icon: 'grid', label: 'Fuel cycle' },
         { href: url('studies/'), icon: 'bar-chart', label: 'Studies' },
         { href: API_DOCS, icon: 'braces', label: 'API' },
-        { href: API_DOCS + '/examples', icon: 'code', label: 'Examples' },
+        { href: EXAMPLES, icon: 'code', label: 'Examples' },
         { href: PATHVIEW, icon: 'play', label: 'Editor' }
       ]} />
     </div>
@@ -112,7 +112,7 @@ print(f"lowest storage inventory: {in_storage.min():.3f} kg")
   </section>
 
   <section class="wrap section">
-    <SectionHeading title="Example" href={API_DOCS} label="API and notebooks" />
+    <SectionHeading title="Example" href={DOCS} label="API and notebooks" />
     <div class="example-intro">
       <p>
         This model tracks tritium in storage, the breeding blanket and the extraction system for 30 days.
