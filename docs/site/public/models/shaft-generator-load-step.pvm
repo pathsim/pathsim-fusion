@@ -1,0 +1,195 @@
+{
+  "version": "1.0.0",
+  "metadata": {
+    "created": "2026-12-09T00:00:00.000Z",
+    "modified": "2026-12-09T00:00:00.000Z",
+    "name": "shaft-generator-load-step",
+    "description": "ShaftGenerator with damping. The electrical load is 5 % above the turbine power, and the speed approaches its new value with the time constant 2 H / D. Speed in per unit."
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "654f7fa5-14fd-5135-9e7d-aaba78d8cf4b",
+        "type": "Constant",
+        "name": "Turbine power",
+        "position": {
+          "x": 200,
+          "y": 260
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "654f7fa5-14fd-5135-9e7d-aaba78d8cf4b-output-0",
+            "nodeId": "654f7fa5-14fd-5135-9e7d-aaba78d8cf4b",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "value": "S_base"
+        }
+      },
+      {
+        "id": "2a5449d5-871f-598a-b9ff-1d44d4457fed",
+        "type": "Constant",
+        "name": "Electrical load",
+        "position": {
+          "x": 200,
+          "y": 340
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "2a5449d5-871f-598a-b9ff-1d44d4457fed-output-0",
+            "nodeId": "2a5449d5-871f-598a-b9ff-1d44d4457fed",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "value": "(1 + dP) * S_base"
+        }
+      },
+      {
+        "id": "5f944c56-4f50-5230-a917-f667a65452ac",
+        "type": "ShaftGenerator",
+        "name": "Shaft",
+        "position": {
+          "x": 420,
+          "y": 300
+        },
+        "inputs": [
+          {
+            "id": "5f944c56-4f50-5230-a917-f667a65452ac-input-0",
+            "nodeId": "5f944c56-4f50-5230-a917-f667a65452ac",
+            "name": "P_m",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "5f944c56-4f50-5230-a917-f667a65452ac-input-1",
+            "nodeId": "5f944c56-4f50-5230-a917-f667a65452ac",
+            "name": "P_e",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "5f944c56-4f50-5230-a917-f667a65452ac-output-0",
+            "nodeId": "5f944c56-4f50-5230-a917-f667a65452ac",
+            "name": "omega",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "5f944c56-4f50-5230-a917-f667a65452ac-output-1",
+            "nodeId": "5f944c56-4f50-5230-a917-f667a65452ac",
+            "name": "f",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "H": "H",
+          "D": "D",
+          "S_base": "S_base"
+        }
+      },
+      {
+        "id": "2904f698-84ea-5f4e-9b56-ecc1876e153f",
+        "type": "Scope",
+        "name": "Speed",
+        "position": {
+          "x": 640,
+          "y": 300
+        },
+        "inputs": [
+          {
+            "id": "2904f698-84ea-5f4e-9b56-ecc1876e153f-input-0",
+            "nodeId": "2904f698-84ea-5f4e-9b56-ecc1876e153f",
+            "name": "speed",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [],
+        "params": {
+          "labels": "[\"speed\"]"
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "5fc71a21-e23f-5cb2-a449-344f0e89ebb3",
+        "sourceNodeId": "654f7fa5-14fd-5135-9e7d-aaba78d8cf4b",
+        "sourcePortIndex": 0,
+        "targetNodeId": "5f944c56-4f50-5230-a917-f667a65452ac",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "93745555-40de-5ef6-a0a3-05f8d100183e",
+        "sourceNodeId": "2a5449d5-871f-598a-b9ff-1d44d4457fed",
+        "sourcePortIndex": 0,
+        "targetNodeId": "5f944c56-4f50-5230-a917-f667a65452ac",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "df36bc4d-2e94-512e-a6fc-f03c99f0d97f",
+        "sourceNodeId": "5f944c56-4f50-5230-a917-f667a65452ac",
+        "sourcePortIndex": 0,
+        "targetNodeId": "2904f698-84ea-5f4e-9b56-ecc1876e153f",
+        "targetPortIndex": 0
+      }
+    ],
+    "annotations": [
+      {
+        "id": "b8235f7a-9c3b-570a-9040-4c678baf2756",
+        "position": {
+          "x": 200,
+          "y": 40
+        },
+        "content": "# Load step on a damped turbine-generator shaft\n\nShaftGenerator with damping. The electrical load is 5 % above the turbine power, and the speed approaches its new value with the time constant 2 H / D. Speed in per unit. The parameters are in the code editor (E).",
+        "width": 640,
+        "height": 120
+      }
+    ]
+  },
+  "events": [],
+  "codeContext": {
+    "code": "S_base = 307.1e6  # machine rating [VA]\nH = 4.0  # inertia constant [s]\nD = 1.0  # damping [-]\ndP = 0.05  # load step in per unit of the rating [-]"
+  },
+  "simulationSettings": {
+    "duration": "40.0",
+    "dt": "0.1",
+    "solver": "RKCK54",
+    "adaptive": true,
+    "atol": "1e-8",
+    "rtol": "1e-4",
+    "ftol": "1e-10",
+    "dt_min": "1e-16",
+    "dt_max": null,
+    "ghostTraces": 0,
+    "plotResults": true
+  },
+  "requiredToolboxes": [
+    {
+      "id": "pathsim-fusion",
+      "displayName": "pathsim-fusion",
+      "source": {
+        "type": "pypi",
+        "pkg": "pathsim-fusion"
+      },
+      "importPath": "pathsim_fusion"
+    }
+  ]
+}

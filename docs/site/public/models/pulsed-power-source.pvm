@@ -1,0 +1,183 @@
+{
+  "version": "1.0.0",
+  "metadata": {
+    "created": "2026-12-09T00:00:00.000Z",
+    "modified": "2026-12-09T00:00:00.000Z",
+    "name": "pulsed-power-source",
+    "description": "PulsedPowerSource with its defaults, the ARC-like cycle of Colliva (2025): a 500 s steady phase, then seven cycles of ramp-down, dwell, ramp-up and burn. An integrator gives the thermal energy delivered. Power in W, energy in J."
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "49a124f1-07c2-5826-a132-22e6457dfc9f",
+        "type": "PulsedPowerSource",
+        "name": "Source",
+        "position": {
+          "x": 200,
+          "y": 300
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "49a124f1-07c2-5826-a132-22e6457dfc9f-output-0",
+            "nodeId": "49a124f1-07c2-5826-a132-22e6457dfc9f",
+            "name": "P",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "49a124f1-07c2-5826-a132-22e6457dfc9f-output-1",
+            "nodeId": "49a124f1-07c2-5826-a132-22e6457dfc9f",
+            "name": "burn",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "t_start": "500.0"
+        }
+      },
+      {
+        "id": "96005d4d-c2ea-5b3b-836c-0df5eeede855",
+        "type": "Integrator",
+        "name": "Energy",
+        "position": {
+          "x": 420,
+          "y": 300
+        },
+        "inputs": [
+          {
+            "id": "96005d4d-c2ea-5b3b-836c-0df5eeede855-input-0",
+            "nodeId": "96005d4d-c2ea-5b3b-836c-0df5eeede855",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "96005d4d-c2ea-5b3b-836c-0df5eeede855-output-0",
+            "nodeId": "96005d4d-c2ea-5b3b-836c-0df5eeede855",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {}
+      },
+      {
+        "id": "122c5cab-5e2b-5292-8467-2ccd870d1d68",
+        "type": "Scope",
+        "name": "Thermal power",
+        "position": {
+          "x": 640,
+          "y": 260
+        },
+        "inputs": [
+          {
+            "id": "122c5cab-5e2b-5292-8467-2ccd870d1d68-input-0",
+            "nodeId": "122c5cab-5e2b-5292-8467-2ccd870d1d68",
+            "name": "thermal power",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [],
+        "params": {
+          "labels": "[\"thermal power\"]"
+        }
+      },
+      {
+        "id": "211eabd3-d14b-5918-8614-1b6b728b324b",
+        "type": "Scope",
+        "name": "Thermal energy",
+        "position": {
+          "x": 640,
+          "y": 340
+        },
+        "inputs": [
+          {
+            "id": "211eabd3-d14b-5918-8614-1b6b728b324b-input-0",
+            "nodeId": "211eabd3-d14b-5918-8614-1b6b728b324b",
+            "name": "thermal energy",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [],
+        "params": {
+          "labels": "[\"thermal energy\"]"
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "914f32bd-a0fa-563e-86f6-1ab74ca608f1",
+        "sourceNodeId": "49a124f1-07c2-5826-a132-22e6457dfc9f",
+        "sourcePortIndex": 0,
+        "targetNodeId": "96005d4d-c2ea-5b3b-836c-0df5eeede855",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "b6804272-015f-5976-8ff7-f986355c034a",
+        "sourceNodeId": "49a124f1-07c2-5826-a132-22e6457dfc9f",
+        "sourcePortIndex": 0,
+        "targetNodeId": "122c5cab-5e2b-5292-8467-2ccd870d1d68",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "a6257f9b-169d-59e1-bea6-e219beda4f37",
+        "sourceNodeId": "96005d4d-c2ea-5b3b-836c-0df5eeede855",
+        "sourcePortIndex": 0,
+        "targetNodeId": "211eabd3-d14b-5918-8614-1b6b728b324b",
+        "targetPortIndex": 0
+      }
+    ],
+    "annotations": [
+      {
+        "id": "63edcaa0-6ef1-5632-ab49-4018ed77f26b",
+        "position": {
+          "x": 200,
+          "y": 40
+        },
+        "content": "# Pulse and dwell power schedule\n\nPulsedPowerSource with its defaults, the ARC-like cycle of Colliva (2025): a 500 s steady phase, then seven cycles of ramp-down, dwell, ramp-up and burn. An integrator gives the thermal energy delivered. Power in W, energy in J. The parameters are in the code editor (E).",
+        "width": 640,
+        "height": 120
+      }
+    ]
+  },
+  "events": [],
+  "codeContext": {
+    "code": "# seven cycles of 2120 s after the steady phase\nduration = 500.0 + 7 * 2120.0"
+  },
+  "simulationSettings": {
+    "duration": "duration",
+    "dt": "50.0",
+    "solver": "RKCK54",
+    "adaptive": true,
+    "atol": "1e-8",
+    "rtol": "1e-4",
+    "ftol": "1e-10",
+    "dt_min": "1e-16",
+    "dt_max": null,
+    "ghostTraces": 0,
+    "plotResults": true
+  },
+  "requiredToolboxes": [
+    {
+      "id": "pathsim-fusion",
+      "displayName": "pathsim-fusion",
+      "source": {
+        "type": "pypi",
+        "pkg": "pathsim-fusion"
+      },
+      "importPath": "pathsim_fusion"
+    }
+  ]
+}

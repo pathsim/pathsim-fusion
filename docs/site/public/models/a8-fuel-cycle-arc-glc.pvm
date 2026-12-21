@@ -1,0 +1,1462 @@
+{
+  "version": "1.0.0",
+  "metadata": {
+    "created": "2026-12-09T00:00:00.000Z",
+    "modified": "2026-12-09T00:00:00.000Z",
+    "name": "a8-fuel-cycle-arc-glc",
+    "description": "The ARC fuel cycle with the tritium extraction replaced by the bubble column GasLiquidContactor, as in Delaporte-Mathurin et al. (2026, arXiv:2603.25751). The column solves a boundary value problem at each evaluation, so the ten days take minutes. Inventories in kg."
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "5767e994-950e-5dff-88c7-573711e7aba0",
+        "type": "PulseSource",
+        "name": "Plasma pulse",
+        "position": {
+          "x": 200,
+          "y": 480
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "5767e994-950e-5dff-88c7-573711e7aba0-output-0",
+            "nodeId": "5767e994-950e-5dff-88c7-573711e7aba0",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "amplitude": "burn_rate",
+          "T": "pulse_period",
+          "duty": "availability",
+          "t_rise": "0.01 * pulse_period",
+          "t_fall": "0.01 * pulse_period"
+        }
+      },
+      {
+        "id": "7179f3e9-8401-5e48-b85c-ace3268387f1",
+        "type": "Amplifier",
+        "name": "Fuelling",
+        "position": {
+          "x": 420,
+          "y": 580
+        },
+        "inputs": [
+          {
+            "id": "7179f3e9-8401-5e48-b85c-ace3268387f1-input-0",
+            "nodeId": "7179f3e9-8401-5e48-b85c-ace3268387f1",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7179f3e9-8401-5e48-b85c-ace3268387f1-output-0",
+            "nodeId": "7179f3e9-8401-5e48-b85c-ace3268387f1",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "gain": "-1 / tbe"
+        }
+      },
+      {
+        "id": "d8bbe0fe-0c03-5ce8-a023-106000710ac5",
+        "type": "Amplifier",
+        "name": "Breeding",
+        "position": {
+          "x": 420,
+          "y": 380
+        },
+        "inputs": [
+          {
+            "id": "d8bbe0fe-0c03-5ce8-a023-106000710ac5-input-0",
+            "nodeId": "d8bbe0fe-0c03-5ce8-a023-106000710ac5",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "d8bbe0fe-0c03-5ce8-a023-106000710ac5-output-0",
+            "nodeId": "d8bbe0fe-0c03-5ce8-a023-106000710ac5",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "gain": "tbr"
+        }
+      },
+      {
+        "id": "ad41739c-7c8f-59e2-9c49-d2922279adcf",
+        "type": "Amplifier",
+        "name": "To first wall",
+        "position": {
+          "x": 420,
+          "y": 280
+        },
+        "inputs": [
+          {
+            "id": "ad41739c-7c8f-59e2-9c49-d2922279adcf-input-0",
+            "nodeId": "ad41739c-7c8f-59e2-9c49-d2922279adcf",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "ad41739c-7c8f-59e2-9c49-d2922279adcf-output-0",
+            "nodeId": "ad41739c-7c8f-59e2-9c49-d2922279adcf",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "gain": "f_p_fw / tbe"
+        }
+      },
+      {
+        "id": "94bfa094-e924-52a1-bdec-8807276fdc83",
+        "type": "Amplifier",
+        "name": "To divertor",
+        "position": {
+          "x": 420,
+          "y": 480
+        },
+        "inputs": [
+          {
+            "id": "94bfa094-e924-52a1-bdec-8807276fdc83-input-0",
+            "nodeId": "94bfa094-e924-52a1-bdec-8807276fdc83",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "94bfa094-e924-52a1-bdec-8807276fdc83-output-0",
+            "nodeId": "94bfa094-e924-52a1-bdec-8807276fdc83",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "gain": "f_p_div / tbe"
+        }
+      },
+      {
+        "id": "dc0b78a3-ae0c-5084-8105-943714b04cca",
+        "type": "Amplifier",
+        "name": "To vacuum pump",
+        "position": {
+          "x": 420,
+          "y": 680
+        },
+        "inputs": [
+          {
+            "id": "dc0b78a3-ae0c-5084-8105-943714b04cca-input-0",
+            "nodeId": "dc0b78a3-ae0c-5084-8105-943714b04cca",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "dc0b78a3-ae0c-5084-8105-943714b04cca-output-0",
+            "nodeId": "dc0b78a3-ae0c-5084-8105-943714b04cca",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "gain": "(1 - tbe - f_p_fw - f_p_div) / tbe"
+        }
+      },
+      {
+        "id": "d1f9492f-7ead-5cef-a1ee-581118b54bfd",
+        "type": "BreedingBlanket",
+        "name": "Breeding zone",
+        "position": {
+          "x": 860,
+          "y": 420
+        },
+        "inputs": [
+          {
+            "id": "d1f9492f-7ead-5cef-a1ee-581118b54bfd-input-0",
+            "nodeId": "d1f9492f-7ead-5cef-a1ee-581118b54bfd",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "d1f9492f-7ead-5cef-a1ee-581118b54bfd-input-1",
+            "nodeId": "d1f9492f-7ead-5cef-a1ee-581118b54bfd",
+            "name": "in 1",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "d1f9492f-7ead-5cef-a1ee-581118b54bfd-input-2",
+            "nodeId": "d1f9492f-7ead-5cef-a1ee-581118b54bfd",
+            "name": "in 2",
+            "direction": "input",
+            "index": 2,
+            "color": "#969696"
+          },
+          {
+            "id": "d1f9492f-7ead-5cef-a1ee-581118b54bfd-input-3",
+            "nodeId": "d1f9492f-7ead-5cef-a1ee-581118b54bfd",
+            "name": "in 3",
+            "direction": "input",
+            "index": 3,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "d1f9492f-7ead-5cef-a1ee-581118b54bfd-output-0",
+            "nodeId": "d1f9492f-7ead-5cef-a1ee-581118b54bfd",
+            "name": "inventory",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "d1f9492f-7ead-5cef-a1ee-581118b54bfd-output-1",
+            "nodeId": "d1f9492f-7ead-5cef-a1ee-581118b54bfd",
+            "name": "outflow",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "d1f9492f-7ead-5cef-a1ee-581118b54bfd-output-2",
+            "nodeId": "d1f9492f-7ead-5cef-a1ee-581118b54bfd",
+            "name": "loss",
+            "direction": "output",
+            "index": 2,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "tau": "tau_bz",
+          "initial_value": "bz_initial"
+        }
+      },
+      {
+        "id": "4fb9a2db-e65e-5e1b-9a7c-bbb69e9376b9",
+        "type": "Amplifier",
+        "name": "To concentration",
+        "position": {
+          "x": 1080,
+          "y": 260
+        },
+        "inputs": [
+          {
+            "id": "4fb9a2db-e65e-5e1b-9a7c-bbb69e9376b9-input-0",
+            "nodeId": "4fb9a2db-e65e-5e1b-9a7c-bbb69e9376b9",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "4fb9a2db-e65e-5e1b-9a7c-bbb69e9376b9-output-0",
+            "nodeId": "4fb9a2db-e65e-5e1b-9a7c-bbb69e9376b9",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "gain": "rho_l / (M_T * flow_l)"
+        }
+      },
+      {
+        "id": "5ead7c4b-b4c7-543f-949e-9b2673387a7d",
+        "type": "Constant",
+        "name": "Liquid flow",
+        "position": {
+          "x": 1080,
+          "y": 360
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "5ead7c4b-b4c7-543f-949e-9b2673387a7d-output-0",
+            "nodeId": "5ead7c4b-b4c7-543f-949e-9b2673387a7d",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "value": "flow_l"
+        }
+      },
+      {
+        "id": "b7726035-a347-5d5a-8151-c8f51683f991",
+        "type": "Constant",
+        "name": "Gas inlet",
+        "position": {
+          "x": 1080,
+          "y": 460
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "b7726035-a347-5d5a-8151-c8f51683f991-output-0",
+            "nodeId": "b7726035-a347-5d5a-8151-c8f51683f991",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "value": "0.0"
+        }
+      },
+      {
+        "id": "0d5a73f6-d483-5925-9b2e-66321dfdc819",
+        "type": "Constant",
+        "name": "Gas flow",
+        "position": {
+          "x": 1080,
+          "y": 560
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "0d5a73f6-d483-5925-9b2e-66321dfdc819-output-0",
+            "nodeId": "0d5a73f6-d483-5925-9b2e-66321dfdc819",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "value": "flow_g"
+        }
+      },
+      {
+        "id": "e9bae43d-c785-5482-87e2-e21f1243fcc2",
+        "type": "GasLiquidContactor",
+        "name": "Bubble column",
+        "position": {
+          "x": 1300,
+          "y": 420
+        },
+        "inputs": [
+          {
+            "id": "e9bae43d-c785-5482-87e2-e21f1243fcc2-input-0",
+            "nodeId": "e9bae43d-c785-5482-87e2-e21f1243fcc2",
+            "name": "c_T_in",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "e9bae43d-c785-5482-87e2-e21f1243fcc2-input-1",
+            "nodeId": "e9bae43d-c785-5482-87e2-e21f1243fcc2",
+            "name": "flow_l",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "e9bae43d-c785-5482-87e2-e21f1243fcc2-input-2",
+            "nodeId": "e9bae43d-c785-5482-87e2-e21f1243fcc2",
+            "name": "y_T2_inlet",
+            "direction": "input",
+            "index": 2,
+            "color": "#969696"
+          },
+          {
+            "id": "e9bae43d-c785-5482-87e2-e21f1243fcc2-input-3",
+            "nodeId": "e9bae43d-c785-5482-87e2-e21f1243fcc2",
+            "name": "flow_g",
+            "direction": "input",
+            "index": 3,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "e9bae43d-c785-5482-87e2-e21f1243fcc2-output-0",
+            "nodeId": "e9bae43d-c785-5482-87e2-e21f1243fcc2",
+            "name": "c_T_out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "e9bae43d-c785-5482-87e2-e21f1243fcc2-output-1",
+            "nodeId": "e9bae43d-c785-5482-87e2-e21f1243fcc2",
+            "name": "y_T2_out",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "e9bae43d-c785-5482-87e2-e21f1243fcc2-output-2",
+            "nodeId": "e9bae43d-c785-5482-87e2-e21f1243fcc2",
+            "name": "eff",
+            "direction": "output",
+            "index": 2,
+            "color": "#969696"
+          },
+          {
+            "id": "e9bae43d-c785-5482-87e2-e21f1243fcc2-output-3",
+            "nodeId": "e9bae43d-c785-5482-87e2-e21f1243fcc2",
+            "name": "P_out",
+            "direction": "output",
+            "index": 3,
+            "color": "#969696"
+          },
+          {
+            "id": "e9bae43d-c785-5482-87e2-e21f1243fcc2-output-4",
+            "nodeId": "e9bae43d-c785-5482-87e2-e21f1243fcc2",
+            "name": "Q_l",
+            "direction": "output",
+            "index": 4,
+            "color": "#969696"
+          },
+          {
+            "id": "e9bae43d-c785-5482-87e2-e21f1243fcc2-output-5",
+            "nodeId": "e9bae43d-c785-5482-87e2-e21f1243fcc2",
+            "name": "Q_g_out",
+            "direction": "output",
+            "index": 5,
+            "color": "#969696"
+          },
+          {
+            "id": "e9bae43d-c785-5482-87e2-e21f1243fcc2-output-6",
+            "nodeId": "e9bae43d-c785-5482-87e2-e21f1243fcc2",
+            "name": "n_T_out_liquid",
+            "direction": "output",
+            "index": 6,
+            "color": "#969696"
+          },
+          {
+            "id": "e9bae43d-c785-5482-87e2-e21f1243fcc2-output-7",
+            "nodeId": "e9bae43d-c785-5482-87e2-e21f1243fcc2",
+            "name": "n_T_out_gas",
+            "direction": "output",
+            "index": 7,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "BCs": "\"C-C\"",
+          "T": "T",
+          "D": "D",
+          "L": "L",
+          "P_in": "P_in"
+        }
+      },
+      {
+        "id": "e1c6e8c4-52ad-595b-bc9c-0f7797ce6b06",
+        "type": "Amplifier",
+        "name": "Liquid out",
+        "position": {
+          "x": 1520,
+          "y": 440
+        },
+        "inputs": [
+          {
+            "id": "e1c6e8c4-52ad-595b-bc9c-0f7797ce6b06-input-0",
+            "nodeId": "e1c6e8c4-52ad-595b-bc9c-0f7797ce6b06",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "e1c6e8c4-52ad-595b-bc9c-0f7797ce6b06-output-0",
+            "nodeId": "e1c6e8c4-52ad-595b-bc9c-0f7797ce6b06",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "gain": "M_T"
+        }
+      },
+      {
+        "id": "1805fd43-827f-51f0-9a93-c752ed8fba1e",
+        "type": "Amplifier",
+        "name": "Gas out",
+        "position": {
+          "x": 1520,
+          "y": 520
+        },
+        "inputs": [
+          {
+            "id": "1805fd43-827f-51f0-9a93-c752ed8fba1e-input-0",
+            "nodeId": "1805fd43-827f-51f0-9a93-c752ed8fba1e",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "1805fd43-827f-51f0-9a93-c752ed8fba1e-output-0",
+            "nodeId": "1805fd43-827f-51f0-9a93-c752ed8fba1e",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "gain": "M_T"
+        }
+      },
+      {
+        "id": "8a590f78-edef-564a-b4cf-62713267eb90",
+        "type": "PlasmaFacingComponent",
+        "name": "First wall",
+        "position": {
+          "x": 640,
+          "y": 360
+        },
+        "inputs": [
+          {
+            "id": "8a590f78-edef-564a-b4cf-62713267eb90-input-0",
+            "nodeId": "8a590f78-edef-564a-b4cf-62713267eb90",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "8a590f78-edef-564a-b4cf-62713267eb90-output-0",
+            "nodeId": "8a590f78-edef-564a-b4cf-62713267eb90",
+            "name": "inventory",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "8a590f78-edef-564a-b4cf-62713267eb90-output-1",
+            "nodeId": "8a590f78-edef-564a-b4cf-62713267eb90",
+            "name": "outflow",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "8a590f78-edef-564a-b4cf-62713267eb90-output-2",
+            "nodeId": "8a590f78-edef-564a-b4cf-62713267eb90",
+            "name": "loss",
+            "direction": "output",
+            "index": 2,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "tau": "tau_fw"
+        }
+      },
+      {
+        "id": "dd398811-3c85-5efd-bca1-56043f048d8b",
+        "type": "PlasmaFacingComponent",
+        "name": "Divertor",
+        "position": {
+          "x": 640,
+          "y": 480
+        },
+        "inputs": [
+          {
+            "id": "dd398811-3c85-5efd-bca1-56043f048d8b-input-0",
+            "nodeId": "dd398811-3c85-5efd-bca1-56043f048d8b",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "dd398811-3c85-5efd-bca1-56043f048d8b-output-0",
+            "nodeId": "dd398811-3c85-5efd-bca1-56043f048d8b",
+            "name": "inventory",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "dd398811-3c85-5efd-bca1-56043f048d8b-output-1",
+            "nodeId": "dd398811-3c85-5efd-bca1-56043f048d8b",
+            "name": "outflow",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "dd398811-3c85-5efd-bca1-56043f048d8b-output-2",
+            "nodeId": "dd398811-3c85-5efd-bca1-56043f048d8b",
+            "name": "loss",
+            "direction": "output",
+            "index": 2,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "tau": "tau_div"
+        }
+      },
+      {
+        "id": "85b1d547-838f-5175-bd07-c90ae7e629df",
+        "type": "HeatExchangerPermeation",
+        "name": "Heat exchanger",
+        "position": {
+          "x": 1740,
+          "y": 420
+        },
+        "inputs": [
+          {
+            "id": "85b1d547-838f-5175-bd07-c90ae7e629df-input-0",
+            "nodeId": "85b1d547-838f-5175-bd07-c90ae7e629df",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "85b1d547-838f-5175-bd07-c90ae7e629df-output-0",
+            "nodeId": "85b1d547-838f-5175-bd07-c90ae7e629df",
+            "name": "inventory",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "85b1d547-838f-5175-bd07-c90ae7e629df-output-1",
+            "nodeId": "85b1d547-838f-5175-bd07-c90ae7e629df",
+            "name": "permeated",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "85b1d547-838f-5175-bd07-c90ae7e629df-output-2",
+            "nodeId": "85b1d547-838f-5175-bd07-c90ae7e629df",
+            "name": "returned",
+            "direction": "output",
+            "index": 2,
+            "color": "#969696"
+          },
+          {
+            "id": "85b1d547-838f-5175-bd07-c90ae7e629df-output-3",
+            "nodeId": "85b1d547-838f-5175-bd07-c90ae7e629df",
+            "name": "loss",
+            "direction": "output",
+            "index": 3,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "tau": "tau_hx",
+          "permeation_fraction": "0.0"
+        }
+      },
+      {
+        "id": "0cda135f-1be7-526e-b95c-f9394c5cce73",
+        "type": "FusionChamberPump",
+        "name": "Vacuum pump",
+        "position": {
+          "x": 640,
+          "y": 600
+        },
+        "inputs": [
+          {
+            "id": "0cda135f-1be7-526e-b95c-f9394c5cce73-input-0",
+            "nodeId": "0cda135f-1be7-526e-b95c-f9394c5cce73",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "0cda135f-1be7-526e-b95c-f9394c5cce73-output-0",
+            "nodeId": "0cda135f-1be7-526e-b95c-f9394c5cce73",
+            "name": "inventory",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "0cda135f-1be7-526e-b95c-f9394c5cce73-output-1",
+            "nodeId": "0cda135f-1be7-526e-b95c-f9394c5cce73",
+            "name": "recycled",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "0cda135f-1be7-526e-b95c-f9394c5cce73-output-2",
+            "nodeId": "0cda135f-1be7-526e-b95c-f9394c5cce73",
+            "name": "exhaust",
+            "direction": "output",
+            "index": 2,
+            "color": "#969696"
+          },
+          {
+            "id": "0cda135f-1be7-526e-b95c-f9394c5cce73-output-3",
+            "nodeId": "0cda135f-1be7-526e-b95c-f9394c5cce73",
+            "name": "loss",
+            "direction": "output",
+            "index": 3,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "tau": "tau_vp",
+          "dir_fraction": "f_dir"
+        }
+      },
+      {
+        "id": "4dea90da-c9cd-56ab-806c-60436cd487aa",
+        "type": "TokamakExhaustProcessing",
+        "name": "Fuel cleanup",
+        "position": {
+          "x": 860,
+          "y": 560
+        },
+        "inputs": [
+          {
+            "id": "4dea90da-c9cd-56ab-806c-60436cd487aa-input-0",
+            "nodeId": "4dea90da-c9cd-56ab-806c-60436cd487aa",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "4dea90da-c9cd-56ab-806c-60436cd487aa-output-0",
+            "nodeId": "4dea90da-c9cd-56ab-806c-60436cd487aa",
+            "name": "inventory",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "4dea90da-c9cd-56ab-806c-60436cd487aa-output-1",
+            "nodeId": "4dea90da-c9cd-56ab-806c-60436cd487aa",
+            "name": "outflow",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "4dea90da-c9cd-56ab-806c-60436cd487aa-output-2",
+            "nodeId": "4dea90da-c9cd-56ab-806c-60436cd487aa",
+            "name": "loss",
+            "direction": "output",
+            "index": 2,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "tau": "tau_fc"
+        }
+      },
+      {
+        "id": "ff86aba0-a8c1-595f-bbf1-90c6c6ab8c7b",
+        "type": "IsotopeSeparationSystem",
+        "name": "Isotope separation",
+        "position": {
+          "x": 1080,
+          "y": 680
+        },
+        "inputs": [
+          {
+            "id": "ff86aba0-a8c1-595f-bbf1-90c6c6ab8c7b-input-0",
+            "nodeId": "ff86aba0-a8c1-595f-bbf1-90c6c6ab8c7b",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "ff86aba0-a8c1-595f-bbf1-90c6c6ab8c7b-input-1",
+            "nodeId": "ff86aba0-a8c1-595f-bbf1-90c6c6ab8c7b",
+            "name": "in 1",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "ff86aba0-a8c1-595f-bbf1-90c6c6ab8c7b-output-0",
+            "nodeId": "ff86aba0-a8c1-595f-bbf1-90c6c6ab8c7b",
+            "name": "inventory",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "ff86aba0-a8c1-595f-bbf1-90c6c6ab8c7b-output-1",
+            "nodeId": "ff86aba0-a8c1-595f-bbf1-90c6c6ab8c7b",
+            "name": "product",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "ff86aba0-a8c1-595f-bbf1-90c6c6ab8c7b-output-2",
+            "nodeId": "ff86aba0-a8c1-595f-bbf1-90c6c6ab8c7b",
+            "name": "waste",
+            "direction": "output",
+            "index": 2,
+            "color": "#969696"
+          },
+          {
+            "id": "ff86aba0-a8c1-595f-bbf1-90c6c6ab8c7b-output-3",
+            "nodeId": "ff86aba0-a8c1-595f-bbf1-90c6c6ab8c7b",
+            "name": "loss",
+            "direction": "output",
+            "index": 3,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "tau": "tau_iss",
+          "waste_fraction": "f_iss_ds"
+        }
+      },
+      {
+        "id": "c90aba70-e769-5d83-aa3f-eb6843f3fa47",
+        "type": "DetritiationSystem",
+        "name": "Detritiation",
+        "position": {
+          "x": 1300,
+          "y": 600
+        },
+        "inputs": [
+          {
+            "id": "c90aba70-e769-5d83-aa3f-eb6843f3fa47-input-0",
+            "nodeId": "c90aba70-e769-5d83-aa3f-eb6843f3fa47",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "c90aba70-e769-5d83-aa3f-eb6843f3fa47-output-0",
+            "nodeId": "c90aba70-e769-5d83-aa3f-eb6843f3fa47",
+            "name": "inventory",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "c90aba70-e769-5d83-aa3f-eb6843f3fa47-output-1",
+            "nodeId": "c90aba70-e769-5d83-aa3f-eb6843f3fa47",
+            "name": "outflow",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "c90aba70-e769-5d83-aa3f-eb6843f3fa47-output-2",
+            "nodeId": "c90aba70-e769-5d83-aa3f-eb6843f3fa47",
+            "name": "loss",
+            "direction": "output",
+            "index": 2,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "tau": "tau_ds"
+        }
+      },
+      {
+        "id": "6318f7d3-a5ad-59e4-9af0-e44fe1d3a24a",
+        "type": "FuelCycleComponent",
+        "name": "Membrane",
+        "position": {
+          "x": 1740,
+          "y": 560
+        },
+        "inputs": [
+          {
+            "id": "6318f7d3-a5ad-59e4-9af0-e44fe1d3a24a-input-0",
+            "nodeId": "6318f7d3-a5ad-59e4-9af0-e44fe1d3a24a",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "6318f7d3-a5ad-59e4-9af0-e44fe1d3a24a-output-0",
+            "nodeId": "6318f7d3-a5ad-59e4-9af0-e44fe1d3a24a",
+            "name": "inventory",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "6318f7d3-a5ad-59e4-9af0-e44fe1d3a24a-output-1",
+            "nodeId": "6318f7d3-a5ad-59e4-9af0-e44fe1d3a24a",
+            "name": "outflow",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "6318f7d3-a5ad-59e4-9af0-e44fe1d3a24a-output-2",
+            "nodeId": "6318f7d3-a5ad-59e4-9af0-e44fe1d3a24a",
+            "name": "loss",
+            "direction": "output",
+            "index": 2,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "tau": "tau_mem"
+        }
+      },
+      {
+        "id": "4cf32387-e686-5301-b3ef-caa678b8ee9f",
+        "type": "StorageAndManagement",
+        "name": "Storage",
+        "position": {
+          "x": 1960,
+          "y": 480
+        },
+        "inputs": [
+          {
+            "id": "4cf32387-e686-5301-b3ef-caa678b8ee9f-input-0",
+            "nodeId": "4cf32387-e686-5301-b3ef-caa678b8ee9f",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "4cf32387-e686-5301-b3ef-caa678b8ee9f-input-1",
+            "nodeId": "4cf32387-e686-5301-b3ef-caa678b8ee9f",
+            "name": "in 1",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "4cf32387-e686-5301-b3ef-caa678b8ee9f-input-2",
+            "nodeId": "4cf32387-e686-5301-b3ef-caa678b8ee9f",
+            "name": "in 2",
+            "direction": "input",
+            "index": 2,
+            "color": "#969696"
+          },
+          {
+            "id": "4cf32387-e686-5301-b3ef-caa678b8ee9f-input-3",
+            "nodeId": "4cf32387-e686-5301-b3ef-caa678b8ee9f",
+            "name": "in 3",
+            "direction": "input",
+            "index": 3,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "4cf32387-e686-5301-b3ef-caa678b8ee9f-output-0",
+            "nodeId": "4cf32387-e686-5301-b3ef-caa678b8ee9f",
+            "name": "inventory",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "4cf32387-e686-5301-b3ef-caa678b8ee9f-output-1",
+            "nodeId": "4cf32387-e686-5301-b3ef-caa678b8ee9f",
+            "name": "loss",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "initial_value": "startup_inventory"
+        }
+      },
+      {
+        "id": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+        "type": "Scope",
+        "name": "Inventories",
+        "position": {
+          "x": 2180,
+          "y": 480
+        },
+        "inputs": [
+          {
+            "id": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4-input-0",
+            "nodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+            "name": "Breeding zone",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4-input-1",
+            "nodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+            "name": "First wall",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4-input-2",
+            "nodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+            "name": "Divertor",
+            "direction": "input",
+            "index": 2,
+            "color": "#969696"
+          },
+          {
+            "id": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4-input-3",
+            "nodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+            "name": "Heat exchanger",
+            "direction": "input",
+            "index": 3,
+            "color": "#969696"
+          },
+          {
+            "id": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4-input-4",
+            "nodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+            "name": "Vacuum pump",
+            "direction": "input",
+            "index": 4,
+            "color": "#969696"
+          },
+          {
+            "id": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4-input-5",
+            "nodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+            "name": "Fuel cleanup",
+            "direction": "input",
+            "index": 5,
+            "color": "#969696"
+          },
+          {
+            "id": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4-input-6",
+            "nodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+            "name": "Isotope separation",
+            "direction": "input",
+            "index": 6,
+            "color": "#969696"
+          },
+          {
+            "id": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4-input-7",
+            "nodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+            "name": "Detritiation",
+            "direction": "input",
+            "index": 7,
+            "color": "#969696"
+          },
+          {
+            "id": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4-input-8",
+            "nodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+            "name": "Membrane",
+            "direction": "input",
+            "index": 8,
+            "color": "#969696"
+          },
+          {
+            "id": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4-input-9",
+            "nodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+            "name": "Storage",
+            "direction": "input",
+            "index": 9,
+            "color": "#969696"
+          },
+          {
+            "id": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4-input-10",
+            "nodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+            "name": "extraction efficiency",
+            "direction": "input",
+            "index": 10,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [],
+        "params": {
+          "labels": "[\"Breeding zone\", \"First wall\", \"Divertor\", \"Heat exchanger\", \"Vacuum pump\", \"Fuel cleanup\", \"Isotope separation\", \"Detritiation\", \"Membrane\", \"Storage\", \"extraction efficiency\"]"
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f2f6a859-4d07-57b1-a7d0-3ebd592c6fdc",
+        "sourceNodeId": "5767e994-950e-5dff-88c7-573711e7aba0",
+        "sourcePortIndex": 0,
+        "targetNodeId": "7179f3e9-8401-5e48-b85c-ace3268387f1",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "e6b0e767-c016-5e39-bd7a-6e29d932a4a7",
+        "sourceNodeId": "5767e994-950e-5dff-88c7-573711e7aba0",
+        "sourcePortIndex": 0,
+        "targetNodeId": "d8bbe0fe-0c03-5ce8-a023-106000710ac5",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "b4c810de-ead1-5deb-8596-245bb639fa45",
+        "sourceNodeId": "5767e994-950e-5dff-88c7-573711e7aba0",
+        "sourcePortIndex": 0,
+        "targetNodeId": "ad41739c-7c8f-59e2-9c49-d2922279adcf",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "64fe200b-5491-574a-ba67-69a61e6a0aa3",
+        "sourceNodeId": "5767e994-950e-5dff-88c7-573711e7aba0",
+        "sourcePortIndex": 0,
+        "targetNodeId": "94bfa094-e924-52a1-bdec-8807276fdc83",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "372e5f9a-faf8-5406-8017-f8e00620857b",
+        "sourceNodeId": "5767e994-950e-5dff-88c7-573711e7aba0",
+        "sourcePortIndex": 0,
+        "targetNodeId": "dc0b78a3-ae0c-5084-8105-943714b04cca",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "1f975e99-4e2c-5e6c-992d-2d453a87a714",
+        "sourceNodeId": "d8bbe0fe-0c03-5ce8-a023-106000710ac5",
+        "sourcePortIndex": 0,
+        "targetNodeId": "d1f9492f-7ead-5cef-a1ee-581118b54bfd",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "f6a4cb4e-91a0-5eba-99d0-ad859120d5bc",
+        "sourceNodeId": "ad41739c-7c8f-59e2-9c49-d2922279adcf",
+        "sourcePortIndex": 0,
+        "targetNodeId": "8a590f78-edef-564a-b4cf-62713267eb90",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "fa868b2e-9ea5-52b6-9ed6-0df4ba7262e6",
+        "sourceNodeId": "94bfa094-e924-52a1-bdec-8807276fdc83",
+        "sourcePortIndex": 0,
+        "targetNodeId": "dd398811-3c85-5efd-bca1-56043f048d8b",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "4402962c-ea87-5711-b886-00a2febaa31c",
+        "sourceNodeId": "dc0b78a3-ae0c-5084-8105-943714b04cca",
+        "sourcePortIndex": 0,
+        "targetNodeId": "0cda135f-1be7-526e-b95c-f9394c5cce73",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "b4c15fce-aa76-5e8d-871b-204d3fe7c98d",
+        "sourceNodeId": "7179f3e9-8401-5e48-b85c-ace3268387f1",
+        "sourcePortIndex": 0,
+        "targetNodeId": "4cf32387-e686-5301-b3ef-caa678b8ee9f",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "fc5d52ed-aa01-5778-8cb1-baee2d1560e2",
+        "sourceNodeId": "d1f9492f-7ead-5cef-a1ee-581118b54bfd",
+        "sourcePortIndex": 1,
+        "targetNodeId": "4fb9a2db-e65e-5e1b-9a7c-bbb69e9376b9",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "021d40fb-181d-5e21-bd1c-dd411cbf2be0",
+        "sourceNodeId": "4fb9a2db-e65e-5e1b-9a7c-bbb69e9376b9",
+        "sourcePortIndex": 0,
+        "targetNodeId": "e9bae43d-c785-5482-87e2-e21f1243fcc2",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "f0159141-b185-5cee-9a7d-54e5c60b2a02",
+        "sourceNodeId": "5ead7c4b-b4c7-543f-949e-9b2673387a7d",
+        "sourcePortIndex": 0,
+        "targetNodeId": "e9bae43d-c785-5482-87e2-e21f1243fcc2",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "342d207b-b915-557d-a92d-6fbc45cdff6c",
+        "sourceNodeId": "b7726035-a347-5d5a-8151-c8f51683f991",
+        "sourcePortIndex": 0,
+        "targetNodeId": "e9bae43d-c785-5482-87e2-e21f1243fcc2",
+        "targetPortIndex": 2
+      },
+      {
+        "id": "223b6f89-6c9c-569b-8d5f-55eb2fa331f7",
+        "sourceNodeId": "0d5a73f6-d483-5925-9b2e-66321dfdc819",
+        "sourcePortIndex": 0,
+        "targetNodeId": "e9bae43d-c785-5482-87e2-e21f1243fcc2",
+        "targetPortIndex": 3
+      },
+      {
+        "id": "7ed6651c-8503-511f-b1aa-260deea6cbb2",
+        "sourceNodeId": "e9bae43d-c785-5482-87e2-e21f1243fcc2",
+        "sourcePortIndex": 7,
+        "targetNodeId": "1805fd43-827f-51f0-9a93-c752ed8fba1e",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "4769ac89-9bca-5e18-9ac2-6a5bffa4467f",
+        "sourceNodeId": "e9bae43d-c785-5482-87e2-e21f1243fcc2",
+        "sourcePortIndex": 6,
+        "targetNodeId": "e1c6e8c4-52ad-595b-bc9c-0f7797ce6b06",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "f9f3b5eb-50f3-571a-82a6-a5cc46c94263",
+        "sourceNodeId": "1805fd43-827f-51f0-9a93-c752ed8fba1e",
+        "sourcePortIndex": 0,
+        "targetNodeId": "6318f7d3-a5ad-59e4-9af0-e44fe1d3a24a",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "c0b50e5a-92f3-50f1-a419-012ec82d4335",
+        "sourceNodeId": "6318f7d3-a5ad-59e4-9af0-e44fe1d3a24a",
+        "sourcePortIndex": 1,
+        "targetNodeId": "4cf32387-e686-5301-b3ef-caa678b8ee9f",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "8fb055ad-ce6f-586a-bb20-2b0478ea6e76",
+        "sourceNodeId": "e1c6e8c4-52ad-595b-bc9c-0f7797ce6b06",
+        "sourcePortIndex": 0,
+        "targetNodeId": "85b1d547-838f-5175-bd07-c90ae7e629df",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "1fc990d2-6c15-56b2-9cb1-b4cdd6009335",
+        "sourceNodeId": "85b1d547-838f-5175-bd07-c90ae7e629df",
+        "sourcePortIndex": 2,
+        "targetNodeId": "d1f9492f-7ead-5cef-a1ee-581118b54bfd",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "9760ebee-db5a-5430-9b80-baa2acba3851",
+        "sourceNodeId": "8a590f78-edef-564a-b4cf-62713267eb90",
+        "sourcePortIndex": 1,
+        "targetNodeId": "d1f9492f-7ead-5cef-a1ee-581118b54bfd",
+        "targetPortIndex": 2
+      },
+      {
+        "id": "8ef8c766-3d12-5834-abbb-ed079ca5815d",
+        "sourceNodeId": "dd398811-3c85-5efd-bca1-56043f048d8b",
+        "sourcePortIndex": 1,
+        "targetNodeId": "d1f9492f-7ead-5cef-a1ee-581118b54bfd",
+        "targetPortIndex": 3
+      },
+      {
+        "id": "8e2a70e1-f516-5495-b32f-6c24b449ae0d",
+        "sourceNodeId": "0cda135f-1be7-526e-b95c-f9394c5cce73",
+        "sourcePortIndex": 1,
+        "targetNodeId": "4cf32387-e686-5301-b3ef-caa678b8ee9f",
+        "targetPortIndex": 2
+      },
+      {
+        "id": "686af267-5b42-5be9-967c-c4b48a810645",
+        "sourceNodeId": "0cda135f-1be7-526e-b95c-f9394c5cce73",
+        "sourcePortIndex": 2,
+        "targetNodeId": "4dea90da-c9cd-56ab-806c-60436cd487aa",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "6e03fedc-fc32-5177-a78a-b4a45371caca",
+        "sourceNodeId": "4dea90da-c9cd-56ab-806c-60436cd487aa",
+        "sourcePortIndex": 1,
+        "targetNodeId": "ff86aba0-a8c1-595f-bbf1-90c6c6ab8c7b",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "aa162cce-423e-5891-b888-d10bf0fd834a",
+        "sourceNodeId": "c90aba70-e769-5d83-aa3f-eb6843f3fa47",
+        "sourcePortIndex": 1,
+        "targetNodeId": "ff86aba0-a8c1-595f-bbf1-90c6c6ab8c7b",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "c97ba84a-e783-5016-9ead-33871ddc5a77",
+        "sourceNodeId": "ff86aba0-a8c1-595f-bbf1-90c6c6ab8c7b",
+        "sourcePortIndex": 1,
+        "targetNodeId": "4cf32387-e686-5301-b3ef-caa678b8ee9f",
+        "targetPortIndex": 3
+      },
+      {
+        "id": "6aa357bc-cb30-5117-a9b9-16aaadf0db28",
+        "sourceNodeId": "ff86aba0-a8c1-595f-bbf1-90c6c6ab8c7b",
+        "sourcePortIndex": 2,
+        "targetNodeId": "c90aba70-e769-5d83-aa3f-eb6843f3fa47",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "73d1f13c-0067-549d-9716-564d9b10fcbc",
+        "sourceNodeId": "e9bae43d-c785-5482-87e2-e21f1243fcc2",
+        "sourcePortIndex": 2,
+        "targetNodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+        "targetPortIndex": 10
+      },
+      {
+        "id": "5d85cabb-676c-536d-bdea-2bb3b015d732",
+        "sourceNodeId": "d1f9492f-7ead-5cef-a1ee-581118b54bfd",
+        "sourcePortIndex": 0,
+        "targetNodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "197d49f0-6346-5ad9-a9a4-90f1aceccbee",
+        "sourceNodeId": "8a590f78-edef-564a-b4cf-62713267eb90",
+        "sourcePortIndex": 0,
+        "targetNodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "f8eb6838-04f1-5219-87de-f35c4dcbdc2c",
+        "sourceNodeId": "dd398811-3c85-5efd-bca1-56043f048d8b",
+        "sourcePortIndex": 0,
+        "targetNodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+        "targetPortIndex": 2
+      },
+      {
+        "id": "bc145cbf-507b-5600-9985-19dd1a93ee7b",
+        "sourceNodeId": "85b1d547-838f-5175-bd07-c90ae7e629df",
+        "sourcePortIndex": 0,
+        "targetNodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+        "targetPortIndex": 3
+      },
+      {
+        "id": "adcdbd83-bdec-532b-a5c3-9dd415f7c175",
+        "sourceNodeId": "0cda135f-1be7-526e-b95c-f9394c5cce73",
+        "sourcePortIndex": 0,
+        "targetNodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+        "targetPortIndex": 4
+      },
+      {
+        "id": "e2e8d3e7-9b90-5740-a84e-a0537d550497",
+        "sourceNodeId": "4dea90da-c9cd-56ab-806c-60436cd487aa",
+        "sourcePortIndex": 0,
+        "targetNodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+        "targetPortIndex": 5
+      },
+      {
+        "id": "53183949-a1ed-5e4e-9ddb-e66287db076c",
+        "sourceNodeId": "ff86aba0-a8c1-595f-bbf1-90c6c6ab8c7b",
+        "sourcePortIndex": 0,
+        "targetNodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+        "targetPortIndex": 6
+      },
+      {
+        "id": "565c032b-baaf-53c8-9239-6488bb1dc05d",
+        "sourceNodeId": "c90aba70-e769-5d83-aa3f-eb6843f3fa47",
+        "sourcePortIndex": 0,
+        "targetNodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+        "targetPortIndex": 7
+      },
+      {
+        "id": "74be7142-602f-587e-bd42-a3d676efd8f3",
+        "sourceNodeId": "6318f7d3-a5ad-59e4-9af0-e44fe1d3a24a",
+        "sourcePortIndex": 0,
+        "targetNodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+        "targetPortIndex": 8
+      },
+      {
+        "id": "35e024b2-d5e4-50d2-9c36-f6ffb8cc3f68",
+        "sourceNodeId": "4cf32387-e686-5301-b3ef-caa678b8ee9f",
+        "sourcePortIndex": 0,
+        "targetNodeId": "7f186fde-9e7a-5431-8b8e-4a18f7717fc4",
+        "targetPortIndex": 9
+      }
+    ],
+    "annotations": [
+      {
+        "id": "5dc8b2bb-7ad1-5f18-89f4-8e5d6f37137a",
+        "position": {
+          "x": 200,
+          "y": 40
+        },
+        "content": "# The ARC fuel cycle with a bubble column\n\nThe ARC fuel cycle with the tritium extraction replaced by the bubble column GasLiquidContactor, as in Delaporte-Mathurin et al. (2026, arXiv:2603.25751). The column solves a boundary value problem at each evaluation, so the ten days take minutes. Inventories in kg. The parameters are in the code editor (E).",
+        "width": 640,
+        "height": 120
+      }
+    ]
+  },
+  "events": [],
+  "codeContext": {
+    "code": "HOUR = 3600.0\nDAY = 24 * HOUR\n\n# residence times [s]\ntau_bz = 1.25 * HOUR  # breeding zone\ntau_fw = 1000.0  # first wall\ntau_div = 1000.0  # divertor\ntau_hx = 1000.0  # heat exchanger\ntau_vp = 600.0  # vacuum pump\ntau_fc = 0.3 * HOUR  # fuel cleanup\ntau_iss = 3 * HOUR  # isotope separation\ntau_ds = 1 * HOUR  # detritiation system\ntau_mem = 100.0  # membrane\n\n# flow fractions [-]\nf_p_fw = 1e-4  # plasma exhaust to first wall\nf_p_div = 1e-4  # plasma exhaust to divertor\nf_iss_ds = 0.1  # isotope separation to detritiation\nf_dir = 0.3  # direct internal recycling, vacuum pump to storage\n\n# plasma\nburn_rate = 9.3e-7  # tritium burn rate [kg/s]\ntbe = 0.02  # tritium burn efficiency [-]\ntbr = 1.05  # tritium breeding ratio [-]\npulse_period = 1800.0  # [s]\navailability = 0.7  # fraction of each period with plasma [-]\n\nstartup_inventory = 1.14  # tritium in the storage at the start [kg]\nbz_initial = 1e-4  # tritium in the breeding zone at the start [kg]\n\n# bubble column\nL = 3.0  # height [m]\nD = 0.5  # diameter [m]\nT = 623.0  # temperature [K]\nP_in = 5e5  # gas inlet pressure [Pa]\nflow_l = 560.0  # liquid flow [kg/s]\nflow_g = 0.19  # purge gas flow [mol/s]\nrho_l = 10.45e3 * (1 - 1.61e-4 * T)  # liquid density [kg/m3]\nM_T = 3.01605e-3  # molar mass of tritium [kg/mol]\n\nduration = 10 * DAY"
+  },
+  "simulationSettings": {
+    "duration": "duration",
+    "dt": "0.02",
+    "solver": "RKBS32",
+    "adaptive": true,
+    "atol": "1e-8",
+    "rtol": "1e-4",
+    "ftol": "1e-10",
+    "dt_min": "1e-16",
+    "dt_max": null,
+    "ghostTraces": 0,
+    "plotResults": true
+  },
+  "requiredToolboxes": [
+    {
+      "id": "pathsim-fusion",
+      "displayName": "pathsim-fusion",
+      "source": {
+        "type": "pypi",
+        "pkg": "pathsim-fusion"
+      },
+      "importPath": "pathsim_fusion"
+    }
+  ]
+}

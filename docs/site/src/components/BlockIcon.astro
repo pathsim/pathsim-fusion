@@ -1,0 +1,12 @@
+---
+// The icon of a block, inlined so it takes the text colour and can be animated.
+import { iconSvg } from '../lib/icon.mjs';
+
+interface Props {
+  name: string;
+  size?: number;
+}
+const { name, size = 72 } = Astro.props;
+const svg = iconSvg(name);
+---
+{svg && <span class="block-icon" style={`width:${size}px`} set:html={svg} />}

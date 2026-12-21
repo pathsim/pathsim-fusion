@@ -34,8 +34,9 @@ class PlasmaFacingImplantation(Function):
 
         v^2 = \\alpha \\frac{1 + W}{W + \\alpha (\\gamma^2 + 1)}
 
-    with the transport parameter :math:`W` of [2]_, the effective depth ratio
-    :math:`\\alpha` and the surface ratio :math:`\\gamma`:
+    with the transport parameter :math:`W` of [2]_ (Eq. 29a of [1]_), the
+    effective depth ratio :math:`\\alpha` and the surface ratio
+    :math:`\\gamma`:
 
     .. math::
 
@@ -60,7 +61,10 @@ class PlasmaFacingImplantation(Function):
     The tritium permeated is :math:`v^2 u` and the tritium recycled
     :math:`(1 - v^2) u`. The inventory is the mobile tritium in the wall,
     :math:`F_t A x_0 \\bar{C}`, with :math:`\\bar{C}` the average over the
-    wall of the profile of Eq. 32 of [1]_ and :math:`C_R` from Eq. 33. Trapping
+    wall of the profile of Eq. 32 of [1]_ and :math:`C_R` from Eq. 33. Eq. 33
+    approximates Eq. 13 of [1]_ at :math:`x = R`, which has the factor
+    :math:`1 + W \\sqrt{1 - v^2}` in place of :math:`1 + W`; the two differ by
+    at most a fraction :math:`W v^2 / (1 + W)`. Trapping
     is not included (see ``PlasmaFacingTrapping``). The model is algebraic: the
     inventory follows the inflow at once, which is an own construction on top
     of the steady solution of [1]_, as is the inventory from the average of

@@ -1,0 +1,548 @@
+{
+  "version": "1.0.0",
+  "metadata": {
+    "created": "2026-12-09T00:00:00.000Z",
+    "modified": "2026-12-09T00:00:00.000Z",
+    "name": "fuel-cycle-basic",
+    "description": "Storage, plasma, breeding blanket and tritium extraction as residence time blocks of pathsim-fusion. Inventories in kg, times in seconds."
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "f1c59aa1-fc1c-593e-8dfb-f7ad9b93ba50",
+        "type": "Constant",
+        "name": "Fuelling",
+        "position": {
+          "x": 200,
+          "y": 320
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "f1c59aa1-fc1c-593e-8dfb-f7ad9b93ba50-output-0",
+            "nodeId": "f1c59aa1-fc1c-593e-8dfb-f7ad9b93ba50",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "value": "fuelling_rate"
+        }
+      },
+      {
+        "id": "e53ebe1f-4393-57b1-b0a4-0d6a8925a362",
+        "type": "Amplifier",
+        "name": "Withdrawal",
+        "position": {
+          "x": 420,
+          "y": 260
+        },
+        "inputs": [
+          {
+            "id": "e53ebe1f-4393-57b1-b0a4-0d6a8925a362-input-0",
+            "nodeId": "e53ebe1f-4393-57b1-b0a4-0d6a8925a362",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "e53ebe1f-4393-57b1-b0a4-0d6a8925a362-output-0",
+            "nodeId": "e53ebe1f-4393-57b1-b0a4-0d6a8925a362",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "gain": "-1.0"
+        }
+      },
+      {
+        "id": "b10e2943-6f9c-5518-a9c9-0afe4b6bc29d",
+        "type": "StorageAndManagement",
+        "name": "Storage",
+        "position": {
+          "x": 1520,
+          "y": 320
+        },
+        "inputs": [
+          {
+            "id": "b10e2943-6f9c-5518-a9c9-0afe4b6bc29d-input-0",
+            "nodeId": "b10e2943-6f9c-5518-a9c9-0afe4b6bc29d",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "b10e2943-6f9c-5518-a9c9-0afe4b6bc29d-input-1",
+            "nodeId": "b10e2943-6f9c-5518-a9c9-0afe4b6bc29d",
+            "name": "in 1",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "b10e2943-6f9c-5518-a9c9-0afe4b6bc29d-input-2",
+            "nodeId": "b10e2943-6f9c-5518-a9c9-0afe4b6bc29d",
+            "name": "in 2",
+            "direction": "input",
+            "index": 2,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "b10e2943-6f9c-5518-a9c9-0afe4b6bc29d-output-0",
+            "nodeId": "b10e2943-6f9c-5518-a9c9-0afe4b6bc29d",
+            "name": "inventory",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "b10e2943-6f9c-5518-a9c9-0afe4b6bc29d-output-1",
+            "nodeId": "b10e2943-6f9c-5518-a9c9-0afe4b6bc29d",
+            "name": "loss",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "initial_value": "startup_inventory",
+          "decay_constant": "decay_constant"
+        }
+      },
+      {
+        "id": "839e4e8e-29a3-5db0-8f45-2f229a4bb4c9",
+        "type": "Plasma",
+        "name": "Plasma",
+        "position": {
+          "x": 420,
+          "y": 360
+        },
+        "inputs": [
+          {
+            "id": "839e4e8e-29a3-5db0-8f45-2f229a4bb4c9-input-0",
+            "nodeId": "839e4e8e-29a3-5db0-8f45-2f229a4bb4c9",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "839e4e8e-29a3-5db0-8f45-2f229a4bb4c9-output-0",
+            "nodeId": "839e4e8e-29a3-5db0-8f45-2f229a4bb4c9",
+            "name": "inventory",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "839e4e8e-29a3-5db0-8f45-2f229a4bb4c9-output-1",
+            "nodeId": "839e4e8e-29a3-5db0-8f45-2f229a4bb4c9",
+            "name": "outflow",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "839e4e8e-29a3-5db0-8f45-2f229a4bb4c9-output-2",
+            "nodeId": "839e4e8e-29a3-5db0-8f45-2f229a4bb4c9",
+            "name": "loss",
+            "direction": "output",
+            "index": 2,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "tau": "tau_plasma",
+          "decay_constant": "decay_constant"
+        }
+      },
+      {
+        "id": "e6bb7da4-d51f-5e05-8368-9535b3005e28",
+        "type": "Splitter",
+        "name": "Burn",
+        "position": {
+          "x": 640,
+          "y": 320
+        },
+        "inputs": [
+          {
+            "id": "e6bb7da4-d51f-5e05-8368-9535b3005e28-input-0",
+            "nodeId": "e6bb7da4-d51f-5e05-8368-9535b3005e28",
+            "name": "in",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "e6bb7da4-d51f-5e05-8368-9535b3005e28-output-0",
+            "nodeId": "e6bb7da4-d51f-5e05-8368-9535b3005e28",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "e6bb7da4-d51f-5e05-8368-9535b3005e28-output-1",
+            "nodeId": "e6bb7da4-d51f-5e05-8368-9535b3005e28",
+            "name": "out 1",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "fractions": "[burn_fraction, 1 - burn_fraction]"
+        }
+      },
+      {
+        "id": "adfacc52-1000-5171-b0c8-75c4e262203e",
+        "type": "Amplifier",
+        "name": "Breeding",
+        "position": {
+          "x": 860,
+          "y": 320
+        },
+        "inputs": [
+          {
+            "id": "adfacc52-1000-5171-b0c8-75c4e262203e-input-0",
+            "nodeId": "adfacc52-1000-5171-b0c8-75c4e262203e",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "adfacc52-1000-5171-b0c8-75c4e262203e-output-0",
+            "nodeId": "adfacc52-1000-5171-b0c8-75c4e262203e",
+            "name": "out 0",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "gain": "tbr"
+        }
+      },
+      {
+        "id": "3316dc66-537d-5d25-8f26-4330e7240946",
+        "type": "BreedingBlanket",
+        "name": "Breeding blanket",
+        "position": {
+          "x": 1080,
+          "y": 320
+        },
+        "inputs": [
+          {
+            "id": "3316dc66-537d-5d25-8f26-4330e7240946-input-0",
+            "nodeId": "3316dc66-537d-5d25-8f26-4330e7240946",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "3316dc66-537d-5d25-8f26-4330e7240946-input-1",
+            "nodeId": "3316dc66-537d-5d25-8f26-4330e7240946",
+            "name": "in 1",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "3316dc66-537d-5d25-8f26-4330e7240946-output-0",
+            "nodeId": "3316dc66-537d-5d25-8f26-4330e7240946",
+            "name": "inventory",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "3316dc66-537d-5d25-8f26-4330e7240946-output-1",
+            "nodeId": "3316dc66-537d-5d25-8f26-4330e7240946",
+            "name": "outflow",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "3316dc66-537d-5d25-8f26-4330e7240946-output-2",
+            "nodeId": "3316dc66-537d-5d25-8f26-4330e7240946",
+            "name": "loss",
+            "direction": "output",
+            "index": 2,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "tau": "tau_blanket",
+          "decay_constant": "decay_constant"
+        }
+      },
+      {
+        "id": "e158a20c-8039-5610-8f81-573ce829cd4c",
+        "type": "TritiumExtractionSystem",
+        "name": "Tritium extraction",
+        "position": {
+          "x": 1300,
+          "y": 320
+        },
+        "inputs": [
+          {
+            "id": "e158a20c-8039-5610-8f81-573ce829cd4c-input-0",
+            "nodeId": "e158a20c-8039-5610-8f81-573ce829cd4c",
+            "name": "in 0",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "e158a20c-8039-5610-8f81-573ce829cd4c-output-0",
+            "nodeId": "e158a20c-8039-5610-8f81-573ce829cd4c",
+            "name": "inventory",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "e158a20c-8039-5610-8f81-573ce829cd4c-output-1",
+            "nodeId": "e158a20c-8039-5610-8f81-573ce829cd4c",
+            "name": "extracted",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "e158a20c-8039-5610-8f81-573ce829cd4c-output-2",
+            "nodeId": "e158a20c-8039-5610-8f81-573ce829cd4c",
+            "name": "residual",
+            "direction": "output",
+            "index": 2,
+            "color": "#969696"
+          },
+          {
+            "id": "e158a20c-8039-5610-8f81-573ce829cd4c-output-3",
+            "nodeId": "e158a20c-8039-5610-8f81-573ce829cd4c",
+            "name": "loss",
+            "direction": "output",
+            "index": 3,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "tau": "tau_extraction",
+          "efficiency": "efficiency",
+          "decay_constant": "decay_constant"
+        }
+      },
+      {
+        "id": "919cb40c-f278-55b9-90c8-d46f6418b1f0",
+        "type": "Scope",
+        "name": "Inventories",
+        "position": {
+          "x": 1740,
+          "y": 320
+        },
+        "inputs": [
+          {
+            "id": "919cb40c-f278-55b9-90c8-d46f6418b1f0-input-0",
+            "nodeId": "919cb40c-f278-55b9-90c8-d46f6418b1f0",
+            "name": "storage",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "919cb40c-f278-55b9-90c8-d46f6418b1f0-input-1",
+            "nodeId": "919cb40c-f278-55b9-90c8-d46f6418b1f0",
+            "name": "plasma",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "919cb40c-f278-55b9-90c8-d46f6418b1f0-input-2",
+            "nodeId": "919cb40c-f278-55b9-90c8-d46f6418b1f0",
+            "name": "blanket",
+            "direction": "input",
+            "index": 2,
+            "color": "#969696"
+          },
+          {
+            "id": "919cb40c-f278-55b9-90c8-d46f6418b1f0-input-3",
+            "nodeId": "919cb40c-f278-55b9-90c8-d46f6418b1f0",
+            "name": "extraction",
+            "direction": "input",
+            "index": 3,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [],
+        "params": {
+          "labels": "[\"storage\", \"plasma\", \"blanket\", \"extraction\"]"
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d2f5f0db-cee0-5ae5-bb8f-b5bab5b905ee",
+        "sourceNodeId": "f1c59aa1-fc1c-593e-8dfb-f7ad9b93ba50",
+        "sourcePortIndex": 0,
+        "targetNodeId": "839e4e8e-29a3-5db0-8f45-2f229a4bb4c9",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "71a065e2-209f-5e9d-9c65-06802dfc0958",
+        "sourceNodeId": "f1c59aa1-fc1c-593e-8dfb-f7ad9b93ba50",
+        "sourcePortIndex": 0,
+        "targetNodeId": "e53ebe1f-4393-57b1-b0a4-0d6a8925a362",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "3ea50d29-9c3d-59da-b456-32f0dc63f449",
+        "sourceNodeId": "e53ebe1f-4393-57b1-b0a4-0d6a8925a362",
+        "sourcePortIndex": 0,
+        "targetNodeId": "b10e2943-6f9c-5518-a9c9-0afe4b6bc29d",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "a9af8962-48e5-5c46-8582-9090cb6b1c61",
+        "sourceNodeId": "839e4e8e-29a3-5db0-8f45-2f229a4bb4c9",
+        "sourcePortIndex": 1,
+        "targetNodeId": "e6bb7da4-d51f-5e05-8368-9535b3005e28",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "ebfaf12b-bfea-565a-85a7-3003e95d1f12",
+        "sourceNodeId": "e6bb7da4-d51f-5e05-8368-9535b3005e28",
+        "sourcePortIndex": 0,
+        "targetNodeId": "adfacc52-1000-5171-b0c8-75c4e262203e",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "ddba58c3-25ab-59b3-8f89-9163fac56c81",
+        "sourceNodeId": "adfacc52-1000-5171-b0c8-75c4e262203e",
+        "sourcePortIndex": 0,
+        "targetNodeId": "3316dc66-537d-5d25-8f26-4330e7240946",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "0f4bc5e1-c8be-5b68-a7d1-d7625e0efd94",
+        "sourceNodeId": "e6bb7da4-d51f-5e05-8368-9535b3005e28",
+        "sourcePortIndex": 1,
+        "targetNodeId": "b10e2943-6f9c-5518-a9c9-0afe4b6bc29d",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "718d820c-1ec1-5f28-9228-d352158a7b9c",
+        "sourceNodeId": "3316dc66-537d-5d25-8f26-4330e7240946",
+        "sourcePortIndex": 1,
+        "targetNodeId": "e158a20c-8039-5610-8f81-573ce829cd4c",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "312eae26-e662-597a-96c0-c18313881e68",
+        "sourceNodeId": "e158a20c-8039-5610-8f81-573ce829cd4c",
+        "sourcePortIndex": 1,
+        "targetNodeId": "b10e2943-6f9c-5518-a9c9-0afe4b6bc29d",
+        "targetPortIndex": 2
+      },
+      {
+        "id": "023466c2-5ef1-5e1a-bd33-c9cd5f500ab6",
+        "sourceNodeId": "e158a20c-8039-5610-8f81-573ce829cd4c",
+        "sourcePortIndex": 2,
+        "targetNodeId": "3316dc66-537d-5d25-8f26-4330e7240946",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "7d04bc9d-3438-5a5b-b93a-537afc757dd7",
+        "sourceNodeId": "b10e2943-6f9c-5518-a9c9-0afe4b6bc29d",
+        "sourcePortIndex": 0,
+        "targetNodeId": "919cb40c-f278-55b9-90c8-d46f6418b1f0",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "fa9ffb6b-e2fb-5930-a940-b145967d3b3a",
+        "sourceNodeId": "839e4e8e-29a3-5db0-8f45-2f229a4bb4c9",
+        "sourcePortIndex": 0,
+        "targetNodeId": "919cb40c-f278-55b9-90c8-d46f6418b1f0",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "b90b01d2-2c3d-50af-87f8-f404743a8a86",
+        "sourceNodeId": "3316dc66-537d-5d25-8f26-4330e7240946",
+        "sourcePortIndex": 0,
+        "targetNodeId": "919cb40c-f278-55b9-90c8-d46f6418b1f0",
+        "targetPortIndex": 2
+      },
+      {
+        "id": "bea480a4-6ea4-593b-9ea9-8f1a8ef2d312",
+        "sourceNodeId": "e158a20c-8039-5610-8f81-573ce829cd4c",
+        "sourcePortIndex": 0,
+        "targetNodeId": "919cb40c-f278-55b9-90c8-d46f6418b1f0",
+        "targetPortIndex": 3
+      }
+    ],
+    "annotations": [
+      {
+        "id": "49b150db-c636-5663-9c7a-43995e6004bc",
+        "position": {
+          "x": 200,
+          "y": 40
+        },
+        "content": "# A minimal tritium fuel cycle\n\nStorage, plasma, breeding blanket and tritium extraction as residence time blocks of pathsim-fusion. Inventories in kg, times in seconds. The parameters are in the code editor (E).",
+        "width": 640,
+        "height": 120
+      }
+    ]
+  },
+  "events": [],
+  "codeContext": {
+    "code": "HOUR = 3600.0\nDAY = 24 * HOUR\n\nfuelling_rate = 4.5e-5  # tritium injected into the plasma [kg/s]\nburn_fraction = 0.02  # fraction of the injected tritium that is burnt [-]\ntbr = 1.07  # tritium breeding ratio [-]\nefficiency = 0.95  # extraction efficiency [-]\n\ntau_plasma = 0.5 * HOUR\ntau_blanket = 1.25 * HOUR\ntau_extraction = 24 * HOUR\n\ndecay_constant = 1.78e-9  # tritium decay constant [1/s]\nstartup_inventory = 1.0  # tritium in the storage at the start [kg]"
+  },
+  "simulationSettings": {
+    "duration": "30 * DAY",
+    "dt": "1.0",
+    "solver": "RKCK54",
+    "adaptive": true,
+    "atol": "1e-10",
+    "rtol": "1e-6",
+    "ftol": "1e-10",
+    "dt_min": "1e-16",
+    "dt_max": null,
+    "ghostTraces": 0,
+    "plotResults": true
+  },
+  "requiredToolboxes": [
+    {
+      "id": "pathsim-fusion",
+      "displayName": "pathsim-fusion",
+      "source": {
+        "type": "pypi",
+        "pkg": "pathsim-fusion"
+      },
+      "importPath": "pathsim_fusion"
+    }
+  ]
+}

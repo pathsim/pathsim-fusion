@@ -1,0 +1,60 @@
+<script lang="ts">
+  import Drawer from '../lib/ui/Drawer.svelte';
+  import Sidebar from '../lib/ui/Sidebar.svelte';
+  import type { navigation } from '../lib/navigation';
+  import Header from '../lib/ui/Header.svelte';
+  import Tooltip, { tooltip } from '../lib/ui/Tooltip.svelte';
+  import { API_DOCS, PATHVIEW, REPO } from '../lib/url';
+
+  let { root, sections, active, groups }: ReturnType<typeof navigation> = $props();
+  const links = [
+    { href: 'https://pathsim.org/', icon: 'home', label: 'PathSim' },
+    { href: API_DOCS, icon: 'book', label: 'Docs' },
+    { href: PATHVIEW, icon: 'play', label: 'Editor' },
+    { href: REPO, icon: 'github', label: 'GitHub' }
+  ];
+  // The drawer combines the header and sidebar without repeating overview links.
+  let drawer = $derived([
+    { items: sections },
+    ...groups.map(({ title, items }) => ({
+      title, items: items.filter((item) => !sections.some((section) => section.href === item.href)),
+    })).filter((group) => group.items.length),
+  ]);
+  let open = $state(false);
+</script>
+
+<svelte:window onresize={() => { if (window.matchMedia('(min-width: 769px)').matches) open = false; }} />
+
+<Tooltip />
+<Header brand={{ href: root, label: 'Fusion', icon: 'atom' }}
+  {links} onMenuClick={() => open = true} menuOpen={open}>
+  <nav aria-label="Sections">
+    {#each sections as section}
+      <a class="pill" href={section.href} aria-current={active?.href === section.href ? 'location' : undefined}
+        use:tooltip={section.label}><span>{section.label}</span></a>
+    {/each}
+  </nav>
+</Header>
+
+{#if open}
+  <Drawer title="Navigation" onClose={() => open = false}>
+    <Sidebar label="Navigation" groups={drawer} />
+  </Drawer>
+{/if}
+
+<style>
+  nav {
+    display: flex;
+    gap: var(--space-xs);
+  }
+
+  a {
+    --pill-surface: var(--surface);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 768px) {
+    nav { display: none; }
+  }
+</style>

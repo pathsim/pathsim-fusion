@@ -1,0 +1,350 @@
+{
+  "version": "1.0.0",
+  "metadata": {
+    "created": "2026-12-09T00:00:00.000Z",
+    "modified": "2026-12-09T00:00:00.000Z",
+    "name": "shaft-generator",
+    "description": "ShaftGenerator at full turbine power. The electrical load falls to the house load at 1 s and the shaft accelerates, the faster the smaller its inertia constant H. Frequency in Hz."
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "bab54295-a187-5b64-9fc5-acab8e05ee1d",
+        "type": "Constant",
+        "name": "Turbine power",
+        "position": {
+          "x": 200,
+          "y": 340
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "bab54295-a187-5b64-9fc5-acab8e05ee1d-output-0",
+            "nodeId": "bab54295-a187-5b64-9fc5-acab8e05ee1d",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "value": "S_base"
+        }
+      },
+      {
+        "id": "bdf79abf-1407-574d-b21a-d820eef51343",
+        "type": "Source",
+        "name": "Electrical load",
+        "position": {
+          "x": 200,
+          "y": 420
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "bdf79abf-1407-574d-b21a-d820eef51343-output-0",
+            "nodeId": "bdf79abf-1407-574d-b21a-d820eef51343",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "func": "lambda t: S_base if t < 1.0 else P_house"
+        }
+      },
+      {
+        "id": "7b5b5700-82a7-57ce-a9ef-e254cac8d981",
+        "type": "ShaftGenerator",
+        "name": "Shaft H2",
+        "position": {
+          "x": 420,
+          "y": 280
+        },
+        "inputs": [
+          {
+            "id": "7b5b5700-82a7-57ce-a9ef-e254cac8d981-input-0",
+            "nodeId": "7b5b5700-82a7-57ce-a9ef-e254cac8d981",
+            "name": "P_m",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "7b5b5700-82a7-57ce-a9ef-e254cac8d981-input-1",
+            "nodeId": "7b5b5700-82a7-57ce-a9ef-e254cac8d981",
+            "name": "P_e",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7b5b5700-82a7-57ce-a9ef-e254cac8d981-output-0",
+            "nodeId": "7b5b5700-82a7-57ce-a9ef-e254cac8d981",
+            "name": "omega",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "7b5b5700-82a7-57ce-a9ef-e254cac8d981-output-1",
+            "nodeId": "7b5b5700-82a7-57ce-a9ef-e254cac8d981",
+            "name": "f",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "H": "2.0",
+          "S_base": "S_base"
+        }
+      },
+      {
+        "id": "9fbe0435-fd4f-5d6d-ba2f-6ec59565141d",
+        "type": "ShaftGenerator",
+        "name": "Shaft H4",
+        "position": {
+          "x": 420,
+          "y": 380
+        },
+        "inputs": [
+          {
+            "id": "9fbe0435-fd4f-5d6d-ba2f-6ec59565141d-input-0",
+            "nodeId": "9fbe0435-fd4f-5d6d-ba2f-6ec59565141d",
+            "name": "P_m",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "9fbe0435-fd4f-5d6d-ba2f-6ec59565141d-input-1",
+            "nodeId": "9fbe0435-fd4f-5d6d-ba2f-6ec59565141d",
+            "name": "P_e",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "9fbe0435-fd4f-5d6d-ba2f-6ec59565141d-output-0",
+            "nodeId": "9fbe0435-fd4f-5d6d-ba2f-6ec59565141d",
+            "name": "omega",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "9fbe0435-fd4f-5d6d-ba2f-6ec59565141d-output-1",
+            "nodeId": "9fbe0435-fd4f-5d6d-ba2f-6ec59565141d",
+            "name": "f",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "H": "4.0",
+          "S_base": "S_base"
+        }
+      },
+      {
+        "id": "ab68aa5d-c62d-5cfc-95bb-d5a8879064cc",
+        "type": "ShaftGenerator",
+        "name": "Shaft H8",
+        "position": {
+          "x": 420,
+          "y": 480
+        },
+        "inputs": [
+          {
+            "id": "ab68aa5d-c62d-5cfc-95bb-d5a8879064cc-input-0",
+            "nodeId": "ab68aa5d-c62d-5cfc-95bb-d5a8879064cc",
+            "name": "P_m",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "ab68aa5d-c62d-5cfc-95bb-d5a8879064cc-input-1",
+            "nodeId": "ab68aa5d-c62d-5cfc-95bb-d5a8879064cc",
+            "name": "P_e",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "ab68aa5d-c62d-5cfc-95bb-d5a8879064cc-output-0",
+            "nodeId": "ab68aa5d-c62d-5cfc-95bb-d5a8879064cc",
+            "name": "omega",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "ab68aa5d-c62d-5cfc-95bb-d5a8879064cc-output-1",
+            "nodeId": "ab68aa5d-c62d-5cfc-95bb-d5a8879064cc",
+            "name": "f",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "H": "8.0",
+          "S_base": "S_base"
+        }
+      },
+      {
+        "id": "8c952819-4793-5f92-89ed-3857df5f90be",
+        "type": "Scope",
+        "name": "Frequency",
+        "position": {
+          "x": 640,
+          "y": 380
+        },
+        "inputs": [
+          {
+            "id": "8c952819-4793-5f92-89ed-3857df5f90be-input-0",
+            "nodeId": "8c952819-4793-5f92-89ed-3857df5f90be",
+            "name": "H = 2 s",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "8c952819-4793-5f92-89ed-3857df5f90be-input-1",
+            "nodeId": "8c952819-4793-5f92-89ed-3857df5f90be",
+            "name": "H = 4 s",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "8c952819-4793-5f92-89ed-3857df5f90be-input-2",
+            "nodeId": "8c952819-4793-5f92-89ed-3857df5f90be",
+            "name": "H = 8 s",
+            "direction": "input",
+            "index": 2,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [],
+        "params": {
+          "labels": "[\"H = 2 s\", \"H = 4 s\", \"H = 8 s\"]"
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "8d26908d-6a08-5ae8-be89-56122f39f949",
+        "sourceNodeId": "bab54295-a187-5b64-9fc5-acab8e05ee1d",
+        "sourcePortIndex": 0,
+        "targetNodeId": "7b5b5700-82a7-57ce-a9ef-e254cac8d981",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "d1b0253a-2916-5ee6-a2ee-8f9fb7597a99",
+        "sourceNodeId": "bdf79abf-1407-574d-b21a-d820eef51343",
+        "sourcePortIndex": 0,
+        "targetNodeId": "7b5b5700-82a7-57ce-a9ef-e254cac8d981",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "49cfde1d-29df-5d62-92cb-465b87ef14cb",
+        "sourceNodeId": "7b5b5700-82a7-57ce-a9ef-e254cac8d981",
+        "sourcePortIndex": 1,
+        "targetNodeId": "8c952819-4793-5f92-89ed-3857df5f90be",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "a7e8be49-76d6-558a-b1ff-0b84abe38bf7",
+        "sourceNodeId": "bab54295-a187-5b64-9fc5-acab8e05ee1d",
+        "sourcePortIndex": 0,
+        "targetNodeId": "9fbe0435-fd4f-5d6d-ba2f-6ec59565141d",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "e2bf07a2-d5f5-5ba2-a793-9c06f06baa90",
+        "sourceNodeId": "bdf79abf-1407-574d-b21a-d820eef51343",
+        "sourcePortIndex": 0,
+        "targetNodeId": "9fbe0435-fd4f-5d6d-ba2f-6ec59565141d",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "db719b77-8b2f-59f4-a539-09c3ebc392fd",
+        "sourceNodeId": "9fbe0435-fd4f-5d6d-ba2f-6ec59565141d",
+        "sourcePortIndex": 1,
+        "targetNodeId": "8c952819-4793-5f92-89ed-3857df5f90be",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "c53b0bb5-f917-5406-92d3-5758e2c775d2",
+        "sourceNodeId": "bab54295-a187-5b64-9fc5-acab8e05ee1d",
+        "sourcePortIndex": 0,
+        "targetNodeId": "ab68aa5d-c62d-5cfc-95bb-d5a8879064cc",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "17f5bcc0-58d5-57af-871f-409c841f1a29",
+        "sourceNodeId": "bdf79abf-1407-574d-b21a-d820eef51343",
+        "sourcePortIndex": 0,
+        "targetNodeId": "ab68aa5d-c62d-5cfc-95bb-d5a8879064cc",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "c9bc7f77-3fdb-5f06-8a3b-21dc833e677a",
+        "sourceNodeId": "ab68aa5d-c62d-5cfc-95bb-d5a8879064cc",
+        "sourcePortIndex": 1,
+        "targetNodeId": "8c952819-4793-5f92-89ed-3857df5f90be",
+        "targetPortIndex": 2
+      }
+    ],
+    "annotations": [
+      {
+        "id": "43cb4494-4607-55a1-ad31-f517952f44dc",
+        "position": {
+          "x": 200,
+          "y": 40
+        },
+        "content": "# Load rejection of a turbine-generator shaft\n\nShaftGenerator at full turbine power. The electrical load falls to the house load at 1 s and the shaft accelerates, the faster the smaller its inertia constant H. Frequency in Hz. The parameters are in the code editor (E).",
+        "width": 640,
+        "height": 120
+      }
+    ]
+  },
+  "events": [],
+  "codeContext": {
+    "code": "S_base = 307.1e6  # machine rating [VA]\nP_house = 10e6  # house load [W]"
+  },
+  "simulationSettings": {
+    "duration": "2.0",
+    "dt": "0.01",
+    "solver": "RKCK54",
+    "adaptive": true,
+    "atol": "1e-8",
+    "rtol": "1e-4",
+    "ftol": "1e-10",
+    "dt_min": "1e-16",
+    "dt_max": null,
+    "ghostTraces": 0,
+    "plotResults": true
+  },
+  "requiredToolboxes": [
+    {
+      "id": "pathsim-fusion",
+      "displayName": "pathsim-fusion",
+      "source": {
+        "type": "pypi",
+        "pkg": "pathsim-fusion"
+      },
+      "importPath": "pathsim_fusion"
+    }
+  ]
+}

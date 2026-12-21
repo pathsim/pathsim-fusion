@@ -23,5 +23,6 @@ dependencies:
   - matplotlib
   - ipykernel
   - mypy
+  - nodejs=24  # LTS, as in CI; builds the model documentation site in docs/site
   - pip:
       - -e .[test,lint]

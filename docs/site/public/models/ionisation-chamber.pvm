@@ -1,0 +1,346 @@
+{
+  "version": "1.0.0",
+  "metadata": {
+    "created": "2026-12-09T00:00:00.000Z",
+    "modified": "2026-12-09T00:00:00.000Z",
+    "name": "ionisation-chamber",
+    "description": "Three IonisationChamber blocks measure the same tritium release pulse: an ideal chamber, one with an efficiency of 0.8 and a detection limit, and one whose efficiency falls with the concentration. The values are illustrative."
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "16dd8bc4-3fa7-5b20-a197-e7dfe0f967f6",
+        "type": "Source",
+        "name": "Flux",
+        "position": {
+          "x": 200,
+          "y": 340
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "16dd8bc4-3fa7-5b20-a197-e7dfe0f967f6-output-0",
+            "nodeId": "16dd8bc4-3fa7-5b20-a197-e7dfe0f967f6",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "func": "lambda t: phi_0 * (t / t_0) * np.exp(1 - t / t_0)"
+        }
+      },
+      {
+        "id": "1b375383-545c-57b2-ad3d-58a8f3a85f7f",
+        "type": "Constant",
+        "name": "Flow",
+        "position": {
+          "x": 200,
+          "y": 420
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "1b375383-545c-57b2-ad3d-58a8f3a85f7f-output-0",
+            "nodeId": "1b375383-545c-57b2-ad3d-58a8f3a85f7f",
+            "name": "out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "value": "1.0"
+        }
+      },
+      {
+        "id": "5b4db610-04b2-574a-8498-7ce3980de67e",
+        "type": "IonisationChamber",
+        "name": "Ideal",
+        "position": {
+          "x": 420,
+          "y": 280
+        },
+        "inputs": [
+          {
+            "id": "5b4db610-04b2-574a-8498-7ce3980de67e-input-0",
+            "nodeId": "5b4db610-04b2-574a-8498-7ce3980de67e",
+            "name": "flux_in",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "5b4db610-04b2-574a-8498-7ce3980de67e-input-1",
+            "nodeId": "5b4db610-04b2-574a-8498-7ce3980de67e",
+            "name": "flow_rate",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "5b4db610-04b2-574a-8498-7ce3980de67e-output-0",
+            "nodeId": "5b4db610-04b2-574a-8498-7ce3980de67e",
+            "name": "flux_out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "5b4db610-04b2-574a-8498-7ce3980de67e-output-1",
+            "nodeId": "5b4db610-04b2-574a-8498-7ce3980de67e",
+            "name": "signal",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "params": {}
+      },
+      {
+        "id": "01839f4b-acad-5684-9bb9-26b98117f967",
+        "type": "IonisationChamber",
+        "name": "Limited",
+        "position": {
+          "x": 420,
+          "y": 380
+        },
+        "inputs": [
+          {
+            "id": "01839f4b-acad-5684-9bb9-26b98117f967-input-0",
+            "nodeId": "01839f4b-acad-5684-9bb9-26b98117f967",
+            "name": "flux_in",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "01839f4b-acad-5684-9bb9-26b98117f967-input-1",
+            "nodeId": "01839f4b-acad-5684-9bb9-26b98117f967",
+            "name": "flow_rate",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "01839f4b-acad-5684-9bb9-26b98117f967-output-0",
+            "nodeId": "01839f4b-acad-5684-9bb9-26b98117f967",
+            "name": "flux_out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "01839f4b-acad-5684-9bb9-26b98117f967-output-1",
+            "nodeId": "01839f4b-acad-5684-9bb9-26b98117f967",
+            "name": "signal",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "detection_efficiency": "0.8",
+          "detection_threshold": "0.2"
+        }
+      },
+      {
+        "id": "68841603-4ac5-5ad0-8aae-98daed7951a1",
+        "type": "IonisationChamber",
+        "name": "Saturating",
+        "position": {
+          "x": 420,
+          "y": 480
+        },
+        "inputs": [
+          {
+            "id": "68841603-4ac5-5ad0-8aae-98daed7951a1-input-0",
+            "nodeId": "68841603-4ac5-5ad0-8aae-98daed7951a1",
+            "name": "flux_in",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "68841603-4ac5-5ad0-8aae-98daed7951a1-input-1",
+            "nodeId": "68841603-4ac5-5ad0-8aae-98daed7951a1",
+            "name": "flow_rate",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "68841603-4ac5-5ad0-8aae-98daed7951a1-output-0",
+            "nodeId": "68841603-4ac5-5ad0-8aae-98daed7951a1",
+            "name": "flux_out",
+            "direction": "output",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "68841603-4ac5-5ad0-8aae-98daed7951a1-output-1",
+            "nodeId": "68841603-4ac5-5ad0-8aae-98daed7951a1",
+            "name": "signal",
+            "direction": "output",
+            "index": 1,
+            "color": "#969696"
+          }
+        ],
+        "params": {
+          "func_efficiency": "lambda c: 1 / (1 + c / c_sat)"
+        }
+      },
+      {
+        "id": "7800cff7-2700-59ff-a1ba-51188437a048",
+        "type": "Scope",
+        "name": "Signals",
+        "position": {
+          "x": 640,
+          "y": 380
+        },
+        "inputs": [
+          {
+            "id": "7800cff7-2700-59ff-a1ba-51188437a048-input-0",
+            "nodeId": "7800cff7-2700-59ff-a1ba-51188437a048",
+            "name": "ideal",
+            "direction": "input",
+            "index": 0,
+            "color": "#969696"
+          },
+          {
+            "id": "7800cff7-2700-59ff-a1ba-51188437a048-input-1",
+            "nodeId": "7800cff7-2700-59ff-a1ba-51188437a048",
+            "name": "efficiency 0.8, limit 0.2",
+            "direction": "input",
+            "index": 1,
+            "color": "#969696"
+          },
+          {
+            "id": "7800cff7-2700-59ff-a1ba-51188437a048-input-2",
+            "nodeId": "7800cff7-2700-59ff-a1ba-51188437a048",
+            "name": "saturating",
+            "direction": "input",
+            "index": 2,
+            "color": "#969696"
+          }
+        ],
+        "outputs": [],
+        "params": {
+          "labels": "[\"ideal\", \"efficiency 0.8, limit 0.2\", \"saturating\"]"
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "3b083b94-d8ce-517e-a708-58ef7c6eac5e",
+        "sourceNodeId": "16dd8bc4-3fa7-5b20-a197-e7dfe0f967f6",
+        "sourcePortIndex": 0,
+        "targetNodeId": "5b4db610-04b2-574a-8498-7ce3980de67e",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "f5d20dcb-bbf0-5b80-8d2d-79364a1900d7",
+        "sourceNodeId": "1b375383-545c-57b2-ad3d-58a8f3a85f7f",
+        "sourcePortIndex": 0,
+        "targetNodeId": "5b4db610-04b2-574a-8498-7ce3980de67e",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "e52a0ab6-3df9-56c5-87c1-b51e272da666",
+        "sourceNodeId": "5b4db610-04b2-574a-8498-7ce3980de67e",
+        "sourcePortIndex": 1,
+        "targetNodeId": "7800cff7-2700-59ff-a1ba-51188437a048",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "17e51b19-b0c8-5078-a51f-96687f803617",
+        "sourceNodeId": "16dd8bc4-3fa7-5b20-a197-e7dfe0f967f6",
+        "sourcePortIndex": 0,
+        "targetNodeId": "01839f4b-acad-5684-9bb9-26b98117f967",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "ec27f02f-79bf-512b-b942-31f35468f48a",
+        "sourceNodeId": "1b375383-545c-57b2-ad3d-58a8f3a85f7f",
+        "sourcePortIndex": 0,
+        "targetNodeId": "01839f4b-acad-5684-9bb9-26b98117f967",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "ca0ae368-eee3-547b-87ac-99d0ef36bb2c",
+        "sourceNodeId": "01839f4b-acad-5684-9bb9-26b98117f967",
+        "sourcePortIndex": 1,
+        "targetNodeId": "7800cff7-2700-59ff-a1ba-51188437a048",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "5cda06c0-2841-5abc-80f2-2b050e250165",
+        "sourceNodeId": "16dd8bc4-3fa7-5b20-a197-e7dfe0f967f6",
+        "sourcePortIndex": 0,
+        "targetNodeId": "68841603-4ac5-5ad0-8aae-98daed7951a1",
+        "targetPortIndex": 0
+      },
+      {
+        "id": "bf5205ae-7f51-5e60-b8dd-47509655d60c",
+        "sourceNodeId": "1b375383-545c-57b2-ad3d-58a8f3a85f7f",
+        "sourcePortIndex": 0,
+        "targetNodeId": "68841603-4ac5-5ad0-8aae-98daed7951a1",
+        "targetPortIndex": 1
+      },
+      {
+        "id": "a932201b-a8c4-53b4-9fc2-6a8231cd7623",
+        "sourceNodeId": "68841603-4ac5-5ad0-8aae-98daed7951a1",
+        "sourcePortIndex": 1,
+        "targetNodeId": "7800cff7-2700-59ff-a1ba-51188437a048",
+        "targetPortIndex": 2
+      }
+    ],
+    "annotations": [
+      {
+        "id": "ba8090e4-c082-59a6-b583-455ea960a0b6",
+        "position": {
+          "x": 200,
+          "y": 40
+        },
+        "content": "# Tritium detection with an ionisation chamber\n\nThree IonisationChamber blocks measure the same tritium release pulse: an ideal chamber, one with an efficiency of 0.8 and a detection limit, and one whose efficiency falls with the concentration. The values are illustrative. The parameters are in the code editor (E).",
+        "width": 640,
+        "height": 120
+      }
+    ]
+  },
+  "events": [],
+  "codeContext": {
+    "code": "# tritium release pulse, peak flux 'phi_0' at 't_0'\nphi_0, t_0 = 2.0, 5.0\n\n# concentration at which the saturating chamber reads half\nc_sat = 1.5"
+  },
+  "simulationSettings": {
+    "duration": "40",
+    "dt": "0.05",
+    "solver": "SSPRK22",
+    "adaptive": false,
+    "atol": "1e-8",
+    "rtol": "1e-4",
+    "ftol": "1e-10",
+    "dt_min": "1e-16",
+    "dt_max": null,
+    "ghostTraces": 0,
+    "plotResults": true
+  },
+  "requiredToolboxes": [
+    {
+      "id": "pathsim-fusion",
+      "displayName": "pathsim-fusion",
+      "source": {
+        "type": "pypi",
+        "pkg": "pathsim-fusion"
+      },
+      "importPath": "pathsim_fusion"
+    }
+  ]
+}

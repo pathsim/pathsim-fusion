@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import { PDF_COMPONENTS } from '../lib/url';
+import PdfDownload from './PdfDownload.astro';
+import ComponentTiles from './ComponentTiles.astro';
+
+interface Props {
+  name: string;
+  title: string;
+  lead: string;
+  groups?: { title: string; from: number; to: number; intro?: string }[];
+}
+const { name, title, lead, groups } = Astro.props;
+---
+<Base title={title} description={lead}>
+  <div class="wrap">
+    <header>
+      <div class="page-heading">
+        <h1>{title}</h1>
+        <PdfDownload file={PDF_COMPONENTS} />
+      </div>
+      <p class="lead">{lead}</p>
+      <slot />
+    </header>
+    {groups ? groups.map((group) => (
+      <section class="section">
+        <h2>{group.title}</h2>
+        {group.intro && <p>{group.intro}</p>}
+        <ComponentTiles {name} {group} detailed />
+      </section>
+    )) : <section class="section"><ComponentTiles {name} detailed /></section>}
+  </div>
+</Base>
+
+<style>
+  header { padding-top: var(--space-xl); }
+  p { margin-block: var(--space-md); }
+</style>

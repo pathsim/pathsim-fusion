@@ -1,0 +1,233 @@
+---
+// Both layouts share the same links, icons, diagram semantics and keyboard focus.
+import {
+  NODES, edges, path, landscape, portrait, joint, narrowJoint,
+  ICON_W, ICON_H, MID, HW, UP, DOWN,
+} from '../lib/fuelCycle';
+import { url } from '../lib/url';
+import { collection, blocksOf } from '../lib/content';
+import { iconSvg } from '../lib/icon.mjs';
+
+interface Props {
+  current?: number;
+}
+const { current } = Astro.props;
+
+const translate = (pt: number[]) => `translate(${pt.join(' ')})`;
+const dim = (on: boolean) => current !== undefined && !on;
+
+const pages = collection('fuel-cycle');
+const pageOf = (n: number) => pages.find((p) => p.data.id === `FC-${n}`)!;
+const icon = (n: number) => {
+  const p = pageOf(n);
+  const name = p.data.icon ?? blocksOf(p.slug, 'L0')[0]?.name ?? '';
+  return iconSvg(name).replace(
+    '<svg ',
+    `<svg x="${-ICON_W / 2}" y="${MID - ICON_H / 2}" width="${ICON_W}" height="${ICON_H}" `,
+  );
+};
+const alt =
+  'The fuel cycle as a flow diagram. Inner loop: storage feeds isotope adjustment, fuelling and the plasma; the chamber pump takes the exhaust; direct internal recycling returns part of it to isotope adjustment and the rest goes through the secondary pump, exhaust processing and isotope separation back to storage. Outer loop: neutrons from the plasma reach the breeding blanket and the plasma-facing components; the breeder carries bred tritium to extraction, which sends it to storage, then through the heat exchanger and back to the blanket. Tritium that permeates into the coolant is removed by coolant purification and sent to water detritiation, which also takes the water from gas and air detritiation and returns the recovered tritium to isotope separation. Cleaned gas leaves by the stack.';
+---
+<figure class="map">
+  <div class="canvas">
+    <svg viewBox={landscape.viewBox} data-narrow={portrait.viewBox} role="group" aria-label={alt}>
+      <defs>
+        <marker id="map-head" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" fill="context-stroke" />
+        </marker>
+        <marker id="ion-head" viewBox="-1 -7 13 14" refX="10" refY="0" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="14" orient="auto">
+          <!-- Mask both rails inside the outline, even at the pointed end. -->
+          <rect y="-3" width="11" height="6" fill="var(--surface)" />
+          <path d="M-1 -1.75H0V-5.5L10 0L0 5.5V1.75H-1" />
+        </marker>
+      </defs>
+      <text class="loop" transform={translate(landscape.inner)} data-narrow={translate(portrait.inner)}>Inner fuel cycle</text>
+      <text class="loop" transform={translate(landscape.outer)} data-narrow={translate(portrait.outer)}>Outer fuel cycle</text>
+      {edges.map((edge) => {
+        const { from, to, kind = 'flow', label, at, portraitLabel } = edge;
+        const route = { d: path(edge.wide), 'data-narrow': path(edge.narrow) };
+        return (
+          <g data-endpoints={`${from} ${to}`} class:list={['edge', kind, { dim: dim(current === from || current === to) }]}>
+            {kind === 'ion' ? (
+              <>
+                <path {...route} />
+                <path class="gap" {...route} marker-end="url(#ion-head)" />
+              </>
+            ) : <path {...route} marker-end="url(#map-head)" />}
+            {label && at && portraitLabel && (
+              <text transform={translate(at)} data-narrow={translate(portraitLabel) + (edge.vertical ? ' rotate(-90)' : '')} text-anchor={edge.anchor ?? 'middle'}>{label}</text>
+            )}
+          </g>
+        );
+      })}
+      <circle class:list={['joint', { dim: dim([1, 10, 14].includes(current ?? 0)) }]}
+        transform={translate(joint)} data-narrow={translate(narrowJoint)} r="3" />
+      {Object.entries(NODES).map(([key, [, , lines]]) => {
+        const n = Number(key);
+        return (
+          <a
+            class:list={['node', { plasma: n === 1, dim: dim(n === current) }]}
+            transform={translate(landscape.position(n))}
+            data-narrow={translate(portrait.position(n))}
+            data-node={n}
+            aria-label={pageOf(n).data.title}
+            href={url(`fuel-cycle/${pageOf(n).slug}/`)}
+            aria-current={n === current ? 'page' : undefined}
+          >
+            <rect x={-HW} y={-UP} width={HW * 2} height={UP + DOWN} />
+            <g aria-hidden="true" class="block-icon" set:html={icon(n)} />
+            {lines.map((line, i) => (
+              <text class="name" x="0" y={36 + i * 17} text-anchor="middle">{line}</text>
+            ))}
+          </a>
+        );
+      })}
+    </svg>
+  </div>
+  <figcaption>
+    <span><svg viewBox="0 0 36 8" aria-hidden="true"><path class="k-flow" d="M0 4H36" /></svg>Tritium flow</span>
+    <span><svg viewBox="0 0 36 8" aria-hidden="true"><path class="k-choice" d="M0 4H36" /></svg>Present only with this technology</span>
+    <span><svg viewBox="0 0 36 8" aria-hidden="true"><path class="k-neutron" d="M0 4H36" /></svg>Neutrons</span>
+    <span><svg viewBox="0 0 36 8" aria-hidden="true"><path class="k-ion" d="M0 1.5H36M0 6.5H36" /></svg>Tritium ions and neutrals</span>
+  </figcaption>
+</figure>
+
+<script>
+  for (const canvas of document.querySelectorAll<HTMLElement>('.map .canvas')) {
+    const edges = canvas.querySelectorAll<SVGGElement>('[data-endpoints]');
+    const nodes = canvas.querySelectorAll<SVGAElement>('[data-node]');
+
+    // Switch geometry in place so changing the viewport never replaces a focused link.
+    const geometry = Array.from(canvas.querySelectorAll<SVGElement>('[data-narrow]'), (el) => {
+      const attr = el.tagName === 'svg' ? 'viewBox' : el.tagName === 'path' ? 'd' : 'transform';
+      return { el, attr, wide: el.getAttribute(attr)!, narrow: el.dataset.narrow! };
+    });
+    let portrait = false;
+    function fit() {
+      const next = getComputedStyle(canvas).getPropertyValue('--portrait').trim() === '1';
+      if (next === portrait) return;
+      portrait = next;
+      for (const { el, attr, wide, narrow } of geometry) {
+        el.setAttribute(attr, portrait ? narrow : wide);
+      }
+    }
+    fit();
+    new ResizeObserver(fit).observe(canvas);
+
+    function highlight(node?: SVGAElement) {
+      for (const edge of edges) {
+        const connected = node && edge.dataset.endpoints!.split(' ').includes(node.dataset.node!);
+        edge.classList.toggle('connected', Boolean(connected));
+      }
+    }
+
+    for (const node of nodes) {
+      node.addEventListener('pointerenter', () => highlight(node));
+      node.addEventListener('pointerleave', () => highlight());
+      node.addEventListener('focus', () => highlight(node));
+      node.addEventListener('blur', () => highlight());
+    }
+  }
+</script>
+
+<style>
+  .map {
+    container-type: inline-size;
+    margin-top: var(--space-lg);
+    --neutron: var(--port-signal);
+    --ion: var(--port-control);
+  }
+  :global([data-theme='light']) .map {
+    --neutron: var(--accent);
+    --ion: var(--syntax-type);
+  }
+  .canvas > svg {
+    display: block;
+    margin-inline: auto;
+    height: auto;
+    width: 100%;
+  }
+  @container (max-width: 52rem) {
+    .canvas .node .name, .canvas .loop { font-size: var(--font-lg); }
+  }
+  @container (max-width: 44rem) {
+    .canvas {
+      --portrait: 1;
+      margin-inline: calc(-1 * var(--space-md));
+    }
+    .canvas > svg { max-width: 28rem; }
+    .canvas .edge text { text-anchor: middle; }
+    .map figcaption {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      font-size: var(--font-sm);
+    }
+  }
+  .loop {
+    fill: var(--text-muted);
+    font-size: var(--font-md);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .edge path, figcaption path {
+    fill: none;
+    stroke: var(--edge);
+    stroke-width: 1.5;
+  }
+  .edge.choice path, figcaption .k-choice { stroke-dasharray: 5 4; }
+  .edge.neutron path, figcaption .k-neutron { stroke: var(--neutron); }
+  .joint { fill: var(--neutron); }
+  .edge.ion path, figcaption .k-ion { stroke: var(--ion); }
+  #ion-head path {
+    stroke: var(--ion);
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+    fill: var(--surface);
+  }
+  .edge.ion path { stroke-width: 5; }
+  .edge.ion path.gap {
+    stroke: var(--surface);
+    stroke-width: 2;
+  }
+  .edge text {
+    fill: var(--text-muted);
+    font-size: var(--font-md);
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 4px;
+  }
+  .node { text-decoration: none; }
+  .node > rect { fill: transparent; }
+  .node .name {
+    fill: var(--text);
+    font-size: var(--font-md);
+    font-weight: 500;
+  }
+  .node[aria-current] :global(.block-icon) { color: var(--accent); }
+  .node.plasma :global(.block-icon) { color: var(--color-signal); }
+  .node:is(:hover, :focus-visible, [aria-current]) .name,
+  .edge.connected text { fill: var(--link); }
+  .edge.connected:not(.neutron, .ion) path { stroke: var(--link); }
+  .edge.connected:not(.ion) path { stroke-width: 3; }
+  .dim { opacity: 0.6; }
+  .node.dim:is(:hover, :focus-visible), .edge.connected { opacity: 1; }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-xs) var(--space-lg);
+    margin-top: var(--space-md);
+  }
+  figcaption span {
+    align-items: center;
+    display: inline-flex;
+    gap: var(--space-xs);
+  }
+  figcaption svg {
+    flex: none;
+    height: 8px;
+    width: 36px;
+  }
+</style>

@@ -1,0 +1,169 @@
+---
+import '../styles/global.css';
+import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import Nav from '../components/Nav.svelte';
+import Sidebar from '../lib/ui/Sidebar.svelte';
+import { navigation } from '../lib/navigation';
+import Footer from '../lib/ui/Footer.svelte';
+import PdfDownload from '../components/PdfDownload.astro';
+import { url, API_DOCS, PDF_COMPONENTS, PDF_STATE_OF_THE_ART, REPO } from '../lib/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const {
+  title,
+  description = 'PathSim-Fusion: fusion fuel cycle and balance-of-plant models for PathSim, with the equations, sources and studies behind every block.',
+} = Astro.props;
+const menu = navigation(Astro.url.pathname);
+const fullTitle = title ? `${title} | PathSim-Fusion` : 'PathSim-Fusion: fuel cycle and balance-of-plant models';
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={inter} as="font" type="font/woff2" crossorigin />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#0070c0" />
+    <link rel="icon" href={url('favicon.ico')} sizes="32x32" />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
+    {import.meta.env.PROD && (
+      <script
+        is:inline
+        defer
+        src="https://whatsmytraffic.com/beacon.js"
+        data-website-id="5ddffd8c-6bc7-48cc-a799-79340edd7a29"
+        data-domains={Astro.site?.hostname}
+      ></script>
+    )}
+  </head>
+  <body>
+    <a class="skip" href="#main-content">Skip to main content</a>
+    <Nav client:load {...menu} />
+    <div class="page-scroll">
+      <div class="workspace">
+        {menu.groups.length > 0 && (
+          <aside class="rail">
+            <Sidebar groups={menu.groups} label={menu.active?.label ?? 'Research'} />
+          </aside>
+        )}
+        <main id="main-content" tabindex="-1">
+          <slot />
+        </main>
+      </div>
+      <Footer
+        links={[
+          { href: 'https://pathsim.org/', label: 'PathSim' },
+          { href: REPO, label: 'GitHub' },
+          { href: API_DOCS, label: 'API reference' },
+          { href: url('verification/'), label: 'Verification' },
+        ]}
+        note={'PathSim-Fusion \u00b7 MIT Plasma Science and Fusion Center \u00b7 MIT License'}
+      >
+        <nav class="downloads" aria-label="PDF downloads">
+          <PdfDownload file={PDF_COMPONENTS} showTitle />
+          <PdfDownload file={PDF_STATE_OF_THE_ART} showTitle />
+        </nav>
+      </Footer>
+    </div>
+    <!-- Links that leave the site open in a new tab. -->
+    <script is:inline>
+      for (const a of document.querySelectorAll('a[href^="http"]')) {
+        if (a.host !== location.host) {
+          a.target = '_blank';
+          a.rel = 'noopener';
+        }
+      }
+    </script>
+    <script>
+      import { mount } from 'svelte';
+      import Icon from '../lib/ui/Icon.svelte';
+      import CopyButton from '../lib/ui/CopyButton.svelte';
+      import { tooltip } from '../lib/ui/Tooltip.svelte';
+
+      const rail = document.querySelector<HTMLElement>('.rail');
+      const current = rail?.querySelector<HTMLElement>('[aria-current]');
+      if (rail && current && current.offsetTop + current.offsetHeight > rail.clientHeight) {
+        rail.scrollTop = current.offsetTop - rail.clientHeight / 2;
+      }
+
+      for (const target of document.querySelectorAll<HTMLElement>('[data-copy]')) {
+        const code = target.closest('figure')?.querySelector('pre, code');
+        if (code) mount(CopyButton, { target, props: { read: () => code.textContent ?? '' } });
+      }
+      for (const target of document.querySelectorAll<HTMLElement>('[data-source]')) {
+        target.replaceChildren();
+        mount(Icon, { target, props: { name: 'github', size: 14 } });
+      }
+      for (const cell of document.querySelectorAll<HTMLElement>('[data-tip]')) {
+        tooltip(cell, cell.dataset.tip!);
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  @media screen {
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: clip;
+    }
+    .page-scroll {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      scroll-padding-top: var(--space-lg);
+    }
+  }
+  .workspace {
+    display: flex;
+    flex: 1 0 auto;
+    align-items: flex-start;
+  }
+  .rail {
+    flex: none;
+    width: var(--sidebar-width);
+    position: sticky;
+    top: 0;
+    height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
+    border-right: var(--rule-hair) solid var(--border);
+  }
+  #main-content {
+    flex: 1;
+    min-width: 0;
+    padding-bottom: var(--space-xl);
+  }
+  @media (max-width: 768px) {
+    .rail { display: none; }
+  }
+  .downloads {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-sm);
+  }
+  .skip {
+    position: fixed;
+    inset: var(--space-xs) auto auto var(--space-xs);
+    z-index: var(--z-dropdown);
+    transform: translateY(-150%);
+    background: var(--surface-raised);
+    padding: var(--space-sm) var(--space-lg);
+    border-radius: var(--radius-sm);
+  }
+  .skip:focus {
+    transform: none;
+    z-index: var(--z-modal);
+  }
+</style>

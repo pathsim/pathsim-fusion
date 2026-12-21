@@ -1,0 +1,175 @@
+---
+import Icon from '../lib/ui/Icon.svelte';
+import InstallCard from '../lib/ui/InstallCard.svelte';
+import SectionHeading from '../components/SectionHeading.astro';
+import ActionLinks from '../lib/ui/ActionLinks.svelte';
+import Base from '../layouts/Base.astro';
+import { url, PATHVIEW, API_DOCS, pathviewModel } from '../lib/url';
+import { fuelCycleGroups } from '../lib/content';
+import { renderMarkdown } from '../lib/markdown.mjs';
+import ComponentTiles from '../components/ComponentTiles.astro';
+import FuelCycleMap from '../components/FuelCycleMap.astro';
+
+const example = await renderMarkdown(`
+\`\`\`python title="A closed fuel cycle in four blocks"
+from pathsim import Connection, Simulation
+from pathsim.blocks import Amplifier, Constant, Scope, Splitter
+from pathsim.solvers import RKCK54
+from pathsim_fusion import BreedingBlanket, Plasma, StorageAndManagement, TritiumExtractionSystem
+
+HOUR, DAY = 3600.0, 86400.0
+
+storage = StorageAndManagement(initial_value=1.0)  # start-up inventory [kg]
+plasma = Plasma(tau=0.5 * HOUR)
+blanket = BreedingBlanket(tau=1.25 * HOUR)
+extraction = TritiumExtractionSystem(tau=24 * HOUR, efficiency=0.95)
+
+fuelling = Constant(4.5e-5)  # tritium injected into the plasma [kg/s]
+withdrawal = Amplifier(-1.0)  # the fuelling leaves the storage
+burn = Splitter([0.02, 0.98])  # 2 % of the fuel is burnt
+breeding = Amplifier(1.07)  # tritium breeding ratio
+scope = Scope(labels=["storage", "blanket", "extraction"])
+
+sim = Simulation(
+    blocks=[storage, plasma, blanket, extraction, fuelling, withdrawal, burn, breeding, scope],
+    connections=[
+        Connection(fuelling, plasma[0], withdrawal),
+        Connection(withdrawal, storage[0]),
+        Connection(plasma["outflow"], burn),
+        Connection(burn[0], breeding),
+        Connection(breeding, blanket[0]),
+        Connection(burn[1], storage[1]),
+        Connection(blanket["outflow"], extraction[0]),
+        Connection(extraction["extracted"], storage[2]),
+        Connection(extraction["residual"], blanket[1]),
+        Connection(storage["inventory"], scope[0]),
+        Connection(blanket["inventory"], scope[1]),
+        Connection(extraction["inventory"], scope[2]),
+    ],
+    Solver=RKCK54,
+    dt=1.0,
+    tolerance_lte_rel=1e-6,
+    tolerance_lte_abs=1e-10,
+    log=False,
+)
+sim.run(30 * DAY)
+
+time, (in_storage, in_blanket, in_extraction) = scope.read()
+print(f"lowest storage inventory: {in_storage.min():.3f} kg")
+\`\`\`
+`);
+---
+<Base>
+  <section class="hero">
+    <div class="wrap">
+      <img class="hero-logo" src={url('logo.svg')} alt="PathSim-Fusion" width="230" height="105" />
+      <h1>Fuel cycle and balance of plant models</h1>
+      <p class="lead">
+        PathSim-Fusion provides open-source blocks for modelling tritium inventories, fuel flows and power conversion in fusion plants.
+      </p>
+      <ActionLinks links={[
+        { href: url('fuel-cycle/'), icon: 'grid', label: 'Fuel cycle' },
+        { href: url('studies/'), icon: 'bar-chart', label: 'Studies' },
+        { href: API_DOCS, icon: 'braces', label: 'API' },
+        { href: API_DOCS + '/examples', icon: 'code', label: 'Examples' },
+        { href: PATHVIEW, icon: 'play', label: 'Editor' }
+      ]} />
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <SectionHeading title="Fuel cycle" href={url('fuel-cycle/')} />
+    <FuelCycleMap />
+  </section>
+
+  <section class="wrap section">
+    <SectionHeading title="Fidelity levels" href={url('fuel-cycle/fc-11-tritium-extraction-system/')} label="Tritium extraction example" />
+    <dl class="tile-grid cols-3">
+      <div class="tile elevated">
+        <dt class="panel-header">L0 residence time</dt>
+        <dd class="panel-body tile-body">
+          A residence time and fixed outlet fractions determine how much tritium the component holds and releases.
+        </dd>
+      </div>
+      <div class="tile elevated">
+        <dt class="panel-header">L1 physics-based models</dt>
+        <dd class="panel-body tile-body">
+          Each model uses geometry, flow rates and material properties to describe a specific technology.
+        </dd>
+      </div>
+      <div class="tile elevated">
+        <dt class="panel-header">Same ports at every level</dt>
+        <dd class="panel-body tile-body">
+          You can swap an L0 block for an L1 model without changing its connections.
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="wrap section">
+    <h2 class="section-heading">Installation</h2>
+    <InstallCard client:load name="pip" command="pip install pathsim-fusion" />
+  </section>
+
+  <section class="wrap section">
+    <SectionHeading title="Example" href={API_DOCS} label="API and notebooks" />
+    <div class="example-intro">
+      <p>
+        This model tracks tritium in storage, the breeding blanket and the extraction system for 30 days.
+        Storage falls until the first bred tritium returns. The lowest inventory tells you how much fuel
+        the plant needs at start-up.
+      </p>
+      <a class="action-link" href={pathviewModel('fuel-cycle-basic')}>
+        <Icon name="play" size={14} />
+        Open in PathView
+      </a>
+    </div>
+    <div class="prose" set:html={example.html} />
+  </section>
+
+  <section class="wrap section">
+    <SectionHeading title="Fuel cycle components" href={url('balance-of-plant/')} label="Balance of plant" />
+    {fuelCycleGroups.map((group) => (
+      <div class="cycle-group">
+        <h3>{group.title}</h3>
+        <ComponentTiles name="fuel-cycle" {group} />
+      </div>
+    ))}
+  </section>
+
+  <section class="wrap section">
+    <SectionHeading title="State of the art" href={url('state-of-the-art/')} />
+    <p>
+      The survey covers 80 papers on tritium fuel cycles. Three of the 18 simulation codes cited in those papers are open source.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-top: var(--space-2xl);
+    padding-bottom: var(--space-lg);
+    text-align: center;
+  }
+  .hero-logo {
+    height: auto;
+    max-width: 100%;
+    margin: 0 auto var(--space-lg);
+  }
+  .hero .lead {
+    max-width: 68ch;
+    margin: var(--space-md) auto var(--space-xl);
+    color: var(--text-muted);
+    font-size: var(--font-base);
+    line-height: 1.7;
+  }
+  .cycle-group + .cycle-group { margin-top: var(--space-xl); }
+  h3 { margin-bottom: var(--space-md); }
+  .example-intro {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-md) var(--space-xl);
+  }
+  .example-intro p { flex: 1 1 48ch; }
+</style>

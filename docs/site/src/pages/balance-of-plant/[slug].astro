@@ -1,0 +1,10 @@
+---
+import ComponentPage from '../../components/ComponentPage.astro';
+import { collection } from '../../lib/content';
+
+export function getStaticPaths() {
+  return collection('balance-of-plant').map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+const { page } = Astro.props;
+---
+<ComponentPage page={page} sectionTitle="Balance of plant" />

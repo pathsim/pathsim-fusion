@@ -47,13 +47,15 @@ class BatchCryopump(DynamicalSystem):
     always open. Otherwise there are intervals without an open pump, in which
     the inflow has no destination and :math:`n_{open} = 0`.
 
-    The staggered operation is that of the eight ITER torus cryopumps [1]_,
-    of which some pump while the others regenerate. The multi-stage
+    The staggered operation is that of the eight ITER torus cryopumps, four
+    pumping while four regenerate, with a pumping time of 600 s (Sec. 5 of
+    [1]_). The multi-stage
     cryopump studied for DEMO [2]_ is operated in the same way, with a ratio
     of pumping to regeneration time of 1/1 to 1/3 (Sec. 3.3.2 of [2]_), and
     its tritium inventory is limited by safety rather than by saturation
     (Sec. 3.3.6 of [2]_). The equal share of the inflow among the open pumps
-    and the first-order release during regeneration are own construction.
+    is that of the CFTSIM-ITER model (Sec. 3.4 of [4]_). The first-order
+    release during regeneration is own construction.
 
     Parameters
     ----------
@@ -102,6 +104,9 @@ class BatchCryopump(DynamicalSystem):
            concept to simplify the fuel cycle of a fusion power plant". Fusion
            Engineering and Design, 88(6-8), 616-620.
            :doi:`10.1016/j.fusengdes.2013.05.026`
+    .. [4] Busigin, A., and Gierszewski, P. (1998). "CFTSIM-ITER dynamic fuel
+           cycle model". Fusion Engineering and Design, 39-40, 909-914.
+           :doi:`10.1016/S0920-3796(98)00222-1`
     """
 
     input_port_labels = None

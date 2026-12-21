@@ -1,0 +1,12 @@
+---
+import { fuelCycleGroups } from '../../lib/content';
+import SectionIndex from '../../components/SectionIndex.astro';
+import FuelCycleMap from '../../components/FuelCycleMap.astro';
+---
+<SectionIndex
+  name="fuel-cycle"
+  title="Fuel cycle"
+  lead="Each component has a simplified L0 model. L1 models describe individual technologies in more detail."
+  groups={fuelCycleGroups}>
+  <FuelCycleMap />
+</SectionIndex>

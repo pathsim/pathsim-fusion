@@ -1,0 +1,78 @@
+---
+import Doc from '../layouts/Doc.astro';
+import { url } from '../lib/url';
+import { collection, render, technologies, blocksOf, type Page } from '../lib/content';
+import BlockIcon from './BlockIcon.astro';
+import FuelCycleMap from './FuelCycleMap.astro';
+
+interface Props {
+  page: Page;
+  sectionTitle: string;
+}
+const { page, sectionTitle } = Astro.props;
+const { html } = await render(page);
+const d = page.data;
+const techs = await technologies(page);
+const released = blocksOf(page.slug);
+const pageIcon = d.icon ?? released.find((b) => b.level === 'L0')?.name ?? released[0]?.name ?? '';
+const all = collection(page.collection);
+const at = all.findIndex((p) => p.slug === page.slug);
+const link = (p?: Page) => p && { href: url(`${page.collection}/${p.slug}/`), label: `${p.data.id} ${p.data.title}` };
+---
+<Doc
+  title={`${d.id} ${d.title}`}
+  description={d.summary}
+  crumbs={[{ href: url(`${page.collection}/`), label: sectionTitle }, { label: d.id }]}
+  prev={link(all[at - 1])}
+  next={link(all[at + 1])}
+>
+  {page.collection === 'fuel-cycle' && <FuelCycleMap slot="top" current={Number(d.id.replace('FC-', ''))} />}
+  <header class:list={['head', 'icon-host', { 'section-rule': page.collection === 'fuel-cycle' }]}>
+    <BlockIcon name={pageIcon} size={112} />
+    <div>
+      <h1>{d.cardTitle ?? d.title}</h1>
+      <p>{d.caption}</p>
+    </div>
+  </header>
+
+  {techs.length > 0 && (
+    <ol class="models" aria-label="Models">
+      {techs.map((t) => (
+        <li class="section-rule">
+          <a class="link" href={`#${t.id}`}>{t.key}. {t.name}</a>
+          {t.idea && <p>{t.idea}</p>}
+        </li>
+      ))}
+    </ol>
+  )}
+
+  <div class="prose" set:html={html} />
+</Doc>
+
+<style>
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+  }
+  .head.section-rule { padding-top: var(--space-xl); }
+  .head p { margin-top: var(--space-xs); }
+  .models {
+    margin-top: var(--space-md);
+    font-size: var(--font-sm);
+    line-height: 1.5;
+  }
+  .models li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-xs) var(--space-xl);
+    padding-block: var(--space-sm);
+  }
+  .models li:last-child { padding-bottom: 0; }
+  .models a { font-size: var(--font-base); }
+  @media (max-width: 600px) {
+    .models li { grid-template-columns: minmax(0, 1fr); }
+    .head { gap: var(--space-sm); }
+    .head :global(.block-icon) { max-width: 28%; }
+  }
+</style>

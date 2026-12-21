@@ -42,8 +42,9 @@ class WellMixedBlanket(DynamicalSystem):
         J = k_l c \\frac{\\zeta}{1 + \\zeta}, \\qquad
         \\zeta = \\frac{P_m}{k_l K_S \\delta}
 
-    and for a Henry liquid such as FLiBe (Eqs. 9 to 11 of [2]_, Henry's law
-    as in the FLiBe model of [3]_):
+    and for a Henry liquid such as FLiBe (Eqs. 9 to 11 of [2]_; Henry's law
+    in the salt and Sieverts' law in the wall, with equal T2 pressure and
+    equal flux at the interface, as in Eqs. 11 and 27 to 30 of [3]_):
 
     .. math::
 

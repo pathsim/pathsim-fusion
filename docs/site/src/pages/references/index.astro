@@ -1,0 +1,78 @@
+---
+// Every source cited on the site, merged from the reference lists of the pages.
+import Base from '../../layouts/Base.astro';
+import ReferenceList, { type Reference } from '../../components/ReferenceList.astro';
+import { url } from '../../lib/url';
+import { referenceKey } from '../../lib/references.mjs';
+import { pages, render } from '../../lib/content';
+
+const SECTION: Record<string, (slug: string) => string> = {
+  'fuel-cycle': (slug) => `fuel-cycle/${slug}/`,
+  'balance-of-plant': (slug) => `balance-of-plant/${slug}/`,
+  studies: () => 'studies/',
+  literature: (slug) => (slug === 'landscape-papers' ? 'state-of-the-art/papers/' : 'state-of-the-art/code-availability/'),
+};
+const merged = new Map<string, Reference>();
+for (const p of pages) {
+  const { references } = await render(p);
+  for (const r of references) {
+    const key = referenceKey(r);
+    if (!merged.has(key)) merged.set(key, { label: r.label, text: r.text.trim(), cited: [] });
+    merged.get(key)!.cited.push({
+      title: p.data.id ?? p.data.title ?? (p.collection === 'studies' ? 'Studies' : 'Code availability'),
+      href: url(SECTION[p.collection](p.slug)) + `#${r.id}`,
+    });
+  }
+}
+const entries = [...merged.values()].sort((a, b) => a.label.localeCompare(b.label));
+---
+<Base title="References" description="Every source cited on the site, with its DOI or a direct link.">
+  <div class="wrap">
+    <header>
+      <h1>References</h1>
+      <p class="lead">{entries.length} sources for the models and studies.</p>
+      <label>Search <input type="search" id="ref-search" placeholder="Author, title, journal, year" /></label>
+    </header>
+    <ReferenceList {entries} id="ref-list" />
+    <p id="no-matches" role="status" hidden>No references match your search.</p>
+  </div>
+</Base>
+
+<script>
+  const input = document.getElementById('ref-search') as HTMLInputElement;
+  const list = document.getElementById('ref-list')!;
+  const empty = document.getElementById('no-matches')!;
+  const items = Array.from(list.querySelectorAll('dt'), (label) => {
+    const body = label.nextElementSibling as HTMLElement;
+    return { label, body, text: `${label.textContent} ${body.textContent}`.toLowerCase() };
+  });
+  input.addEventListener('input', () => {
+    const words = input.value.toLowerCase().trim().split(/\s+/);
+    let matches = 0;
+    for (const { label, body, text } of items) {
+      const match = words.every((word) => text.includes(word));
+      label.hidden = body.hidden = !match;
+      if (match) matches++;
+    }
+    list.hidden = matches === 0;
+    empty.hidden = matches !== 0;
+  });
+</script>
+
+<style>
+  header {
+    padding-top: var(--space-2xl);
+  }
+  .lead {
+    margin-top: var(--space-md);
+  }
+  label {
+    color: var(--color-muted);
+    display: grid;
+    font-size: var(--text-sm);
+    gap: var(--space-3xs);
+    margin-top: var(--space-lg);
+    max-width: 24rem;
+  }
+  #no-matches { margin-top: var(--space-lg); }
+</style>

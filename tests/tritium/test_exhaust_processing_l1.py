@@ -248,24 +248,37 @@ class TestPalladiumSilverPermeator(unittest.TestCase):
         np.testing.assert_allclose(out, 0.0, atol=1e-12)
 
     def test_jacobian(self):
-        """The analytic jacobian matches central differences of the rhs."""
+        """The analytic jacobian matches central differences of the rhs.
+
+        The states of a node are the partial pressures of H, D, T and Z and
+        the overpressure, all over the feed pressure, in the order H, D, T,
+        overpressure, Z. The overpressure is small against the partial
+        pressures, so each state is perturbed relative to its value and each
+        row is compared relative to its largest entry.
+        """
         blk = PalladiumSilverPermeator(**{**PSP, "n_cells": 3})
         rng = np.random.default_rng(0)
-        x = LUMEN_HE / 3 * rng.uniform(0.2, 1.0, 15)
-        x[10:13] *= 1e-3  # hydrogen in the last node just above the permeate pressure
-        eps = 1e-7 * LUMEN_HE
+        state = rng.uniform(0.05, 0.2, (3, 5))  # leaves He above zero
+        # overpressure of a few Pa, one node below the feed pressure
+        state[:, 3] = np.array([2.0, -50.0, 0.5]) / PSP["feed_pressure"]
+        # hydrogen in the last node at twice the permeate pressure
+        p_q2 = PSP["feed_pressure"] * np.sum(state[2, :3])
+        state[2, :3] *= 2 * PSP["permeate_pressure"] / p_q2
+        x = state.ravel()
+        eps = 1e-6 * np.abs(x)
         numeric = np.column_stack(
             [
                 (
-                    blk.func_dyn(x + eps * e, FEED_ATOMS, 0.0)
-                    - blk.func_dyn(x - eps * e, FEED_ATOMS, 0.0)
+                    blk.func_dyn(x + h * e, FEED_ATOMS, 0.0)
+                    - blk.func_dyn(x - h * e, FEED_ATOMS, 0.0)
                 )
-                / (2 * eps)
-                for e in np.eye(15)
+                / (2 * h)
+                for h, e in zip(eps, np.eye(15), strict=True)
             ]
         )
+        scale = np.abs(numeric).max(axis=1, keepdims=True)
         np.testing.assert_allclose(
-            blk.jac_dyn(x, FEED_ATOMS, 0.0), numeric, atol=1e-6 * np.abs(numeric).max()
+            blk.jac_dyn(x, FEED_ATOMS, 0.0) / scale, numeric / scale, atol=1e-6
         )
 
     def test_zero_feed(self):
@@ -283,21 +296,20 @@ class TestPalladiumSilverPermeator(unittest.TestCase):
         np.testing.assert_array_less(-1e-15, out[3:8])
         self.assertLessEqual(out[8], 1.0)
         # what the lumen loses is what permeates plus what leaves as retentate
-        self.assertAlmostEqual(
-            np.sum(blk.func_dyn(x, u, 0.0)), -np.sum(out[:8]), places=12
-        )
+        _, to_holdup = blk._state_maps()
+        loss = blk.func_dyn(x, u, 0.0).reshape(4, 5) @ to_holdup.T
+        self.assertAlmostEqual(np.sum(loss), -np.sum(out[:8]), places=12)
 
     def test_pure_hydrogen(self):
         """Pure D2: steady node fluxes against the node-by-node solution.
 
         Each node permeates k (sqrt(p_n) - sqrt(p_perm)) molecules, with the
         node pressure p_n = p_feed + G_n / C set by the molecular outflow
-        G_n = G_(n-1) - J_n.
+        G_n = G_(n-1) - J_n. The outflows stay at this solution long after
+        the steady state is reached.
         """
         params = {**PSP, "n_tubes": 1, "n_cells": 5}
-        blk = PalladiumSilverPermeator(**params)
         feed = 0.02  # [mol/s] of D atoms
-        out = run_species(blk, [0.0, feed, 0.0, 0.0, 0.0], 5.0)
 
         k = np.pi * 0.01 * 0.5 / 5 / 125e-6 * params["permeability_d"]
         c = params["outflow_conductance"]
@@ -312,9 +324,13 @@ class TestPalladiumSilverPermeator(unittest.TestCase):
             )
             permeated += flow - node
             flow = node
-        np.testing.assert_allclose(out[1], 2 * permeated, rtol=1e-6)
-        np.testing.assert_allclose(out[4], 2 * flow, rtol=1e-6)
-        np.testing.assert_allclose(out[8], 2 * permeated / feed, rtol=1e-6)
+        for duration in [5.0, 20.0, 200.0]:
+            with self.subTest(duration=duration):
+                blk = PalladiumSilverPermeator(**params)
+                out = run_species(blk, [0.0, feed, 0.0, 0.0, 0.0], duration)
+                np.testing.assert_allclose(out[1], 2 * permeated, rtol=1e-6)
+                np.testing.assert_allclose(out[4], 2 * flow, rtol=1e-6)
+                np.testing.assert_allclose(out[8], 2 * permeated / feed, rtol=1e-6)
 
     def test_no_drive(self):
         """Below the permeate pressure nothing permeates."""

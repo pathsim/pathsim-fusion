@@ -75,7 +75,13 @@ class AirDetritiationRoom(DynamicalSystem):
     fraction, the leak and the decay are own construction. In val-2c the
     only flow is a once-through purge, a clean-up flow with
     :math:`\\eta = 0`. The clean-up of a room with tritium soaking into
-    its walls was measured in [4]_.
+    its walls was measured in [4]_, which fits a different wall model to
+    it: Freundlich adsorption of water vapour on stainless steel with
+    exponent 0.53 and first-order desorption (Eq. 2 of [4]_,
+    :math:`k_a = 2.26 \\times 10^{-9}` m/s,
+    :math:`k_d = 2.68 \\times 10^{-5}` 1/s), in which added H2O dilutes and
+    strips the adsorbed HTO. The linear paint node here does not represent
+    this dependence on humidity; the ventilation balance is Eq. 1 of [4]_.
 
     Parameters
     ----------

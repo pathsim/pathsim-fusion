@@ -55,9 +55,13 @@ class CryogenicDistillationColumn(DynamicalSystem):
     the reflux ratio defined as reflux over feed (Eq. 4.30 of [3]_). The
     atom basis with three species, constant relative volatilities, constant
     molal overflow and the total condenser with :math:`R = L / D` are own
-    simplifications. The equations were checked against [3]_; [1]_ and
-    [2]_ were not accessible, so the TSTA step test of [1]_ is not
-    reproduced.
+    simplifications. The balance is Eqs. 1 to 4 of [1]_ without side
+    streams, and the component balance of [2]_ (p. 546) with fixed molar
+    hold-up. [1]_ uses Raoult's law with bubble-point K values and no heat
+    balance; [2]_ adjusts the flows by a stage heat balance with tritium
+    decay heat. Both use a partial condenser and six molecular species. The
+    step test of [1]_ (Table II, TSTA column 1: 80 stages, top gas from 3.75
+    to 3.0 mol/h) is on six species and is not reproduced.
 
     Parameters
     ----------

@@ -1,0 +1,316 @@
+{
+  "_about": "Hover motion per block icon, read by src/lib/icon.mjs and styled in src/styles/icon-motion.css. i: shape index in document order (as --i), or a list of them. m: spin | orbit | rock | turn | bob | pulse | breathe | travel | march | trace. Coordinates and offsets in viewBox units (96 x 64); dur (whole loop) and phase in seconds; stagger adds to the phase per listed index; reverse runs the other way. spin/rock/turn: cx, cy, a0/a1 or a (degrees). bob: dx, dy. pulse: lo. breathe: s or sx/sy. travel: x0, y0, x1, y1, s0, s1. orbit: ox, oy. march: dash, period.",
+  "AirDetritiationRoom": [
+    { "i": [2, 5, 3, 4, 6], "m": "travel", "x0": -4, "x1": 7, "dur": 2.6, "stagger": 0.52 },
+    { "i": 7, "m": "march", "dash": "2 2", "period": 4, "dur": 0.8 },
+    { "i": 9, "m": "pulse", "lo": 0.4, "dur": 2 },
+    { "i": 11, "m": "bob", "dx": 1.5, "dur": 1.6 }
+  ],
+  "AirDetritiationSystem": [
+    { "i": 2, "m": "spin", "cx": 58, "cy": 32, "dur": 1.6 },
+    { "i": 3, "m": "march", "dash": "6 3", "period": 9, "dur": 1.2 }
+  ],
+  "BatchCryopump": [
+    { "i": 1, "m": "march", "dash": "3 3", "period": 6, "dur": 0.9 },
+    { "i": [7, 8], "m": "pulse", "lo": 0.25, "dur": 2.4, "stagger": 1.2 },
+    { "i": 0, "m": "bob", "dx": 1.5, "dur": 1.6 }
+  ],
+  "BreedingBlanket": [
+    { "i": [2, 1, 0], "m": "pulse", "lo": 0.35, "dur": 2.4, "stagger": 0.4 },
+    { "i": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], "m": "breathe", "s": 1.2, "dur": 2.4, "stagger": 0.15 }
+  ],
+  "BubbleColumnExtractor": [
+    { "i": [3, 9, 6, 4, 10, 7, 5, 8], "m": "travel", "y0": 5, "y1": -6, "s0": 0.7, "s1": 1.15, "dur": 2.4, "stagger": 0.3 },
+    { "i": 1, "m": "bob", "dy": -1.2, "dur": 2 }
+  ],
+  "BubbleColumnStaged": [
+    { "i": [10, 7, 8, 5, 11, 6, 9, 4], "m": "travel", "y0": 3, "y1": -3.5, "dur": 1.8, "stagger": 0.45 },
+    { "i": 12, "m": "bob", "dy": 1.5, "dur": 1.6 },
+    { "i": 13, "m": "bob", "dy": -1.5, "dur": 1.6, "phase": 0.8 }
+  ],
+  "Bubbler4": [
+    { "i": [1, 3, 5, 7], "m": "bob", "dy": -1.6, "dur": 1.6, "stagger": 0.4 },
+    { "i": 8, "m": "march", "dash": "3 2", "period": 5, "dur": 0.8 }
+  ],
+  "BypassCoolantPurification": [
+    { "i": [6, 7, 8, 9], "m": "travel", "x0": -6, "x1": 6, "dur": 1.6, "stagger": 0.4 },
+    { "i": [1, 3], "m": "march", "dash": "2 2", "period": 4, "dur": 0.8 },
+    { "i": 5, "m": "bob", "dy": 1.5, "dur": 1.6 }
+  ],
+  "ChamberPumpingVolume": [
+    { "i": 5, "m": "travel", "x0": 0, "y0": 0, "x1": 6, "y1": 20, "dur": 2.4, "phase": 0 },
+    { "i": 6, "m": "travel", "x0": 0, "y0": 0, "x1": -12, "y1": 18, "dur": 2.4, "phase": 0.8 },
+    { "i": 8, "m": "travel", "x0": 0, "y0": 0, "x1": 10, "y1": 12, "dur": 2.4, "phase": 1.6 },
+    { "i": 7, "m": "travel", "x0": 0, "y0": -6, "x1": -2, "y1": 4, "dur": 2.4, "phase": 1.2 },
+    { "i": 3, "m": "march", "dash": "3 3", "period": 6, "dur": 0.9 },
+    { "i": 1, "m": "pulse", "lo": 0.3, "dur": 2.4 }
+  ],
+  "CoolantPurification": [
+    { "i": [4, 6, 5, 8, 7, 9], "m": "travel", "x0": -10, "x1": 0, "dur": 2.4, "stagger": 0.4 },
+    { "i": 3, "m": "bob", "dx": 1.5, "dur": 1.6 }
+  ],
+  "CoreParticleBalance": [
+    { "i": [2, 3, 4, 5], "m": "spin", "cx": 46, "cy": 32, "dur": 3 },
+    { "i": 1, "m": "pulse", "lo": 0.35, "dur": 2.4 },
+    { "i": 7, "m": "bob", "dx": 1.5, "dur": 1.6 }
+  ],
+  "CryogenicDistillationColumn": [
+    { "i": [0, 3], "m": "pulse", "lo": 0.3, "dur": 2.4, "stagger": 1.2 },
+    { "i": 2, "m": "pulse", "lo": 0.5, "dur": 1.2 },
+    { "i": [5, 6], "m": "bob", "dx": 1.5, "dur": 1.6, "stagger": 0.8 }
+  ],
+  "CryogenicDistillationShortcut": [
+    { "i": [1, 2], "m": "pulse", "lo": 0.35, "dur": 2.4 },
+    { "i": 4, "m": "bob", "dx": 1.5, "dy": -0.6, "dur": 1.6 },
+    { "i": 5, "m": "bob", "dx": 1.5, "dy": 0.6, "dur": 1.6, "phase": 0.8 }
+  ],
+  "DetritiationSystem": [
+    { "i": [5, 6, 7, 8, 9], "m": "pulse", "lo": 0.35, "dur": 2, "stagger": 0.25 },
+    { "i": [10, 11, 12, 13, 14, 15, 16, 17, 18, 19], "m": "pulse", "lo": 0.3, "dur": 2, "stagger": 0.12 },
+    { "i": [2, 3, 4], "m": "bob", "dx": 1.5, "dur": 1.5, "stagger": 0.25 }
+  ],
+  "DirectInternalRecycling": [
+    { "i": [1, 2], "m": "spin", "cx": 48, "cy": 32, "dur": 3 },
+    { "i": 0, "m": "pulse", "lo": 0.4, "dur": 2 }
+  ],
+  "DirectRecyclingSplit": [
+    { "i": 0, "m": "march", "dash": "3 3", "period": 6, "dur": 0.8 },
+    { "i": 3, "m": "breathe", "sx": 1, "sy": 0.45, "dur": 2.4 }
+  ],
+  "DoubleWallPermeation": [
+    { "i": [5, 6], "m": "travel", "x0": -9, "x1": 9, "dur": 1.6, "stagger": 0.8 },
+    { "i": [7, 8], "m": "travel", "x0": -7, "x1": 7, "dur": 2.4, "stagger": 1.2 },
+    { "i": 11, "m": "bob", "dy": -1.5, "dur": 1.6 }
+  ],
+  "ExhaustDecontaminationChain": [
+    { "i": [10, 13, 15, 11, 14, 12], "m": "travel", "y0": 2, "y1": -5, "dur": 2, "stagger": 0.33 },
+    { "i": [4, 5], "m": "bob", "dx": 1, "dur": 1.6, "stagger": 0.4 },
+    { "i": 9, "m": "bob", "dy": -1.5, "dur": 1.6 }
+  ],
+  "FuelBufferVessel": [
+    { "i": 4, "m": "bob", "dy": -3, "dur": 3 },
+    { "i": 3, "m": "rock", "cx": 48, "cy": 10, "a0": 25, "a1": -55, "dur": 3 },
+    { "i": 7, "m": "bob", "dx": 1.5, "dur": 1.5 }
+  ],
+  "FuelCycleComponent": [
+    { "i": 2, "m": "rock", "cx": 48, "cy": 36.5, "a0": 0, "a1": 180, "dur": 3 },
+    { "i": 1, "m": "bob", "dy": -1.5, "dur": 2 },
+    { "i": 4, "m": "bob", "dx": 1.5, "dur": 1.5 }
+  ],
+  "FuellingSystem": [
+    { "i": [3, 4], "m": "travel", "x0": -8, "x1": 8, "dur": 1 },
+    { "i": 5, "m": "pulse", "lo": 0.2, "dur": 1 }
+  ],
+  "FusionChamberPump": [
+    { "i": 2, "m": "spin", "cx": 44, "cy": 32, "dur": 1.2 },
+    { "i": 4, "m": "bob", "dx": 1.5, "dur": 1.2 },
+    { "i": 3, "m": "bob", "dx": 1.5, "dur": 1.2 }
+  ],
+  "GLC": [
+    { "i": [2, 4, 6, 3, 5], "m": "travel", "y0": 4, "y1": -5, "s0": 0.8, "s1": 1.1, "dur": 2, "stagger": 0.4 }
+  ],
+  "GasDetritiationOxidiserDryer": [
+    { "i": 1, "m": "pulse", "lo": 0.3, "dur": 1.6 },
+    { "i": [5, 6, 7, 8, 9], "m": "breathe", "s": 1.4, "dur": 2, "stagger": 0.2 },
+    { "i": [10, 11, 12], "m": "travel", "y0": -3, "y1": 6, "dur": 2, "stagger": 0.67 },
+    { "i": 13, "m": "bob", "dx": 1.5, "dur": 1.6 }
+  ],
+  "GasDetritiationSystem": [
+    { "i": [3, 4], "m": "breathe", "s": 0.88, "dur": 2.4, "stagger": 0.3 },
+    { "i": 2, "m": "pulse", "lo": 0.4, "dur": 2.4 }
+  ],
+  "GasDetritiationWetScrubber": [
+    { "i": 4, "m": "travel", "y0": -1, "y1": 5, "dur": 0.9 },
+    { "i": [2, 3], "m": "pulse", "lo": 0.3, "dur": 1.8, "stagger": 0.45 },
+    { "i": 7, "m": "bob", "dy": -1.5, "dur": 1.6 },
+    { "i": 6, "m": "bob", "dx": 1.5, "dur": 1.6, "phase": 0.8 }
+  ],
+  "GasLiquidContactor": [
+    { "i": [2, 4, 6, 3, 5], "m": "travel", "y0": 4, "y1": -5, "s0": 0.8, "s1": 1.1, "dur": 2, "stagger": 0.4 }
+  ],
+  "HeatExchangerPermeation": [
+    { "i": 1, "m": "march", "dash": "4 3", "period": 7, "dur": 1 },
+    { "i": [6, 5, 7], "m": "travel", "y0": 5, "y1": -4, "dur": 2.1, "stagger": 0.7 },
+    { "i": 8, "m": "pulse", "lo": 0.2, "dur": 1.4 }
+  ],
+  "HydrideBed": [
+    { "i": 2, "m": "pulse", "lo": 0.25, "dur": 1.6 },
+    { "i": [5, 6, 7, 8, 9, 10, 11, 12], "m": "breathe", "s": 1.35, "dur": 2.4, "stagger": 0.15 },
+    { "i": 3, "m": "bob", "dy": -1.5, "dur": 1.6 }
+  ],
+  "HydrideBedDeliveryLag": [
+    { "i": 12, "m": "trace", "dur": 3 },
+    { "i": 10, "m": "march", "dash": "3 3", "period": 6, "dur": 0.9 },
+    { "i": [2, 3, 4, 5, 6, 7, 8, 9], "m": "breathe", "s": 1.3, "dur": 3, "stagger": 0.15 }
+  ],
+  "IonisationChamber": [
+    { "i": 3, "m": "pulse", "lo": 0.1, "dur": 0.9 },
+    { "i": [1, 2], "m": "pulse", "lo": 0.45, "dur": 1.8, "stagger": 0.9 },
+    { "i": [4, 5], "m": "bob", "dx": 1.5, "dur": 1.6, "stagger": 0.4 }
+  ],
+  "IsotopeAdjustmentSystem": [
+    { "i": [1, 3, 4, 5, 6, 7], "m": "rock", "cx": 48, "cy": 16, "a": 4, "dur": 3 }
+  ],
+  "IsotopeRebalancingUnit": [
+    { "i": [3, 4], "m": "pulse", "lo": 0.2, "dur": 2, "stagger": 1 },
+    { "i": [8, 9], "m": "breathe", "s": 1.35, "dur": 2, "stagger": 1 },
+    { "i": 5, "m": "bob", "dx": 1.5, "dur": 1.6 }
+  ],
+  "IsotopeSeparationSystem": [
+    { "i": [5, 6, 7, 8, 9, 10], "m": "pulse", "lo": 0.2, "dur": 1.8, "stagger": 0.15 },
+    { "i": [11, 12, 13], "m": "travel", "x0": -9, "x1": 2, "dur": 1.8, "stagger": 0.6 },
+    { "i": 1, "m": "bob", "dx": 1.5, "dur": 1.6 }
+  ],
+  "LiquidRingPumpCascade": [
+    { "i": [3, 7], "m": "bob", "dy": 1.2, "dur": 1.2, "stagger": 0.3 },
+    { "i": [8, 9, 10], "m": "bob", "dx": 1.5, "dur": 1.5, "stagger": 0.25 },
+    { "i": [2, 6], "m": "pulse", "lo": 0.45, "dur": 1.2, "stagger": 0.3 }
+  ],
+  "LiquidVacuumContactor": [
+    { "i": 1, "m": "march", "dash": "4 3", "period": 7, "dur": 1 },
+    { "i": [3, 7, 4, 6, 5], "m": "travel", "y0": 3, "y1": -6, "dur": 2, "stagger": 0.4 },
+    { "i": 10, "m": "bob", "dy": -1.5, "dur": 1.6 }
+  ],
+  "MetalFoilPump": [
+    { "i": [2, 3], "m": "pulse", "lo": 0.3, "dur": 1.2 },
+    { "i": [4, 5, 6, 7], "m": "travel", "x0": -8, "x1": 8, "dur": 2, "stagger": 0.5 },
+    { "i": 10, "m": "bob", "dx": 1.5, "dur": 1.6 }
+  ],
+  "PalladiumSilverPermeator": [
+    { "i": [5, 8, 6, 9, 7], "m": "travel", "x0": -6, "x1": 6, "dur": 2, "stagger": 0.4 },
+    { "i": [10, 11], "m": "travel", "y0": 4, "y1": -4, "dur": 2, "stagger": 1 },
+    { "i": [12, 13], "m": "travel", "y0": -4, "y1": 4, "dur": 2, "stagger": 1, "phase": 0.5 },
+    { "i": 4, "m": "bob", "dy": -1.5, "dur": 1.6 }
+  ],
+  "PelletFuellingSplit": [
+    { "i": [5, 6], "m": "travel", "x0": -6, "x1": 5, "dur": 0.9 },
+    { "i": 2, "m": "pulse", "lo": 0.3, "dur": 2.4 },
+    { "i": [7, 8], "m": "bob", "dx": 1.5, "dur": 1.6, "stagger": 0.8 }
+  ],
+  "PelletInjectionLine": [
+    { "i": [8, 9], "m": "travel", "x0": -6, "x1": 4, "dur": 0.9 },
+    { "i": 10, "m": "march", "dash": "3 3", "period": 6, "dur": 1 },
+    { "i": 4, "m": "pulse", "lo": 0.2, "dur": 1.8 }
+  ],
+  "PermeatorAgainstVacuum": [
+    { "i": [6, 9, 8, 11, 7, 12, 10], "m": "travel", "y0": 2, "y1": -4, "dur": 2.1, "stagger": 0.3 },
+    { "i": 13, "m": "bob", "dy": -1.5, "dur": 1.6 },
+    { "i": 4, "m": "bob", "dx": 1.2, "dur": 1.6, "phase": 0.8 }
+  ],
+  "Plasma": [
+    { "i": [3, 2, 1, 0], "m": "pulse", "lo": 0.3, "dur": 2, "stagger": 0.25 },
+    { "i": 4, "m": "breathe", "s": 1.5, "dur": 2 }
+  ],
+  "PlasmaBurnRelations": [
+    { "i": 2, "m": "breathe", "s": 1.25, "dur": 1.6 },
+    { "i": 5, "m": "pulse", "lo": 0.15, "dur": 1.6, "phase": 0.4 },
+    { "i": 1, "m": "pulse", "lo": 0.4, "dur": 1.6 },
+    { "i": 4, "m": "bob", "dx": 1.5, "dur": 1.6 }
+  ],
+  "PlasmaFacingComponent": [
+    { "i": [9, 10, 11], "m": "travel", "y0": -4, "y1": 1.5, "dur": 1.5, "stagger": 0.5 },
+    { "i": 8, "m": "march", "dash": "2 2", "period": 4, "dur": 0.6 },
+    { "i": [1, 3, 5, 7], "m": "pulse", "lo": 0.4, "dur": 1.5, "stagger": 0.2 }
+  ],
+  "PlasmaFacingDelayLag": [
+    { "i": 6, "m": "trace", "dur": 3 },
+    { "i": [0, 1, 2], "m": "bob", "dx": 2, "dur": 1.4, "stagger": 0.2 }
+  ],
+  "PlasmaFacingImplantation": [
+    { "i": [1, 2], "m": "travel", "x0": -6, "x1": 0, "dur": 1.2, "stagger": 0.6 },
+    { "i": [4, 5], "m": "pulse", "lo": 0.2, "dur": 1.2, "stagger": 0.6 },
+    { "i": 3, "m": "pulse", "lo": 0.4, "dur": 2.4 },
+    { "i": 7, "m": "pulse", "lo": 0.3, "dur": 2.4, "phase": 1.2 }
+  ],
+  "PlasmaFacingTrapping": [
+    { "i": [14, 16, 17, 15, 18], "m": "travel", "x0": -4, "x1": 4, "dur": 2, "stagger": 0.4 },
+    { "i": [4, 7, 10, 13], "m": "pulse", "lo": 0.3, "dur": 2, "stagger": 0.5 },
+    { "i": 0, "m": "bob", "dx": 1.5, "dur": 1.4 }
+  ],
+  "PulsedPowerSource": [
+    { "i": 1, "m": "trace", "dur": 2 },
+    { "i": 3, "m": "bob", "dx": 1.5, "dur": 1 }
+  ],
+  "RegenerativeSorptionBed": [
+    { "i": [6, 7, 8, 9, 10, 11], "m": "breathe", "s": 1.35, "dur": 2.4, "stagger": 0.2 },
+    { "i": [12, 14, 13], "m": "travel", "y0": 4, "y1": -6, "dur": 2.1, "stagger": 0.7 },
+    { "i": 2, "m": "bob", "dx": 1.5, "dur": 1.6 }
+  ],
+  "SecondaryPump": [
+    { "i": [1, 2, 5], "m": "spin", "cx": 40, "cy": 32, "dur": 2 },
+    { "i": [3, 4, 6], "m": "spin", "cx": 58, "cy": 32, "dur": 2, "reverse": true },
+    { "i": 8, "m": "bob", "dy": 1.5, "dur": 1.2 }
+  ],
+  "ShaftGenerator": [
+    { "i": 5, "m": "spin", "cx": 59, "cy": 32, "dur": 2 },
+    { "i": 6, "m": "trace", "dur": 2 },
+    { "i": 0, "m": "march", "dash": "3 3", "period": 6, "dur": 0.6 },
+    { "i": 2, "m": "pulse", "lo": 0.2, "dur": 0.6 }
+  ],
+  "Stack": [
+    { "i": [4, 5, 6], "m": "travel", "x0": -6, "y0": 3, "x1": 6, "y1": -2, "s0": 0.7, "s1": 1.2, "dur": 2.7, "stagger": 0.9 },
+    { "i": 3, "m": "bob", "dx": 1.5, "dur": 1.6 }
+  ],
+  "StackPlumeDose": [
+    { "i": 4, "m": "march", "dash": "2 3", "period": 5, "dur": 0.8 },
+    { "i": 3, "m": "pulse", "lo": 0.4, "dur": 2.4 },
+    { "i": 5, "m": "pulse", "lo": 0.5, "dur": 2.4, "phase": 1.2 }
+  ],
+  "StackReleaseDose": [
+    { "i": [4, 5], "m": "travel", "x0": -4, "y0": 3, "x1": 4, "y1": -3, "s0": 0.7, "s1": 1.2, "dur": 2.4, "stagger": 1.2 },
+    { "i": 8, "m": "rock", "cx": 74, "cy": 38, "a0": -75, "a1": 15, "dur": 3 }
+  ],
+  "SteamGeneratorPermeation": [
+    { "i": 1, "m": "march", "dash": "4 3", "period": 7, "dur": 1 },
+    { "i": 6, "m": "travel", "x0": -6, "x1": 4, "dur": 1.6 },
+    { "i": 4, "m": "bob", "dx": 1.5, "dur": 1.6 },
+    { "i": 8, "m": "pulse", "lo": 0.3, "dur": 1.6, "phase": 0.8 }
+  ],
+  "StorageAndManagement": [
+    { "i": [0, 2, 4], "m": "pulse", "lo": 0.35, "dur": 3, "stagger": 1 },
+    { "i": [7, 8], "m": "pulse", "lo": 0.4, "dur": 1.5 }
+  ],
+  "TokamakExhaustProcessing": [
+    { "i": [5, 9, 6, 7, 10, 8], "m": "travel", "x0": -6, "x1": 6, "dur": 2.4, "stagger": 0.4 },
+    { "i": [11, 13, 12, 14], "m": "travel", "y0": -7, "y1": 2, "dur": 2, "stagger": 0.5 },
+    { "i": 4, "m": "bob", "dx": 1.5, "dur": 1.6 }
+  ],
+  "TritiumExtractionSystem": [
+    { "i": [5, 6, 8, 7], "m": "travel", "y0": 7, "y1": -4, "dur": 2, "stagger": 0.5 },
+    { "i": 1, "m": "bob", "dy": -1, "dur": 2 },
+    { "i": 9, "m": "pulse", "lo": 0.2, "dur": 1 },
+    { "i": 4, "m": "bob", "dy": -1.5, "dur": 1.6 }
+  ],
+  "TurbineGovernor": [
+    { "i": [1, 2, 3, 4], "m": "turn", "cx": 26, "cy": 30, "dur": 1.6 },
+    { "i": 10, "m": "bob", "dx": 1.5, "dur": 1.6 }
+  ],
+  "VacuumSieveTray": [
+    { "i": [3, 4, 5], "m": "travel", "y0": -4, "y1": 4, "dur": 0.9 },
+    { "i": [6, 7, 8], "m": "travel", "y0": -4, "y1": 4, "dur": 0.9, "phase": 0.3 },
+    { "i": [9, 10, 11], "m": "travel", "y0": -4, "y1": 4, "dur": 0.9, "phase": 0.6 },
+    { "i": [12, 13, 14], "m": "travel", "x0": -3, "x1": 6, "dur": 1.8, "stagger": 0.6 },
+    { "i": 2, "m": "bob", "dy": -1, "dur": 1.8 },
+    { "i": 17, "m": "bob", "dx": 1.5, "dur": 1.6 }
+  ],
+  "WaterDetritiationCECE": [
+    { "i": [5, 8, 6, 7], "m": "travel", "y0": 2, "y1": -4, "dur": 1.6, "stagger": 0.4 },
+    { "i": [1, 2], "m": "pulse", "lo": 0.3, "dur": 2, "stagger": 1 },
+    { "i": 9, "m": "bob", "dy": -1.5, "dur": 1.6 }
+  ],
+  "WaterDetritiationStagedColumn": [
+    { "i": [5, 8, 6, 7], "m": "travel", "y0": 2, "y1": -4, "dur": 1.6, "stagger": 0.4 },
+    { "i": 2, "m": "travel", "y0": -1.5, "y1": 1.5, "dur": 1.2 },
+    { "i": 9, "m": "bob", "dy": -1.5, "dur": 1.6 }
+  ],
+  "WaterDetritiationSystem": [
+    { "i": 7, "m": "travel", "x0": 0, "y0": 0, "x1": 16, "y1": -14, "dur": 2.4 },
+    { "i": 6, "m": "pulse", "lo": 0.3, "dur": 2.4, "phase": 0.6 },
+    { "i": [1, 2], "m": "bob", "dy": -1, "dur": 2, "stagger": 0.5 }
+  ],
+  "WellMixedBlanket": [
+    { "i": [2, 3], "m": "spin", "cx": 48, "cy": 36, "dur": 2 },
+    { "i": [4, 5, 6, 7, 8], "m": "orbit", "ox": 3, "oy": 0, "dur": 2.4, "stagger": 0.5 },
+    { "i": 11, "m": "bob", "dy": -1.5, "dur": 1.6 }
+  ]
+}
