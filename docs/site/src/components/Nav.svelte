@@ -4,12 +4,12 @@
   import type { navigation } from '../lib/navigation';
   import Header from '../lib/ui/Header.svelte';
   import Tooltip, { tooltip } from '../lib/ui/Tooltip.svelte';
-  import { API_DOCS, PATHVIEW, REPO } from '../lib/url';
+  import { DOCS, PATHVIEW, REPO } from '../lib/url';
 
   let { root, sections, active, groups }: ReturnType<typeof navigation> = $props();
   const links = [
     { href: 'https://pathsim.org/', icon: 'home', label: 'PathSim' },
-    { href: API_DOCS, icon: 'book', label: 'Docs' },
+    { href: DOCS, icon: 'book', label: 'Docs' },
     { href: PATHVIEW, icon: 'play', label: 'Editor' },
     { href: REPO, icon: 'github', label: 'GitHub' }
   ];
