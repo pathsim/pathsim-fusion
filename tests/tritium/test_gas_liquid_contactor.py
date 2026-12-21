@@ -9,12 +9,14 @@
 
 import unittest
 import warnings
+from unittest import mock
 
 import numpy as np
 from pathsim import Connection, Simulation
 from pathsim.blocks import BVP1D, Constant, Scope, Source
 from scipy.integrate import solve_bvp, solve_ivp
 
+from pathsim_fusion.constants import GAS_LIQUID_CONTACTOR_BO_G_MAX
 from pathsim_fusion.tritium import GLC, GasLiquidContactor
 from pathsim_fusion.tritium.fc_11_tritium_extraction_system import (
     l1_gas_liquid_contactor as glc,
@@ -357,6 +359,33 @@ class TestGasLiquidContactor(unittest.TestCase):
                 np.testing.assert_allclose(eff["C-C"], eff_plug, rtol=1e-3)
                 # the open liquid inlet passes part of the transfer back out
                 self.assertLess(eff["O-C"], eff["C-C"])
+
+    def test_bodenstein_cap_against_uncapped(self):
+        """The cap on Bo_g changes the efficiency by less than (1 + k) / cap, both BCs.
+
+        At flow_g = 1e-5 the uncapped solve still converges (Bo_g = 3.2e6), so the
+        capped result is compared with it directly. k = 182 is the O-C case that
+        moves most (8.6e-5 relative).
+        """
+        cap = GAS_LIQUID_CONTACTOR_BO_G_MAX
+        for c_T_in in (1e-5, 1e-4, 1e-3, 1e-1):
+            p = dict(_BASE)
+            p.update(c_T_in=c_T_in, flow_l=1.0, flow_g=1e-5, y_T2_in=0.0)
+            dim = glc._calculate_dimensionless_groups(p, glc._calculate_properties(p))
+            for BCs in ("C-C", "O-C"):
+                eff = {}
+                for label, bo_max in (("capped", cap), ("uncapped", np.inf)):
+                    with mock.patch.object(
+                        glc, "GAS_LIQUID_CONTACTOR_BO_G_MAX", bo_max
+                    ):
+                        blk = GasLiquidContactor(BCs=BCs, **_BASE)
+                        blk.inputs.update_from_array(np.array((c_T_in, 1.0, 0.0, 1e-5)))
+                        blk.update(0.0)
+                        eff[label] = blk.outputs["eff"]
+                with self.subTest(BCs=BCs, c_T_in=c_T_in):
+                    self.assertEqual(dim["Bo_g"], cap)
+                    rel = abs(eff["capped"] - eff["uncapped"]) / eff["uncapped"]
+                    self.assertLess(rel, (1 + dim["k"]) / cap)
 
     def test_efficiency_vanishes_with_purge_flow(self):
         """The efficiency decreases monotonically to zero as the purge flow does."""

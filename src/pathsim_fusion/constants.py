@@ -55,8 +55,10 @@ GAS_LIQUID_CONTACTOR_GAS_LIMITED_K = 1e3
 # nodes. Above 1e6 the gas is plug flow to well below the solver tolerance, so
 # Bo_g is capped there. Measured with the case above: converges for every
 # c_T_in from 1e-5 to 1e-1 and flow_g from 1e-4 to 1e-12 mol/s, where a cap of
-# 1e7 fails near k ~ 100 and no cap fails from flow_g ~ 3e-7. The efficiency
-# changes by under 2e-6 (relative) against the uncapped solve where that converges.
+# 1e7 fails near k ~ 100 and no cap fails from flow_g ~ 3e-7. Against the
+# uncapped solve where that converges, the efficiency changes by up to 9e-5
+# (relative) under O-C, at k = 180, growing as about 0.66 k (1/cap - 1/Bo_g) for
+# k > 1, and by under 5e-7 under C-C. Both stay below (1 + k) / cap.
 GAS_LIQUID_CONTACTOR_BO_G_MAX = 1e6
 
 # Lower bound of the gas inlet mole fraction scaled by the equilibrium ratio,
